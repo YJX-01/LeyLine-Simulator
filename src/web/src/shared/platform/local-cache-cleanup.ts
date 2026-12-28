@@ -1,14 +1,21 @@
+/**
+ * Version-scoped cleanup utilities for legacy `leyline-*` browser caches.
+ *
+ * Safety invariants: keys and IndexedDB databases without the `leyline-` prefix or matching
+ * the active `APP_VERSION` suffix are never removed. All storage/IDB failures are swallowed
+ * so cleanup can never block application startup or reset user data in other apps.
+ */
 import { APP_VERSION } from '@leyline/schema/version';
 
 const LEYLINE_PREFIX = 'leyline-';
 
-/** 判断一个 UI 偏好键或 IndexedDB 库名是否属于当前版本（或非 LeyLine 管理）。 */
+/** Return whether a preference key or IndexedDB name belongs to the active version (or is not LeyLine-managed). */
 export function isCurrentVersionStorageKey(key: string, version = APP_VERSION): boolean {
   if (!key.startsWith(LEYLINE_PREFIX)) return true;
   return key.endsWith(`-${version}`);
 }
 
-/** 清理浏览器键值存储中属于旧版本（非当前 APP_VERSION）的 `leyline-*` 偏好键。 */
+/** Delete `leyline-*` browser key-value storage keys whose version suffix no longer matches `version`. */
 export function purgeStaleLocalStorage(
   storage?: Pick<Storage, 'length' | 'key' | 'removeItem'>,
   version = APP_VERSION,
@@ -33,13 +40,13 @@ export function purgeStaleLocalStorage(
       storage.removeItem(key);
       removed.push(key);
     } catch {
-      /* 忽略单个键清理失败，避免阻塞应用启动。 */
+      /* Ignore per-key deletion failures so app startup is never blocked. */
     }
   }
   return removed;
 }
 
-/** 清理浏览器 IndexedDB 中属于旧版本的 `leyline-*` 数据库。 */
+/** Delete `leyline-*` IndexedDB databases whose version suffix no longer matches `version`. */
 export async function purgeStaleIndexedDatabases(version = APP_VERSION): Promise<string[]> {
   if (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function' || typeof indexedDB.deleteDatabase !== 'function') {
     return [];
@@ -70,7 +77,7 @@ export async function purgeStaleIndexedDatabases(version = APP_VERSION): Promise
   return removed;
 }
 
-/** 安全删除单个失效的 UI 偏好缓存键。 */
+/** Safely remove a single invalid or corrupted UI preference key. */
 export function removeInvalidStorageKey(
   storageKey: string,
   storage?: Pick<Storage, 'removeItem'>,
@@ -79,11 +86,11 @@ export function removeInvalidStorageKey(
   try {
     storage.removeItem(storageKey);
   } catch {
-    /* 忽略清理异常，确保默认状态始终可用。 */
+    /* Ignore cleanup errors so callers can always fall back to defaults. */
   }
 }
 
-/** 启动时执行：异步清理旧版本 IndexedDB 数据库，并按需清理传入存储中的旧版本偏好键。 */
+/** Startup helper: purge stale versioned `leyline-*` keys synchronously and IndexedDB databases asynchronously. */
 export function purgeStaleLocalCaches(
   version = APP_VERSION,
   storage?: Pick<Storage, 'length' | 'key' | 'removeItem'>,

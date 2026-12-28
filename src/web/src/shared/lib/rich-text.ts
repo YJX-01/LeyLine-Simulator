@@ -1,3 +1,12 @@
+/**
+ * Safe rich-text tokenizer for game description markup (`<b>`, `<strong>`, `<i>`, `<em>`, `<color=...>`, `{LINK#...}`).
+ *
+ * Emits plain `RichTextToken[]` records for declarative Vue rendering instead of injecting raw HTML
+ * via `v-html`, preventing XSS and keeping unrecognized markup literal. Known elemental/gold color
+ * tags map to CSS theme tokens, and custom hex colors are darkened to maintain >= 4.5:1 contrast on white.
+ */
+
+/** Single contiguous text span with resolved inline formatting flags. */
 export interface RichTextToken {
   text: string;
   bold?: boolean;
@@ -59,6 +68,7 @@ function resolveColorSpec(raw: string): { color?: string; bold?: boolean } {
   const g = parseInt(hex.slice(2, 4), 16);
   const b = parseInt(hex.slice(4, 6), 16);
   if (contrastOnWhite(r, g, b) >= 4.5) return { color: `#${hex.toUpperCase()}` };
+  // Binary-search luminance scaling toward black until contrast on white reaches WCAG 4.5:1.
   let low = 0;
   let high = 1;
   for (let step = 0; step < 24; step++) {
@@ -80,6 +90,7 @@ function pushToken(tokens: RichTextToken[], text: string, stack: RichFrame[]) {
     if (frame.color) color = frame.color;
   }
   const previous = tokens.at(-1);
+  // Coalesce adjacent spans with identical formatting to keep rendered VNode count minimal.
   if (previous && !!previous.bold === bold && !!previous.italic === italic && previous.color === color) {
     previous.text += text;
     return;

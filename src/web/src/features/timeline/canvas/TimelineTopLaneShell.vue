@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TimelineOrientation } from '../../../entities/project/timeline';
 import type { UiCategory, UiTone } from '../../../shared/ui/ui-types';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 withDefaults(defineProps<{
   orientation: TimelineOrientation;

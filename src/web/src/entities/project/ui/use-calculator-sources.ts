@@ -25,7 +25,7 @@ import { addActorFromBuild, createEmptyProject } from '../../combat/project/muta
 import type { useAccountStore } from '../../account/stores/account';
 import type { useCharacterLoadoutsStore } from '../../account/stores/character-loadouts';
 import type { SavedTeam } from '../../account/stores/saved-teams';
-import type { BeforeDialogClose } from '../../../shared/ui/use-unsaved-changes';
+import type { BeforeDialogClose } from '../../../shared/overlays/use-unsaved-changes';
 
 export type CalculatorPicker = 'team' | 'character' | 'candidate' | 'damage' | 'buff' | 'list';
 

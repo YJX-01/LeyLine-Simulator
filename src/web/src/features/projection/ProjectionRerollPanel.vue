@@ -15,7 +15,7 @@ import type {
   ProjectionTaskFor,
 } from './types';
 import { formatExactInteger } from '../../shared/charts/echarts-theme';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
 import {

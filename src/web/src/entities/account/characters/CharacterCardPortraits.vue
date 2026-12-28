@@ -4,8 +4,8 @@ import type { Build } from '@leyline/schema';
 import type { AccountArtifact } from '../model/account';
 import talentDisplay from 'virtual:leyline-display/character-talent-display';
 import ArtifactSetSummary from '../artifacts/ArtifactSetSummary.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import WeaponPlaceholder from '../../../shared/ui/WeaponPlaceholder.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import WeaponPlaceholder from '../../../shared/game/WeaponPlaceholder.vue';
 import { talentDisplayRows } from '../../../shared/lib/character-info';
 
 const props = defineProps<{ build?: Build; name: string; artifacts: AccountArtifact[] }>();

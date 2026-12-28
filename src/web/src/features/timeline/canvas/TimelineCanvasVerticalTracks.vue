@@ -7,7 +7,7 @@ import {
   useTimelineCanvasContext,
 } from '../composables/use-timeline-canvas-context';
 import { TRACK_LEAD_PX } from '../composables/use-timeline-canvas-viewport';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 import TimelineCanvasMonsterBar from './TimelineCanvasMonsterBar.vue';
 import TimelineCanvasRuler from './TimelineCanvasRuler.vue';
 import TimelineDerivedLayers from './TimelineDerivedLayers.vue';

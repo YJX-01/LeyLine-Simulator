@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import CloseButton from '../../shared/ui/CloseButton.vue';
+import UiCloseButton from '../../shared/ui/UiCloseButton.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiTable from '../../shared/ui/UiTable.vue';
-import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../shared/overlays/use-error-toast';
 
 type Dependency = {
   id: string;
@@ -113,7 +113,7 @@ onMounted(async () => {
     <UiCard v-if="documentTitle" class="license-reader" padding="md">
       <div class="ui-split" data-gap="lg">
         <h3>{{ documentTitle }}</h3>
-        <CloseButton label="关闭原文" @click="documentTitle = ''; documentText = ''" />
+        <UiCloseButton label="关闭原文" @click="documentTitle = ''; documentText = ''" />
       </div>
       <pre tabindex="0">{{ documentText }}</pre>
     </UiCard>

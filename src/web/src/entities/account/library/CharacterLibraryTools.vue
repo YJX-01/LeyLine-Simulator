@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { elementPalette } from '../../../shared/styles/palette';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryShortcuts from './LibraryShortcuts.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import SortPanel from '../../../shared/ui/SortPanel.vue';
-import FilterActions from '../../../shared/ui/FilterActions.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import RarityFilter from '../../../shared/ui/RarityFilter.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import SortPanel from '../../../shared/workbench/SortPanel.vue';
+import FilterActions from '../../../shared/workbench/FilterActions.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import RarityFilter from '../../../shared/game/RarityFilter.vue';
 import FavoriteFilter from './FavoriteFilter.vue';
 
 const props = defineProps<{
@@ -141,7 +141,7 @@ function resetSort() {
         @update:model-value="set('elements', $event)"
       />
     </div>
-    <WorkbenchDialog v-if="filterOpen" title="筛选角色" size="filter" @close="filterOpen = false">
+    <OverlayDialog v-if="filterOpen" title="筛选角色" size="filter" @close="filterOpen = false">
       <div class="filter-panel character-filter-panel">
         <section v-for="group in groups" :key="group.id" :aria-label="group.title">
           <h3>{{ group.title }}</h3>
@@ -178,8 +178,8 @@ function resetSort() {
       <template #footer>
         <FilterActions flush @reset="clear" @confirm="filterOpen = false" />
       </template>
-    </WorkbenchDialog>
-    <WorkbenchDialog v-if="sortOpen" title="角色排序" size="filter" @close="sortOpen = false">
+    </OverlayDialog>
+    <OverlayDialog v-if="sortOpen" title="角色排序" size="filter" @close="sortOpen = false">
       <SortPanel
         :model-value="sort"
         :direction="direction"
@@ -189,6 +189,6 @@ function resetSort() {
         @reset="resetSort"
         @confirm="sortOpen = false"
       />
-    </WorkbenchDialog>
+    </OverlayDialog>
   </div>
 </template>

@@ -17,10 +17,10 @@ import type {
 } from './types';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { formatCompactDamage, formatExactInteger, formatSharePct } from '../../shared/charts/echarts-theme';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
-import NumberStepper from '../../shared/ui/NumberStepper.vue';
-import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
+import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
+import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
@@ -441,7 +441,7 @@ function pctWidth(ratio: number): string {
 
       <div class="ui-cluster" data-align="end" data-gap="lg">
         <UiField class="stepper-box" label="最大刷本次数" label-title="推演结束时累计刷取秘境的总次数，每 1 次消耗 20 点体力">
-          <NumberStepper
+          <UiNumberStepper
             :model-value="maxRuns"
             :minimum="10"
             :maximum="2000"
@@ -452,7 +452,7 @@ function pctWidth(ratio: number): string {
           />
         </UiField>
         <UiField class="stepper-box" label="日均体力" label-title="每天投入该副本的体力，用于将刷本次数换算为现实自然天数">
-          <NumberStepper
+          <UiNumberStepper
             :model-value="resinPerDay"
             :minimum="20"
             :maximum="720"
@@ -490,7 +490,7 @@ function pctWidth(ratio: number): string {
 
       <div v-if="!isTeamMode" class="ui-stack" data-gap="md">
         <div title="要求换装后的配装必须满足的最低充能或暴击率，未达标的新件不会替换">
-          <DisclosureHeading
+          <UiDisclosureHeading
             title="面板下限"
             :expanded="constraintsExpanded"
             controls="evo-panel-constraints"

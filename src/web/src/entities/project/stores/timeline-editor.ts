@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import type { FloatingPanelPosition } from '../../../shared/ui/use-floating-panel-drag';
+import type { FloatingPanelPosition } from '../../../shared/overlays/use-floating-panel-drag';
 import { readTimelineEditorPrefs, writeTimelineEditorPrefs } from './timeline-preferences';
 import {
   clampFps,

@@ -2,7 +2,7 @@
 import type { Build, StatKey } from '@leyline/schema';
 import { accountSlotLabels, type AccountArtifact, type AccountSlot } from '../model/account';
 import ArtifactSummary from './ArtifactSummary.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 withDefaults(defineProps<{
   effectiveStats?: readonly StatKey[];

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import type { TeamActorLocalState, TeamActorOptionInput } from './projection-options';

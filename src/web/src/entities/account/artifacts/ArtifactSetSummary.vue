@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { AccountArtifact } from '../model/account';
-import CornerBadge from '../../../shared/ui/CornerBadge.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import CornerBadge from '../../../shared/game/CornerBadge.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 const props = withDefaults(defineProps<{ artifacts: readonly AccountArtifact[]; size?: number }>(), { size: 88 });
 const sets = computed(() => {

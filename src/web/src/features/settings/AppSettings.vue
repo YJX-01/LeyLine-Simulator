@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue';
 import UiButton from '../../shared/ui/UiButton.vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
-import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
+import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
 
 const TimelineAutosaveSettings = defineAsyncComponent(() => import('./TimelineAutosaveSettings.vue'));
 const TimelineShortcutSettings = defineAsyncComponent(() => import('./TimelineShortcutSettings.vue'));
@@ -42,8 +42,8 @@ const creditsOpen = ref(false);
       <p>原神游戏内容 © miHoYo / HoYoverse。</p>
     </details>
 
-    <WorkbenchDialog v-if="creditsOpen" title="开源许可与鸣谢" @close="creditsOpen = false">
+    <OverlayDialog v-if="creditsOpen" title="开源许可与鸣谢" @close="creditsOpen = false">
       <ThirdPartyCredits />
-    </WorkbenchDialog>
+    </OverlayDialog>
   </WorkspacePageLayout>
 </template>

@@ -28,7 +28,7 @@ import { useTimelineEditorStore } from '../../../entities/project/stores/timelin
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useTimelineLoaderStore } from '../../../entities/project/stores/timeline-loader';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 
 interface TimelineWorkspacePageProps {
   narrow: boolean;

@@ -1,3 +1,9 @@
+/**
+ * Cross-platform plain-text clipboard writer with Electron IPC and browser fallbacks.
+ *
+ * Preference order: desktop preload IPC (`bridge.writeClipboard`), async Web Clipboard API,
+ * and a temporary read-only `<textarea>` with `document.execCommand('copy')`.
+ */
 import { getDesktopBridge } from './desktop';
 
 function copyWithExecCommand(text: string): boolean {
@@ -7,6 +13,7 @@ function copyWithExecCommand(text: string): boolean {
   const activeElement = typeof HTMLElement !== 'undefined' && document.activeElement instanceof HTMLElement
     ? document.activeElement
     : null;
+  // Mount inside an open <dialog> so modal focus-trapping does not block selection/copy.
   const container = activeElement?.closest('dialog') ?? document.body;
   const textarea = document.createElement('textarea');
   textarea.value = text;

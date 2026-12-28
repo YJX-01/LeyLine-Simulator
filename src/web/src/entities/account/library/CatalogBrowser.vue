@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { characterListGroup, compareReleaseNewest, releaseMetadata } from '../../../shared/lib/catalog-release';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import CharacterLibraryTools from './CharacterLibraryTools.vue';
-import SortPanel from '../../../shared/ui/SortPanel.vue';
-import RarityFilter from '../../../shared/ui/RarityFilter.vue';
-import FilterActions from '../../../shared/ui/FilterActions.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import SortPanel from '../../../shared/workbench/SortPanel.vue';
+import RarityFilter from '../../../shared/game/RarityFilter.vue';
+import FilterActions from '../../../shared/workbench/FilterActions.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 
 interface CatalogOption {
   id: string;
@@ -125,7 +125,7 @@ function resetCatalogFilters() {
       </button>
     </div>
     <p v-if="!entries.length">没有符合条件的内容。</p>
-    <WorkbenchDialog v-if="sortOpen" center-title title="目录排序" size="filter" @close="sortOpen = false">
+    <OverlayDialog v-if="sortOpen" center-title title="目录排序" size="filter" @close="sortOpen = false">
       <SortPanel
         v-model="sort"
         v-model:direction="direction"
@@ -133,8 +133,8 @@ function resetCatalogFilters() {
         @reset="sort = 'release'; direction = 'desc'"
         @confirm="sortOpen = false"
       />
-    </WorkbenchDialog>
-    <WorkbenchDialog v-if="filterOpen" center-title title="筛选目录" size="filter" @close="filterOpen = false">
+    </OverlayDialog>
+    <OverlayDialog v-if="filterOpen" center-title title="筛选目录" size="filter" @close="filterOpen = false">
       <div class="filter-panel">
         <section v-if="rarities.length" aria-label="星级">
           <h3>星级</h3>
@@ -144,6 +144,6 @@ function resetCatalogFilters() {
       <template #footer>
         <FilterActions flush @reset="rarity = []" @confirm="filterOpen = false" />
       </template>
-    </WorkbenchDialog>
+    </OverlayDialog>
   </section>
 </template>

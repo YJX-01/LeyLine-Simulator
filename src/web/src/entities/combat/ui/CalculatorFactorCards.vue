@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import type { Build, DamageRequest, DamageResult, Project } from '@leyline/schema';
 import type { CalculatorBuff } from '../buffs';
 import { buildDamageFormulaTree } from '../factors';
-import FormulaDrilldown from '../../../shared/ui/FormulaDrilldown.vue';
+import FormulaDrilldown from '../../../shared/game/FormulaDrilldown.vue';
 
 const props = defineProps<{
   real?: DamageResult;

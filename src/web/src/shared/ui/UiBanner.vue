@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * Callout banner primitive for status, empty, and preview messages styled by `tone` and `variant`.
+ * Switches to a body/actions cluster layout only when the `#actions` slot is populated.
+ */
 import type { UiBannerVariant, UiTone } from './ui-types';
 
 withDefaults(defineProps<{

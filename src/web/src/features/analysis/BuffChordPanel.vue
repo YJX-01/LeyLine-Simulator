@@ -5,7 +5,7 @@ import { buildBuffChordGraph, type BuffChordMode } from './charts/chart-series';
 import type { TimelineDamageSelectionSummary } from '../../entities/project/timeline';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildBuffChordOption } from './charts/matrix-options';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
 

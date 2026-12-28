@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import {
   maximumLibraryPageRows,
@@ -41,7 +41,7 @@ const groups: { title: string; fields: { key: keyof LibraryPageRows; label: stri
         <div class="ui-cluster" data-gap="xl">
           <div v-for="field in group.fields" :key="field.key" class="ui-cluster settings-stepper-field" data-gap="md">
             <label :for="`library-rows-${field.key}`">{{ field.label }}</label>
-            <NumberStepper
+            <UiNumberStepper
               :input-id="`library-rows-${field.key}`"
               :model-value="preferences.rows[field.key]"
               :maximum="maximumLibraryPageRows"

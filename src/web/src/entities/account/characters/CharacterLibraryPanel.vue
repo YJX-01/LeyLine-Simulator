@@ -15,19 +15,19 @@ import { characterListGroup, releaseMetadata, compareReleaseNewest, loadAccountG
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { bindLibraryFilter, useLibraryPreferencesStore } from '../stores/library-preferences';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
 import { useGridPageSize, useLibraryPagination } from '../library/use-library-pagination';
 import CharacterDetailDialog from './CharacterDetailDialog.vue';
 import CharacterCardPortraits from './CharacterCardPortraits.vue';
 import ManualCharacterImport from './ManualCharacterImport.vue';
 import CharacterLibraryTools from '../library/CharacterLibraryTools.vue';
-import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryImportActions from '../library/LibraryImportActions.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
-import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
+import UiStatusBadge from '../../../shared/ui/UiStatusBadge.vue';
 import FavoriteMark from '../library/FavoriteMark.vue';
 
 const props = defineProps<{
@@ -361,13 +361,13 @@ defineExpose({ requestLeave, showImportedCharacter });
       >
         <span class="character-card-header">
           <span class="character-card-status">
-            <StatusBadge
+            <UiStatusBadge
               :label="entry.ready ? '就绪' : '缺失'"
               :state="entry.ready ? 'complete' : 'missing'"
               :description="badgeDescription(entry.ready)"
               :accessible-name="badgeAccessibleName(entry.ready)"
             />
-            <StatusBadge
+            <UiStatusBadge
               v-if="entry.showcase"
               label="展柜"
               tone="special"

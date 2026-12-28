@@ -2,9 +2,9 @@
 import { computed, onMounted, ref, shallowRef } from 'vue';
 import type { StatKey } from '@leyline/schema';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
-import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
+import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
 import { buildRollBasis, defaultRollBasis, type EffectiveRollBasis } from '../model/artifacts';
 import { accountSlots, cloneAccount, type AccountArtifact, type AccountSlot } from '../model/account';
 import {
@@ -19,18 +19,18 @@ import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import EditorActions from '../../../shared/ui/EditorActions.vue';
-import EditorNameField from '../../../shared/ui/EditorNameField.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import EditorActions from '../../../shared/workbench/EditorActions.vue';
+import EditorNameField from '../../../shared/workbench/EditorNameField.vue';
 import FavoriteControl from '../library/FavoriteControl.vue';
 import ArtifactEquipmentGrid from './ArtifactEquipmentGrid.vue';
 import EffectiveRollSummary from './EffectiveRollSummary.vue';
 import EffectiveReferencePicker from './EffectiveReferencePicker.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
-import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
+import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
 import ComparisonPanel from './ComparisonPanel.vue';
 import ArtifactDetail from './ArtifactDetailDialog.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
 import ArtifactPickerDialog from './ArtifactPickerDialog.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
@@ -283,7 +283,7 @@ function select(item: AccountArtifact) {
 </script>
 
 <template>
-  <WorkbenchDialog
+  <OverlayDialog
     editor
     class="combination-editor-dialog"
     :title="combination ? '编辑组合' : seed ? '保存组合' : '新建组合'"
@@ -383,5 +383,5 @@ function select(item: AccountArtifact) {
       @continue="guard.cancelDiscard"
       @discard="guard.discardChanges"
     />
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

@@ -6,9 +6,9 @@ import {
   type AccountSlot,
   type LocalAccount,
 } from '../model/account';
-import CardReplaceMark from '../../../shared/ui/CardReplaceMark.vue';
-import SlotPlaceholder from '../../../shared/ui/SlotPlaceholder.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import CardReplaceMark from '../../../shared/game/CardReplaceMark.vue';
+import SlotPlaceholder from '../../../shared/game/SlotPlaceholder.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
 
 withDefaults(defineProps<{

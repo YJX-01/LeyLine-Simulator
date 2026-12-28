@@ -5,12 +5,12 @@ import { fetchEnka, enkaErrorLabel } from '../../../shared/platform/enka';
 import type { Build } from '@leyline/schema';
 import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from './enka-import';
 import { useInventoryHistoryMerge } from '../../../entities/account/library/use-inventory-mutations';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import { cloneAccount } from '../../../entities/account/model/account';
 import { planShowcaseInventory } from '../../../entities/account/model/artifacts';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import UiBanner from '../../../shared/ui/UiBanner.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 

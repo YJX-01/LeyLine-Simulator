@@ -4,12 +4,12 @@ import { type AccountArtifact, type LocalAccount, cloneAccount, applyAccountArti
 import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import { useAccountStore } from '../stores/account';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import ArtifactForm from './ArtifactForm.vue';
-import EditorActions from '../../../shared/ui/EditorActions.vue';
-import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
-import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import EditorActions from '../../../shared/workbench/EditorActions.vue';
+import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
+import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import {useCharacterLoadoutsStore} from '../stores/character-loadouts';
 import {useArtifactCombinationsStore} from '../stores/artifact-combinations';
 import { accountConfigurations, characterLoadoutLabel } from '../model/loadouts';
@@ -18,8 +18,8 @@ import { artifactReferences, copyArtifact, type ArtifactReferenceTarget } from '
 import {artifactReferenceNavigation} from '../library/use-artifact-reference-navigation';
 import ArtifactPortrait from './ArtifactPortrait.vue';
 import FavoriteControl from '../library/FavoriteControl.vue';
-import { useToastStore } from '../../../shared/ui/toast-store';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import { useToastStore } from '../../../shared/overlays/toast-store';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import { useArtifactRemoval } from '../library/use-inventory-mutations';
 import UiButton from '../../../shared/ui/UiButton.vue';
 const props=defineProps<{item:AccountArtifact;account?:LocalAccount;readonly?:boolean;referenceItemId?:string}>();
@@ -149,7 +149,7 @@ function jump(target:ArtifactReferenceTarget){navigate?.(target);}
 defineExpose({requestLeave});
 </script>
 <template>
-  <WorkbenchDialog
+  <OverlayDialog
     editor
     class="artifact-detail-dialog"
     data-testid="artifact-detail-dialog"
@@ -232,7 +232,7 @@ defineExpose({requestLeave});
         </div>
       </div>
     </section>
-  </WorkbenchDialog>
+  </OverlayDialog>
   <ConfirmationDialog v-if="deleting" title="删除圣遗物？" confirm-label="删除" @cancel="deleting = false" @confirm="remove">
     <p>仅删除库存身份，保留佩戴和装备内容。</p>
     <p>配置和组合保留装备内容，改为未入库快照。</p>

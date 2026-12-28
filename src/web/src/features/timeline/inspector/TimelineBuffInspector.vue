@@ -15,8 +15,8 @@ import {
   type TimeUnit,
 } from '../../../entities/project/timeline';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 import UiPanel from '../../../shared/ui/UiPanel.vue';
@@ -210,7 +210,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
     <!-- 1. 增益信息 -->
     <UiPanel surface="raised" class="buff-info-card" :aria-labelledby="`${idPrefix}-info-title`">
       <template #header>
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="增益信息"
           :title-id="`${idPrefix}-info-title`"
           :controls="`${idPrefix}-info-body`"
@@ -303,7 +303,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
     <!-- 2. 时间轴记录（与伤害/动作浮窗统一版式并排第二） -->
     <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
       <template #header>
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="时间轴记录"
           :title-id="`${idPrefix}-timeline-title`"
           :controls="`${idPrefix}-timeline-body`"

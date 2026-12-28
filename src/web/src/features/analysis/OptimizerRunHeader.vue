@@ -2,9 +2,9 @@
 import { computed } from 'vue';
 import type { OptimizerProgress, OptimizerSearchMode } from '@leyline/engine';
 import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
-import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import { formatExpected } from '../../entities/combat';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiButton from '../../shared/ui/UiButton.vue';

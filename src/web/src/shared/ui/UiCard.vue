@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * Surface container primitive supporting `surface`, `padding`, `tone`, `interactive`, and `selected` states.
+ * Applies `type="button"` only when rendered as `<button>` to avoid unintended form submissions.
+ */
 import type { UiPadding, UiSurface, UiTone } from './ui-types';
 
 withDefaults(defineProps<{

@@ -10,7 +10,7 @@ import {
   type DamageNumberVisual,
 } from '../../entities/combat';
 import CalculatorFactorCards from '../../entities/combat/ui/CalculatorFactorCards.vue';
-import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiTable from '../../shared/ui/UiTable.vue';
@@ -75,7 +75,7 @@ const emit = defineEmits<{
 <template>
   <section class="library-section calculator-result" aria-label="计算结果">
     <header class="ui-panel-head result-heading">
-      <DisclosureHeading title="伤害结果" controls="calculator-result-details" :expanded="expanded" @toggle="emit('toggle-expanded')" />
+      <UiDisclosureHeading title="伤害结果" controls="calculator-result-details" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <div class="library-page-actions">
         <span v-if="showWorking" class="library-page-status" role="status">计算中…</span>
         <UiButton v-if="!hasBaseline && point?.value != null" tone="primary" variant="soft" :disabled="working" @click="emit('pin-baseline')">设为比较基准</UiButton>

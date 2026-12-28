@@ -11,7 +11,7 @@ import {
 } from '../../combat';
 import { TIMELINE_MAX_MS, type TimelineDamageSelectionSummary, type TimelineTimeRange } from '../timeline';
 import ArtifactSetSummary from '../../account/artifacts/ArtifactSetSummary.vue';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 import UiPanel from '../../../shared/ui/UiPanel.vue';

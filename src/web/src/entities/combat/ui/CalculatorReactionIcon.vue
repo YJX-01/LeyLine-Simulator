@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { ProjectReaction } from '@leyline/schema';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 const props = defineProps<{ family: ProjectReaction['family']; element?: ProjectReaction['element'] }>();
 // The badge depicts the ingredients of the reaction. Its damage can use a different element.

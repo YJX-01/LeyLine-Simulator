@@ -7,7 +7,7 @@ import type {
 import type { ProjectionTaskFor } from './types';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { formatSharePct } from '../../shared/charts/echarts-theme';
-import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiButton from '../../shared/ui/UiButton.vue';

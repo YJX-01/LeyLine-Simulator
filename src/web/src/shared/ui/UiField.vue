@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * Form field wrapper pairing an optional label, control slot, unit/suffix box, and hint text.
+ * Uses `<label :for="forId">` only when `forId` is supplied so non-input slots keep valid semantics.
+ * Adds the `.ui-field-control-box` wrapper only when `unit` or `#suffix` is present.
+ */
 defineProps<{
   label?: string;
   labelTitle?: string;

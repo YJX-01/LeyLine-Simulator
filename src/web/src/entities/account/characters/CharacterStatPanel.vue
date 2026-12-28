@@ -5,8 +5,8 @@ import { accountStatLabels } from '../../../shared/lib/workbench-labels';
 import { formatExactStatValue, formatGameStat } from '../model/account';
 import { buildStatBreakdown, type CalculatorBuff } from '../../combat';
 import type { FormulaNode } from '../../../shared/lib/formula-tree';
-import FormulaDrilldown from '../../../shared/ui/FormulaDrilldown.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import FormulaDrilldown from '../../../shared/game/FormulaDrilldown.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 const props = defineProps<{
   title?: string;

@@ -18,20 +18,20 @@ import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
 import { bindLibraryFilter, useLibraryPreferencesStore } from '../stores/library-preferences';
 import { useGridPageSize, useLibraryPagination } from '../library/use-library-pagination';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useArtifactRemoval } from '../library/use-inventory-mutations';
 import ArtifactDetail from './ArtifactDetailDialog.vue';
 import ArtifactDensitySwitch from './ArtifactDensitySwitch.vue';
 import ArtifactFilterDialogs from './ArtifactFilterDialogs.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryShortcuts from '../library/LibraryShortcuts.vue';
-import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{

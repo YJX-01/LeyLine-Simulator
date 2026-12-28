@@ -35,6 +35,7 @@ const ALLOWED_MIXED_ENTRIES = new Set([
   'index.ts', 'vite.config.ts', 'playwright-runtime.json',
 ]);
 const ALLOWED_WEB_SRC_DIRS = new Set(['app', 'features', 'entities', 'shared', 'workers']);
+const ALLOWED_WEB_SHARED_DIRS = new Set(['styles', 'ui', 'overlays', 'workbench', 'game', 'charts', 'platform', 'lib']);
 const ALLOWED_APP_FILES = new Set([
   'src/web/src/app/main.ts',
   'src/web/src/app/App.vue',
@@ -53,7 +54,7 @@ const INTERNAL_SOURCE_REF_PATTERN = /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools
 const LOCAL_STORAGE_OWNER_PATH = 'src/web/src/shared/platform/local-storage.ts';
 const UI_STATE_LAYER_PATTERN = new RegExp(
   '^src/web/src/(?:app/'
-  + '|shared/(?:ui|charts)/'
+  + '|shared/(?:ui|overlays|workbench|game|charts)/'
   + '|entities/combat/ui/'
   + '|entities/account/(?:artifacts|characters|library|storage|stores)/'
   + '|entities/project/(?:stores|teams|ui)/'
@@ -208,6 +209,18 @@ function runDirectoryChecks() {
       }
     } else if (!entry.name.endsWith('.d.ts')) {
       fail(path, 'only .d.ts declarations may sit directly at src/web/src/ root');
+    }
+  }
+  if (existsSync(repoPath('src/web/src/shared'))) {
+    for (const entry of readdirSync(repoPath('src/web/src/shared'), { withFileTypes: true })) {
+      const path = `src/web/src/shared/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (!ALLOWED_WEB_SHARED_DIRS.has(entry.name)) {
+          fail(path, `unexpected directory under src/web/src/shared/; allowed: ${[...ALLOWED_WEB_SHARED_DIRS].join(', ')}`);
+        }
+      } else if (!entry.name.endsWith('.d.ts')) {
+        fail(path, 'only .d.ts declarations may sit directly at src/web/src/shared/ root');
+      }
     }
   }
   checkDirectoryFiles('tools/lib', path => {
@@ -704,7 +717,7 @@ function collectSingleImporterFragments() {
     const sole = importers[0];
     const lines = linesByFile.get(p) ?? 0;
     if (p.endsWith('.vue')) {
-      if (/^src\/web\/src\/(?:shared\/ui|entities)\//.test(p) && lines < 60) {
+      if (/^src\/web\/src\/(?:shared\/(?:ui|overlays|workbench|game)|entities)\//.test(p) && lines < 60) {
         vueMicroComponents.push({ path: p, importer: sole, lines, importsOut: targets.size });
       }
       continue;
@@ -880,7 +893,7 @@ function main() {
       for (const item of metrics.singleImporterFragments.items.slice(0, 12)) {
         console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
       }
-      console.log(`Single-importer .vue micro-components (<60L under src/web/src/{shared/ui,entities}/, non-blocking): ${metrics.singleImporterVueMicroComponents.count}`);
+      console.log(`Single-importer .vue micro-components (<60L under src/web/src/{shared/{ui,overlays,workbench,game},entities}/, non-blocking): ${metrics.singleImporterVueMicroComponents.count}`);
       for (const item of metrics.singleImporterVueMicroComponents.items.slice(0, 12)) {
         console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
       }

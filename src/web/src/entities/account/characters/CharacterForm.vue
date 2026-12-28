@@ -8,14 +8,14 @@ import type { AccountCharacter } from '../model/account';
 import { assembleBuildSnapshot } from '../model/loadouts';
 import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import { useAccountStore } from '../stores/account';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import CatalogPicker from '../library/CatalogPicker.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import WeaponPlaceholder from '../../../shared/ui/WeaponPlaceholder.vue';
-import LevelPicker from '../../../shared/ui/LevelPicker.vue';
-import NumberStepper from '../../../shared/ui/NumberStepper.vue';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import CornerBadge from '../../../shared/ui/CornerBadge.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import WeaponPlaceholder from '../../../shared/game/WeaponPlaceholder.vue';
+import LevelPicker from './LevelPicker.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
+import CornerBadge from '../../../shared/game/CornerBadge.vue';
 import { talentDisplayRows } from '../../../shared/lib/character-info';
 import { buildRollBasis } from '../model/artifacts';
 const props = defineProps<{ character?: AccountCharacter; initialCharacterId?: string; inline?: boolean; details?: boolean; showcase?: boolean; detached?: boolean; candidate?: boolean; resolveIdentity?: boolean }>();
@@ -171,7 +171,7 @@ defineExpose({ prepare, reset, canSave, draftBuild, rollBasis, getRollBasis });
     <template v-if="characterId">
       <div class="cultivation-groups">
         <fieldset class="cultivation-group talent-group" aria-label="天赋" :disabled="showcase">
-          <div v-for="row in talentRows" :key="row.key" class="talent-field" :data-talent="row.key"><span>{{ {normal:'普攻',skill:'战技',burst:'爆发'}[row.key] }}</span><GameIcon kind="skills" :id="row.icon" :size="36" /><NumberStepper v-model="talents[row.key]" :label="{normal:'普攻',skill:'战技',burst:'爆发'}[row.key]" :bonus="row.bonus" :maximum="talentMaximum" /></div>
+          <div v-for="row in talentRows" :key="row.key" class="talent-field" :data-talent="row.key"><span>{{ {normal:'普攻',skill:'战技',burst:'爆发'}[row.key] }}</span><GameIcon kind="skills" :id="row.icon" :size="36" /><UiNumberStepper v-model="talents[row.key]" :label="{normal:'普攻',skill:'战技',burst:'爆发'}[row.key]" :bonus="row.bonus" :maximum="talentMaximum" /></div>
 
         </fieldset>
         <fieldset class="cultivation-group character-cultivation" aria-label="角色培养" :disabled="showcase">

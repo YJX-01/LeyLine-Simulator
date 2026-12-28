@@ -5,7 +5,7 @@ import type {
   EvaluationResult,
   Project,
 } from '@leyline/schema';
-import { useFloatingPanelDrag } from '../../../shared/ui/use-floating-panel-drag';
+import { useFloatingPanelDrag } from '../../../shared/overlays/use-floating-panel-drag';
 import {
   buildActionGroupInspection,
   buildTimelineBuffInspection,
@@ -32,9 +32,9 @@ import {
 } from '../../../shared/lib/workbench-labels';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
 import CalculatorBuffPicker from '../../../entities/combat/ui/CalculatorBuffPicker.vue';
-import CloseButton from '../../../shared/ui/CloseButton.vue';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
-import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import UiCloseButton from '../../../shared/ui/UiCloseButton.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
+import UiStatusBadge from '../../../shared/ui/UiStatusBadge.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiPanel from '../../../shared/ui/UiPanel.vue';
@@ -328,20 +328,20 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           </svg>
         </UiButton>
 
-        <StatusBadge v-if="multiSelection" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="info" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
-        <StatusBadge v-else-if="buffInspection" label="增益" :state="buffInspection.bar.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
-        <StatusBadge v-else-if="selectedStateItem" label="状态" state="complete" tone="info" :description="selectedStateItem.label" accessible-name="状态" />
+        <UiStatusBadge v-if="multiSelection" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="info" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
+        <UiStatusBadge v-else-if="buffInspection" label="增益" :state="buffInspection.bar.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
+        <UiStatusBadge v-else-if="selectedStateItem" label="状态" state="complete" tone="info" :description="selectedStateItem.label" accessible-name="状态" />
         <template v-else-if="selected">
-          <StatusBadge :label="selectedTypeLabel" state="complete" tone="info" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
-          <StatusBadge v-if="selectedDamageSnapshotHint" label="锁面板" state="complete" tone="special" :description="selectedDamageSnapshotHint" :accessible-name="selectedDamageSnapshotHint" />
+          <UiStatusBadge :label="selectedTypeLabel" state="complete" tone="info" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
+          <UiStatusBadge v-if="selectedDamageSnapshotHint" label="锁面板" state="complete" tone="special" :description="selectedDamageSnapshotHint" :accessible-name="selectedDamageSnapshotHint" />
           <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline ui-tabular">{{ formatNumber(selectedResult?.value) }}</span>
         </template>
         <template v-else-if="hasTimeRangeInspection && timeRange">
-          <StatusBadge label="时间区间" state="complete" tone="info" description="时间轴框选的时间区间伤害汇总" accessible-name="时间区间" />
+          <UiStatusBadge label="时间区间" state="complete" tone="info" description="时间轴框选的时间区间伤害汇总" accessible-name="时间区间" />
           <span class="head-cursor-time ui-tabular">{{ formatTimestampReadout(timeRange.startMs) }} – {{ formatTimestampReadout(timeRange.endMs) }}</span>
         </template>
         <template v-else>
-          <StatusBadge :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'" state="complete" :tone="focusLayer === 'buffs' ? 'info' : undefined" :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'" :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'" />
+          <UiStatusBadge :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'" state="complete" :tone="focusLayer === 'buffs' ? 'info' : undefined" :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'" :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'" />
           <span class="head-cursor-time ui-tabular">{{ formatTimestampReadout(cursorMs) }}</span>
         </template>
       </div>
@@ -369,7 +369,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
         </UiButton>
-        <CloseButton
+        <UiCloseButton
           v-if="dock === 'floating'"
           class="head-close"
           label="关闭详情悬浮栏"
@@ -446,7 +446,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         <!-- 1. 基础信息 -->
         <UiPanel surface="raised" class="record-summary-card" :aria-labelledby="`${idPrefix}-record-info-title`">
           <template #header>
-            <DisclosureHeading
+            <UiDisclosureHeading
               title="基础信息"
               :title-id="`${idPrefix}-record-info-title`"
               :controls="`${idPrefix}-record-info-body`"
@@ -474,7 +474,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         <!-- 2. 时间轴记录（与伤害/增益浮窗统一版式并排第二） -->
         <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-record-timeline-title`">
           <template #header>
-            <DisclosureHeading
+            <UiDisclosureHeading
               title="时间轴记录"
               :title-id="`${idPrefix}-record-timeline-title`"
               :controls="`${idPrefix}-record-timeline-body`"
@@ -555,7 +555,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
             <strong class="subpanel-title">本击生效增益</strong>
             <UiBadge tone="primary" size="sm">{{ damageDiagnosis.activeBuffIcons.length }} 项</UiBadge>
           </div>
-          <CloseButton
+          <UiCloseButton
             class="head-close"
             label="关闭本击生效增益"
             @click="buffsPanelOpen = false"

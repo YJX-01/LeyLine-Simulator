@@ -19,7 +19,7 @@ import {
   useCalculatorSessionStore,
   type CalculatorSessionSnapshot,
 } from '../stores/calculator-session';
-import { useToastStore } from '../../../shared/ui/toast-store';
+import { useToastStore } from '../../../shared/overlays/toast-store';
 
 interface ArtifactWritebackCalculatorInput {
   targetBuild: Build;

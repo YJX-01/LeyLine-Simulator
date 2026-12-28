@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import EditorActions from '../../../shared/ui/EditorActions.vue';
+import EditorActions from '../../../shared/workbench/EditorActions.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 defineProps<{

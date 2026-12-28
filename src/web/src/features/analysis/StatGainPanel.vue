@@ -11,7 +11,7 @@ import type {
 import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from './charts/chart-series';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from './charts/matrix-options';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import type { ChartTone } from '../../shared/lib/workbench-labels';
 import type { UiCategory } from '../../shared/ui/ui-types';
 import UiBadge from '../../shared/ui/UiBadge.vue';

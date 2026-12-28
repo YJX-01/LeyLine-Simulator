@@ -3,11 +3,11 @@ import { computed, useId } from 'vue';
 import { cloneAccount, type AccountCharacter, type LocalAccount } from '../model/account';
 import { hasLocalConfiguration, planClearedConfiguration } from '../model/loadouts';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import UiBanner from '../../../shared/ui/UiBanner.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
@@ -88,7 +88,7 @@ const clearPreview = computed(() => {
 </script>
 
 <template>
-  <WorkbenchDialog v-if="configurationPickerOpen && character" :title="`${character.name}的配置`" @close="emit('close-config-picker')">
+  <OverlayDialog v-if="configurationPickerOpen && character" :title="`${character.name}的配置`" @close="emit('close-config-picker')">
     <UiBanner v-if="detailDirty" as="p" tone="primary" class="character-detail-feedback">切换前会确认未保存的修改。</UiBanner>
     <CharacterConfigurationList
       :character-id="character.id"
@@ -99,7 +99,7 @@ const clearPreview = computed(() => {
       @deleted="(id, presetId) => emit('configuration-deleted', id, presetId)"
       @select="(characterId, presetId) => emit('select-configuration', characterId, presetId)"
     />
-  </WorkbenchDialog>
+  </OverlayDialog>
 
   <ContextMenu
     v-if="preferredMenu.menu.value"
@@ -124,11 +124,11 @@ const clearPreview = computed(() => {
     <p>保存后生效。</p>
   </ConfirmationDialog>
 
-  <WorkbenchDialog v-if="saveAsOpen && character" title="另存角色配装方案" @close="emit('close-save-as')">
+  <OverlayDialog v-if="saveAsOpen && character" title="另存角色配装方案" @close="emit('close-save-as')">
     <UiField label="方案名称" :for-id="saveAsNameId">
       <input :id="saveAsNameId" :value="`${character.name} | ${draftLabel}`" aria-label="配装方案名称" readonly>
     </UiField>
     <p>按角色、有效平均词条数、套装和武器自动命名。<template v-if="!detached || hasPreferred">首选配置和实际穿戴不变。</template></p>
     <UiButton tone="primary" :disabled="detailBusy || !hasEffectiveStats" @click="emit('confirm-save-as')">确认另存</UiButton>
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

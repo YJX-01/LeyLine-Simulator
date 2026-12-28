@@ -17,14 +17,14 @@ import {
 import {ratioStat} from '../../../shared/lib/workbench-labels';
 import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import {useAccountStore} from '../stores/account';
-import {useErrorToast} from '../../../shared/ui/use-error-toast';
+import {useErrorToast} from '../../../shared/overlays/use-error-toast';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import CatalogPicker from '../library/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
-import CancelButton from '../../../shared/ui/CancelButton.vue';
-import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import UiCancelButton from '../../../shared/ui/UiCancelButton.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
 import StatPicker from './StatPicker.vue';
-import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
+import SingleSelectPicker from '../../../shared/workbench/SingleSelectPicker.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 import { maxSingleSubstatRolls } from '@leyline/engine';
@@ -316,7 +316,7 @@ defineExpose({prepare,reset});
       </div>
       <p v-if="item?.mona?.setIdentityPending">套装身份尚待核对，原始资料保留。</p>
       <UiField label="强化等级" :for-id="levelInputId">
-        <NumberStepper
+        <UiNumberStepper
           :input-id="levelInputId"
           v-model="draft.real.level"
           label="强化等级"
@@ -384,14 +384,14 @@ defineExpose({prepare,reset});
         >
       </UiField>
       <div v-if="!details" class="ui-cluster artifact-form-actions" data-justify="end">
-        <CancelButton @click="emit('close')" />
+        <UiCancelButton @click="emit('close')" />
         <UiButton tone="primary" @click="check">预览词条</UiButton>
       </div>
     </template>
     <template v-else-if="preview">
       <ArtifactSummary class="artifact-preview" :account="props.targetAccount" :item="draft" />
       <div class="ui-cluster artifact-form-actions" data-justify="end">
-        <CancelButton @click="emit('close')" />
+        <UiCancelButton @click="emit('close')" />
         <UiButton tone="primary" variant="soft" @click="preview = false">返回修改</UiButton>
         <UiButton tone="primary" @click="apply">{{ item ? '应用修改' : '确认入库' }}</UiButton>
       </div>

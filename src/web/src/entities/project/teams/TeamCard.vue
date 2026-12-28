@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import CardReplaceMark from '../../../shared/ui/CardReplaceMark.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import CardReplaceMark from '../../../shared/game/CardReplaceMark.vue';
 import FavoriteMark from '../../account/library/FavoriteMark.vue';
 import { teamMemberName, teamMemberPortrait, type TeamMember } from '../../account/model/team-members';
 

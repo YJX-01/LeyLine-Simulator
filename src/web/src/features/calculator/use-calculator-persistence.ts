@@ -6,7 +6,7 @@ import { packDocument } from '../../shared/lib/content-document';
 import { downloadJson } from '../../shared/lib/download';
 import { realElementLabel } from '../../shared/lib/workbench-labels';
 import { loadSavedDamage, saveDamageSnapshot } from '../../entities/account/storage/saved-damage';
-import { useUnsavedChanges } from '../../shared/ui/use-unsaved-changes';
+import { useUnsavedChanges } from '../../shared/overlays/use-unsaved-changes';
 import type { useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
 import type { CalculatorDraftRefs, useCalculatorState } from './use-calculator-state';
 

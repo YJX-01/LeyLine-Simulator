@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { inferFixedSetConstraint } from '@leyline/engine';
 import type { Build, Project } from '@leyline/schema';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import {

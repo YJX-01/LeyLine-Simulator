@@ -2,19 +2,19 @@
 import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
 import type { Project } from '@leyline/schema';
 import CharacterConfigurationCard from '../../account/characters/CharacterConfigurationCard.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
-import EditorActions from '../../../shared/ui/EditorActions.vue';
-import EditorNameField from '../../../shared/ui/EditorNameField.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
+import EditorActions from '../../../shared/workbench/EditorActions.vue';
+import EditorNameField from '../../../shared/workbench/EditorNameField.vue';
 import FavoriteControl from '../../account/library/FavoriteControl.vue';
 import TeamMemberPicker, { type TeamMemberSource } from './TeamMemberPicker.vue';
 import TeamMemberSlots from './TeamMemberSlots.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
+import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
 import {
   accountConfigurations,
   hasLocalConfiguration,
@@ -263,7 +263,7 @@ function removeTeam() {
 </script>
 
 <template>
-  <WorkbenchDialog :title="original ? '队伍详情' : '新建队伍'" class="team-editor" editor center-title
+  <OverlayDialog :title="original ? '队伍详情' : '新建队伍'" class="team-editor" editor center-title
     :dirty="dirty" :before-close="requestLeave" @close="emit('close')">
     <template #header-leading>
       <EditorActions :dirty="dirty" :can-save="canSave" :allow-save-as="!!original" :can-save-as="canSaveAs"
@@ -307,14 +307,14 @@ function removeTeam() {
       @close="menu.closeMenu()"
       @select="menuAction"
     />
-    <WorkbenchDialog v-if="inspecting" :title="`${inspecting.name}的配装快照`" editor center-title @close="inspecting = undefined">
+    <OverlayDialog v-if="inspecting" :title="`${inspecting.name}的配装快照`" editor center-title @close="inspecting = undefined">
       <CharacterConfigurationCard :character-name="inspecting.name" :configuration-name="inspecting.label"
         :build="inspecting.member.build" :entries="inspecting.entries" :basis="inspecting.basis" :effective-stats="inspecting.stats" />
-    </WorkbenchDialog>
+    </OverlayDialog>
     <ConfirmationDialog v-if="deleting && original" title="删除队伍？" confirm-label="删除" @cancel="deleting = false" @confirm="removeTeam">
       <p>将删除已保存的「{{ original.name }}」。</p>
       <p v-if="dirty">此队伍的编辑草稿也会一并删除。</p>
     </ConfirmationDialog>
     <UnsavedChangesDialog v-if="discardOpen" @save="saveAndLeave(save)" @continue="cancelDiscard" @discard="discardChanges" />
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

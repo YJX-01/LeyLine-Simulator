@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CalculatorBuff, CardTone } from '..';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import SlotPlaceholder from '../../../shared/ui/SlotPlaceholder.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import SlotPlaceholder from '../../../shared/game/SlotPlaceholder.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import type { UiCategory } from '../../../shared/ui/ui-types';
 

@@ -10,9 +10,9 @@ import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySet
 import CalculatorHitConditions from '../../entities/combat/ui/CalculatorHitConditions.vue';
 import CalculatorPickerDialogs from './CalculatorPickerDialogs.vue';
 import CalculatorResultSection from './CalculatorResultSection.vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
-import ContextMenu from '../../shared/ui/ContextMenu.vue';
-import StatusBadge from '../../shared/ui/StatusBadge.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
+import ContextMenu from '../../shared/overlays/ContextMenu.vue';
+import UiStatusBadge from '../../shared/ui/UiStatusBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 
 const ArtifactDetail = defineAsyncComponent(() => import('../../entities/account/artifacts/ArtifactDetailDialog.vue'));
@@ -92,7 +92,7 @@ defineExpose({ requestLeave: leaveCalculator });
     <template #toolbar>
       <div class="workspace-page-toolbar-lead">
         <UiButton tone="info" variant="soft" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</UiButton>
-        <StatusBadge
+        <UiStatusBadge
           v-if="persistence.dirty.value || document"
           :label="persistence.dirty.value ? '未保存' : '已保存'"
           :state="persistence.dirty.value ? 'pending' : 'complete'"

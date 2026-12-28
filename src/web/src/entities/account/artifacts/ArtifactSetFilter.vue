@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { compareReleaseNewest, releaseMetadata } from '../../../shared/lib/catalog-release';
-import MultiSelectPicker from '../../../shared/ui/MultiSelectPicker.vue';
+import MultiSelectPicker from '../../../shared/workbench/MultiSelectPicker.vue';
 
 const props = defineProps<{
   modelValue: string[];

@@ -26,9 +26,9 @@ import {
   stellarStages,
 } from '..';
 import { realElementLabel } from '../../../shared/lib/workbench-labels';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import NumberStepper from '../../../shared/ui/NumberStepper.vue';
-import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
+import SingleSelectPicker from '../../../shared/workbench/SingleSelectPicker.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 
 const props = defineProps<{
@@ -303,7 +303,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
           />
         </div>
         <UiField v-else :for-id="`${idPrefix}-input-${input.id}`" :label="inputLabel(input.id)" class="condition-field">
-          <NumberStepper
+          <UiNumberStepper
             :input-id="`${idPrefix}-input-${input.id}`"
             :label="inputLabel(input.id)"
             :model-value="inputNumericValue(input)"
@@ -329,7 +329,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
           />
         </div>
         <UiField v-else :for-id="`${idPrefix}-extra-${field.key}`" :label="extraFieldLabel(field)" class="condition-field">
-          <NumberStepper
+          <UiNumberStepper
             :input-id="`${idPrefix}-extra-${field.key}`"
             :label="extraFieldLabel(field)"
             :model-value="extraFieldNumericValue(field)"

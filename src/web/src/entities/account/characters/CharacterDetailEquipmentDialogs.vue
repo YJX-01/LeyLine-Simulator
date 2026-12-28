@@ -10,8 +10,8 @@ import {
 } from '../model/account';
 import { matchingInventoryArtifact, planShowcaseInventory } from '../model/artifacts';
 import { useInventoryHistoryMerge } from '../library/use-inventory-mutations';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import ArtifactPickerDialog from '../artifacts/ArtifactPickerDialog.vue';
 import ArtifactDetail from '../artifacts/ArtifactDetailDialog.vue';

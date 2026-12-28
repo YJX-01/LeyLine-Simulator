@@ -23,9 +23,9 @@ import {
 } from '../../../entities/project/timeline';
 import { actorLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 import UiPanel from '../../../shared/ui/UiPanel.vue';
@@ -219,7 +219,7 @@ function commitNumericRaw(rawDisplay: number) {
     <!-- 1. 状态信息（复用状态卡样式，与增益浮窗统一） -->
     <UiPanel surface="raised" class="state-info-card" :aria-labelledby="`${idPrefix}-info-title`">
       <template #header>
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="状态信息"
           :title-id="`${idPrefix}-info-title`"
           :controls="`${idPrefix}-info-body`"
@@ -305,7 +305,7 @@ function commitNumericRaw(rawDisplay: number) {
               </div>
               <div class="ui-split" data-gap="sm">
                 <span class="axis-muted">{{ isRatio ? '当前比例（%）' : '当前层数 / 数值' }}</span>
-                <NumberStepper
+                <UiNumberStepper
                   :label="isRatio ? `${item.variable.label}（%）` : item.variable.label"
                   :model-value="numericDisplayValue"
                   :minimum="0"
@@ -332,7 +332,7 @@ function commitNumericRaw(rawDisplay: number) {
     <!-- 2. 时间轴记录 -->
     <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
       <template #header>
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="时间轴记录"
           :title-id="`${idPrefix}-timeline-title`"
           :controls="`${idPrefix}-timeline-body`"

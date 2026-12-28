@@ -7,8 +7,8 @@ import {
 } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
 import AnalysisContextBar from '../../entities/project/analysis/AnalysisContextBar.vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
-import LibraryEmptyState from '../../shared/ui/LibraryEmptyState.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
+import LibraryEmptyState from '../../shared/workbench/LibraryEmptyState.vue';
 import {
   PROJECTION_SCOPE_OPTIONS,
   PROJECTION_SOURCE_OPTIONS,
@@ -26,13 +26,13 @@ import ProjectionEvolutionPanel from './ProjectionEvolutionPanel.vue';
 import ProjectionGeneratorPanel from './ProjectionGeneratorPanel.vue';
 import ProjectionRerollPanel from './ProjectionRerollPanel.vue';
 import ProjectionRoiPanel from './ProjectionRoiPanel.vue';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import ConfirmationDialog from '../../shared/overlays/ConfirmationDialog.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import { useArtifactProjection } from './use-artifact-projection';
 import { useArtifactWriteback } from '../../entities/project/analysis/use-artifact-writeback';
 import { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
-import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import type { AccountArtifact } from '../../entities/account/model/account';
 import { defaultEffectiveStats } from '../../entities/account/model/loadouts';
 import { resolveActiveAccountCharacter } from '../../entities/project/analysis/target-derivation';

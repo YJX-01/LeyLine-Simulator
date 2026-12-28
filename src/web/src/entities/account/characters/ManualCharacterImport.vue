@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue';
 import CharacterCatalogBrowser from '../library/CharacterCatalogBrowser.vue';
-import ImportActions from '../../../shared/ui/ImportActions.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import ImportActions from '../../../shared/workbench/ImportActions.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import { useAccountStore } from '../stores/account';
 import CharacterDetailDialog from './CharacterDetailDialog.vue';
 
@@ -37,10 +37,10 @@ defineExpose({ requestLeave });
 </script>
 
 <template>
-  <WorkbenchDialog v-if="!initialCharacter" title="手动添加角色" sticky-footer @close="emit('close')">
+  <OverlayDialog v-if="!initialCharacter" title="手动添加角色" sticky-footer @close="emit('close')">
     <CharacterCatalogBrowser :selected-id="selection?.character.id" @select="choose" />
     <template #footer><ImportActions :show-confirm="false" @cancel="emit('close')" /></template>
-  </WorkbenchDialog>
+  </OverlayDialog>
   <CharacterDetailDialog v-if="selection" ref="editor" :key="selection.localId" :character-id="selection.localId"
     :catalog-character="selection.character" :select-on-save="selectOnSave" @back="back" @close="emit('close')" @saved="saved" />
 </template>

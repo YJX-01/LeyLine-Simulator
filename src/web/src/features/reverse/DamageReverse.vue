@@ -4,7 +4,7 @@ import type { DamageCalculatorDocument } from '@leyline/schema';
 import { defaultTransformativeElement } from '../../entities/combat';
 import type { ReverseCritFilter } from '@leyline/engine';
 import { useDamageReverse } from './use-damage-reverse';
-import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import CharacterConfigurationCard from '../../entities/account/characters/CharacterConfigurationCard.vue';
 import TeamCard from '../../entities/project/teams/TeamCard.vue';
 import ReverseBuffPicker from './ReverseBuffPicker.vue';
@@ -15,16 +15,16 @@ import CalculatorDamagePicker from '../../entities/combat/ui/CalculatorDamagePic
 import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySettings.vue';
 import CalculatorHitConditions from '../../entities/combat/ui/CalculatorHitConditions.vue';
 import CharacterCatalogBrowser from '../../entities/account/library/CharacterCatalogBrowser.vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
-import GameIcon from '../../shared/ui/GameIcon.vue';
-import SlotPlaceholder from '../../shared/ui/SlotPlaceholder.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
+import GameIcon from '../../shared/game/GameIcon.vue';
+import SlotPlaceholder from '../../shared/game/SlotPlaceholder.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
-import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
 
 const TeamLibraryPanel = defineAsyncComponent(() => import('../../entities/project/teams/TeamLibraryPanel.vue'));
 const CharacterSelectionDialog = defineAsyncComponent(
@@ -142,7 +142,7 @@ function runSearch() {
 
     <UiPanel aria-labelledby="reverse-basics-title">
       <header class="workspace-page-section-head">
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="基础信息"
           title-id="reverse-basics-title"
           controls="reverse-basics-body"
@@ -408,7 +408,7 @@ function runSearch() {
       @change="state.onEnemyChange"
     />
 
-    <WorkbenchDialog v-if="state.picker.value === 'team'" title="选择队伍" center-title @close="state.picker.value = undefined">
+    <OverlayDialog v-if="state.picker.value === 'team'" title="选择队伍" center-title @close="state.picker.value = undefined">
       <template v-if="state.sources.selectedTeam.value" #header-leading>
         <UiButton variant="soft" tone="primary" size="md" @click="state.sources.chooseTeam()">清除队伍</UiButton>
       </template>
@@ -423,7 +423,7 @@ function runSearch() {
           }"
         />
       </WorkspacePageLayout>
-    </WorkbenchDialog>
+    </OverlayDialog>
 
     <CharacterSelectionDialog
       v-if="state.picker.value === 'character'"

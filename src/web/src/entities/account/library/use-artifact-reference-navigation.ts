@@ -1,6 +1,6 @@
 import { nextTick, shallowRef, type InjectionKey } from 'vue';
 import type { ArtifactReferenceTarget } from '../model/artifacts';
-import { workbenchDialogClose } from '../../../shared/ui/use-unsaved-changes';
+import { overlayDialogClose } from '../../../shared/overlays/use-unsaved-changes';
 
 const referenceReturnLimit = 5;
 export const artifactReferenceNavigation: InjectionKey<(target: ArtifactReferenceTarget) => void> = Symbol('artifact-reference-navigation');
@@ -45,7 +45,7 @@ function resume(position: ReferencePosition) {
 async function closePosition(position: ReferencePosition) {
   for (const { element } of [...position.dialogs].reverse()) {
     if (!element.isConnected) continue;
-    const control = workbenchDialogClose.get(element);
+    const control = overlayDialogClose.get(element);
     if (control) {
       const closed = await new Promise<boolean>(resolve => control.close(() => resolve(true), () => resolve(false)));
       if (!closed) return false;
@@ -77,7 +77,7 @@ export function useArtifactReferenceNavigation() {
       evicting = history;
       let closed = false;
       try {
-        if (oldest.dialogs.some(({ element }) => workbenchDialogClose.get(element)?.isDirty())) resume(oldest);
+        if (oldest.dialogs.some(({ element }) => overlayDialogClose.get(element)?.isDirty())) resume(oldest);
         closed = await closePosition(oldest);
       } finally {
         if (evicting === history) evicting = undefined;

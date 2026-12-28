@@ -258,16 +258,16 @@ test('checkWebLayerDirection enforces the permanent 5-layer DAG across app, feat
     ['src/web/src/app/App.vue', 'src/web/src/app/WorkspaceShell.vue'],
     ['src/web/src/app/WorkspaceShell.vue', 'src/web/src/features/analysis/DamageAnalysis.vue'],
     ['src/web/src/app/WorkspaceShell.vue', 'src/web/src/entities/account/characters/CharacterDetailDialog.vue'],
-    ['src/web/src/app/WorkspaceSidebar.vue', 'src/web/src/shared/ui/GameIcon.vue'],
+    ['src/web/src/app/WorkspaceSidebar.vue', 'src/web/src/shared/game/GameIcon.vue'],
     ['src/web/src/workers/analysis.worker.ts', 'src/web/src/features/analysis/visualization.ts'],
     ['src/web/src/features/account/AccountLibrary.vue', 'src/web/src/features/account/import/MonaImport.vue'],
     ['src/web/src/features/analysis/DamageAnalysis.vue', 'src/web/src/entities/project/analysis/types.ts'],
     ['src/web/src/entities/project/timeline/hit-diagnosis.ts', 'src/web/src/entities/combat/index.ts'],
     ['src/web/src/entities/project/teams/TeamCard.vue', 'src/web/src/entities/account/model/team-members.ts'],
     ['src/web/src/entities/account/model/calculator-snapshot.ts', 'src/web/src/entities/combat/project/hydration.ts'],
-    ['src/web/src/entities/combat/ui/CalculatorDamageCard.vue', 'src/web/src/shared/ui/GameIcon.vue'],
-    ['src/web/src/shared/ui/GameIcon.vue', 'src/web/src/shared/lib/character-info.ts'],
-    ['src/web/src/shared/ui/ToastViewport.vue', 'src/web/src/shared/platform/local-storage.ts'],
+    ['src/web/src/entities/combat/ui/CalculatorDamageCard.vue', 'src/web/src/shared/game/GameIcon.vue'],
+    ['src/web/src/shared/game/GameIcon.vue', 'src/web/src/shared/lib/character-info.ts'],
+    ['src/web/src/shared/overlays/ToastViewport.vue', 'src/web/src/shared/platform/local-storage.ts'],
     ['src/web/src/shared/charts/EChartCanvas.vue', 'src/web/src/shared/platform/local-storage.ts'],
     ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/shared/lib/storage-key.ts'],
   ];
@@ -278,7 +278,7 @@ test('checkWebLayerDirection enforces the permanent 5-layer DAG across app, feat
     ['src/web/src/entities/project/teams/TeamCard.vue', 'src/web/src/app/routes.ts'],
     ['src/web/src/entities/account/artifacts/ArtifactSummary.vue', 'src/web/src/app/routes.ts'],
     ['src/web/src/entities/combat/ui/CalculatorDamageCard.vue', 'src/web/src/app/routes.ts'],
-    ['src/web/src/shared/ui/GameIcon.vue', 'src/web/src/app/WorkspaceSidebar.vue'],
+    ['src/web/src/shared/game/GameIcon.vue', 'src/web/src/app/WorkspaceSidebar.vue'],
     ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/app/routes.ts'],
     ['src/web/src/shared/lib/character-info.ts', 'src/web/src/app/routes.ts'],
     ['src/web/src/workers/analysis.worker.ts', 'src/web/src/app/routes.ts'],
@@ -321,7 +321,7 @@ test('checkWebLayerDirection enforces the permanent 5-layer DAG across app, feat
   assert.ok(fromCombatIssues.every(issue => issue.message.includes('entities/combat/ cannot import')));
 
   const rejectedFromShared = [
-    ['src/web/src/shared/ui/Card.vue', 'src/web/src/entities/combat/index.ts'],
+    ['src/web/src/shared/ui/UiCard.vue', 'src/web/src/entities/combat/index.ts'],
     ['src/web/src/shared/lib/helper.ts', 'src/web/src/entities/account/model/account.ts'],
     ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/entities/project/stores/timeline-storage.ts'],
     ['src/web/src/shared/charts/EChartCanvas.vue', 'src/web/src/features/analysis/chart.ts'],
@@ -331,7 +331,7 @@ test('checkWebLayerDirection enforces the permanent 5-layer DAG across app, feat
   assert.ok(fromSharedIssues.every(issue => issue.message.includes('shared/ cannot import from higher layers')));
 
   const rejectedFromPlatform = [
-    ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/shared/ui/GameIcon.vue'],
+    ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/shared/game/GameIcon.vue'],
     ['src/web/src/shared/platform/desktop.ts', 'src/web/src/shared/charts/EChartCanvas.vue'],
   ];
   const fromPlatformIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromPlatform);
@@ -348,13 +348,56 @@ test('checkWebLayerDirection enforces the permanent 5-layer DAG across app, feat
   assert.ok(workerIssues.every(issue => issue.message.includes('workers')));
 
   const rejectedFromLib = [
-    ['src/web/src/shared/lib/character-info.ts', 'src/web/src/shared/ui/GameIcon.vue'],
+    ['src/web/src/shared/lib/character-info.ts', 'src/web/src/shared/game/GameIcon.vue'],
     ['src/web/src/shared/lib/formula-tree.ts', 'src/web/src/shared/charts/EChartCanvas.vue'],
     ['src/web/src/shared/lib/workbench-labels.ts', 'src/web/src/shared/platform/local-storage.ts'],
   ];
   const fromLibIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromLib);
   assert.equal(fromLibIssues.length, rejectedFromLib.length);
   assert.ok(fromLibIssues.every(issue => issue.message.includes('shared/lib/ cannot import')));
+});
+
+test('checkWebLayerDirection enforces the 8-directory DAG across src/web/src/shared/', () => {
+  const sampleFile = {
+    workbench: 'src/web/src/shared/workbench/WorkspacePageLayout.vue',
+    overlays: 'src/web/src/shared/overlays/ToastViewport.vue',
+    game: 'src/web/src/shared/game/GameIcon.vue',
+    ui: 'src/web/src/shared/ui/UiCard.vue',
+    charts: 'src/web/src/shared/charts/EChartCanvas.vue',
+    platform: 'src/web/src/shared/platform/local-storage.ts',
+    lib: 'src/web/src/shared/lib/character-info.ts',
+    styles: 'src/web/src/shared/styles/tokens.css',
+  };
+  const forbiddenByDir = {
+    workbench: ['charts'],
+    overlays: ['workbench', 'game', 'charts'],
+    game: ['workbench', 'overlays', 'charts'],
+    ui: ['workbench', 'overlays', 'game', 'charts'],
+    charts: ['workbench', 'overlays', 'game', 'ui'],
+    platform: ['workbench', 'overlays', 'game', 'ui', 'charts'],
+    lib: ['workbench', 'overlays', 'game', 'ui', 'charts', 'platform', 'styles'],
+    styles: ['workbench', 'overlays', 'game', 'ui', 'charts', 'platform', 'lib'],
+  };
+  const dirs = Object.keys(sampleFile);
+  const allowed = [];
+  const rejected = [];
+  for (const fromDir of dirs) {
+    const forbidden = new Set(forbiddenByDir[fromDir]);
+    for (const targetDir of dirs) {
+      const pair = [sampleFile[fromDir], sampleFile[targetDir]];
+      if (forbidden.has(targetDir)) {
+        rejected.push({ fromDir, targetDir, pair });
+      } else {
+        allowed.push(pair);
+      }
+    }
+  }
+  assert.deepEqual(collectRuleIssues(checkWebLayerDirection, allowed), []);
+  for (const { fromDir, targetDir, pair } of rejected) {
+    const issues = collectRuleIssues(checkWebLayerDirection, [pair]);
+    assert.equal(issues.length, 1, `${fromDir} -> ${targetDir}`);
+    assert.match(issues[0].message, new RegExp(`^shared/${fromDir}/ cannot import from shared/${targetDir}/:`));
+  }
 });
 
 test('checkWebCssFile rejects stray CSS files outside src/web/src/shared/styles/', () => {

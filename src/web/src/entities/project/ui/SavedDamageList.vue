@@ -2,11 +2,11 @@
 import { ref, shallowRef, watch } from 'vue';
 import { deleteSavedDamage, listSavedDamage, type SavedDamageSummary } from '../../account/storage/saved-damage';
 import { damageNumber } from '../../../shared/lib/formula-tree';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import UiBanner from '../../../shared/ui/UiBanner.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 
 const props = defineProps<{ accountId: string }>();
 const emit = defineEmits<{ close: []; open: [id: string]; deleted: [id: string] }>();
@@ -44,7 +44,7 @@ async function remove() {
 </script>
 
 <template>
-  <WorkbenchDialog title="伤害列表" center-title @close="emit('close')">
+  <OverlayDialog title="伤害列表" center-title @close="emit('close')">
     <p v-if="!rows" role="status">正在读取…</p>
     <UiBanner v-else-if="!rows.length" variant="empty" as="p">还没有保存的伤害</UiBanner>
     <ul v-if="rows?.length" class="ui-plain-list damage-list calc-damage-list">
@@ -64,5 +64,5 @@ async function remove() {
     <ConfirmationDialog v-if="removing" title="删除已保存的伤害？" confirm-label="删除" @cancel="removing = undefined" @confirm="remove">
       <p>{{ removing.name }}</p>
     </ConfirmationDialog>
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

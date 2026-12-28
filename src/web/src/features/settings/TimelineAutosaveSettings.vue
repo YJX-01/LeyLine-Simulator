@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import {
   maxTimelineAutosaveSeconds,
@@ -46,7 +46,7 @@ const intervalMinutes = computed({
       <div class="settings-form-row">
         <h3>自动保存间隔</h3>
         <div class="ui-cluster settings-stepper-field" data-gap="md">
-          <NumberStepper
+          <UiNumberStepper
             input-id="timeline-autosave-interval"
             :model-value="intervalMinutes"
             :minimum="minMinutes"

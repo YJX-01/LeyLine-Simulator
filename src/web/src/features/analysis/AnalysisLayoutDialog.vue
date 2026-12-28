@@ -6,7 +6,7 @@ import {
   reorderAnalysisPanel,
   type AnalysisPanelId,
 } from './panel-order';
-import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 
@@ -71,7 +71,7 @@ function onDragEnd() {
 </script>
 
 <template>
-  <WorkbenchDialog title="分析区块顺序" size="filter" @close="emit('close')">
+  <OverlayDialog title="分析区块顺序" size="filter" @close="emit('close')">
     <ul class="ui-plain-list ui-stack an-layout-list" data-gap="md" aria-label="伤害分析区块排序列表" @dragleave="onListDragLeave">
       <li
         v-for="(item, index) in items"
@@ -120,5 +120,5 @@ function onDragEnd() {
         <UiButton tone="primary" size="md" @click="emit('close')">完成</UiButton>
       </div>
     </template>
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

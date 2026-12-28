@@ -12,7 +12,7 @@ import { effectiveRollBreakdown, defaultEffectiveStats } from '../model/loadouts
 import { effectiveTotal } from '../model/artifact-combinations';
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import EffectiveReferencePicker from './EffectiveReferencePicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
 import UiTable from '../../../shared/ui/UiTable.vue';
@@ -77,7 +77,7 @@ function difference(left: number | undefined, right: number | undefined) {
 
 <template>
   <component
-    :is="inline ? 'section' : WorkbenchDialog"
+    :is="inline ? 'section' : OverlayDialog"
     class="loadout-comparison"
     :title="inline ? undefined : '配装比较'"
     aria-label="配装比较"

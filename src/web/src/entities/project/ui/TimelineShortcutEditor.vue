@@ -12,7 +12,7 @@ import {
   type TimelineShortcutDef,
 } from '../timeline';
 import { useTimelinePreferencesStore } from '../stores/timeline-preferences';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiCard from '../../../shared/ui/UiCard.vue';

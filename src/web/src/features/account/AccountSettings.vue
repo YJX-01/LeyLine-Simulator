@@ -4,13 +4,13 @@ import AccountClearDialog from './settings/AccountClearDialog.vue';
 import AccountImportDialog from './import/AccountImportDialog.vue';
 import AccountListDialog from './settings/AccountListDialog.vue';
 import AccountProfileCard from './settings/AccountProfileCard.vue';
-import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
-import ImportActions from '../../shared/ui/ImportActions.vue';
+import ConfirmationDialog from '../../shared/overlays/ConfirmationDialog.vue';
+import ImportActions from '../../shared/workbench/ImportActions.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
-import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
+import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
 import {
   formatByteSize,
   type AccountImportConflictMode,
@@ -21,7 +21,7 @@ import { loadAccountGameData } from '../../shared/lib/catalog-release';
 import type { ProfileMetaPatch } from '../../entities/account/model/vault-records';
 import { confirmMonaImport, previewMonaSetRepairs, type MonaImportPreview } from './import/mona-import';
 import { localDataErrorLabel } from '../../shared/lib/workbench-labels';
-import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import { getDesktopBridge } from '../../shared/platform/desktop';
 import { useAccountStore } from '../../entities/account/stores/account';
 import { useLibraryPreferencesStore } from '../../entities/account/stores/library-preferences';
@@ -385,7 +385,7 @@ function confirmRepairSets() {
       @delete="deleteTargetId = $event"
     />
 
-    <WorkbenchDialog v-if="modal === 'enka'" title="从角色展柜导入" sticky-footer @close="modal = ''">
+    <OverlayDialog v-if="modal === 'enka'" title="从角色展柜导入" sticky-footer @close="modal = ''">
       <EnkaImport ref="enkaImport" @imported="modal = ''" @close="modal = ''" />
       <template #footer>
         <ImportActions
@@ -398,9 +398,9 @@ function confirmRepairSets() {
           @confirm="enkaImport?.confirm()"
         />
       </template>
-    </WorkbenchDialog>
+    </OverlayDialog>
 
-    <WorkbenchDialog v-if="modal === 'mona'" title="导入莫娜圣遗物" sticky-footer @close="modal = ''">
+    <OverlayDialog v-if="modal === 'mona'" title="导入莫娜圣遗物" sticky-footer @close="modal = ''">
       <MonaImport ref="monaImport" automatic @imported="modal = ''" />
       <template #footer>
         <ImportActions
@@ -413,16 +413,16 @@ function confirmRepairSets() {
           @confirm="monaImport?.confirm()"
         />
       </template>
-    </WorkbenchDialog>
+    </OverlayDialog>
 
-    <WorkbenchDialog v-if="modal === 'repair' && repairPreview" title="核对已导入套装" @close="modal = ''">
+    <OverlayDialog v-if="modal === 'repair' && repairPreview" title="核对已导入套装" @close="modal = ''">
       <div class="ui-stack">
         <p v-for="update in repairPreview.updates" :key="update.item.id">{{ update.item.mona?.sourceSetName }} → {{ update.item.name }}</p>
         <p v-for="message in repairPreview.skipped" :key="message">{{ message }}</p>
         <p v-if="!repairPreview.updates.length">没有可以直接补全的物品。</p>
         <UiButton tone="info" :disabled="!repairPreview.updates.length" @click="confirmRepairSets">确认补全 {{ repairPreview.updates.length }} 件套装身份</UiButton>
       </div>
-    </WorkbenchDialog>
+    </OverlayDialog>
 
     <AccountImportDialog
       v-if="modal === 'import' && importPreview"

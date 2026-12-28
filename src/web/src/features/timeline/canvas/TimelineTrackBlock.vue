@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Element } from '@leyline/schema';
-import CornerBadge from '../../../shared/ui/CornerBadge.vue';
+import CornerBadge from '../../../shared/game/CornerBadge.vue';
 
 const props = defineProps<{
   id: string;

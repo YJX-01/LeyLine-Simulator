@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CelticKnot from '../../../shared/ui/CelticKnot.vue';
+import CelticKnot from './CelticKnot.vue';
 
 defineProps<{ kind: string }>();
 </script>

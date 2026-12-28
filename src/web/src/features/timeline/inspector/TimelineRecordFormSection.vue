@@ -15,7 +15,7 @@ import {
   type TimelineDamageDiagnosis,
   type TimeUnit,
 } from '../../../entities/project/timeline';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 

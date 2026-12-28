@@ -41,8 +41,8 @@ function ensureArtifactRolls(): Promise<ArtifactRollsModule | undefined> {
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import StatLabel from '../../../shared/ui/StatLabel.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import StatLabel from '../../../shared/game/StatLabel.vue';
 import ArtifactPortrait from './ArtifactPortrait.vue';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
 import { useAccountStore } from '../stores/account';

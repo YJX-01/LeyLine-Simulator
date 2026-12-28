@@ -11,8 +11,8 @@ import {
 } from '..';
 import { buffEnumLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 
@@ -151,7 +151,7 @@ function checkboxLabel(): string {
       <div v-if="card.fields.length" class="buff-fields">
         <template v-for="field in card.fields" :key="calculatorFieldKey(field)">
           <UiField v-if="isCountField(field)" :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
-            <NumberStepper
+            <UiNumberStepper
               :input-id="fieldInputId(field)"
               :label="field.displayLabel"
               :model-value="Number(fieldValue(field)) || 0"

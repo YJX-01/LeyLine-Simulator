@@ -8,7 +8,7 @@ import {
 } from '../../../entities/account/model/account-bundle';
 import type { ProfileMetaPatch } from '../../../entities/account/model/vault-records';
 import type { VaultProfileIndex } from '../../../entities/account/storage/account-vault';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiBanner from '../../../shared/ui/UiBanner.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';

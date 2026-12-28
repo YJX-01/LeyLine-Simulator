@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import TimelineShortcutEditor from '../../entities/project/ui/TimelineShortcutEditor.vue';
 
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <WorkbenchDialog title="快捷键调试与设置" sticky-footer @close="emit('close')">
+  <OverlayDialog title="快捷键调试与设置" sticky-footer @close="emit('close')">
     <TimelineShortcutEditor />
     <template #footer>
       <div class="tl-shortcuts-footer">
@@ -35,5 +35,5 @@ const emit = defineEmits<{
         >完成</UiButton>
       </div>
     </template>
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

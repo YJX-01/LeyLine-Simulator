@@ -23,10 +23,10 @@ import type { ReverseBuffConstraint, ReverseBuffLockState } from './types';
 import { buffEnumLabel } from '../../shared/lib/workbench-labels';
 import { unwrapReactivePlain } from '../../shared/lib/clone-reactive';
 import CalculatorChoiceCard from '../../entities/combat/ui/CalculatorChoiceCard.vue';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import GameIcon from '../../shared/ui/GameIcon.vue';
-import GroupedPickerDialog from '../../shared/ui/GroupedPickerDialog.vue';
-import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import GameIcon from '../../shared/game/GameIcon.vue';
+import GroupedPickerDialog from '../../shared/workbench/GroupedPickerDialog.vue';
+import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
@@ -343,7 +343,7 @@ function cardValueTone(card: CalculatorBuffCard) {
               <template v-for="field in editableFieldsForCard(card)" :key="calculatorFieldKey(field)">
                 <div v-if="field.type.kind === 'quantity' && field.type.unit === 'count'" class="buff-field">
                   <label :for="`${panelId}-${card.key}-${field.key}`">{{ field.displayLabel }}</label>
-                  <NumberStepper
+                  <UiNumberStepper
                     :input-id="`${panelId}-${card.key}-${field.key}`"
                     :label="field.displayLabel"
                     :model-value="Number(readFieldValue(card, field)) || 0"

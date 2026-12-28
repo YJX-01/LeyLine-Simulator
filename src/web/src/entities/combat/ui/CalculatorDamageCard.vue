@@ -6,7 +6,7 @@ import { hitChoiceTone, reactionTone, type CardTone } from '..';
 import { damageFamilyLabel, sceneHitLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import CalculatorReactionIcon from './CalculatorReactionIcon.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 const props = defineProps<{ hit?: CalculatorHitChoice; scene?: SceneDefinition; family?: ProjectReaction['family'];
   element?: ProjectReaction['element']; rules?: CalculationBundle; coefficient?: number | null; singleContributor?: boolean }>();

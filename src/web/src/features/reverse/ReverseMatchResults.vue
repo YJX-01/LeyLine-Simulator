@@ -23,8 +23,8 @@ import {
 import { realElementLabel } from '../../shared/lib/workbench-labels';
 import CalculatorFactorCards from '../../entities/combat/ui/CalculatorFactorCards.vue';
 import CalculatorReactionIcon from '../../entities/combat/ui/CalculatorReactionIcon.vue';
-import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
-import GameIcon from '../../shared/ui/GameIcon.vue';
+import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
+import GameIcon from '../../shared/game/GameIcon.vue';
 import type { UiTone } from '../../shared/ui/ui-types';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
@@ -146,7 +146,7 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
 <template>
   <UiPanel aria-labelledby="reverse-results-title">
     <header class="workspace-page-section-head">
-      <DisclosureHeading
+      <UiDisclosureHeading
         title="反推结果"
         title-id="reverse-results-title"
         controls="reverse-results-body"

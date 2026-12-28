@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * Section/panel shell with an optional header (`#header` overrides title/extra/actions layout).
+ * Wraps body content in `.ui-panel-body.ui-stack` only when `divided` is true.
+ */
 withDefaults(defineProps<{
   title?: string;
   as?: 'section' | 'div';

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import WorkspacePageLayout from '../../../shared/ui/WorkspacePageLayout.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import WorkspacePageLayout from '../../../shared/workbench/WorkspacePageLayout.vue';
 import CharacterLibraryPanel from './CharacterLibraryPanel.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import type { TeamMember } from '../model/team-members';
@@ -16,7 +16,7 @@ const emit = defineEmits<{ select: [id: string]; close: [] }>();
 </script>
 
 <template>
-  <WorkbenchDialog :title="title" center-title @close="emit('close')">
+  <OverlayDialog :title="title" center-title @close="emit('close')">
     <template v-if="allowAll || $slots['header-leading']" #header-leading>
       <UiButton v-if="allowAll" variant="soft" size="md" @click="emit('select', '')">全部角色</UiButton>
       <slot name="header-leading" />
@@ -33,5 +33,5 @@ const emit = defineEmits<{ select: [id: string]; close: [] }>();
         />
       </WorkspacePageLayout>
     </slot>
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

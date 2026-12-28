@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, shallowRef, ref } from 'vue';
 import CatalogBrowser from '../library/CatalogBrowser.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import { loadAccountGameData } from '../../../shared/lib/catalog-release';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 defineProps<{ name: string }>();
@@ -37,7 +37,7 @@ function select(id: string) {
   <div class="ui-cluster effective-reference" data-gap="lg">
     <span>参考角色</span>
     <UiButton tone="info" variant="soft" @click="open = true">{{ name || '选择参考角色' }}</UiButton>
-    <WorkbenchDialog v-if="open" center-title title="选择参考角色" @close="open = false">
+    <OverlayDialog v-if="open" center-title title="选择参考角色" @close="open = false">
       <template #header-leading>
         <UiButton tone="primary" variant="soft" size="md" compact-width aria-label="不选参考角色" @click="clear">
           不选
@@ -50,6 +50,6 @@ function select(id: string) {
         :selected-id="characters.find(character => character.name === name)?.id"
         @select="select"
       />
-    </WorkbenchDialog>
+    </OverlayDialog>
   </div>
 </template>

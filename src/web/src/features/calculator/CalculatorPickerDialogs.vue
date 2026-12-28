@@ -32,10 +32,10 @@ import type {
 import CalculatorBuffPicker from '../../entities/combat/ui/CalculatorBuffPicker.vue';
 import CalculatorDamagePicker from '../../entities/combat/ui/CalculatorDamagePicker.vue';
 import CharacterCatalogBrowser from '../../entities/account/library/CharacterCatalogBrowser.vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import UnsavedChangesDialog from '../../shared/ui/UnsavedChangesDialog.vue';
-import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import UnsavedChangesDialog from '../../shared/overlays/UnsavedChangesDialog.vue';
+import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
@@ -124,12 +124,12 @@ defineExpose({ requestLeave });
 
 <template>
   <SavedDamageList v-if="picker === 'list'" :account-id="accountId" @close="emit('close-picker')" @open="emit('reopen-damage', $event)" @deleted="emit('deleted-damage', $event)" />
-  <WorkbenchDialog v-if="picker === 'team'" title="选择队伍" center-title @close="emit('close-picker')">
+  <OverlayDialog v-if="picker === 'team'" title="选择队伍" center-title @close="emit('close-picker')">
     <template v-if="selectedTeam" #header-leading><UiButton tone="primary" variant="soft" size="md" @click="emit('choose-team')">清除队伍</UiButton></template>
     <WorkspacePageLayout variant="library" bare class="team-library" label="队伍">
       <TeamLibraryPanel pick :selected-id="selectedTeam?.id" @select="emit('choose-team', $event)" @inspect="(characterId, presetId) => emit('inspect-team-member', characterId, presetId)" />
     </WorkspacePageLayout>
-  </WorkbenchDialog>
+  </OverlayDialog>
   <CharacterSelectionDialog v-if="picker === 'character'" :members="teamProject?.candidate.actors" :showcase-only="!teamProject && characterSource === 'showcase'"
     :selected-id="teamProject ? actorId : source.startsWith(characterSource + ':') ? source.slice(characterSource.length + 1) : undefined" @close="emit('close-picker')" @select="emit('choose-character', $event)">
     <template v-if="!teamProject && hasLocalCharacters" #header-leading>

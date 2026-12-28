@@ -7,9 +7,9 @@ import { formatTimelineTime, type FocusLayerId, type TimeUnit } from '../../../e
 import { actorLabel } from '../../../shared/lib/workbench-labels';
 import CharacterStatPanel from '../../../entities/account/characters/CharacterStatPanel.vue';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import UiStatusBadge from '../../../shared/ui/UiStatusBadge.vue';
 import UiBanner from '../../../shared/ui/UiBanner.vue';
 
 const props = withDefaults(defineProps<{
@@ -152,7 +152,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
         data-gap="sm"
         :aria-labelledby="`${idPrefix}-perm-title`"
       >
-        <DisclosureHeading
+        <UiDisclosureHeading
           :title="`常驻增益（${buffSnapshot.permanent.length}）`"
           :title-id="`${idPrefix}-perm-title`"
           :controls="`${idPrefix}-perm-body`"
@@ -225,7 +225,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
           />
           <strong class="ui-truncate actor-name">{{ activeActorName }}</strong>
         </span>
-        <StatusBadge
+        <UiStatusBadge
           :label="isActorOnField ? '站场' : '后台'"
           :state="isActorOnField ? 'complete' : 'missing'"
           :description="isActorOnField ? '该角色当前时刻位于前台' : '该角色当前时刻位于后台'"

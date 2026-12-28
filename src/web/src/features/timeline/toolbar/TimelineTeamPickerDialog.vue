@@ -2,9 +2,9 @@
 import { ref } from 'vue';
 import type { SavedTeam } from '../../../entities/account/stores/saved-teams';
 import TeamLibraryPanel from '../../../entities/project/teams/TeamLibraryPanel.vue';
-import WorkspacePageLayout from '../../../shared/ui/WorkspacePageLayout.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import WorkspacePageLayout from '../../../shared/workbench/WorkspacePageLayout.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
@@ -37,7 +37,7 @@ function confirmLoad() {
 </script>
 
 <template>
-  <WorkbenchDialog title="从队伍载入" @close="emit('close')">
+  <OverlayDialog title="从队伍载入" @close="emit('close')">
     <WorkspacePageLayout variant="library" bare class="team-library" label="队伍">
       <TeamLibraryPanel pick @select="handleSelect" />
     </WorkspacePageLayout>
@@ -46,7 +46,7 @@ function confirmLoad() {
         <UiButton variant="soft" size="md" @click="emit('close'); emit('navigate-team')">前往队伍编辑</UiButton>
       </div>
     </template>
-  </WorkbenchDialog>
+  </OverlayDialog>
   <ConfirmationDialog
     v-if="pendingTeam"
     title="替换当前时间轴队伍"

@@ -18,24 +18,24 @@ import {
   useLibraryPreferencesStore,
 } from '../stores/library-preferences';
 import { useGridPageSize, useLibraryPagination } from '../library/use-library-pagination';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import ArtifactDensitySwitch from '../artifacts/ArtifactDensitySwitch.vue';
 import PreferredConfigurationButton from './PreferredConfigurationButton.vue';
 import CharacterConfigurationCard from './CharacterConfigurationCard.vue';
-import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryShortcuts from '../library/LibraryShortcuts.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import SortPanel from '../../../shared/ui/SortPanel.vue';
-import FilterActions from '../../../shared/ui/FilterActions.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
+import SortPanel from '../../../shared/workbench/SortPanel.vue';
+import FilterActions from '../../../shared/workbench/FilterActions.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
@@ -460,7 +460,7 @@ function confirmDelete() {
       <p v-if="deletePlan?.promotedId">下一份备选将接替首选。</p>
       <p>圣遗物库存与展柜信息保留。</p>
     </ConfirmationDialog>
-    <WorkbenchDialog v-if="filterOpen" title="筛选角色配置" size="filter" @close="filterOpen = false">
+    <OverlayDialog v-if="filterOpen" title="筛选角色配置" size="filter" @close="filterOpen = false">
       <div class="filter-panel">
         <section>
           <h3>配置类型</h3>
@@ -479,8 +479,8 @@ function confirmDelete() {
       <template #footer>
         <FilterActions flush @reset="filter = 'all'; favorites = []" @confirm="filterOpen = false" />
       </template>
-    </WorkbenchDialog>
-    <WorkbenchDialog v-if="sortOpen" title="配置排序" size="filter" @close="sortOpen = false">
+    </OverlayDialog>
+    <OverlayDialog v-if="sortOpen" title="配置排序" size="filter" @close="sortOpen = false">
       <SortPanel
         v-model="sort"
         v-model:direction="direction"
@@ -489,6 +489,6 @@ function confirmDelete() {
         @reset="resetSort"
         @confirm="sortOpen = false"
       />
-    </WorkbenchDialog>
+    </OverlayDialog>
   </div>
 </template>

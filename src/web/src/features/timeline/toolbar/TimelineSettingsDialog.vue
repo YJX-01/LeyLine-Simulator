@@ -8,10 +8,10 @@ import {
   type ProjectTimingSettings,
   type TimingMode,
 } from '@leyline/schema';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import TimelineShortcutEditor from '../../../entities/project/ui/TimelineShortcutEditor.vue';
 
 const props = withDefaults(defineProps<{
@@ -105,7 +105,7 @@ function handleSaveDefault() {
 </script>
 
 <template>
-  <WorkbenchDialog title="时间轴设置" :size="activeTab === 'shortcuts' ? undefined : 'filter'" sticky-footer @close="emit('close')">
+  <OverlayDialog title="时间轴设置" :size="activeTab === 'shortcuts' ? undefined : 'filter'" sticky-footer @close="emit('close')">
     <div class="tl-settings-dialog ui-stack">
       <ChoiceGroup
         joined
@@ -203,5 +203,5 @@ function handleSaveDefault() {
         </UiButton>
       </div>
     </template>
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

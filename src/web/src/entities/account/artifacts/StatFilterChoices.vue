@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StatKey } from '@leyline/schema';
-import StatLabel from '../../../shared/ui/StatLabel.vue';
+import StatLabel from '../../../shared/game/StatLabel.vue';
 
 const props = defineProps<{
   modelValue: string[];

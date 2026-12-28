@@ -18,9 +18,9 @@ import type {
 } from './types';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { formatCompactDamage, formatExactInteger, formatSharePct } from '../../shared/charts/echarts-theme';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import NumberStepper from '../../shared/ui/NumberStepper.vue';
-import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
+import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
@@ -372,7 +372,7 @@ const selectedSlotMetrics = computed(() => {
         <UiField label="刷本次数" label-title="本次对比各方案时统一投入的副本刷取次数，右侧同步换算所需体力与天数">
           <div class="ui-cluster" data-gap="md">
             <div class="stepper-box">
-              <NumberStepper
+              <UiNumberStepper
                 :model-value="runs"
                 :minimum="10"
                 :maximum="2000"

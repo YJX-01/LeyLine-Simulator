@@ -2,8 +2,8 @@
 import { ref, useId } from 'vue';
 import { elements, type Element, type Enemy } from '@leyline/schema';
 import { realElementLabel } from '../../../shared/lib/workbench-labels';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 const props = withDefaults(defineProps<{
   enemy: Enemy;
@@ -37,7 +37,7 @@ function edit(key: EnemyField, event: Event) {
 </script>
 <template>
   <section class="library-section monster calc-enemy-settings" :aria-labelledby="`${idPrefix}-title`">
-    <DisclosureHeading title="怪物属性" :title-id="`${idPrefix}-title`" :controls="`${idPrefix}-body`" :expanded="expanded" @toggle="expanded = !expanded" />
+    <UiDisclosureHeading title="怪物属性" :title-id="`${idPrefix}-title`" :controls="`${idPrefix}-body`" :expanded="expanded" @toggle="expanded = !expanded" />
     <fieldset :id="`${idPrefix}-body`" v-show="expanded" :disabled="disabled">
       <div class="monster-groups">
         <div class="monster-grid">

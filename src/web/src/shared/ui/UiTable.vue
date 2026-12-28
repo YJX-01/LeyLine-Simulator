@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * Scrollable table wrapper enforcing tabular numerals via `.ui-tabular`.
+ * Supports compact row density and sticky headers through data attributes.
+ */
 defineProps<{
   compact?: boolean;
   stickyHeader?: boolean;

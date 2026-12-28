@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import { cloneAccount, type LocalAccount } from '../../account/model/account';
 import { hasLocalConfiguration, defaultEffectiveStats, resolveSnapshotDraftBuild } from '../../account/model/loadouts';
 import { useAccountStore } from '../../account/stores/account';
 import { useCharacterLoadoutsStore } from '../../account/stores/character-loadouts';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 
 const CharacterCatalogBrowser = defineAsyncComponent(() => import('../../account/library/CharacterCatalogBrowser.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('../../account/characters/CharacterDetailDialog.vue'));
@@ -153,7 +153,7 @@ defineExpose({
 </script>
 
 <template>
-  <WorkbenchDialog
+  <OverlayDialog
     v-if="occupiedName"
     class="team-configuration-picker"
     title="选择角色配置"
@@ -176,9 +176,9 @@ defineExpose({
       @select="handleSelect"
     />
     <p v-else>当前账号没有{{ occupiedName }}的配置。</p>
-  </WorkbenchDialog>
+  </OverlayDialog>
 
-  <WorkbenchDialog
+  <OverlayDialog
     v-if="memberSource"
     title="选择队员"
     center-title
@@ -221,5 +221,5 @@ defineExpose({
       @saved="handleSelect"
       @close="catalogCharacter = undefined"
     />
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

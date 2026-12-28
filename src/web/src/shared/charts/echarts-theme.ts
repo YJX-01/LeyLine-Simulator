@@ -1,3 +1,10 @@
+/**
+ * Single-source Canvas and tooltip theme adapter for ECharts.
+ *
+ * Derives all element and neutral chart colors directly from `../styles/palette` so charts
+ * stay synchronized with CSS design tokens without duplicating hex constants. Also provides
+ * font resolution, reduced-motion detection, compact damage formatters, and safe tooltip helpers.
+ */
 import type { ChartTone } from '../lib/workbench-labels';
 import { elementPalette, neutralPalette } from '../styles/palette';
 
@@ -20,20 +27,25 @@ paletteMap.set('neutral', {
   deep: neutralPalette.ink,
 });
 
+/** Shared neutral color tokens mirrored from `../styles/palette` for chart chrome. */
 export const chartNeutral = neutralPalette;
 
 function toneSwatch(tone: ChartTone): ToneSwatch {
+  // Default to the workspace's primary anemo swatch when an unknown tone is passed.
   return paletteMap.get(tone) ?? paletteMap.get('anemo')!;
 }
 
+/** Return the primary swatch color for a chart element or neutral tone. */
 export function toneColor(tone: ChartTone): string {
   return toneSwatch(tone).primary;
 }
 
+/** Return the light tint swatch color for fills, backgrounds, and soft gradients. */
 export function toneLight(tone: ChartTone): string {
   return toneSwatch(tone).light;
 }
 
+/** Return the high-contrast deep swatch color for text, borders, and emphasis states. */
 export function toneDeep(tone: ChartTone): string {
   return toneSwatch(tone).deep;
 }
@@ -47,6 +59,7 @@ export function chartFontFamily(): string {
   return 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
 }
 
+/** Return whether the user agent currently requests reduced motion animations. */
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,17 +76,19 @@ export function formatCompactDamage(value: number): string {
   return `${sign}${Math.round(abs)}`;
 }
 
+/** Format a numeric value as a rounded integer string without thousands grouping. */
 export function formatExactInteger(value: number): string {
   if (!Number.isFinite(value)) return '—';
   return Math.round(value).toLocaleString('zh-CN', { useGrouping: false });
 }
 
+/** Format a fractional ratio (e.g. `0.25`) as a percentage string. */
 export function formatSharePct(ratio: number, digits = 1): string {
   if (!Number.isFinite(ratio)) return '—';
   return `${(ratio * 100).toFixed(digits)}%`;
 }
 
-/** Escape HTML entities when formatting rich ECharts tooltips safely. */
+/** Escape HTML entities and replace middle dots (`·`) when composing ECharts HTML tooltips. */
 export function escapeTooltipHtml(raw: string): string {
   return raw
     .replaceAll('&', '&amp;')
@@ -117,6 +132,7 @@ export function verticalGradient(topHex: string, bottomHex: string, topAlpha = 0
   };
 }
 
+/** Convert a 6-digit `#RRGGBB` hex string to an `rgba(...)` string, returning non-6-digit inputs unchanged. */
 export function hexWithAlpha(hex: string, alpha: number): string {
   const clean = hex.replace('#', '');
   if (clean.length !== 6) return hex;

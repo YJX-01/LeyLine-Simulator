@@ -4,7 +4,7 @@ import type { StatKey } from '@leyline/schema';
 import type { AccountArtifact } from '../model/account';
 import { effectiveRollBreakdown } from '../model/loadouts';
 import type { EffectiveRollBasis } from '../model/artifacts';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 const props = defineProps<{
   items: AccountArtifact[];

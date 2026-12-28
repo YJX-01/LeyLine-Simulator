@@ -23,8 +23,8 @@ import {
 import type { QuickBuffOption } from '../../../entities/combat';
 import { realElementLabel } from '../../../shared/lib/workbench-labels';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import TimelineInputModePicker from './TimelineInputModePicker.vue';

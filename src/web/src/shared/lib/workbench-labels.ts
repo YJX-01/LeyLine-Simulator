@@ -1,3 +1,9 @@
+/**
+ * Centralized Chinese display labels and lookup formatters for workbench UI domains.
+ *
+ * Uses `Object.hasOwn` lookups to avoid prototype-chain key collisions when resolving
+ * dynamic identifiers from projects, diagnostics, stats, reactions, and timeline records.
+ */
 import { findBuildHit, matchingSceneHits, type Project, type QuantityUnit, type SceneDefinition, type StatKey } from '@leyline/schema';
 const observedReactionNames = {
   quicken: '原激化',
@@ -35,24 +41,31 @@ const diagnostics: Record<string, string> = {
 };
 const lookup = (labels: Record<string, string>, value: string, fallback: string) =>
   Object.hasOwn(labels, value) ? labels[value] : fallback;
+/** Translate a quantity unit key into its Chinese display label. */
 export const unitLabel = (value: string) => lookup(units, value, '未知单位');
+/** Translate a calculation diagnostic code into a concise user-facing label. */
 export const diagnosticLabel = (value: string) => lookup(diagnostics, value, '计算需要检查');
+/** Translate a basic input key into its Chinese label, returning unknown keys verbatim. */
 export const inputLabel = (value: string) => lookup({ attack: '攻击力', damageBonus: '伤害加成', triggered: '触发条件' }, value, value);
+/** Resolve display names for built-in example definitions, falling back to the raw ID. */
 export function definitionLabel(_project: Project, id: string): string {
   const known: Record<string, string> = { 'synthetic-character': '示例角色定义', 'weapon-a': '武器甲 · 区间加成', 'weapon-b': '武器乙 · 无加成', 'ordinary-hit': '普通伤害公式' };
   return lookup(known, id, id || '缺失定义');
 }
+/** Resolve a human-readable actor label from the candidate roster, with positional fallback. */
 export function actorLabel(project: Project, id: string): string {
   const name = project.candidate.actors.find(entry => entry.id === id)?.name;
   if (name) return name;
   const index = project.candidate.actors.findIndex(entry => entry.id === id);
   return index < 0 ? '缺失角色' : id === 'actor' ? '示例角色' : `角色${index + 1}`;
 }
+/** Format a scene-effect hit label, appending a recipient suffix when not already present. */
 export function sceneHitLabel(scene?: SceneDefinition) {
   if (!scene) return '场景冲击';
   const suffix = scene.hits?.[0]?.recipient === 'character' ? ' · 高能打击' : ' · 冲击波';
   return scene.name.endsWith(suffix) ? scene.name : scene.name + suffix;
 }
+/** Build a human-readable timeline record label covering reactions, scene hits, skills, and damage hits. */
 export function formatRecordLabel(
   project: Project,
   record: Project['timeline'][number],
@@ -82,16 +95,20 @@ export function formatRecordLabel(
   return `${record.kind === 'damage' ? '命中' : '动作'}${index + 1}`;
 }
 
+/** Look up a timeline record by ID and delegate to `formatRecordLabel`. */
 export function recordLabel(project: Project, id: string): string {
   const record = project.timeline.find(entry => entry.id === id);
   return record ? formatRecordLabel(project, record) : '缺失记录';
 }
+/** Map low-level project operation errors to concise user-facing Chinese messages. */
 export const errorLabel = (message: string) =>
   message.includes('JSON') ? '项目文件格式无法识别，请检查后重试。' : '操作未完成，请检查项目文件与计算规则。';
 
+/** Preserve localized Chinese errors while masking raw English exceptions in local-data flows. */
 export const localDataErrorLabel = (message: string) =>
   /[\u3400-\u9fff]/.test(message) ? message : '资料操作未完成，请检查文件或存储位置后重试。';
 
+/** Display labels for extended combat and equipment stats (distinct from `accountStatLabels`). */
 export const realStatLabels: Record<string, string> = {
   hp: '生命值',
   hpPercent: '生命值加成',
@@ -117,6 +134,7 @@ export const realStatLabels: Record<string, string> = {
   equipmentBaseHealingTotal: '装备效果全程基础回复量',
   equipmentBaseHealingTick: '装备效果单次基础回复量',
 };
+/** Translate an extended combat stat key into its Chinese label. */
 export const realStatLabel = (key: string) => lookup(realStatLabels, key, '未识别属性');
 // Keep exact keys and trailing '%' suffixes: StatLabel.vue, StatPicker.vue, and effect-children.ts depend on them (distinct from realStatLabels).
 export const accountStatLabels: Record<StatKey, string> = {
@@ -140,13 +158,18 @@ export const accountStatLabels: Record<StatKey, string> = {
   dendroBonus: '草元素伤害加成',
   healingBonus: '治疗加成',
 };
+/** Return whether an account stat key stores a fractional ratio rather than a flat numeric value. */
 export const ratioStat = (stat: StatKey) => !['hp', 'attack', 'defense', 'elementalMastery'].includes(stat);
+/** Translate an element key (including `physical`) into its Chinese label. */
 export const realElementLabel = (key: string) => lookup({ physical: '物理', anemo: '风', geo: '岩', electro: '雷', hydro: '水', pyro: '火', cryo: '冰', dendro: '草' }, key, '未知元素');
+/** Element/neutral tone identifier shared by charts and UI badges. */
 export type ChartTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
+/** Translate a damage-family or reaction key into its Chinese label, falling back to the raw key. */
 export const damageFamilyLabel = (key: string) => lookup({ ordinary: '普通直伤', 'stellar-swirl': '星扩散', 'stellar-conduct': '星超导',
   'lunar-charged': '月感电', 'lunar-bloom': '月绽放', 'lunar-crystallize': '月结晶', transformative: '剧变反应',
   burning:'燃烧',superconduct:'超导',swirl:'扩散','electro-charged':'感电',shatter:'碎冰',overloaded:'超载',bloom:'绽放',burgeon:'烈绽放',hyperbloom:'超绽放' }, key, key);
 
+/** Display labels for canonical damage formula multiplier parts. */
 export const realPartsLabels: Readonly<Record<string, string>> = {
   attack: '攻击力',
   multiplier: '技能倍率',
@@ -156,6 +179,7 @@ export const realPartsLabels: Readonly<Record<string, string>> = {
   resistance: '抗性乘区',
 };
 
+/** Display labels for timeline event enum tokens. */
 export const eventEnumLabels: Readonly<Record<string, string>> = {
   none: '无',
   skill: '元素战技',
@@ -184,8 +208,10 @@ const buffEnumLabels: Readonly<Record<string, string>> = {
   gliding: '滑翔',
   'underwater-sprint': '水下冲刺',
 };
+/** Translate a buff condition enum token into its Chinese label, falling back to the raw key. */
 export const buffEnumLabel = (key: string) => lookup(buffEnumLabels, key, key);
 
+/** Display labels for timeline swimlane layers. */
 export const timelineLayerLabels: Readonly<Record<'action' | 'damage' | 'buffs' | 'energy' | 'state', string>> = {
   action: '动作',
   damage: '伤害点',

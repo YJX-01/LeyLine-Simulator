@@ -1,3 +1,11 @@
+/**
+ * Sole authorized gateway for `localStorage` access in `src/web/src/`.
+ *
+ * Enforced by `LOCAL_STORAGE_OWNER_PATH` in `tools/scripts/checks/check-architecture.mjs`.
+ * Intended strictly for lightweight UI display preferences (never authoritative account or
+ * project documents); quota, privacy-mode, and parse errors degrade gracefully so editing
+ * is never blocked.
+ */
 import { purgeStaleLocalStorage, removeInvalidStorageKey } from './local-cache-cleanup';
 
 function browserStorage(): Storage | undefined {
@@ -8,6 +16,7 @@ function browserStorage(): Storage | undefined {
   }
 }
 
+// Track the last purged Storage instance so stale-key cleanup runs once per instance.
 let purgedStorage: Storage | undefined;
 
 /** Run stale versioned localStorage key cleanup once per storage instance safely. */

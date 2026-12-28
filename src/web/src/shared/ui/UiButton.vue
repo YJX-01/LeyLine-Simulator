@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * Action button primitive driven by `tone`, `variant`, and `size` data attributes.
+ * Defaults `data-tone` to `'primary'` only for `solid` and `soft` variants;
+ * `outline` and `ghost` stay neutral unless `tone` is passed explicitly.
+ */
 import type { UiButtonVariant, UiSize, UiTone } from './ui-types';
 
 withDefaults(defineProps<{

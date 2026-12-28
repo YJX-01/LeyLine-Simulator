@@ -38,7 +38,7 @@ import { useCalculatorSessionStore } from '../../entities/project/stores/calcula
 import { useCalculatorSources, type CalculatorPicker } from '../../entities/project/ui/use-calculator-sources';
 import { DocumentReadError } from '../../shared/lib/content-document';
 import { downloadJsonText } from '../../shared/lib/download';
-import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import { useCalculatorHitConditions } from './use-calculator-hit-conditions';
 import { useCalculatorPersistence } from './use-calculator-persistence';
 import { useCalculatorState, type CalculatorDraftRefs } from './use-calculator-state';

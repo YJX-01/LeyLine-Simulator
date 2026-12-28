@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 withDefaults(
@@ -26,7 +26,7 @@ const emit = defineEmits<{ 'update:page': [page: number] }>();
     >
       上一页
     </UiButton>
-    <NumberStepper
+    <UiNumberStepper
       v-if="full || position !== '底部'"
       :model-value="page"
       :maximum="pages"

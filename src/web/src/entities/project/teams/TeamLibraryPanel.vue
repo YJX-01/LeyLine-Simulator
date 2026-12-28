@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, reactive, ref, shallowRef, watch } from 'vue';
-import FilterActions from '../../../shared/ui/FilterActions.vue';
+import FilterActions from '../../../shared/workbench/FilterActions.vue';
 import FavoriteFilter from '../../account/library/FavoriteFilter.vue';
 import TeamCard from './TeamCard.vue';
-import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
 import LibraryListHeader from '../../account/library/LibraryListHeader.vue';
 import LibraryPagination from '../../account/library/LibraryPagination.vue';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
-import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
-import SortPanel from '../../../shared/ui/SortPanel.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
+import SingleSelectPicker from '../../../shared/workbench/SingleSelectPicker.vue';
+import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useLibraryPagination } from '../../account/library/use-library-pagination';
 import { teamMemberName, teamMemberPortrait } from '../../account/model/team-members';
 import { useAccountStore } from '../../account/stores/account';
@@ -210,7 +210,7 @@ function closeDeleted() {
       full
     />
 
-    <WorkbenchDialog v-if="filterOpen" title="筛选队伍" size="filter" @close="filterOpen = false">
+    <OverlayDialog v-if="filterOpen" title="筛选队伍" size="filter" @close="filterOpen = false">
       <div class="filter-panel">
         <section>
           <h3>包含角色</h3>
@@ -233,8 +233,8 @@ function closeDeleted() {
       <template #footer>
         <FilterActions flush @reset="resetFilters" @confirm="filterOpen = false" />
       </template>
-    </WorkbenchDialog>
-    <WorkbenchDialog v-if="sortOpen" title="队伍排序" size="filter" @close="sortOpen = false">
+    </OverlayDialog>
+    <OverlayDialog v-if="sortOpen" title="队伍排序" size="filter" @close="sortOpen = false">
       <SortPanel
         :model-value="browse.order.sort"
         v-model:direction="browse.order.direction"
@@ -244,7 +244,7 @@ function closeDeleted() {
         @reset="resetSort"
         @confirm="sortOpen = false"
       />
-    </WorkbenchDialog>
+    </OverlayDialog>
     <TeamEditorDialog
       v-if="activeTeam"
       ref="editor"

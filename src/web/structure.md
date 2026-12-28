@@ -13,8 +13,11 @@
     ↓
 跨切片领域层：entities/project/  →  entities/account/  →  entities/combat/
     ↓                              ↓                        ↓
-通用底座层：shared/{ui,charts,platform,lib,styles}/
-    （内部方向：shared/ui、shared/charts → shared/platform → shared/lib）
+通用底座层：shared/{styles,ui,overlays,workbench,game,charts,platform,lib}/
+    （内部方向：workbench → overlays、game、ui；overlays 与 game 独立 → ui；
+      {workbench,overlays,game,ui,charts} → platform → lib；
+      {workbench,overlays,game,ui,charts,platform} → styles（.css 导入仍仅限 app/main.ts）；
+      lib 与 styles 为叶子目录；跨子目录直引文件，不设 index.ts barrel）
 
 后台线程层：workers/{timeline.worker.ts, analysis.worker.ts}
     （仅允许触达纯 TS 计算/协议模块与 @leyline/engine）
@@ -24,9 +27,9 @@
 - **业务竖切层（`features/`）**：按 8 个独立业务域组织，切片之间严格保持 0 交叉导入，且禁止直接导入 `workers/`。`features/timeline/` 包含候选队伍编辑器 `candidate-team/TeamWorkspace.vue` 与专属纯计算子目录 `domain/`；`features/analysis/` 包含图表配置 `charts/` 与面板顺序持久化 `panel-order.ts`。
 - **跨切片领域层（`entities/`）**：按 `project -> account -> combat` 严格单向依赖，承载跨多个业务切片复用的领域模型、存储、IndexedDB 状态与共享业务组件：
   - `entities/combat/`：战斗增益、乘区公式树、命中展示、面板元数据、项目突变/同步与共享计算器 UI，对外统一经公开出口 `entities/combat/index.ts`（仅 `project/mutations.ts` 与 `project/hydration.ts` 允许跨层直引），禁止重新导出 `@leyline/engine` 运行时值。
-  - `entities/account/`：9 个纯 TS 账号领域模块（`model/`）、IndexedDB 与文件读写适配（`storage/`）、账号域状态（`stores/`）、权威圣遗物卡片与装备条（`artifacts/`）、角色详情与培养组件（`characters/`）及共享库页控件（`library/`）。
+  - `entities/account/`：9 个纯 TS 账号领域模块（`model/`）、IndexedDB 与文件读写适配（`storage/`）、账号域状态（`stores/`）、权威圣遗物卡片与装备条（`artifacts/`）、角色详情与培养组件（`characters/`，含 `LevelPicker.vue`）及共享库页控件（`library/`，含 `CelticKnot.vue`）。
   - `entities/project/`：共享时间轴纯模型与 Worker 任务协议（`timeline/`，含 `timeline-task.ts`）、项目/计算器会话与时间轴状态（`stores/`）、共享队伍面板（`teams/`）、共享计算器与已保存伤害 UI（`ui/`）及共享分析底座（`analysis/`，含 `AnalysisContextBar.vue`、`use-analysis-target-context.ts`、`use-analysis-worker.ts`、`use-artifact-writeback.ts`）。
-- **通用底座层（`shared/`）**：领域无关基础设施，禁止依赖 `entities/`、`features/`、`app/` 或 `workers/`。内部进一步约束 `shared/lib/` 不得依赖 `shared/ui/`、`shared/charts/`、`shared/platform/`，`shared/platform/` 不得依赖 `shared/ui/`、`shared/charts/`。`shared/platform/local-storage.ts` 是全站唯一允许直接访问 `localStorage` 的网关；`shared/lib/clone-reactive.ts` 是纯 TS 模块中唯一允许导入 `vue` 用于响应式解包的例外。
+- **通用底座层（`shared/`）**：领域无关基础设施，划分为 8 个平级子目录（共 72 个文件），禁止依赖 `entities/`、`features/`、`app/` 或 `workers/`。跨子目录一律按具体文件路径直接导入，不设 `index.ts` 汇总出口（barrel），并强制执行单向 DAG：`shared/workbench/` → `shared/overlays/`、`shared/game/`、`shared/ui/`；`shared/overlays/` 与 `shared/game/` 相互独立并可向下依赖 `shared/ui/`；`shared/{workbench,overlays,game,ui,charts}/` → `shared/platform/` → `shared/lib/`；`shared/{workbench,overlays,game,ui,charts,platform}/` → `shared/styles/`（`.css` 导入仍仅限 `app/main.ts`）；`shared/lib/` 与 `shared/styles/` 为叶子目录。`shared/platform/local-storage.ts` 是全站唯一允许直接访问 `localStorage` 的网关；`shared/lib/clone-reactive.ts` 是纯 TS 模块中唯一允许导入 `vue` 用于响应式解包的例外。
 - **后台线程层（`workers/`）**：
   - `workers/timeline.worker.ts`：导入 `@leyline/engine`、`entities/combat` 与 `entities/project/timeline/timeline-task.ts`，执行完整时间轴求值、单段命中快路径与同轴候选配装对比。
   - `workers/analysis.worker.ts`：聚合 `features/{analysis,reverse,projection}/types.ts` 任务协议，按任务类型懒加载纯计算入口 `features/analysis/visualization.ts`、`features/analysis/optimization.ts`、`features/reverse/reverse-damage.ts` 与 `features/projection/runner.ts`。
@@ -45,17 +48,17 @@
 
 | 门禁 | 约束内容 |
 | --- | --- |
-| 顶层目录白名单 | `ALLOWED_WEB_SRC_DIRS` 限定 `src/web/src/` 仅允许 `app`、`features`、`entities`、`shared`、`workers` 五个目录，根目录仅允许 `.d.ts` 文件。 |
+| 顶层目录白名单 | `ALLOWED_WEB_SRC_DIRS` 限定 `src/web/src/` 仅允许 `app`、`features`、`entities`、`shared`、`workers` 五个目录，`ALLOWED_WEB_SHARED_DIRS` 限定 `src/web/src/shared/` 仅允许 `styles`、`ui`、`overlays`、`workbench`、`game`、`charts`、`platform`、`lib` 八个目录，二者根目录均仅允许 `.d.ts` 文件。 |
 | `checkAppPurity` | `src/web/index.html` 须加载 `/src/app/main.ts`；`app/` 禁止出现子目录且仅允许固定 5 个文件；`WorkspaceShell.vue` 异步导入的 `features/*.vue` 顶层页均须渲染 `<WorkspacePageLayout`。 |
-| `checkWebLayerDirection` | 禁止非 `app/` 反向导入 `app/`；禁止 `features/<A>/` 导入 `features/<B>/`（`A !== B`）或 `workers/`；禁止 `shared/` 导入 `entities/`、`features/`、`app/`、`workers/`，并约束 `shared/lib/` 与 `shared/platform/` 内部方向；禁止 `entities/account/` 导入 `workers/`；强制 `entities/project -> entities/account -> entities/combat` 单向依赖。 |
+| `checkWebLayerDirection` | 禁止非 `app/` 反向导入 `app/`；禁止 `features/<A>/` 导入 `features/<B>/`（`A !== B`）或 `workers/`；禁止 `shared/` 导入 `entities/`、`features/`、`app/`、`workers/`，并强制 `shared/` 8 个子目录内部单向 DAG（`workbench` → `overlays`/`game`/`ui`，`overlays`/`game` 相互独立 → `ui`，`{workbench,overlays,game,ui,charts}` → `platform` → `lib`，`{workbench,overlays,game,ui,charts,platform}` → `styles`，`lib`/`styles` 为叶子目录；`.css` 文件归口与导入限制另由 `checkWebCssFile` 与 `finalizeWebStyleGates` 强制）；禁止 `entities/account/` 导入 `workers/`；强制 `entities/project -> entities/account -> entities/combat` 单向依赖。 |
 | `PURE_TS_MODULE_PATTERN` / `violatesDomain` | `shared/lib/`、`shared/platform/`、`entities/combat/` 纯子目录与 `index.ts`、`entities/account/model/`、`entities/project/timeline/`、`entities/project/analysis/`（非 `use-*.ts`）、`features/timeline/domain/` 及各切片纯计算模块禁止依赖 `.vue`、跨 feature 模块、UI/状态层模块及 `vue`/`pinia`/`echarts`（仅 `shared/lib/clone-reactive.ts` 允许导入 `vue`）。纯领域模型与计算模块也禁止导入 `shared/platform/` 和 `shared/lib/clone-reactive.ts`。 |
-| `checkWorkerPurity` | `workers/` 运行时依赖图禁止到达 `.vue` 或 UI/状态层模块，禁止导入 `vue`、`pinia`、`echarts`。 |
+| `checkWorkerPurity` | `workers/` 运行时依赖图禁止到达 `.vue` 或由 `check-architecture.mjs` 的 `UI_STATE_LAYER_PATTERN` 匹配的 UI/状态层模块，禁止导入 `vue`、`pinia`、`echarts`。 |
 | `crossesDomainCalc` | `entities/combat/` 外部的非测试模块导入 `entities/combat/{buffs,factors,hits,panel,presentation,project}/` 时须走公开出口 `entities/combat/index.ts`（例外：`project/mutations.ts`、`project/hydration.ts`）。 |
 | `crossesTimelineEntity` | `entities/project/timeline/` 外部的非测试模块导入 `entities/project/timeline/` 子模块时须走公开出口 `entities/project/timeline/index.ts`（例外：`timeline-task.ts` 作为 Worker 协议模块隔离，仅限 `workers/timeline.worker.ts` 与 `entities/project/stores/timeline-project.ts` 直引）。 |
 | `checkWebCalculatorEngineReexport` | `entities/combat/` 禁止重新导出 `@leyline/engine` 运行时值，调用方须直接从 `@leyline/engine` 导入。 |
 | `localStorage` 单一网关 | `LOCAL_STORAGE_OWNER_PATH` 限定 `src/web/src/` 内仅 `shared/platform/local-storage.ts` 可直接引用 `localStorage`。 |
 | `clonePlain` 单点真值 | `checkWebAstNode` 禁止在 `src/web/src/` 重复声明 `clonePlain`（须从 `@leyline/engine` 导入）；生产代码禁用 `JSON.parse(JSON.stringify(...))`。 |
-| CSS 与权威圣遗物卡片门禁 | `checkWebCssFile` 与 `finalizeWebStyleGates` 强制全部 `.css` 仅限 `shared/styles/` 内的 6 个全局文件（0 `domain-*.css`）、仅 `app/main.ts` 可导入 `.css`、声明 `@layer`、0 硬编码 hex、除 `base.css` 外 0 `!important`、`primitives.css` 0 未消费 `.ui-*` 原语、0 `data-accent`/`.tone-*`/元素名 `data-tone` 遗留、非 `tokens.css` 0 裸用 `--neutral-*` 与非元素语义 `--element-*`、唯一 `color-mix()` 配方 `≤ 25`；`checkWebVueGates` 禁止 Vue `<style>` 块，并禁止在 `entities/account/artifacts/` 之外手写 `kind="artifacts"` + `substats` 圣遗物卡片。 |
+| CSS 与权威圣遗物卡片门禁 | `checkWebCssFile` 与 `finalizeWebStyleGates` 强制全部 `.css` 仅限 `shared/styles/` 内的 6 个全局文件（0 `domain-*.css`）、仅 `app/main.ts` 可导入 `.css`、声明 `@layer`、0 硬编码 hex、除 `base.css` 外 0 `!important`、`primitives.css` 0 未消费 `.ui-*` 原语、0 `data-accent`/`.tone-*`/元素名 `data-tone` 遗留、非 `tokens.css` 0 裸用 `--neutral-*` 与非元素语义 `--element-*`、唯一 `color-mix()` 配方 `≤ 25`；`tools/lib/checks/formatting.mjs` 另行守护 `shared/styles/*.css` 的 2 空格缩进、块间空行、单引号与禁用裸 `0px`（含安全例外）；`checkWebVueGates` 禁止 Vue `<style>` 块，并禁止在 `entities/account/artifacts/` 之外手写 `kind="artifacts"` + `substats` 圣遗物卡片。 |
 | `checkMixedDirectory` | 禁止业务目录混放平铺代码文件与子目录；`features/<name>/` 根目录除外，允许切片内直接平铺自身文件（全局放行 `index.ts`、`vite.config.ts`、`playwright-runtime.json`）。 |
 | `check-build.mjs` | 校验生产构建全量清单不含已退役 UI（`RETIRED_UI_PATTERN`），`src/app/WorkspaceShell.vue` 动态入口闭包不包含 `shared/charts/`、`echarts-*`、`EChartCanvas`；守护单文件与首屏/工作台 gzip 体积预算。 |
 
@@ -75,10 +78,13 @@
 | 业务竖切 | `features/reverse/` | 7 | `DamageReverse.vue`、`use-damage-reverse.ts`、`reverse-damage.ts`、`types.ts` 及反推增益、约束、结果子面板 |
 | 业务竖切 | `features/settings/` | 7 | `AppSettings.vue`、色板预览、库分页、自动保存、快捷键与许可说明 |
 | 跨切片领域 | `entities/combat/` | 29 | `buffs/`（4）、`factors/`（4）、`hits/`（1）、`panel/`（3）、`presentation/`（1）、`project/`（3：`mutations.ts`、`hydration.ts`、`index.ts`）、`ui/`（12）、公共出口 `index.ts`（1） |
-| 跨切片领域 | `entities/account/` | 72 | `model/`（9）、`storage/`（3：`account-vault.ts`、`saved-damage.ts`、`mona-export-io.ts`）、`stores/`（7）、`artifacts/`（20：含权威 `ArtifactSummary`、`EquipmentStrip`、`StatPicker`、`StatFilterChoices`）、`characters/`（17）、`library/`（16） |
+| 跨切片领域 | `entities/account/` | 74 | `model/`（9）、`storage/`（3：`account-vault.ts`、`saved-damage.ts`、`mona-export-io.ts`）、`stores/`（7）、`artifacts/`（20：含权威 `ArtifactSummary`、`EquipmentStrip`、`StatPicker`、`StatFilterChoices`）、`characters/`（18：含 `LevelPicker.vue`）、`library/`（17：含 `CelticKnot.vue`） |
 | 跨切片领域 | `entities/project/` | 35 | `timeline/`（12：含 `timeline-task.ts`）、`stores/`（7：含 `calculator-session.ts` 与时间轴状态）、`teams/`（5：含 `TeamLibraryPanel`、`TeamCard`、`TeamEditorDialog`）、`ui/`（4：`CalculatorBuildSection`、`SavedDamageList`、`TimelineShortcutEditor`、`use-calculator-sources.ts`）、`analysis/`（7：`AnalysisContextBar`、`use-analysis-target-context`、`use-analysis-worker`、`use-artifact-writeback`、`engine-adapters`、`target-derivation`、`types`） |
 | 通用底座 | `shared/styles/` | 7 | 6 个全局 `@layer` CSS 样式表（`tokens`/`base`/`primitives`/`controls`/`widgets`/`timeline-canvas`）与 `palette.ts` |
-| 通用底座 | `shared/ui/` | 49 | 7 件套 `Ui*` 薄组件（`ui-types.ts`）、`WorkspacePageLayout`、`GroupedPickerDialog`、`FormulaDrilldown`、`CelticTooltip`、`ToastViewport`、`useDetailsDropdown`、`useUnsavedChanges` 及通用输入/选择/弹窗控件 |
+| 通用底座 | `shared/ui/` | 13 | 纯基础 `Ui*` 原语：`ui-types.ts`、`UiBadge`、`UiBanner`、`UiButton`、`UiCard`、`UiField`、`UiPanel`、`UiTable`、`UiCancelButton`、`UiCloseButton`、`UiStatusBadge`、`UiDisclosureHeading`、`UiNumberStepper` |
+| 通用底座 | `shared/overlays/` | 12 | `OverlayDialog`、`ConfirmationDialog`、`UnsavedChangesDialog`、`use-unsaved-changes.ts`、`ContextMenu`、`use-context-menu.ts`、`ToastViewport`、`toast-store.ts`、`use-error-toast.ts`、`CelticTooltip`、`tooltip-geometry.ts`、`use-floating-panel-drag.ts` |
+| 通用底座 | `shared/workbench/` | 13 | `WorkspacePageLayout`、`GroupedPickerDialog`、`LibraryToolbar`、`LibraryEmptyState`、`EditorActions`、`EditorNameField`、`FilterActions`、`ImportActions`、`SortPanel`、`ChoiceGroup`、`SingleSelectPicker`、`MultiSelectPicker`、`use-details-dropdown.ts` |
+| 通用底座 | `shared/game/` | 9 | `GameIcon`、`CornerBadge`、`CardReplaceMark`、`SlotPlaceholder`、`WeaponPlaceholder`、`StatLabel`、`RarityFilter`、`FormulaDrilldown`、`FormulaDrilldownNode` |
 | 通用底座 | `shared/charts/` | 5 | `EChartCanvas.vue`、`echarts-engine.ts`、`echarts-bundle.ts`、`echarts-advanced.ts`、`echarts-theme.ts` |
 | 通用底座 | `shared/platform/` | 5 | `local-storage.ts`、`desktop.ts`、`clipboard.ts`、`enka.ts`、`local-cache-cleanup.ts` |
 | 通用底座 | `shared/lib/` | 8 | `workbench-labels.ts`、`formula-tree.ts`、`rich-text.ts`、`content-document.ts`、`download.ts`、`catalog-release.ts`、`character-info.ts`、`clone-reactive.ts` |

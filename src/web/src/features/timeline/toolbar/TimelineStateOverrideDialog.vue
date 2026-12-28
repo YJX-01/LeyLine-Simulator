@@ -12,9 +12,9 @@ import {
 } from '../domain';
 import { actorLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
-import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import GroupedPickerDialog from '../../../shared/workbench/GroupedPickerDialog.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = withDefaults(defineProps<{
@@ -221,7 +221,7 @@ function selectState(group: { actorId: string }, option: ActorStateVariableOptio
             >{{ preset.label }}</button>
           </div>
           <div v-if="entry.option.type.kind === 'quantity'" class="state-field-row">
-            <NumberStepper
+            <UiNumberStepper
               :label="entry.option.isRatio ? `${entry.option.label}（%）` : entry.option.label"
               :model-value="numericDisplayFor(group.actorId, entry.option)"
               :minimum="0"

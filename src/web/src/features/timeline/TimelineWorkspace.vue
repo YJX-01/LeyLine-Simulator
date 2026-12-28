@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
-import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
-import ContextMenu from '../../shared/ui/ContextMenu.vue';
-import StatusBadge from '../../shared/ui/StatusBadge.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
+import ConfirmationDialog from '../../shared/overlays/ConfirmationDialog.vue';
+import ContextMenu from '../../shared/overlays/ContextMenu.vue';
+import UiStatusBadge from '../../shared/ui/UiStatusBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import { useTimelineWorkspacePage } from './composables/use-timeline-workspace-page';
 import { diagnosticLabel } from '../../shared/lib/workbench-labels';
@@ -91,7 +91,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
           maxlength="160"
           placeholder="未命名轴项目"
         >
-        <StatusBadge
+        <UiStatusBadge
           class="axis-save-status"
           :label="saveBadgeText"
           :state="saveBadgeState"

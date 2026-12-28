@@ -1,13 +1,13 @@
 # web
 
-Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`、`src/workers/` 五层架构（完整依赖约束见[结构说明](structure.md)）：`src/app/` 承载应用入口、侧栏、共享导航定义（`routes.ts`）与 `WorkspaceShell.vue`（懒加载 10 个顶层业务页，统一接入 `src/shared/ui/WorkspacePageLayout.vue`）；`src/features/{account,teams,calculator,timeline,analysis,projection,reverse,settings}` 收口 8 个互不导入的业务切片（其中词条收益图表辅助位于 `features/analysis/charts/stat-gain-chart.ts`，时间轴候选队伍编辑位于 `features/timeline/candidate-team/TeamWorkspace.vue`）；`src/entities/{combat,account,project}` 按 `project -> account -> combat` 单向承载跨切片领域模型、存储、IndexedDB 状态与共享业务组件（含 `entities/combat/project/mutations.ts` 项目编辑操作、`entities/account/artifacts/` 权威圣遗物卡片、`entities/project/analysis/` 共享分析上下文与 `AnalysisContextBar.vue`）；`src/shared/{styles,ui,charts,platform,lib}` 收口样式、通用控件、ECharts 底座、平台适配（`localStorage` 仅经 `shared/platform/local-storage.ts` 单一网关读写轻量 UI 偏好）与领域无关工具；`src/workers/` 维护求值与分析后台线程（`timeline.worker.ts`、`analysis.worker.ts`）。`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
+Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`、`src/workers/` 五层架构（完整依赖约束见[结构说明](structure.md)）：`src/app/` 承载应用入口、侧栏、共享导航定义（`routes.ts`）与 `WorkspaceShell.vue`（懒加载 10 个顶层业务页，统一接入 `src/shared/workbench/WorkspacePageLayout.vue`）；`src/features/{account,teams,calculator,timeline,analysis,projection,reverse,settings}` 收口 8 个互不导入的业务切片（其中词条收益图表辅助位于 `features/analysis/charts/stat-gain-chart.ts`，时间轴候选队伍编辑位于 `features/timeline/candidate-team/TeamWorkspace.vue`）；`src/entities/{combat,account,project}` 按 `project -> account -> combat` 单向承载跨切片领域模型、存储、IndexedDB 状态与共享业务组件（含 `entities/combat/project/mutations.ts` 项目编辑操作、`entities/account/artifacts/` 权威圣遗物卡片、`entities/account/characters/LevelPicker.vue`、`entities/account/library/CelticKnot.vue`、`entities/project/analysis/` 共享分析上下文与 `AnalysisContextBar.vue`）；`src/shared/{styles,ui,overlays,workbench,game,charts,platform,lib}` 以 8 个平级子目录（72 个文件）收口样式、纯基础 `Ui*` 原语、浮层与弹窗、工作台复合控件、游戏通用视觉与公式树、ECharts 底座、平台适配（`localStorage` 仅经 `shared/platform/local-storage.ts` 单一网关读写轻量 UI 偏好）与领域无关工具（内部强制单向 DAG，跨子目录直引文件不设 `index.ts` barrel）；`src/workers/` 维护求值与分析后台线程（`timeline.worker.ts`、`analysis.worker.ts`）。`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
 - [外部导入协议](#外部导入协议)
 - [圣遗物统计口径](#圣遗物统计口径)
 
-色值真值唯一定义于 `src/shared/styles/palette.ts`。全站样式集中收口于 `src/shared/styles/` 下的 6 个全局 `@layer tokens, base, primitives, components, domains;` 样式表，仅由 `src/app/main.ts` 按层序一次性导入（0 `domain-*.css`、0 组件内 CSS 导入、0 Vue `<style>` 块），由架构门禁持续守护：样式表禁止硬编码 hex 色值且均须声明 `@layer`，除 `base.css` 无障碍 `prefers-reduced-motion` 例外外保持 0 `!important`，`primitives.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全站保持 0 `data-accent` / `.tone-*` / 元素名 `data-tone` 遗留、非 `tokens.css` 样式表 0 裸用 `--neutral-*` 与非元素语义 `--element-*`，唯一 `color-mix()` 配方数上限 `≤ 25`：
+色值真值唯一定义于 `src/shared/styles/palette.ts`。全站样式集中收口于 `src/shared/styles/` 下的 6 个全局 `@layer tokens, base, primitives, components, domains;` 样式表，仅由 `src/app/main.ts` 按层序一次性导入（0 `domain-*.css`、0 组件内 CSS 导入、0 Vue `<style>` 块），由架构门禁与 `tools/lib/checks/formatting.mjs` 持续守护（2 空格缩进、块间空行、单引号及禁用裸 `0px` 例外白名单）：样式表禁止硬编码 hex 色值且均须声明 `@layer`，除 `base.css` 无障碍 `prefers-reduced-motion` 例外外保持 0 `!important`，`primitives.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全站保持 0 `data-accent` / `.tone-*` / 元素名 `data-tone` 遗留、非 `tokens.css` 样式表 0 裸用 `--neutral-*` 与非元素语义 `--element-*`，唯一 `color-mix()` 配方数上限 `≤ 25`：
 
 - **`tokens.css`（`@layer tokens`）**：集中定义 `--surface-*` / `--scrim-*` / `--border-*` / `--shadow-*` / `--focus-ring*`、间距 `--space-1..7` / 圆角 `--radius-*`、`[data-density='compact']` 密度变量以及三分法色彩映射（`[data-tone='primary|info|danger|special|warning|neutral']`、`[data-element]`、`[data-category]`），供后续深色主题统一覆写；
 - **`base.css`（`@layer base`）**：全局 reset、排版层级、基础表单/按钮悬停边色钩子、焦点环、语义派生滚动条与 `prefers-reduced-motion`；
@@ -16,7 +16,7 @@ Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`�
 - **`widgets.css`（`@layer components`）**：权威圣遗物卡、角色三联图与配置/账号/队伍卡、导入流、设置与快捷键卡片、战斗/增益/公式树与 ECharts 外框，以及固定位于末尾的 `[data-card-action]` 交互卡协议；
 - **`timeline-canvas.css`（`@layer domains`）**：时间轴多轨画布/标尺/轨道条/检查器紧凑域样式，以及推演/分析/反推少量域专属可视化几何。
 
-共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `shared/lib/clone-reactive.ts` 的 `unwrapReactivePlain`）；`entities/combat` 统一向跨子域提供战斗展示模型（标签、卡片与公式树）、项目变更与定义同步（`project/{mutations,hydration}.ts`）、配装对比求值及共享战斗选择弹窗；`shared/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`shared/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`entities/project/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`entities/project/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`entities/account/model/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
+共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `shared/lib/clone-reactive.ts` 的 `unwrapReactivePlain`）；`entities/combat` 统一向跨子域提供战斗展示模型（标签、卡片与公式树）、项目变更与定义同步（`project/{mutations,hydration}.ts`）、配装对比求值及共享战斗选择弹窗；`shared/workbench/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `entities/account/characters/LevelPicker.vue`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`shared/workbench/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`entities/project/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`entities/project/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`entities/account/model/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
 
 真实库存、样式和焦点检查见[测试入口](../../tests/README.md)。
 
@@ -52,7 +52,7 @@ Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`�
 
 顶栏下方先选择队伍与角色。队伍库、选择弹窗和已选队伍使用同一头像尺寸；「选择队伍」弹窗在空库与工具栏均支持直接「新建队伍」。选择队伍会复制保存的队员配装，角色弹窗随即只展示这支队伍的成员。单人计算在角色弹窗选择本地、展柜或游戏目录。游戏目录复用角色库的手动添加流程，保存后使用该角色的本地配置。已选角色复用配置卡的角色、武器与套装三联图。点击三联图片区域更换角色，点击卡片其余区域打开计算快照角色详情：顶栏操作为「保存到本地」「另存到本地」「还原」与蓝色「暂存」，其中「暂存」仅更新当前计算快照，保存到本地时同步回连已入库圣遗物；与本机库存内容一致的展柜快照圣遗物在详情中不重复标为未入库，其余无实物引用的装备以未入库快照保留。
 
-「选择伤害」在搜索栏下方提供横向多选的伤害类型快捷定位栏，点选后仅显示对应伤害类型并自动展开，再次取消或点「全部」恢复完整列表。「常用」分组置顶汇总角色当前已解锁的常用分段，其余各伤害类型分组仍完整保留本类型条目，不含时间轴场景冲击。分组可展开或折叠，默认顺序和展开状态取自角色 JSON。没有指定顺序时展开首个有条目的类型。主页与选择页共用伤害卡。左侧显示来源图标和编号，下落攻击依次标为 x1、x2 等。右侧三排依次为别名（正式名）、备注、倍率；没有备注时保留第二排。搜索编号、别名、正式名、备注或天赋名时会展开匹配分组，清空搜索恢复先前的折叠状态。卡片按当前配装显示单击倍率，涉及多个属性、段数或层数时分别列出。可选分段取决于角色突破、命座和装备。选定分段后会带入它唯一要求的姿态或元素状态，同时在后台预置满血、站场、无盾默认事实。剧变反应图标组合参与反应的元素，碎冰显示冰与物理。独立扩散只占一张卡，队伍中只有一种可扩散元素时预选该元素，其余情况预选火，可在「基础信息」底部的本击参数区调整。仅当所选伤害存在真正需要手选的反应类型或特殊状态参数（增幅/激化反应、多种可区分星辉状态、存在多种可选元素的转化元素、队伍附魔、未由命中强制内涵的自身附魔、扩散元素、星扩散伤害段、当前命中及已解锁效果实际引用的技能专属输入、协同站场角色或扩展事件字段）时，才在「基础信息」底部以统一的 `SingleSelectPicker` / `NumberStepper` 呈现对应控件，修改后即刻自动重算；已由命中自身或队伍唯一内涵的参数（如唯一星辉状态、单元素队友下的恰斯卡转化元素、同倍率多击序号及未解锁命座输入）不再重复弹出。技能层数、次数或点数从该输入的合法下限开始，可直接改成实战值。
+「选择伤害」在搜索栏下方提供横向多选的伤害类型快捷定位栏，点选后仅显示对应伤害类型并自动展开，再次取消或点「全部」恢复完整列表。「常用」分组置顶汇总角色当前已解锁的常用分段，其余各伤害类型分组仍完整保留本类型条目，不含时间轴场景冲击。分组可展开或折叠，默认顺序和展开状态取自角色 JSON。没有指定顺序时展开首个有条目的类型。主页与选择页共用伤害卡。左侧显示来源图标和编号，下落攻击依次标为 x1、x2 等。右侧三排依次为别名（正式名）、备注、倍率；没有备注时保留第二排。搜索编号、别名、正式名、备注或天赋名时会展开匹配分组，清空搜索恢复先前的折叠状态。卡片按当前配装显示单击倍率，涉及多个属性、段数或层数时分别列出。可选分段取决于角色突破、命座和装备。选定分段后会带入它唯一要求的姿态或元素状态，同时在后台预置满血、站场、无盾默认事实。剧变反应图标组合参与反应的元素，碎冰显示冰与物理。独立扩散只占一张卡，队伍中只有一种可扩散元素时预选该元素，其余情况预选火，可在「基础信息」底部的本击参数区调整。仅当所选伤害存在真正需要手选的反应类型或特殊状态参数（增幅/激化反应、多种可区分星辉状态、存在多种可选元素的转化元素、队伍附魔、未由命中强制内涵的自身附魔、扩散元素、星扩散伤害段、当前命中及已解锁效果实际引用的技能专属输入、协同站场角色或扩展事件字段）时，才在「基础信息」底部以统一的 `SingleSelectPicker` / `UiNumberStepper` 呈现对应控件，修改后即刻自动重算；已由命中自身或队伍唯一内涵的参数（如唯一星辉状态、单元素队友下的恰斯卡转化元素、同倍率多击序号及未解锁命座输入）不再重复弹出。技能层数、次数或点数从该输入的合法下限开始，可直接改成实战值。
 
 烟绯的重击按本次消耗的丹火印选倍率，第四枚需要六命。香菱等角色的同倍率多击在伤害卡备注中提示总击数，主界面不再显示不影响单次伤害数值的命中序号下拉。
 
@@ -68,7 +68,7 @@ Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`�
 
 「基础信息」「伤害结果」「角色配置」和「怪物属性」四个分节均支持折叠收起。角色配置区显示候选角色的实时面板与五个圣遗物槽。页底的「怪物属性」默认 100 级，直接展开等级、减防、无视防御与八种基础抗性全部 11 项设置，按 4 列（窄屏 2 列或 1 列）搭配图标与底线排版并高亮当前命中元素抗性，抗性按百分数填写。
 
-「伤害计算」采用单一顶栏管理文档状态与操作：左侧提供「伤害列表」（读取当前账号本机记录）与 `StatusBadge` 保存状态；右侧提供「新建」「保存伤害」（写入当前账号列表）与「更多」菜单（收纳「打开计算文件」「导出计算文件」「重新计算」），不再保留页底操作栏与正文中的角色定义导入/导出入口。每次保存一份独立快照，列表按保存时间倒序，可打开或删除；删除账号时同步清理该账号已保存的伤害条目。IndexedDB 按应用版本命名，摘要写入所属账号身份、暴击伤害、期望伤害与兼容展示值，与完整计算文件在同一事务写入。未写入账号身份的旧条目在读取列表时根据保存的账号或圣遗物库存快照自动回填归属，无法推断归属的纯图鉴旧条目标记为「旧记录（未区分账号）」并保留显示。打开列表只读摘要，同时展示暴击与期望数字（旧条目仅含单值时回退显示伤害值），点选条目后由 Worker 重算。
+「伤害计算」采用单一顶栏管理文档状态与操作：左侧提供「伤害列表」（读取当前账号本机记录）与 `UiStatusBadge` 保存状态；右侧提供「新建」「保存伤害」（写入当前账号列表）与「更多」菜单（收纳「打开计算文件」「导出计算文件」「重新计算」），不再保留页底操作栏与正文中的角色定义导入/导出入口。每次保存一份独立快照，列表按保存时间倒序，可打开或删除；删除账号时同步清理该账号已保存的伤害条目。IndexedDB 按应用版本命名，摘要写入所属账号身份、暴击伤害、期望伤害与兼容展示值，与完整计算文件在同一事务写入。未写入账号身份的旧条目在读取列表时根据保存的账号或圣遗物库存快照自动回填归属，无法推断归属的纯图鉴旧条目标记为「旧记录（未区分账号）」并保留显示。打开列表只读摘要，同时展示暴击与期望数字（旧条目仅含单值时回退显示伤害值），点选条目后由 Worker 重算。
 
 候选比较保持原基准与当前副本在记录、条件和定义上的一致性（对比期间仅更新候选配装），求值时分别对基准和当前候选各自构造临时评估项目并计算暴击与期望。对照表同时展示「暴击伤害值」与「期望伤害值」的基准、当前候选和差值。「导出计算文件」将队伍身份、双方配装和引用的内容集中写入同一个文件，重开由 Worker 求值。切页会暂存当前计算草稿而不提示保存，新建、切换角色或队伍、打开计算文件或重开另一条伤害仍会保护未保存的编辑。
 
@@ -110,25 +110,25 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 | 入口 | 职责与具体规格 |
 | --- | --- |
-| `shared/styles/*.css`（6 文件全局 `@layer` 体系） | 全部样式收口于 `tokens.css` → `base.css` → `primitives.css` → `controls.css` → `widgets.css` → `timeline-canvas.css`，仅由 `app/main.ts` 按层序加载（0 `domain-*.css`、0 组件内 CSS 导入、0 Vue `<style>`、0 硬编码 hex，色板真值唯一位于 `palette.ts`）；CI 门禁强制非 `base.css` 0 `!important`、`primitives.css` 0 未消费 `.ui-*` 原语、0 `data-accent`/`.tone-*`/元素名 `data-tone`、非 `tokens.css` 0 裸用 `--neutral-*` 与非元素语义 `--element-*` 及全站唯一 `color-mix()` 配方 `≤ 25` |
-| `UiButton`、`UiPanel`、`UiCard`、`UiBadge`、`UiBanner`、`UiField`、`UiTable` | `shared/ui/` 7 件套 Slot-first 语义薄组件（共享类型位于 `shared/ui/ui-types.ts`），统一消费 `primary`/`info`/`danger`/`special`/`warning`/`neutral` 语义 `tone`、`data-element` 与 `data-category` |
-| `GroupedPickerDialog`、`useDetailsDropdown` | 分组搜索筛选弹窗共享底座（`shared/ui/GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`shared/ui/use-details-dropdown.ts`） |
+| `shared/styles/*.css`（6 文件全局 `@layer` 体系） | 全部样式收口于 `tokens.css` → `base.css` → `primitives.css` → `controls.css` → `widgets.css` → `timeline-canvas.css`，仅由 `app/main.ts` 按层序加载（0 `domain-*.css`、0 组件内 CSS 导入、0 Vue `<style>`、0 硬编码 hex，色板真值唯一位于 `palette.ts`）；门禁与 `tools/lib/checks/formatting.mjs` 共同强制 2 空格缩进、块间空行、单引号、禁用裸 `0px`（含安全例外）、非 `base.css` 0 `!important`、`primitives.css` 0 未消费 `.ui-*` 原语、0 `data-accent`/`.tone-*`/元素名 `data-tone`、非 `tokens.css` 0 裸用 `--neutral-*` 与非元素语义 `--element-*` 及全站唯一 `color-mix()` 配方 `≤ 25` |
+| `UiButton`、`UiPanel`、`UiCard`、`UiBadge`、`UiBanner`、`UiField`、`UiTable` 及基础 `Ui*` 原语 | `shared/ui/`（13 文件，含 `ui-types.ts`）收口纯基础 `Ui*` 原语：7 件套 Slot-first 薄组件（基础样式位于 `primitives.css`）及 `UiCancelButton`、`UiCloseButton`、`UiStatusBadge`、`UiDisclosureHeading`、`UiNumberStepper`，统一消费 `primary`/`info`/`danger`/`special`/`warning`/`neutral` 语义 `tone`、`data-element` 与 `data-category` |
+| `GroupedPickerDialog`、`useDetailsDropdown` | `shared/workbench/` 下的分组搜索筛选弹窗共享底座（`GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`use-details-dropdown.ts`） |
 | `ArtifactSummary`、`EquipmentStrip` | 全仓唯一权威圣遗物卡片与装备条（位于 `entities/account/artifacts/`）；支持可选 `mainTable`、`favorite`、`hideWearers` 与 `#footer` 插槽，供账号库、优化器候选与推演生成/洗练页零副作用共用；禁止在其他目录手写 `kind="artifacts"` + `substats` 卡片 |
 | `use-analysis-worker`、`use-artifact-writeback` | 统一管理 `analysis.worker.ts` 任务生命周期与进度阶段标签，统一处理优化/推演的回写动作 |
 | `clonePlain`、`unwrapReactivePlain` | `clonePlain` 统一从 `@leyline/engine` 直接导入；Vue 响应式对象解包统一使用 `shared/lib/clone-reactive.ts` |
-| WorkbenchDialog | 编辑1000px、内容选择920px、筛选排序560px、确认420px；窄屏上限100vw−40px；标题20px居中，关闭32px |
-| ConfirmationDialog、CancelButton | 共用确认与取消；取消火浅底深字、常规动作40px |
-| EditorActions | 顶部保存/另存/还原，32px、16px粗体 |
-| ImportActions、FilterActions | 导入底栏、筛选重置/完成，40px、16px粗体；筛选两按钮104px宽 |
-| ChoiceGroup、SingleSelectPicker、MultiSelectPicker | 图文点选、共用选择栏与菜单；普通编辑40px、16px粗体 |
-| NumberStepper、LevelPicker | 左减右加、逐键输入、完整合法值实时更新与提交归一化；标签聚焦输入 |
+| `OverlayDialog` | `shared/overlays/OverlayDialog.vue`；编辑1000px、内容选择920px、筛选排序560px、确认420px；窄屏上限100vw−40px；标题20px居中，关闭32px |
+| `ConfirmationDialog`、`UiCancelButton` | 共用确认（`shared/overlays/`）与取消（`shared/ui/`）；取消火浅底深字、常规动作40px |
+| `EditorActions` | `shared/workbench/`；顶部保存/另存/还原，32px、16px粗体 |
+| `ImportActions`、`FilterActions` | `shared/workbench/`；导入底栏、筛选重置/完成，40px、16px粗体；筛选两按钮104px宽 |
+| `ChoiceGroup`、`SingleSelectPicker`、`MultiSelectPicker` | `shared/workbench/`；图文点选、共用选择栏与菜单；普通编辑40px、16px粗体 |
+| `UiNumberStepper`、`LevelPicker` | 分别位于 `shared/ui/` 与 `entities/account/characters/`；左减右加、逐键输入、完整合法值实时更新与提交归一化；标签聚焦输入 |
 | CharacterForm | 账号和轴候选培养共用布局；培养输入宽160px |
 | ArtifactEquipmentGrid、ArtifactPickerDialog | 角色、组合与候选配装共用五部位紧凑卡和选装弹窗。点图标替换，弹窗提供卸下 |
-| GameIcon、CornerBadge | 图像、稀有度与角标；标准12px/20px框，微型10px/16px框 |
-| LibraryToolbar、LibraryImportActions | 库页共用工具、搜索和右对齐动作 |
+| `GameIcon`、`CornerBadge` | `shared/game/`；图像、稀有度与角标；标准12px/20px框，微型10px/16px框 |
+| `LibraryToolbar`、`LibraryImportActions` | 库页共用工具（`shared/workbench/`）、搜索和右对齐动作 |
 | LibraryListHeader、LibraryPagination | 计数与上下完整分页；页码32px、16px粗体 |
-| useUnsavedChanges、UnsavedChangesDialog | 保存/继续编辑/放弃；异步保存完成后继续原导航 |
-| ToastViewport、useToastStore、useErrorToast | 全局顶层悬浮报错/提示（`popover="manual"` 自动挂载至当前最顶层弹窗或 `body`，不占用文档流、不影响排版，支持自动消失、悬停暂停与关闭） |
+| `useUnsavedChanges`、`UnsavedChangesDialog` | `shared/overlays/`；保存/继续编辑/放弃；异步保存完成后继续原导航 |
+| `ToastViewport`、`useToastStore`、`useErrorToast` | `shared/overlays/`；全局顶层悬浮报错/提示（`popover="manual"` 自动挂载至当前最顶层弹窗或 `body`，不占用文档流、不影响排版，支持自动消失、悬停暂停与关闭） |
 
 常规动作40/32px使用16px粗体，24px短操作使用14px；时间轴编辑页因高密度多轨排布专设紧凑字号12px（`--font-timeline-compact`）。控件圆角7px。图像区域48px及以下采用微型角标，套装取整组区域的尺寸。数字容器按内容增长，强化统计和来源状态使用正文尺度。
 
@@ -200,7 +200,7 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 未保存退出三项动作为保存深绿、继续编辑浅绿、放弃红色。成功保存后继续关闭/返回/切换，失败留草稿。应用内退出键由dialog处理，浏览器刷新/关闭使用原生保护。
 
-Line凯尔特三角用于圣遗物库，组合版叠交织内圆与完整外圆；Ribbon保留独立变体。关闭图为两根相同双头箭重叠的方形外缘，32px按钮、20px火色图标，箭杆2.2。页角采用已选藤结，四库面板各角40px、内缩7px、透明度.32，其他既有页角25px。分隔装饰已退出，装饰让出点击。`CelticTooltip` 在全局接管原生 `title` 悬停提示（仅在存在额外信息或可见文本被隐藏/截断时弹出，避免在已展开侧栏入口等同名文字上重复弹窗；顶层渲染并随弹窗与视口边界自动翻转对齐），搭配四角 `celtic-tooltip-corner.svg` 镂空角饰与暖纸金框，并在点击或移出时恢复原生 `title` 属性；计算页增益栏的键盘焦点提示同步沿用同一框架。
+Line凯尔特三角（`entities/account/library/CelticKnot.vue`）用于圣遗物库，组合版叠交织内圆与完整外圆；Ribbon保留独立变体。关闭图（`UiCloseButton`）为两根相同双头箭重叠的方形外缘，32px按钮、20px火色图标，箭杆2.2。页角采用已选藤结，四库面板各角40px、内缩7px、透明度.32，其他既有页角25px。分隔装饰已退出，装饰让出点击。`CelticTooltip`（`shared/overlays/`）在全局接管原生 `title` 悬停提示（仅在存在额外信息或可见文本被隐藏/截断时弹出，避免在已展开侧栏入口等同名文字上重复弹窗；顶层渲染并随弹窗与视口边界自动翻转对齐），搭配四角 `celtic-tooltip-corner.svg` 镂空角饰与暖纸金框，并在点击或移出时恢复原生 `title` 属性；计算页增益栏的键盘焦点提示同步沿用同一框架。
 
 ## 外部导入协议
 

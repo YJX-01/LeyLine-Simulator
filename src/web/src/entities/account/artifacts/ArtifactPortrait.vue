@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { AccountArtifact } from '../model/account';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import StatLabel from '../../../shared/ui/StatLabel.vue';
-import CornerBadge from '../../../shared/ui/CornerBadge.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import StatLabel from '../../../shared/game/StatLabel.vue';
+import CornerBadge from '../../../shared/game/CornerBadge.vue';
 import FavoriteMark from '../library/FavoriteMark.vue';
 
 withDefaults(defineProps<{

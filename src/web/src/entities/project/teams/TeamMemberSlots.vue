@@ -4,7 +4,7 @@ import type { AccountArtifact, AccountSlot } from '../../account/model/account';
 import { buildRollBasis, type EffectiveRollBasis } from '../../account/model/artifacts';
 import CharacterConfigurationCard from '../../account/characters/CharacterConfigurationCard.vue';
 import LibraryNavIcon from '../../account/library/LibraryNavIcon.vue';
-import SlotPlaceholder from '../../../shared/ui/SlotPlaceholder.vue';
+import SlotPlaceholder from '../../../shared/game/SlotPlaceholder.vue';
 
 export interface TeamMemberSlotItem {
   name: string;

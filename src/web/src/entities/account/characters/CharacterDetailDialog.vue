@@ -28,13 +28,13 @@ import FavoriteControl from '../library/FavoriteControl.vue';
 import PreferredConfigurationButton from './PreferredConfigurationButton.vue';
 import CharacterDetailHeaderTools from './CharacterDetailHeaderTools.vue';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
+import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
 import CharacterForm from './CharacterForm.vue';
-import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
-import { useToastStore } from '../../../shared/ui/toast-store';
+import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
+import { useToastStore } from '../../../shared/overlays/toast-store';
 import { useCharacterLoadoutsStore, type CharacterLoadout } from '../stores/character-loadouts';
 
 const props = defineProps<{
@@ -428,7 +428,7 @@ defineExpose({ requestLeave });
 </script>
 
 <template>
-  <WorkbenchDialog editor class="character-detail-dialog" data-testid="character-detail-dialog" v-if="character" :title="character.name" :dirty="detailDirty" :before-close="requestLeave" @close="closeCharacter">
+  <OverlayDialog editor class="character-detail-dialog" data-testid="character-detail-dialog" v-if="character" :title="character.name" :dirty="detailDirty" :before-close="requestLeave" @close="closeCharacter">
     <template #title><h2 class="character-detail-title" @contextmenu="configDialogs?.showPreferredMenu($event)">{{ character.name }}</h2></template>
     <template v-if="!catalogCharacter && !detached" #header-secondary>
       <div class="configuration-actions">
@@ -489,7 +489,7 @@ defineExpose({ requestLeave });
         @toggle-effective-stat="toggleEffectiveStat"
       />
     </div>
-  </WorkbenchDialog>
+  </OverlayDialog>
   <CharacterDetailEquipmentDialogs
     ref="equipmentDialogs"
     :account="account" :editing-account="editingAccount" :character="character" :saved-character="savedCharacter"

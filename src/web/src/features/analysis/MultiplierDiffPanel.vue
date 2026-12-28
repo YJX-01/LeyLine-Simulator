@@ -9,8 +9,8 @@ import {
   type TimelineDamageSelectionSummary,
   type TimeUnit,
 } from '../../entities/project/timeline';
-import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
-import FormulaDrilldown from '../../shared/ui/FormulaDrilldown.vue';
+import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
+import FormulaDrilldown from '../../shared/game/FormulaDrilldown.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
@@ -176,7 +176,7 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
       <MultiplierDiffTable v-if="diff?.buckets.length" :diff="diff" />
 
       <div v-if="formulaTree" class="ui-section-stack ui-stack" data-gap="md">
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="乘区明细"
           controls="analysis-formula-tree"
           :expanded="formulaExpanded"

@@ -1,6 +1,14 @@
+/**
+ * Pure display tree model and number formatters for formula breakdowns.
+ *
+ * Shared across the calculator, damage analysis, character stat panel, and timeline inspector
+ * so every drilldown view renders a consistent structure decoupled from engine internals.
+ */
 import type { StatKey } from '@leyline/schema';
 
+/** Display formatting mode for a formula node's numeric value. */
 export type FormulaFormat = 'number' | 'integer' | 'percent' | 'multiplier' | 'raw';
+/** Semantic color tone token applied to formula nodes and multiplier chips. */
 export type FormulaTone =
   | 'base'
   | 'bonus'
@@ -18,8 +26,10 @@ export type FormulaTone =
   | 'authority'
   | 'buff'
   | 'neutral';
+/** Structural combination rule determining how a node's child terms render. */
 export type FormulaKind = 'product' | 'sum' | 'fraction' | 'piecewise' | 'weighted-sum' | 'leaf';
 
+/** Probability-weighted branch displayed inside a piecewise or weighted-sum formula node. */
 export interface FormulaState {
   id: string;
   label: string;
@@ -28,6 +38,7 @@ export interface FormulaState {
   ranking: FormulaNode[];
 }
 
+/** Recursive display node representing one evaluated value and its expandable sub-terms. */
 export interface FormulaNode {
   id: string;
   label: string;
@@ -46,6 +57,7 @@ export interface FormulaNode {
   states?: FormulaState[];
 }
 
+/** Format a finite damage/stat number with up to 6 fractional digits and no thousands grouping; `—` otherwise. */
 export const damageNumber = (value?: number | null) =>
   value == null || !Number.isFinite(value)
     ? '—'
@@ -58,6 +70,7 @@ const numberTinyFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, ma
 const multiplierFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, maximumFractionDigits: 3 });
 const tinyFormat = new Intl.NumberFormat('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
 
+/** Format a fractional ratio as a full-precision percentage string (e.g. `0.5` -> `50%`). */
 export const formatPercent = (value?: number | null) =>
   value == null || !Number.isFinite(value) ? '—' : damageNumber(value * 100) + '%';
 
@@ -103,10 +116,12 @@ export function formatCompactValue(value: number | null | undefined, format: For
   }
 }
 
+/** Default display formatter delegating to `formatCompactValue`. */
 export function formatFormulaValue(value: number | null | undefined, format: FormulaFormat): string {
   return formatCompactValue(value, format);
 }
 
+/** Return whether a formula node contains expandable child terms, fraction parts, or branch states. */
 export function isDrillable(node: FormulaNode): boolean {
   return Boolean(
     node.children?.length

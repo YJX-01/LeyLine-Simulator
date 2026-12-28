@@ -4,10 +4,18 @@ const WEB_SRC_PREFIX = 'src/web/src/';
 const WEB_APP_PREFIX = 'src/web/src/app/';
 const WEB_WORKERS_PREFIX = 'src/web/src/workers/';
 const WEB_SHARED_PREFIX = 'src/web/src/shared/';
-const WEB_SHARED_LIB_PREFIX = 'src/web/src/shared/lib/';
 const WEB_SHARED_PLATFORM_PREFIX = 'src/web/src/shared/platform/';
-const WEB_SHARED_LIB_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/shared\/(?:ui|charts|platform)\//;
-const WEB_SHARED_PLATFORM_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/shared\/(?:ui|charts)\//;
+const WEB_SHARED_DIR_PATTERN = /^src\/web\/src\/shared\/([^/]+)\//;
+const WEB_SHARED_FORBIDDEN_DIRS = new Map([
+  ['workbench', new Set(['charts'])],
+  ['overlays', new Set(['workbench', 'game', 'charts'])],
+  ['game', new Set(['workbench', 'overlays', 'charts'])],
+  ['ui', new Set(['workbench', 'overlays', 'game', 'charts'])],
+  ['charts', new Set(['workbench', 'overlays', 'game', 'ui'])],
+  ['platform', new Set(['workbench', 'overlays', 'game', 'ui', 'charts'])],
+  ['lib', new Set(['workbench', 'overlays', 'game', 'ui', 'charts', 'platform', 'styles'])],
+  ['styles', new Set(['workbench', 'overlays', 'game', 'ui', 'charts', 'platform', 'lib'])],
+]);
 const WEB_ENTITIES_COMBAT_PREFIX = 'src/web/src/entities/combat/';
 const WEB_ENTITIES_ACCOUNT_PREFIX = 'src/web/src/entities/account/';
 const WEB_ENTITIES_PROJECT_PREFIX = 'src/web/src/entities/project/';
@@ -208,12 +216,10 @@ export function checkWebLayerDirection(from, target, fail) {
     fail(from, `shared/ cannot import from higher layers or workers/: ${target}`);
     return;
   }
-  if (from.startsWith(WEB_SHARED_PLATFORM_PREFIX) && WEB_SHARED_PLATFORM_FORBIDDEN_TARGET_PATTERN.test(target)) {
-    fail(from, `shared/platform/ cannot import from shared/ui/ or shared/charts/: ${target}`);
-    return;
-  }
-  if (from.startsWith(WEB_SHARED_LIB_PREFIX) && WEB_SHARED_LIB_FORBIDDEN_TARGET_PATTERN.test(target)) {
-    fail(from, `shared/lib/ cannot import from shared/ui/, shared/charts/, or shared/platform/: ${target}`);
+  const fromSharedDir = WEB_SHARED_DIR_PATTERN.exec(from)?.[1];
+  const targetSharedDir = WEB_SHARED_DIR_PATTERN.exec(target)?.[1];
+  if (fromSharedDir && targetSharedDir && WEB_SHARED_FORBIDDEN_DIRS.get(fromSharedDir)?.has(targetSharedDir)) {
+    fail(from, `shared/${fromSharedDir}/ cannot import from shared/${targetSharedDir}/: ${target}`);
     return;
   }
   const forbiddenPlatform = !from.startsWith(WEB_SHARED_PLATFORM_PREFIX)

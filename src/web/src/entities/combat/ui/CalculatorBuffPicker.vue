@@ -20,9 +20,9 @@ import {
 } from './use-buff-picker';
 import CalculatorBuffCardItem from './CalculatorBuffCard.vue';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import GroupedPickerDialog from '../../../shared/workbench/GroupedPickerDialog.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = withDefaults(defineProps<{

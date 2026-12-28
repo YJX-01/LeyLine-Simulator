@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
-import CloseButton from '../../../shared/ui/CloseButton.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
+import UiCloseButton from '../../../shared/ui/UiCloseButton.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import CatalogBrowser from './CatalogBrowser.vue';
 
 const props = defineProps<{
@@ -65,7 +65,7 @@ defineExpose({ show, focusTrigger });
       </button>
     </slot>
     <component
-      :is="inline ? 'section' : WorkbenchDialog"
+      :is="inline ? 'section' : OverlayDialog"
       v-if="open"
       center-title
       :title="inline ? undefined : imageKind === 'weapons' ? '选择武器' : `选择${label}`"
@@ -77,7 +77,7 @@ defineExpose({ show, focusTrigger });
           卸下
         </UiButton>
       </template>
-      <CloseButton v-if="inline" class="catalog-back" :label="`收起${label}选择`" @click="open = false" />
+      <UiCloseButton v-if="inline" class="catalog-back" :label="`收起${label}选择`" @click="open = false" />
       <CatalogBrowser
         :options="options"
         :kind="imageKind ?? 'characters'"

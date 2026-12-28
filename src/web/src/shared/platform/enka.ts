@@ -1,4 +1,14 @@
+/**
+ * Enka character showcase client and error message translator.
+ *
+ * Desktop mode delegates transport to Electron IPC (`bridge.lookupEnka(uid)`), where cancellation
+ * and networking live in the main process. Web mode calls the same-origin `${BASE_URL}api/enka/<uid>`
+ * proxy with combined caller abort + 18 s timeout, JSON `content-type` verification (to catch HTML
+ * SPA fallbacks when no proxy exists), and a 2 MiB response size cap.
+ */
 import { getDesktopBridge } from './desktop';
+
+/** Translate Zod, HTTP status, or transport errors from Enka lookups into user-facing Chinese text. */
 export function enkaErrorLabel(error: unknown): string {
   if (error instanceof Error && error.name === 'ZodError') return '展柜响应字段不完整，账号资料没有改变。';
   const message = String(error);
@@ -10,6 +20,8 @@ export function enkaErrorLabel(error: unknown): string {
   if (/ENKA_HTTP_[45]|fetch|network|timeout|aborted/i.test(message)) return '暂时无法连接 Enka，请稍后重试；账号资料没有改变。';
   return error instanceof Error ? error.message.replace(/^Error: /, '') : '展柜查询失败，账号资料没有改变。';
 }
+
+/** Validate a 9–10 digit UID and fetch raw Enka showcase JSON via desktop IPC or the web proxy. */
 export async function fetchEnka(uid: string, signal: AbortSignal): Promise<unknown> {
   if (!/^\d{9,10}$/.test(uid)) throw new Error('请输入 9～10 位数字 UID。');
   const bridge = getDesktopBridge();

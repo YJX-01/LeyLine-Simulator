@@ -21,7 +21,7 @@ import {
   formatZoneCenterValue,
 } from './charts/composition-options';
 import { formatCompactDamage } from '../../shared/charts/echarts-theme';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import type { UiCategory } from '../../shared/ui/ui-types';
 import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiButton from '../../shared/ui/UiButton.vue';

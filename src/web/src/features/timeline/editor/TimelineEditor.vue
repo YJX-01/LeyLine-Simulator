@@ -11,7 +11,7 @@ import {
   handlePointerClickRelease,
   isKeyboardFocusedControl,
 } from '../composables/keyboard-shortcuts';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import {
   buildActorActionPalette,
   buildTimelineBuffChoices,
@@ -26,10 +26,10 @@ import { useTimelinePreferencesStore } from '../../../entities/project/stores/ti
 import CalculatorBuffPicker from '../../../entities/combat/ui/CalculatorBuffPicker.vue';
 import CalculatorDamagePicker from '../../../entities/combat/ui/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemySettings.vue';
-import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import TimelineCanvas from '../canvas/TimelineCanvas.vue';
 import TimelineQuickBar from '../toolbar/TimelineQuickBar.vue';
 import TimelineSettingsDialog from '../toolbar/TimelineSettingsDialog.vue';
@@ -458,7 +458,7 @@ onBeforeUnmount(() => {
       @close="editor.buffPickerOpen = false"
     />
 
-    <WorkbenchDialog
+    <OverlayDialog
       v-if="editor.monsterEditorOpen"
       title="怪物状态与元素抗性"
       sticky-footer
@@ -481,7 +481,7 @@ onBeforeUnmount(() => {
           <UiButton v-else @click="handleUpdateEnemy(createDefaultEnemy(100))">使用默认目标（Lv.100）</UiButton>
         </div>
       </template>
-    </WorkbenchDialog>
+    </OverlayDialog>
 
     <ContextMenu
       v-if="contextMenu"

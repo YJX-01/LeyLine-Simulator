@@ -19,20 +19,20 @@ import {
 import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
 import { addActorFromBuild, commitTeamDraftActors, removeProjectActor } from '../../../entities/combat/project/mutations';
 import { hydrateProjectActionStates } from '../../../entities/combat/project/hydration';
-import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
+import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
 import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../../entities/account/stores/saved-teams';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
-import EditorActions from '../../../shared/ui/EditorActions.vue';
+import EditorActions from '../../../shared/workbench/EditorActions.vue';
 import type { TeamMemberSlotItem } from '../../../entities/project/teams/TeamMemberSlots.vue';
 import TeamWorkspaceMemberEditor from './TeamWorkspaceMemberEditor.vue';
 import TeamWorkspacePicker, { type TeamPickedMember } from './TeamWorkspacePicker.vue';
 import TeamWorkspaceSlotsPanel from './TeamWorkspaceSlotsPanel.vue';
-import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 
 const emit = defineEmits<{ close: []; 'team-library': [] }>();
 const accounts = useAccountStore();
@@ -335,7 +335,7 @@ function saveTeam(mode: 'local' | 'save-as') {
 </script>
 
 <template>
-  <WorkbenchDialog
+  <OverlayDialog
     class="team-editor"
     title="调整当前队伍"
     editor
@@ -415,5 +415,5 @@ function saveTeam(mode: 'local' | 'save-as') {
       @continue="cancelDiscard"
       @discard="discardChanges"
     />
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

@@ -13,24 +13,24 @@ import { useAccountStore } from '../stores/account';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';
 import { useLibraryPagination } from '../library/use-library-pagination';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import ArtifactCombinationEditor from './ArtifactCombinationEditor.vue';
 import ArtifactSetFilter from './ArtifactSetFilter.vue';
 import EffectiveRollSummary from './EffectiveRollSummary.vue';
 import EquipmentStrip from './EquipmentStrip.vue';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
-import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
+import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
 import FavoriteMark from '../library/FavoriteMark.vue';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import FilterActions from '../../../shared/ui/FilterActions.vue';
-import SortPanel from '../../../shared/ui/SortPanel.vue';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import FilterActions from '../../../shared/workbench/FilterActions.vue';
+import SortPanel from '../../../shared/workbench/SortPanel.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
@@ -333,7 +333,7 @@ function closeEditor(deleted = false) {
       @close="contextMenu.closeMenu()"
       @select="menuAction"
     />
-    <WorkbenchDialog v-if="filterOpen" title="筛选组合" size="filter" @close="filterOpen = false">
+    <OverlayDialog v-if="filterOpen" title="筛选组合" size="filter" @close="filterOpen = false">
       <div class="filter-panel">
         <section>
           <h3>套装</h3>
@@ -347,8 +347,8 @@ function closeEditor(deleted = false) {
       <template #footer>
         <FilterActions flush @reset="selectedSets = []; favoriteFilter = []" @confirm="filterOpen = false" />
       </template>
-    </WorkbenchDialog>
-    <WorkbenchDialog v-if="sortOpen" title="组合排序" size="filter" @close="sortOpen = false">
+    </OverlayDialog>
+    <OverlayDialog v-if="sortOpen" title="组合排序" size="filter" @close="sortOpen = false">
       <SortPanel
         v-model="sort"
         v-model:direction="direction"
@@ -361,7 +361,7 @@ function closeEditor(deleted = false) {
         @reset="sort = 'rolls'; direction = 'desc'"
         @confirm="sortOpen = false"
       />
-    </WorkbenchDialog>
+    </OverlayDialog>
     <ArtifactCombinationEditor
       v-if="creating || editor"
       ref="editorView"

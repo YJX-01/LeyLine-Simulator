@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import ImportActions from '../../../shared/ui/ImportActions.vue';
-import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
+import ImportActions from '../../../shared/workbench/ImportActions.vue';
+import UiStatusBadge from '../../../shared/ui/UiStatusBadge.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiCard from '../../../shared/ui/UiCard.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import type {
   AccountImportConflictMode,
   AccountImportPreview,
@@ -53,7 +53,7 @@ function handleConfirm() {
 </script>
 
 <template>
-  <WorkbenchDialog title="导入账号" sticky-footer @close="emit('close')">
+  <OverlayDialog title="导入账号" sticky-footer @close="emit('close')">
     <div class="account-import-preview-dialog ui-stack" data-gap="xl">
       <div v-if="canReplaceAllOnImport" class="ui-cluster">
         <ChoiceGroup
@@ -77,7 +77,7 @@ function handleConfirm() {
           <div class="ui-cluster">
             <strong>{{ entry.record.meta.name }}</strong>
             <UiBadge v-if="entry.record.meta.uid" tone="neutral">UID {{ entry.record.meta.uid }}</UiBadge>
-            <StatusBadge v-if="entry.conflictWith" label="已有同标识账号" state="pending" :description="`与现有账号「${entry.conflictWith.name}」标识相同`" accessible-name="标识冲突" />
+            <UiStatusBadge v-if="entry.conflictWith" label="已有同标识账号" state="pending" :description="`与现有账号「${entry.conflictWith.name}」标识相同`" accessible-name="标识冲突" />
           </div>
           <div class="ui-cluster import-account-counts">
             <span>{{ entry.summary.characters }} 位角色</span>
@@ -92,5 +92,5 @@ function handleConfirm() {
     <template #footer>
       <ImportActions tone="primary" :label="importConfirmLabel" :ready="true" :busy="busy" @cancel="emit('close')" @confirm="handleConfirm" />
     </template>
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

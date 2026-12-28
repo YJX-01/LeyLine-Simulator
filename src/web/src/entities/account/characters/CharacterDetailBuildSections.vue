@@ -12,7 +12,7 @@ import {
 import { accountConfigurations, hasLocalConfiguration, characterLoadoutLabel } from '../model/loadouts';
 import { buildRollBasis, type EffectiveRollBasis } from '../model/artifacts';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import ArtifactEquipmentGrid from '../artifacts/ArtifactEquipmentGrid.vue';
 import ComparisonPanel from '../artifacts/ComparisonPanel.vue';
@@ -66,7 +66,7 @@ const comparisonOptions = computed(() =>
 
 <template>
   <section class="detail-panel">
-    <DisclosureHeading class="inline-section-heading" title="角色面板" label="面板" :controls="panelId" :expanded="panelOpen" @toggle="panelOpen = !panelOpen" />
+    <UiDisclosureHeading class="inline-section-heading" title="角色面板" label="面板" :controls="panelId" :expanded="panelOpen" @toggle="panelOpen = !panelOpen" />
     <div :id="panelId">
       <CharacterStats
         v-if="panelOpen"

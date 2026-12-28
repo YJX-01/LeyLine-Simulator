@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 
 const props = defineProps<{
   modelValue: string[];

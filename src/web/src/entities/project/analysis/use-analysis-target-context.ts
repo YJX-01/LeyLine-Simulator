@@ -35,7 +35,7 @@ import { useAccountSessionGuard } from '../../account/stores/account-lifecycle';
 import { useTimelineLoaderStore } from '../stores/timeline-loader';
 import { useCalculatorSessionStore, type CalculatorSessionSnapshot } from '../stores/calculator-session';
 import { useCalculatorEvaluation } from '../../combat/ui/use-calculator-evaluation';
-import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 

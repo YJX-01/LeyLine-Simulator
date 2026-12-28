@@ -15,9 +15,9 @@ import {
 } from '@leyline/schema';
 import { getReactionCalculationBundle } from '@leyline/game-data';
 import CalculatorDamageCard from './CalculatorDamageCard.vue';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
-import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
+import GroupedPickerDialog from '../../../shared/workbench/GroupedPickerDialog.vue';
+import SingleSelectPicker from '../../../shared/workbench/SingleSelectPicker.vue';
 
 export interface DamagePickerActorOption {
   id: string;

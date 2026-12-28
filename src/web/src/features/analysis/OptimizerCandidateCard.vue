@@ -7,7 +7,7 @@ import type { OptimizationCandidateView } from './types';
 import { formatExpected } from '../../entities/combat';
 import ArtifactSetSummary from '../../entities/account/artifacts/ArtifactSetSummary.vue';
 import EquipmentStrip from '../../entities/account/artifacts/EquipmentStrip.vue';
-import StatLabel from '../../shared/ui/StatLabel.vue';
+import StatLabel from '../../shared/game/StatLabel.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';

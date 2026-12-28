@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useContextMenu } from '../../../shared/ui/use-context-menu';
-import ContextMenu from '../../../shared/ui/ContextMenu.vue';
-import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import { useContextMenu } from '../../../shared/overlays/use-context-menu';
+import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
+import UiStatusBadge from '../../../shared/ui/UiStatusBadge.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
-import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
+import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import { formatByteSize, type AccountSummaryCounts } from '../../../entities/account/model/account-bundle';
 import type { VaultProfileIndex } from '../../../entities/account/storage/account-vault';
 
@@ -84,7 +84,7 @@ function handleCardMenuSelect(action: string) {
 </script>
 
 <template>
-  <WorkbenchDialog title="账号列表" @close="emit('close')">
+  <OverlayDialog title="账号列表" @close="emit('close')">
     <template #header-leading>
       <UiButton tone="primary" size="md" :disabled="busy" @click="emit('create')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建账号
@@ -117,8 +117,8 @@ function handleCardMenuSelect(action: string) {
           <div class="ui-split account-card-top" data-gap="md">
             <div class="ui-cluster account-card-title" data-gap="sm">
               <strong class="ui-truncate" :title="profile.meta.name">{{ profile.meta.name }}</strong>
-              <StatusBadge v-if="profile.meta.id === currentAccountId" label="当前" state="complete" description="当前正在使用的账号" accessible-name="当前使用账号" />
-              <StatusBadge v-if="profile.meta.pinned" label="置顶" state="pending" description="已置顶显示" accessible-name="已置顶" />
+              <UiStatusBadge v-if="profile.meta.id === currentAccountId" label="当前" state="complete" description="当前正在使用的账号" accessible-name="当前使用账号" />
+              <UiStatusBadge v-if="profile.meta.pinned" label="置顶" state="pending" description="已置顶显示" accessible-name="已置顶" />
             </div>
             <UiButton
               tone="primary"
@@ -144,7 +144,7 @@ function handleCardMenuSelect(action: string) {
       </div>
       <LibraryEmptyState v-else title="没有匹配的账号" action="清除搜索" @action="accountSearch = ''" />
     </div>
-  </WorkbenchDialog>
+  </OverlayDialog>
 
   <ContextMenu
     v-if="cardMenu.menu.value"

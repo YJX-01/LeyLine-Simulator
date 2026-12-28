@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { AccountSlot } from '../model/account';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
-import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import MultiSelectPicker from '../../../shared/ui/MultiSelectPicker.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
+import MultiSelectPicker from '../../../shared/workbench/MultiSelectPicker.vue';
 import StatFilterChoices from './StatFilterChoices.vue';
-import FilterActions from '../../../shared/ui/FilterActions.vue';
-import SortPanel from '../../../shared/ui/SortPanel.vue';
+import FilterActions from '../../../shared/workbench/FilterActions.vue';
+import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
 import ArtifactSetFilter from './ArtifactSetFilter.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
@@ -84,7 +84,7 @@ function resetSort() {
 </script>
 
 <template>
-  <WorkbenchDialog v-if="filterOpen" title="筛选圣遗物" size="filter" @close="emit('update:filterOpen', false)">
+  <OverlayDialog v-if="filterOpen" title="筛选圣遗物" size="filter" @close="emit('update:filterOpen', false)">
     <div class="filter-panel artifact-filter-panel">
       <section>
         <h3>套装</h3>
@@ -172,9 +172,9 @@ function resetSort() {
     <template #footer>
       <FilterActions flush @reset="emit('resetFilters')" @confirm="emit('update:filterOpen', false)" />
     </template>
-  </WorkbenchDialog>
+  </OverlayDialog>
 
-  <WorkbenchDialog v-if="sortOpen" title="圣遗物排序" size="filter" @close="emit('update:sortOpen', false)">
+  <OverlayDialog v-if="sortOpen" title="圣遗物排序" size="filter" @close="emit('update:sortOpen', false)">
     <SortPanel
       :model-value="sort"
       :direction="sortDirection"
@@ -184,5 +184,5 @@ function resetSort() {
       @reset="resetSort"
       @confirm="emit('update:sortOpen', false)"
     />
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

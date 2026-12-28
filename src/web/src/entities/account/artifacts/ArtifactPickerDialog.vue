@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import type { StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountSlot, LocalAccount } from '../model/account';
 import { accountSlotLabels } from '../model/account';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import ArtifactBrowser from './ArtifactBrowser.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
@@ -23,7 +23,7 @@ function close() {
 </script>
 
 <template>
-  <WorkbenchDialog center-title class="artifact-picker-dialog" :title="`选择${accountSlotLabels[slot]}`" @close="close">
+  <OverlayDialog center-title class="artifact-picker-dialog" :title="`选择${accountSlotLabels[slot]}`" @close="close">
     <template #header-leading>
       <UiButton
         v-if="current"
@@ -47,5 +47,5 @@ function close() {
       :effective-stats="effectiveStats"
       @select="emit('select', $event)"
     />
-  </WorkbenchDialog>
+  </OverlayDialog>
 </template>

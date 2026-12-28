@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { FocusLayerId, TimelineLayerId, TimelineShortcutActionId } from '../../../entities/project/timeline';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 
 const props = defineProps<{

@@ -30,8 +30,8 @@ import CalculatorBuildSection from '../../../entities/project/ui/CalculatorBuild
 import CalculatorDamageCard from '../../../entities/combat/ui/CalculatorDamageCard.vue';
 import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemySettings.vue';
 import CalculatorHitConditions from '../../../entities/combat/ui/CalculatorHitConditions.vue';
-import FormulaDrilldown from '../../../shared/ui/FormulaDrilldown.vue';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import FormulaDrilldown from '../../../shared/game/FormulaDrilldown.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiBanner from '../../../shared/ui/UiBanner.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
@@ -245,7 +245,7 @@ const formatNumber = (value: number | null | undefined) =>
     <!-- 1. 基础信息（伤害卡 + 生效增益卡 + 本击设定） -->
     <UiPanel surface="raised" class="calculator-basics" :aria-labelledby="`${idPrefix}-basics-title`">
       <template #header>
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="基础信息"
           :title-id="`${idPrefix}-basics-title`"
           :controls="`${idPrefix}-basics-body`"
@@ -330,7 +330,7 @@ const formatNumber = (value: number | null | undefined) =>
     <!-- 2. 时间轴记录（排第二块，与动作/增益浮窗统一） -->
     <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
       <template #header>
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="时间轴记录"
           :title-id="`${idPrefix}-timeline-title`"
           :controls="`${idPrefix}-timeline-body`"
@@ -390,7 +390,7 @@ const formatNumber = (value: number | null | undefined) =>
     <!-- 3. 伤害结果（暴击/期望 + 乘区拆解） -->
     <UiPanel surface="raised" class="calculator-result" :aria-labelledby="`${idPrefix}-result-title`">
       <template #header>
-        <DisclosureHeading
+        <UiDisclosureHeading
           title="伤害结果"
           :title-id="`${idPrefix}-result-title`"
           :controls="`${idPrefix}-result-details`"

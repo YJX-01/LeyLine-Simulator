@@ -9,10 +9,10 @@ import type {
 } from '@leyline/engine';
 import { damageGroupNames, reactionNames } from '../../entities/combat';
 import { realElementLabel } from '../../shared/lib/workbench-labels';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
-import GameIcon from '../../shared/ui/GameIcon.vue';
-import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
+import GameIcon from '../../shared/game/GameIcon.vue';
+import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import type { UiTone } from '../../shared/ui/ui-types';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
@@ -124,7 +124,7 @@ function readChecked(event: Event): boolean {
 <template>
   <UiPanel aria-labelledby="reverse-constraints-title">
     <header class="workspace-page-section-head">
-      <DisclosureHeading
+      <UiDisclosureHeading
         title="缩小范围"
         title-id="reverse-constraints-title"
         controls="reverse-constraints-body"

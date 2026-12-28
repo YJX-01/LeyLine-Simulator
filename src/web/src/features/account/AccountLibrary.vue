@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue';
-import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
 import CharacterLibraryPanel from '../../entities/account/characters/CharacterLibraryPanel.vue';
 import ArtifactBrowser from '../../entities/account/artifacts/ArtifactBrowser.vue';
 import ArtifactForm from '../../entities/account/artifacts/ArtifactForm.vue';
 import LibraryImportActions from '../../entities/account/library/LibraryImportActions.vue';
-import ImportActions from '../../shared/ui/ImportActions.vue';
+import ImportActions from '../../shared/workbench/ImportActions.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
-import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
 import { useAccountStore } from '../../entities/account/stores/account';
-import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import { useLibraryScroll } from '../../entities/account/library/use-library-scroll';
 import { loadAccountGameData } from '../../shared/lib/catalog-release';
 import { localDataErrorLabel } from '../../shared/lib/workbench-labels';
@@ -93,7 +93,7 @@ defineExpose({ requestLeave });
       @showcase="modal = 'network'"
     />
     <template v-else>
-      <WorkbenchDialog v-if="modal === 'repair' && repairPreview" title="核对已导入套装" @close="modal = ''">
+      <OverlayDialog v-if="modal === 'repair' && repairPreview" title="核对已导入套装" @close="modal = ''">
         <p>根据莫娜 7.2.02 核实套装身份，仅补全未经手动修改的物品，不改变词条或穿戴关系。</p>
         <p v-for="update in repairPreview.updates" :key="update.item.id">
           {{ update.item.mona?.sourceSetName }} → {{ update.item.name }}
@@ -103,7 +103,7 @@ defineExpose({ requestLeave });
         <UiButton tone="info" :disabled="!repairPreview.updates.length" @click="repairSets">
           确认补全 {{ repairPreview.updates.length }} 件套装身份
         </UiButton>
-      </WorkbenchDialog>
+      </OverlayDialog>
       <ArtifactBrowser ref="inventoryBrowser" @create="modal = 'artifact'">
         <template #actions>
           <LibraryImportActions
@@ -122,16 +122,16 @@ defineExpose({ requestLeave });
           </UiButton>
         </template>
       </ArtifactBrowser>
-      <WorkbenchDialog
+      <OverlayDialog
         v-if="modal === 'artifact'"
         class="manual-artifact-dialog"
         title="手动添加圣遗物"
         @close="modal = ''"
       >
         <ArtifactForm @close="modal = ''" />
-      </WorkbenchDialog>
+      </OverlayDialog>
     </template>
-    <WorkbenchDialog v-if="modal === 'network'" title="从角色展柜导入" sticky-footer @close="modal = ''">
+    <OverlayDialog v-if="modal === 'network'" title="从角色展柜导入" sticky-footer @close="modal = ''">
       <EnkaImport ref="enkaImport" @imported="handleCharacterImported" @close="modal = ''" />
       <template #footer>
         <ImportActions
@@ -144,8 +144,8 @@ defineExpose({ requestLeave });
           @confirm="enkaImport?.confirm()"
         />
       </template>
-    </WorkbenchDialog>
-    <WorkbenchDialog v-if="modal === 'import'" title="导入莫娜圣遗物" sticky-footer @close="modal = ''">
+    </OverlayDialog>
+    <OverlayDialog v-if="modal === 'import'" title="导入莫娜圣遗物" sticky-footer @close="modal = ''">
       <MonaImport ref="monaImport" automatic @imported="modal = ''" />
       <template #footer>
         <ImportActions
@@ -158,6 +158,6 @@ defineExpose({ requestLeave });
           @confirm="monaImport?.confirm()"
         />
       </template>
-    </WorkbenchDialog>
+    </OverlayDialog>
   </WorkspacePageLayout>
 </template>

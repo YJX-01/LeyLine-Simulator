@@ -2,8 +2,8 @@
 import { ref, useId, watch } from 'vue';
 import type { ActionGroupInspection } from '../domain';
 import { formatSignedTimelineDelta, formatTimelineRange, type TimeUnit } from '../../../entities/project/timeline';
-import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
-import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
+import UiStatusBadge from '../../../shared/ui/UiStatusBadge.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiPanel from '../../../shared/ui/UiPanel.vue';
@@ -90,7 +90,7 @@ function handleAppendDerivedHit() {
 <template>
   <UiPanel surface="raised" class="action-group-panel" :aria-labelledby="`${idPrefix}-group-title`">
     <template #header>
-      <DisclosureHeading
+      <UiDisclosureHeading
         title="组合子项"
         :title-id="`${idPrefix}-group-title`"
         :controls="`${idPrefix}-group-body`"
@@ -256,7 +256,7 @@ function handleAppendDerivedHit() {
             <div class="group-child-info">
               <span class="group-time ui-tabular">{{ formatBuffSpan(buff.startMs, buff.endMs) }}</span>
               <strong>{{ buff.label }}</strong>
-              <StatusBadge v-if="buff.disabled" label="已禁用" state="missing" description="该增益已禁用" accessible-name="已禁用" />
+              <UiStatusBadge v-if="buff.disabled" label="已禁用" state="missing" description="该增益已禁用" accessible-name="已禁用" />
             </div>
             <div class="ui-cluster group-row-actions" data-gap="xs">
               <UiButton

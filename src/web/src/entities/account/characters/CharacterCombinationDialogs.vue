@@ -5,8 +5,8 @@ import type { AccountArtifact, AccountCharacter, LocalAccount } from '../model/a
 import { applyCombination, combinationSignature, type ArtifactCombination } from '../model/artifact-combinations';
 import { buildRollBasis, type EffectiveRollBasis, planShowcaseInventory } from '../model/artifacts';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
-import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
-import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import ArtifactCombinationEditor from '../artifacts/ArtifactCombinationEditor.vue';
 import ArtifactCombinationLibrary from '../artifacts/ArtifactCombinationLibrary.vue';
 
@@ -129,9 +129,9 @@ defineExpose({ openPicker, saveCurrentCombination });
 </script>
 
 <template>
-  <WorkbenchDialog v-if="combinationPickerOpen && character" title="选择圣遗物组合" @close="combinationPickerOpen = false">
+  <OverlayDialog v-if="combinationPickerOpen && character" title="选择圣遗物组合" @close="combinationPickerOpen = false">
     <ArtifactCombinationLibrary pick :stats="[...effectiveStats]" :reference-name="character.name" @select="useCombination" />
-  </WorkbenchDialog>
+  </OverlayDialog>
   <ArtifactCombinationEditor
     v-if="combinationEditorId || combinationSeed"
     :key="combinationEditorId || 'seed'"

@@ -16,11 +16,11 @@ import { formatExpected } from '../../entities/combat';
 import type { ProjectionTaskFor } from './types';
 import ArtifactSummary from '../../entities/account/artifacts/ArtifactSummary.vue';
 import { formatExactInteger } from '../../shared/charts/echarts-theme';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
-import GameIcon from '../../shared/ui/GameIcon.vue';
-import NumberStepper from '../../shared/ui/NumberStepper.vue';
-import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
-import StatLabel from '../../shared/ui/StatLabel.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
+import GameIcon from '../../shared/game/GameIcon.vue';
+import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
+import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
+import StatLabel from '../../shared/game/StatLabel.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
@@ -374,7 +374,7 @@ const hasFullFiveSlots = computed(() =>
                 :options="budgetPresets"
                 @update:model-value="totalEffectiveRolls = Number($event)"
               />
-              <NumberStepper
+              <UiNumberStepper
                 class="compact-stepper"
                 :model-value="totalEffectiveRolls"
                 :minimum="5"
@@ -491,7 +491,7 @@ const hasFullFiveSlots = computed(() =>
                 :options="runsPresets"
                 @update:model-value="targetRuns = Number($event)"
               />
-              <NumberStepper
+              <UiNumberStepper
                 class="compact-stepper"
                 :model-value="targetRuns"
                 :minimum="1"
@@ -548,7 +548,7 @@ const hasFullFiveSlots = computed(() =>
           </UiField>
 
           <UiField v-if="sampleSlot !== 'all'" label="抽样数量" label-title="单次模拟抽取指定部位的件数（1 至 10 件）">
-            <NumberStepper
+            <UiNumberStepper
               class="compact-stepper"
               :model-value="sampleCount"
               :minimum="1"

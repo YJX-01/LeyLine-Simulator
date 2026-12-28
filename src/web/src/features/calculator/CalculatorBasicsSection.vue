@@ -6,8 +6,8 @@ import type { CalculatorHitChoice } from '../../entities/combat';
 import CalculatorBuffSummaryCard, { type CalculatorBuffIconSummary } from '../../entities/combat/ui/CalculatorBuffSummaryCard.vue';
 import CalculatorDamageCard from '../../entities/combat/ui/CalculatorDamageCard.vue';
 import CharacterConfigurationCard from '../../entities/account/characters/CharacterConfigurationCard.vue';
-import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
-import SlotPlaceholder from '../../shared/ui/SlotPlaceholder.vue';
+import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
+import SlotPlaceholder from '../../shared/game/SlotPlaceholder.vue';
 import TeamCard from '../../entities/project/teams/TeamCard.vue';
 
 export type { CalculatorBuffIconSummary };
@@ -45,7 +45,7 @@ const emit = defineEmits<{
 <template>
   <section class="library-section calculator-basics" aria-labelledby="calculator-basics-title">
     <header class="ui-panel-head result-heading">
-      <DisclosureHeading title="基础信息" title-id="calculator-basics-title" controls="calculator-basics-body" :expanded="expanded" @toggle="emit('toggle-expanded')" />
+      <UiDisclosureHeading title="基础信息" title-id="calculator-basics-title" controls="calculator-basics-body" :expanded="expanded" @toggle="emit('toggle-expanded')" />
     </header>
     <div id="calculator-basics-body" v-show="expanded" class="calculator-basics-body">
       <div class="calculator-selections" aria-label="计算选择">

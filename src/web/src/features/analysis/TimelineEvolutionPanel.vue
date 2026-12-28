@@ -11,7 +11,7 @@ import {
   buildStackedAreaOption,
   buildStackedBarOption,
 } from './charts/timeline-options';
-import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
 
 type EvolutionView = 'gradient-area' | 'cumulative-area' | 'bar';

@@ -1,4 +1,12 @@
 <script setup lang="ts">
+/**
+ * Responsive ECharts Canvas wrapper with lazy engine hydration.
+ *
+ * Keeps `echarts` out of `WorkspaceShell`'s static closure (`check-build.mjs` budget gate)
+ * by loading the base bundle (and the advanced chunk only when needed) asynchronously on mount.
+ * Exposes `dispatchAction` for linked chart interactions and emits `chart-click`,
+ * `chart-mouseover`, and `chart-globalout` events.
+ */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   loadEChartsEngine,
@@ -70,6 +78,7 @@ function renderOption(option: ChartOption | null) {
 }
 
 async function applyOption(option: ChartOption | null) {
+  // Sequence token prevents an earlier async chunk load from overwriting a newer option.
   const seq = ++renderSeq;
   if (!instance) return;
   if (option && !advancedReady && (props.advanced || optionNeedsAdvancedCharts(option))) {
@@ -87,6 +96,7 @@ async function applyOption(option: ChartOption | null) {
   renderOption(option);
 }
 
+// Coalesce bursty ResizeObserver/height updates into one rAF and skip hidden zero-size hosts.
 function scheduleResize() {
   if (resizeRaf) cancelAnimationFrame(resizeRaf);
   resizeRaf = requestAnimationFrame(() => {
@@ -109,6 +119,7 @@ onMounted(async () => {
   try {
     const engine = await loadEChartsEngine(needsAdvanced ? 'advanced' : 'basic');
     if (needsAdvanced) advancedReady = true;
+    // Component may have unmounted while the lazy chunk promise was in flight.
     if (destroyed || !hostEl.value) return;
 
     instance = engine.init(hostEl.value, undefined, {
@@ -136,6 +147,7 @@ onMounted(async () => {
     resizeObserver.observe(hostEl.value);
   }
 
+  // Re-apply options so animation durations immediately reflect OS reduced-motion changes.
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     motionQuery.addEventListener?.('change', onMotionChange);
@@ -162,6 +174,7 @@ function dispatchAction(payload: { type: string; [key: string]: unknown }) {
 
 defineExpose({ dispatchAction });
 
+// Mark destroyed first so in-flight async hydration exits before touching the DOM or instance.
 onBeforeUnmount(() => {
   destroyed = true;
   if (resizeRaf) cancelAnimationFrame(resizeRaf);

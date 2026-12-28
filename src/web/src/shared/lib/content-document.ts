@@ -1,3 +1,12 @@
+/**
+ * Portable file envelope packer and unpacker for persisted workbench documents.
+ *
+ * Wraps account, team, axis, calculator, recovery, and loadout payloads in a `{ kind, document, content }`
+ * envelope that deduplicates `characters`, `weapons`, `sets`, `mainStats`, and `curves` by `contentEntryKey`.
+ * On unpack, validates envelope kind, required content tables, schema conformance, content-key integrity,
+ * and `build.artifactMain === build.dataVersion`. Recording sources retain only their ID reference so
+ * serialized files stay portable without embedding runtime definitions.
+ */
 import { canonicalJson as fileSignature } from '@leyline/schema';
 import * as schemas from '@leyline/schema';
 import { collectCalculationRoots } from '@leyline/engine';
@@ -25,6 +34,7 @@ function walk(value: unknown, build: (value: Fields) => unknown, portable = fals
 type WeaponMetadata = NonNullable<schemas.Build['weapon']>['metadata'];
 type ArtifactSetMetadata = schemas.Build['sets'][number]['metadata'];
 
+// Bounded LRU caches and WeakMaps keyed on frozen metadata avoid repeated Zod parsing and linking across reloads.
 const MAX_LINKED_CACHE = 512;
 const linkedCharacterCache = new Map<string, schemas.CharacterDefinition>();
 const linkedEquipmentCache = new Map<string, unknown>();
@@ -49,6 +59,7 @@ function lruSet<V>(cache: Map<string, V>, key: string, value: V): void {
   }
 }
 
+/** Pack a domain payload into a deduplicated, portable `{ kind, document, content }` file envelope. */
 export function packDocument(kind: DocumentKind, value: unknown) {
   const content = library();
   const sigByRef = new WeakMap<object, string>();
@@ -70,6 +81,7 @@ export function packDocument(kind: DocumentKind, value: unknown) {
   function store(group: keyof Library, key: string, data: unknown) {
     const previous = content[group].get(key);
     if (previous === data) return key;
+    // Reject hash/key collisions whose canonical JSON differs instead of silently overwriting definitions.
     if (previous !== undefined && signatureOf(previous) !== signatureOf(data)) throw new Error('同一内容键对应不同内容：' + key);
     content[group].set(key, data);
     return key;
@@ -130,13 +142,17 @@ export function packDocument(kind: DocumentKind, value: unknown) {
     content: Object.fromEntries(groups.map(group => [group, Object.fromEntries(content[group])])) };
 }
 
+/** Error preserving the original serialized JSON when a recognized workbench document fails unpacking or validation. */
 export class DocumentReadError extends Error {
   constructor(readonly original: string, cause: unknown) {
     super(cause instanceof Error ? cause.message : '文档未通过校验。', { cause });
   }
 }
 
-/** Keep the serialized source available when a recognized document cannot be evaluated. */
+/**
+ * Unpack and validate a workbench document, keeping its serialized source attached on failure.
+ * Only envelope-shaped mismatches for `kind` are wrapped in `DocumentReadError`; unrelated inputs rethrow directly.
+ */
 export function readWorkbenchDocument<T>(kind: 'axis' | 'axis-recovery' | 'damage-calculator', input: unknown,
   validate: (data: unknown) => T, original?: string): T {
   try {

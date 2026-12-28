@@ -1,6 +1,15 @@
+/**
+ * Dynamic loader facade for the split ECharts runtime (`echarts-bundle` + `echarts-advanced`).
+ *
+ * Chart consumers must enter through this module rather than static `echarts` imports so
+ * ECharts stays outside `WorkspaceShell`'s static closure (`check-build.mjs` budget gate),
+ * and the heavier advanced series chunk is only fetched on demand.
+ */
 import type { EChartsCoreOption, EChartsType } from 'echarts/core';
 
+/** Generic ECharts option payload accepted by `EChartCanvas`. */
 export type ChartOption = EChartsCoreOption;
+/** Live ECharts instance returned by `init`. */
 export type ChartInstance = EChartsType;
 type ChartEngineMode = 'basic' | 'advanced';
 
@@ -13,7 +22,7 @@ const ADVANCED_SERIES_TYPES = new Set(['chord', 'sankey', 'sunburst', 'treemap',
 let basicPromise: Promise<LoadedECharts> | null = null;
 let advancedPromise: Promise<LoadedECharts> | null = null;
 
-/** Detect whether an ECharts option requires the lazily-loaded advanced series chunk. */
+/** Detect whether an ECharts option uses `visualMap` or a series requiring `echarts-advanced`. */
 export function optionNeedsAdvancedCharts(option: ChartOption | null | undefined): boolean {
   if (!option || typeof option !== 'object') return false;
   if ('visualMap' in option && option.visualMap) return true;
@@ -30,6 +39,7 @@ function loadBasicEngine(): Promise<LoadedECharts> {
     basicPromise = import('./echarts-bundle')
       .then(base => ({ init: base.init }))
       .catch(err => {
+        // Clear the cached rejection so a transient chunk-load failure can retry later.
         basicPromise = null;
         throw err;
       });
@@ -47,6 +57,7 @@ export function loadEChartsEngine(mode: ChartEngineMode = 'basic'): Promise<Load
     advancedPromise = Promise.all([loadBasicEngine(), import('./echarts-advanced')])
       .then(([base]) => base)
       .catch(err => {
+        // Clear the cached rejection so a transient chunk-load failure can retry later.
         advancedPromise = null;
         throw err;
       });

@@ -4,12 +4,12 @@ import type { Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountSlot } from '../model/account';
 import type { EffectiveRollBasis } from '../model/artifacts';
 import ArtifactSetSummary from '../artifacts/ArtifactSetSummary.vue';
-import CardReplaceMark from '../../../shared/ui/CardReplaceMark.vue';
+import CardReplaceMark from '../../../shared/game/CardReplaceMark.vue';
 import EffectiveRollSummary from '../artifacts/EffectiveRollSummary.vue';
 import EquipmentStrip from '../artifacts/EquipmentStrip.vue';
-import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GameIcon from '../../../shared/game/GameIcon.vue';
 import FavoriteMark from '../library/FavoriteMark.vue';
-import WeaponPlaceholder from '../../../shared/ui/WeaponPlaceholder.vue';
+import WeaponPlaceholder from '../../../shared/game/WeaponPlaceholder.vue';
 
 const props = withDefaults(defineProps<{
   characterName: string;
