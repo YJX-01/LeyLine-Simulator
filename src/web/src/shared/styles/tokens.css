@@ -1,3 +1,4 @@
+/* Cascade layer order and semantic design tokens backed by palette.ts custom properties. */
 @layer tokens, base, primitives, components, domains;
 
 @layer tokens {

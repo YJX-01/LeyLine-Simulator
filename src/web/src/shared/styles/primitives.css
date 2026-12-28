@@ -1,4 +1,5 @@
-/* Layout primitives, 7-piece Ui* base styles, legacy .ui-* primitives, and damage-number art styles. */
+/* Layout primitives, 7-piece Ui* base styles, shared utility primitives, and damage-number art styles.
+ * Rules live in @layer primitives, which outranks @layer base without needing .workspace-design prefixes. */
 @layer primitives {
   /* Layout primitives. */
   .ui-stack {
@@ -228,21 +229,21 @@
         color: var(--ink);
         background: var(--surface-hover);
       }
+    }
 
-      &[data-tone]:not([data-tone='neutral']) {
-        --button-hover-border: var(--tone-primary);
+    &[data-variant='ghost'][data-tone]:not([data-tone='neutral']) {
+      --button-hover-border: var(--tone-primary);
 
-        &:hover:not(:disabled) {
-          background: var(--tone-light);
-          color: var(--tone-deep);
-        }
-      }
-
-      &[aria-pressed='true'] {
+      &:hover:not(:disabled) {
         background: var(--tone-light);
-        border-color: var(--tone-primary);
         color: var(--tone-deep);
       }
+    }
+
+    &[data-variant='ghost'][aria-pressed='true'] {
+      background: var(--tone-light);
+      border-color: var(--tone-primary);
+      color: var(--tone-deep);
     }
 
     &[data-size='md'] {
@@ -511,19 +512,19 @@
         outline: 2px solid var(--focus);
         outline-offset: -2px;
       }
+    }
 
-      & input {
-        flex: 1 1 auto;
-        min-width: 0;
-        height: 100%;
-        min-height: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
+    & .ui-field-control-box input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
 
-        &:focus-visible {
-          outline: none;
-        }
+      &:focus-visible {
+        outline: none;
       }
     }
 
@@ -601,54 +602,54 @@
     font-weight: var(--control-font-weight);
   }
 
-  .workspace-design .ui-control input,
-  .workspace-design .ui-control button,
-  .workspace-design select.ui-control {
+  .ui-control input,
+  .ui-control button,
+  select.ui-control {
     font-weight: var(--control-font-weight);
   }
 
   /* Damage number visual semantics: element primary fill, 1px deep edge, reaction glow, and lunar/stellar 0-50-100 gradients. */
-  .workspace-design .damage-expected-value {
+  .damage-expected-value {
     color: var(--ink);
   }
 
-  .workspace-design .damage-label-styled {
+  .damage-label-styled {
     color: var(--muted);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='pyro'] {
+  .damage-label-styled[data-damage-element='pyro'] {
     color: var(--element-pyro-deep);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='hydro'] {
+  .damage-label-styled[data-damage-element='hydro'] {
     color: var(--element-hydro-deep);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='anemo'] {
+  .damage-label-styled[data-damage-element='anemo'] {
     color: var(--element-anemo-deep);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='electro'] {
+  .damage-label-styled[data-damage-element='electro'] {
     color: var(--element-electro-deep);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='dendro'] {
+  .damage-label-styled[data-damage-element='dendro'] {
     color: var(--element-dendro-deep);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='cryo'] {
+  .damage-label-styled[data-damage-element='cryo'] {
     color: var(--element-cryo-deep);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='geo'] {
+  .damage-label-styled[data-damage-element='geo'] {
     color: var(--element-geo-deep);
   }
 
-  .workspace-design .damage-label-styled[data-damage-element='physical'] {
+  .damage-label-styled[data-damage-element='physical'] {
     color: var(--ink-secondary);
   }
 
-  .workspace-design .damage-number-styled {
+  .damage-number-styled {
     --dmg-primary: var(--muted);
     --dmg-edge: var(--ink);
     --dmg-art-white: var(--surface-raised);
@@ -666,84 +667,84 @@
       drop-shadow(0 -0.5px 0 var(--dmg-edge));
   }
 
-  .workspace-design .damage-number-styled[data-damage-element] {
+  .damage-number-styled[data-damage-element] {
     font-weight: 800;
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='pyro'] {
+  .damage-number-styled[data-damage-element='pyro'] {
     --dmg-primary: var(--element-pyro-primary);
     --dmg-edge: var(--element-pyro-deep);
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='hydro'] {
+  .damage-number-styled[data-damage-element='hydro'] {
     --dmg-primary: var(--element-hydro-primary);
     --dmg-edge: var(--element-hydro-deep);
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='anemo'] {
+  .damage-number-styled[data-damage-element='anemo'] {
     --dmg-primary: var(--element-anemo-primary);
     --dmg-edge: var(--element-anemo-deep);
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='electro'] {
+  .damage-number-styled[data-damage-element='electro'] {
     --dmg-primary: var(--element-electro-primary);
     --dmg-edge: var(--element-electro-deep);
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='dendro'] {
+  .damage-number-styled[data-damage-element='dendro'] {
     --dmg-primary: var(--element-dendro-primary);
     --dmg-edge: var(--element-dendro-deep);
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='cryo'] {
+  .damage-number-styled[data-damage-element='cryo'] {
     --dmg-primary: var(--element-cryo-primary);
     --dmg-edge: var(--element-cryo-deep);
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='geo'] {
+  .damage-number-styled[data-damage-element='geo'] {
     --dmg-primary: var(--element-geo-primary);
     --dmg-edge: var(--element-geo-deep);
   }
 
-  .workspace-design .damage-number-styled[data-damage-element='physical'] {
+  .damage-number-styled[data-damage-element='physical'] {
     --dmg-primary: var(--muted);
     --dmg-edge: var(--ink);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='pyro'] {
+  .damage-number-styled[data-damage-reaction-glow='pyro'] {
     --dmg-reaction-glow: var(--element-pyro-primary);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='hydro'] {
+  .damage-number-styled[data-damage-reaction-glow='hydro'] {
     --dmg-reaction-glow: var(--element-hydro-primary);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='anemo'] {
+  .damage-number-styled[data-damage-reaction-glow='anemo'] {
     --dmg-reaction-glow: var(--element-anemo-primary);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='electro'] {
+  .damage-number-styled[data-damage-reaction-glow='electro'] {
     --dmg-reaction-glow: var(--element-electro-primary);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='dendro'] {
+  .damage-number-styled[data-damage-reaction-glow='dendro'] {
     --dmg-reaction-glow: var(--element-dendro-primary);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='cryo'] {
+  .damage-number-styled[data-damage-reaction-glow='cryo'] {
     --dmg-reaction-glow: var(--element-cryo-primary);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='geo'] {
+  .damage-number-styled[data-damage-reaction-glow='geo'] {
     --dmg-reaction-glow: var(--element-geo-primary);
   }
 
-  .workspace-design .damage-number-styled[data-damage-reaction-glow='physical'] {
+  .damage-number-styled[data-damage-reaction-glow='physical'] {
     --dmg-reaction-glow: var(--muted);
   }
 
   /* Reaction glow: element primary fill, thin deep edge, and linked reaction glow. */
-  .workspace-design .damage-number-styled[data-damage-reaction-glow] {
+  .damage-number-styled[data-damage-reaction-glow] {
     filter:
       drop-shadow(0.5px 0 0 var(--dmg-edge))
       drop-shadow(-0.5px 0 0 var(--dmg-edge))
@@ -753,7 +754,7 @@
   }
 
   /* Lunar / stellar text art: italic 0-50-100 gradient with 1px deep edge. */
-  .workspace-design .damage-number-styled[data-damage-gradient] {
+  .damage-number-styled[data-damage-gradient] {
     font-style: italic;
     padding-inline-end: 0.08em;
     background-clip: text;
@@ -763,9 +764,9 @@
     text-shadow: none;
   }
 
-  .workspace-design .damage-number-styled[data-damage-gradient='lunar-charged'],
-  .workspace-design .damage-number-styled[data-damage-gradient='lunar-bloom'],
-  .workspace-design .damage-number-styled[data-damage-gradient='lunar-crystallize'] {
+  .damage-number-styled[data-damage-gradient='lunar-charged'],
+  .damage-number-styled[data-damage-gradient='lunar-bloom'],
+  .damage-number-styled[data-damage-gradient='lunar-crystallize'] {
     background-image: linear-gradient(
       180deg var(--in-oklab),
       var(--dmg-primary) 0%,
@@ -774,8 +775,8 @@
     );
   }
 
-  .workspace-design .damage-number-styled[data-damage-gradient='stellar-swirl'],
-  .workspace-design .damage-number-styled[data-damage-gradient='stellar-conduct'] {
+  .damage-number-styled[data-damage-gradient='stellar-swirl'],
+  .damage-number-styled[data-damage-gradient='stellar-conduct'] {
     background-image: linear-gradient(
       180deg var(--in-oklab),
       var(--dmg-art-white) 0%,
@@ -785,7 +786,7 @@
   }
 
   @media (forced-colors: active) {
-    .workspace-design .damage-number-styled {
+    .damage-number-styled {
       background-image: none;
       color: CanvasText;
       -webkit-text-fill-color: CanvasText;
@@ -794,7 +795,8 @@
     }
   }
 
-  .workspace-design .panel {
+  /* Generic panel, settings, skip-link, and library page layout primitives. */
+  .panel {
     background: var(--surface-raised);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -802,19 +804,19 @@
     padding: var(--space-7);
   }
 
-  .workspace-design .theme-settings {
+  .theme-settings {
     margin-top: var(--space-7);
     padding-top: 18px;
     border-top: 1px solid var(--line);
   }
 
-  .workspace-design .theme-settings > summary {
+  .theme-settings > summary {
     cursor: pointer;
     font-size: var(--font-body);
     color: var(--ink);
   }
 
-  .workspace-design .skip-link {
+  .skip-link {
     position: fixed;
     top: var(--space-4);
     left: var(--space-4);
@@ -828,78 +830,78 @@
     font-size: var(--font-body);
   }
 
-  .workspace-design .skip-link:focus {
+  .skip-link:focus {
     transform: translateY(0);
   }
 
-  .workspace-design .library-toolbar .library-actions button {
+  .library-toolbar .library-actions button {
     font-size: var(--font-control);
     font-weight: 700;
   }
 
-  .workspace-design .slot-tabs > button,
-  .workspace-design .inventory-reset,
-  .workspace-design .reset-filters {
+  .slot-tabs > button,
+  .inventory-reset,
+  .reset-filters {
     font-size: var(--font-control);
     font-weight: 700;
   }
 
-  .workspace-design .library-page {
+  .library-page {
     container: library-page-layout / inline-size;
   }
 
-  .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list, .character-configuration-list, .artifact-browser):not(dialog *) .library-toolbar:not(dialog *) {
+  .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list, .character-configuration-list, .artifact-browser):not(dialog *) .library-toolbar:not(dialog *) {
     min-height: 40px;
     align-content: start;
   }
 
-  .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-shortcut-row, .inventory-options, .configuration-shortcuts):not(dialog *) {
+  .library-page:has(.library-empty:not(dialog *)) :is(.character-shortcut-row, .inventory-options, .configuration-shortcuts):not(dialog *) {
     min-height: 40px;
     align-content: start;
   }
 
-  .workspace-design .library-page .artifact-browser:not(dialog *) {
+  .library-page .artifact-browser:not(dialog *) {
     display: grid;
     gap: var(--space-5);
   }
 
-  .workspace-design .library-page :is(.inventory-options, .inventory-results):not(dialog *) {
+  .library-page :is(.inventory-options, .inventory-results):not(dialog *) {
     margin: 0;
   }
 
-  .workspace-design .library-page:has(.library-empty:not(dialog *)) .inventory-options:not(dialog *) {
+  .library-page:has(.library-empty:not(dialog *)) .inventory-options:not(dialog *) {
     row-gap: var(--space-4);
   }
 
-  .workspace-design .library-page .library-pagination:not(dialog *) {
+  .library-page .library-pagination:not(dialog *) {
     margin-top: 0;
   }
 
   @container library-page-layout (max-width: 900px) {
-    .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list, .character-configuration-list, .artifact-browser):not(dialog *) .library-toolbar:not(dialog *) {
+    .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list, .character-configuration-list, .artifact-browser):not(dialog *) .library-toolbar:not(dialog *) {
       min-height: 90px;
     }
   }
 
   @container library-page-layout (max-width: 420px) {
-    .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list, .character-configuration-list, .artifact-browser):not(dialog *) .library-toolbar:not(dialog *) {
+    .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list, .character-configuration-list, .artifact-browser):not(dialog *) .library-toolbar:not(dialog *) {
       min-height: 140px;
     }
   }
 
   @container library-page-layout (max-width: 850px) {
-    .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-shortcut-row, .inventory-options, .configuration-shortcuts):not(dialog *) {
+    .library-page:has(.library-empty:not(dialog *)) :is(.character-shortcut-row, .inventory-options, .configuration-shortcuts):not(dialog *) {
       min-height: 88px;
     }
   }
 
   @container library-page-layout (max-width: 700px) {
-    .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-shortcut-row, .inventory-options, .configuration-shortcuts):not(dialog *) {
+    .library-page:has(.library-empty:not(dialog *)) :is(.character-shortcut-row, .inventory-options, .configuration-shortcuts):not(dialog *) {
       min-height: 136px;
     }
   }
 
-  .workspace-design .library-page-toolbar {
+  .library-page-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -907,7 +909,7 @@
     min-width: 0;
   }
 
-  .workspace-design .library-page-actions {
+  .library-page-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -915,16 +917,16 @@
     min-width: 0;
   }
 
-  .workspace-design .library-page-toolbar > .library-page-actions {
+  .library-page-toolbar > .library-page-actions {
     margin-inline-start: auto;
   }
 
-  .workspace-design .library-page-status {
+  .library-page-status {
     color: var(--muted);
     font-size: var(--font-body);
   }
 
-  .workspace-design .library-page .library-section {
+  .library-page .library-section {
     min-width: 0;
     padding: var(--space-6);
     border: 1px solid var(--line);
@@ -932,8 +934,8 @@
     background: var(--surface-raised);
   }
 
-  /* Legacy shared panel, KPI, table, and banner primitives (from panels.css). */
-  .workspace-design .ui-panel-section {
+  /* Legacy shared panel, KPI, table, and banner primitives. */
+  .ui-panel-section {
     display: grid;
     gap: var(--space-5);
     min-width: 0;
@@ -943,6 +945,7 @@
     background: var(--surface-raised);
   }
 
+  /* Compound selector distinguishes the top-level main.workspace-design.ui-load-error shell from inner section cards. */
   .workspace-design.ui-load-error {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -955,12 +958,12 @@
     }
   }
 
-  .workspace-design .ui-panel-section.ui-load-error {
+  .ui-panel-section.ui-load-error {
     margin: 0 var(--library-page-margin);
     justify-items: start;
   }
 
-  .workspace-design .ui-panel-head {
+  .ui-panel-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -977,7 +980,7 @@
     }
   }
 
-  .workspace-design .ui-panel-title-group {
+  .ui-panel-title-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -985,7 +988,7 @@
     min-width: 0;
   }
 
-  .workspace-design .ui-panel-controls {
+  .ui-panel-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -994,26 +997,26 @@
     max-width: 100%;
   }
 
-  .workspace-design .ui-kpi-label {
+  .ui-kpi-label {
     color: var(--muted);
     font-size: var(--font-body);
     font-weight: 600;
   }
 
-  .workspace-design .ui-kpi-value {
+  .ui-kpi-value {
     color: var(--ink);
     font-size: var(--font-control);
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .workspace-design .ui-kpi-meta {
+  .ui-kpi-meta {
     color: var(--muted);
     font-size: var(--font-badge);
     line-height: 1.4;
   }
 
-  .workspace-design .ui-section-stack {
+  .ui-section-stack {
     display: grid;
     gap: var(--space-5);
     min-width: 0;
@@ -1021,7 +1024,7 @@
     border-top: 1px solid var(--line);
   }
 
-  .workspace-design .ui-plain-list {
+  .ui-plain-list {
     list-style: none;
     margin: 0;
     padding: 0;

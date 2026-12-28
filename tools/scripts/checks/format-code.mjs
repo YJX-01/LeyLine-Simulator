@@ -101,11 +101,20 @@ function runCodeMode(writeMode, targetFiles) {
     return;
   }
   let issueCount = 0;
-  const totals = { hygiene: 0, minifiedCss: 0, multiStmt: 0, longLines: 0, over160: 0, over200: 0 };
+  const totals = {
+    hygiene: 0,
+    minifiedCss: 0,
+    cssFormatting: 0,
+    multiStmt: 0,
+    longLines: 0,
+    over160: 0,
+    over200: 0,
+  };
   for (const relPath of targetFiles) {
     const result = analyzeFileFormatting(relPath, readFileSync(repoPath(relPath), 'utf8'));
     totals.hygiene += result.metrics.hygieneViolations;
     totals.minifiedCss += result.metrics.minifiedCssLines;
+    totals.cssFormatting += result.metrics.cssFormattingViolations;
     totals.multiStmt += result.metrics.packedMultiStmtLines;
     totals.longLines += result.longLineIssues.length;
     totals.over160 += result.metrics.linesOver160;
@@ -113,6 +122,7 @@ function runCodeMode(writeMode, targetFiles) {
     const allIssues = [
       ...result.hygieneIssues,
       ...result.minifiedCssIssues,
+      ...result.cssFormattingIssues,
       ...result.multiStmtIssues,
       ...result.longLineIssues,
     ].sort((a, b) => a.line - b.line);
@@ -124,8 +134,9 @@ function runCodeMode(writeMode, targetFiles) {
   if (issueCount > 0) {
     console.error(
       `Format check failed (${issueCount} issues across ${targetFiles.length} files: `
-      + `hygiene=${totals.hygiene}, minifiedCss=${totals.minifiedCss}, multiStmt=${totals.multiStmt}, `
-      + `longLines>${MAX_CODE_LINE_LENGTH}=${totals.longLines}, over160=${totals.over160}, over200=${totals.over200}).`,
+      + `hygiene=${totals.hygiene}, minifiedCss=${totals.minifiedCss}, cssFormatting=${totals.cssFormatting}, `
+      + `multiStmt=${totals.multiStmt}, longLines>${MAX_CODE_LINE_LENGTH}=${totals.longLines}, `
+      + `over160=${totals.over160}, over200=${totals.over200}).`,
     );
     process.exitCode = 1;
     return;

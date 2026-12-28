@@ -35,61 +35,85 @@ export function collectFormattingTargets(dirs = SOURCE_DIRS) {
   return [...new Set(files)].sort();
 }
 
-function countNewlinesBefore(text, index) {
+function countNewlinesInRange(text, start, endInclusive) {
   let count = 0;
-  for (let i = 0; i < index; i++) {
+  for (let i = start; i <= endInclusive; i++) {
     if (text[i] === '\n') count++;
   }
   return count;
 }
 
-function stripCssCommentsAndStrings(line) {
-  let out = '';
-  let inSingle = false;
-  let inDouble = false;
-  let inComment = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    const next = line[i + 1];
-    if (inComment) {
-      if (ch === '*' && next === '/') {
-        inComment = false;
-        i++;
-      }
-      continue;
+function createCssLexState() {
+  return {
+    inComment: false,
+    inSingle: false,
+    inDouble: false,
+  };
+}
+
+/**
+ * Advance comment or quoted-string state at `index` when applicable.
+ * Returns null for regular code characters outside comments and strings.
+ */
+function advanceCssLexical(text, index, state, options = undefined) {
+  const ch = text[index];
+  const next = text[index + 1];
+  const allowDouble = options?.allowDouble ?? true;
+
+  if (state.inComment) {
+    if (ch === '*' && next === '/') {
+      state.inComment = false;
+      return { nextIndex: index + 1, kind: 'comment', opened: false, closed: true };
     }
-    if (inSingle) {
-      if (ch === '\\') {
-        i++;
-      } else if (ch === '\'') {
-        inSingle = false;
-        out += '\'\'';
-      }
-      continue;
-    }
-    if (inDouble) {
-      if (ch === '\\') {
-        i++;
-      } else if (ch === '"') {
-        inDouble = false;
-        out += '""';
-      }
-      continue;
-    }
-    if (ch === '/' && next === '*') {
-      inComment = true;
-      i++;
-      continue;
+    return { nextIndex: index, kind: 'comment', opened: false, closed: false };
+  }
+  if (state.inSingle) {
+    if (ch === '\\' && next !== undefined) {
+      return { nextIndex: index + 1, kind: 'single', opened: false, closed: false };
     }
     if (ch === '\'') {
-      inSingle = true;
-      continue;
+      state.inSingle = false;
+      return { nextIndex: index, kind: 'single', opened: false, closed: true };
+    }
+    return { nextIndex: index, kind: 'single', opened: false, closed: false };
+  }
+  if (allowDouble && state.inDouble) {
+    if (ch === '\\' && next !== undefined) {
+      return { nextIndex: index + 1, kind: 'double', opened: false, closed: false };
     }
     if (ch === '"') {
-      inDouble = true;
+      state.inDouble = false;
+      return { nextIndex: index, kind: 'double', opened: false, closed: true };
+    }
+    return { nextIndex: index, kind: 'double', opened: false, closed: false };
+  }
+  if (ch === '/' && next === '*') {
+    state.inComment = true;
+    return { nextIndex: index + 1, kind: 'comment', opened: true, closed: false };
+  }
+  if (ch === '\'') {
+    state.inSingle = true;
+    return { nextIndex: index, kind: 'single', opened: true, closed: false };
+  }
+  if (allowDouble && ch === '"') {
+    state.inDouble = true;
+    return { nextIndex: index, kind: 'double', opened: true, closed: false };
+  }
+  return null;
+}
+
+function stripCssCommentsAndStrings(line) {
+  let out = '';
+  const lexState = createCssLexState();
+  for (let i = 0; i < line.length; i++) {
+    const lex = advanceCssLexical(line, i, lexState);
+    if (lex) {
+      if (lex.closed && lex.kind === 'single') out += '\'\'';
+      else if (lex.closed && lex.kind === 'double') out += '""';
+      i = lex.nextIndex;
       continue;
     }
-    out += ch;
+    out += line[i];
   }
   return out;
 }
@@ -99,42 +123,14 @@ function splitCssTopLevel(text, delimiter) {
   let start = 0;
   let parenDepth = 0;
   let bracketDepth = 0;
-  let inSingle = false;
-  let inDouble = false;
-  let inComment = false;
+  const lexState = createCssLexState();
   for (let i = 0; i < text.length; i++) {
+    const lex = advanceCssLexical(text, i, lexState);
+    if (lex) {
+      i = lex.nextIndex;
+      continue;
+    }
     const ch = text[i];
-    const next = text[i + 1];
-    if (inComment) {
-      if (ch === '*' && next === '/') {
-        inComment = false;
-        i++;
-      }
-      continue;
-    }
-    if (inSingle) {
-      if (ch === '\\') i++;
-      else if (ch === '\'') inSingle = false;
-      continue;
-    }
-    if (inDouble) {
-      if (ch === '\\') i++;
-      else if (ch === '"') inDouble = false;
-      continue;
-    }
-    if (ch === '/' && next === '*') {
-      inComment = true;
-      i++;
-      continue;
-    }
-    if (ch === '\'') {
-      inSingle = true;
-      continue;
-    }
-    if (ch === '"') {
-      inDouble = true;
-      continue;
-    }
     if (ch === '(') parenDepth++;
     else if (ch === ')' && parenDepth > 0) parenDepth--;
     else if (ch === '[') bracketDepth++;
@@ -177,29 +173,15 @@ function normalizeCssDeclaration(rawDecl) {
   const trimmed = rawDecl.trim();
   if (!trimmed || trimmed.startsWith('/*')) return trimmed;
   let parenDepth = 0;
-  let inSingle = false;
-  let inDouble = false;
+  const lexState = createCssLexState();
   let colonIdx = -1;
   for (let i = 0; i < trimmed.length; i++) {
+    const lex = advanceCssLexical(trimmed, i, lexState);
+    if (lex) {
+      i = lex.nextIndex;
+      continue;
+    }
     const ch = trimmed[i];
-    if (inSingle) {
-      if (ch === '\\') i++;
-      else if (ch === '\'') inSingle = false;
-      continue;
-    }
-    if (inDouble) {
-      if (ch === '\\') i++;
-      else if (ch === '"') inDouble = false;
-      continue;
-    }
-    if (ch === '\'') {
-      inSingle = true;
-      continue;
-    }
-    if (ch === '"') {
-      inDouble = true;
-      continue;
-    }
     if (ch === '(') parenDepth++;
     else if (ch === ')' && parenDepth > 0) parenDepth--;
     else if (ch === ':' && parenDepth === 0) {
@@ -224,9 +206,7 @@ function expandMinifiedCssLine(line) {
   const indentUnit = '  ';
   let depth = 0;
   let buffer = '';
-  let inSingle = false;
-  let inDouble = false;
-  let inComment = false;
+  const lexState = createCssLexState();
   let parenDepth = 0;
 
   const indentOf = level => `${leadingIndent}${indentUnit.repeat(level)}`;
@@ -246,53 +226,13 @@ function expandMinifiedCssLine(line) {
   };
 
   for (let i = 0; i < trimmed.length; i++) {
+    const lex = advanceCssLexical(trimmed, i, lexState);
+    if (lex) {
+      buffer += trimmed.slice(i, lex.nextIndex + 1);
+      i = lex.nextIndex;
+      continue;
+    }
     const ch = trimmed[i];
-    const next = trimmed[i + 1];
-    if (inComment) {
-      buffer += ch;
-      if (ch === '*' && next === '/') {
-        buffer += next;
-        i++;
-        inComment = false;
-      }
-      continue;
-    }
-    if (inSingle) {
-      buffer += ch;
-      if (ch === '\\' && next !== undefined) {
-        buffer += next;
-        i++;
-      } else if (ch === '\'') {
-        inSingle = false;
-      }
-      continue;
-    }
-    if (inDouble) {
-      buffer += ch;
-      if (ch === '\\' && next !== undefined) {
-        buffer += next;
-        i++;
-      } else if (ch === '"') {
-        inDouble = false;
-      }
-      continue;
-    }
-    if (ch === '/' && next === '*') {
-      buffer += '/*';
-      i++;
-      inComment = true;
-      continue;
-    }
-    if (ch === '\'') {
-      buffer += ch;
-      inSingle = true;
-      continue;
-    }
-    if (ch === '"') {
-      buffer += ch;
-      inDouble = true;
-      continue;
-    }
     if (ch === '(') {
       parenDepth++;
       buffer += ch;
@@ -348,6 +288,538 @@ function expandMinifiedCssBlock(cssText) {
     expanded.push(...replacement);
   }
   return changed ? expanded.join('\n') : cssText;
+}
+
+function isCssIdentChar(ch) {
+  return ch !== undefined && /[a-zA-Z0-9_-]/.test(ch);
+}
+
+function isCssZeroLengthPrevBoundary(ch) {
+  return ch === undefined || !/[0-9a-zA-Z_.-]/.test(ch);
+}
+
+function isCssZeroLengthNextBoundary(ch) {
+  return ch === undefined || !/[a-zA-Z0-9_-]/.test(ch);
+}
+
+function scanDoubleQuotedCssString(text, startIdx) {
+  let inner = '';
+  let hasUnescapedSingle = false;
+  for (let i = startIdx + 1; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '\\') {
+      const next = text[i + 1];
+      if (next === undefined) {
+        return null;
+      }
+      // Unescape \" when converting to single quotes; keep all other escapes intact.
+      inner += next === '"' ? '"' : `\\${next}`;
+      i++;
+      continue;
+    }
+    if (ch === '\'') {
+      hasUnescapedSingle = true;
+      inner += ch;
+      continue;
+    }
+    if (ch === '"') {
+      return {
+        endIdx: i,
+        raw: text.slice(startIdx, i + 1),
+        convertible: !hasUnescapedSingle,
+        converted: `'${inner}'`,
+      };
+    }
+    inner += ch;
+  }
+  return null;
+}
+
+const CSS_MATH_EXEMPT_FUNCTIONS = new Set(['calc', 'min', 'max', 'clamp']);
+
+function processCssTokens(cssText, issues = null) {
+  let out = '';
+  let line = 1;
+  const lexState = createCssLexState();
+  let urlParenDepth = 0;
+  let identBuffer = '';
+  let pendingFnName = '';
+  let stmtBuffer = '';
+  let inCustomProp = false;
+  let customPropBlockDepth = -1;
+  const blockStack = [];
+  let exemptBlockDepth = 0;
+  const parenExemptStack = [];
+  let mathParenDepth = 0;
+  let bracketDepth = 0;
+
+  const recordIssue = (issueLine, rule, message) => {
+    if (issues) {
+      issues.push({ line: issueLine, rule, message });
+    }
+  };
+
+  for (let i = 0; i < cssText.length; i++) {
+    const ch = cssText[i];
+    const next = cssText[i + 1];
+
+    const lex = advanceCssLexical(cssText, i, lexState, { allowDouble: false });
+    if (lex) {
+      out += cssText.slice(i, lex.nextIndex + 1);
+      line += countNewlinesInRange(cssText, i, lex.nextIndex);
+      if (lex.opened) {
+        if (lex.kind === 'comment') {
+          // Preserve the preceding ident across comments/whitespace so `calc /* c */ (0px)` stays exempted.
+          if (identBuffer) {
+            pendingFnName = identBuffer;
+            identBuffer = '';
+          }
+          if (stmtBuffer && !stmtBuffer.endsWith(' ')) stmtBuffer += ' ';
+        } else if (lex.kind === 'single') {
+          identBuffer = '';
+          pendingFnName = '';
+          stmtBuffer += '\'\'';
+        }
+      }
+      i = lex.nextIndex;
+      continue;
+    }
+
+    if (ch === '"') {
+      const str = scanDoubleQuotedCssString(cssText, i);
+      if (!str) {
+        out += ch;
+        identBuffer = '';
+        pendingFnName = '';
+        continue;
+      }
+      if (urlParenDepth === 0 && str.convertible) {
+        out += str.converted;
+        recordIssue(line, 'css-double-quote', 'use single quotes for CSS strings and attribute values');
+      } else {
+        out += str.raw;
+      }
+      line += countNewlinesInRange(cssText, i, str.endIdx);
+      i = str.endIdx;
+      identBuffer = '';
+      pendingFnName = '';
+      stmtBuffer += '\'\'';
+      continue;
+    }
+
+    if (urlParenDepth > 0) {
+      out += ch;
+      if (ch === '\n') line++;
+      if (ch === '\\' && next !== undefined) {
+        out += next;
+        if (next === '\n') line++;
+        i++;
+      } else if (ch === '(') {
+        urlParenDepth++;
+      } else if (ch === ')') {
+        urlParenDepth--;
+      }
+      continue;
+    }
+
+    if (ch === '(') {
+      const rawIdent = identBuffer.toLowerCase();
+      const fnName = rawIdent || pendingFnName.toLowerCase();
+      identBuffer = '';
+      pendingFnName = '';
+      if (rawIdent === 'url') {
+        urlParenDepth = 1;
+      } else {
+        const isExempt = CSS_MATH_EXEMPT_FUNCTIONS.has(fnName);
+        parenExemptStack.push(isExempt);
+        if (isExempt) mathParenDepth++;
+      }
+      out += ch;
+      stmtBuffer += ch;
+      continue;
+    }
+
+    if (ch === ')') {
+      identBuffer = '';
+      pendingFnName = '';
+      if (parenExemptStack.length > 0 && parenExemptStack.pop()) {
+        mathParenDepth--;
+      }
+      out += ch;
+      stmtBuffer += ch;
+      continue;
+    }
+
+    if (ch === '[') {
+      bracketDepth++;
+      identBuffer = '';
+      pendingFnName = '';
+      out += ch;
+      stmtBuffer += ch;
+      continue;
+    }
+
+    if (ch === ']') {
+      if (bracketDepth > 0) bracketDepth--;
+      identBuffer = '';
+      pendingFnName = '';
+      out += ch;
+      stmtBuffer += ch;
+      continue;
+    }
+
+    if (ch === '{') {
+      const header = stmtBuffer.trim();
+      const isZeroPxExemptBlock = /^@(?:(?:-[a-z]+-)?keyframes|property)(?:\s|$)/i.test(header);
+      blockStack.push(isZeroPxExemptBlock ? 'exempt' : 'other');
+      if (isZeroPxExemptBlock) exemptBlockDepth++;
+      stmtBuffer = '';
+      identBuffer = '';
+      pendingFnName = '';
+      out += ch;
+      continue;
+    }
+
+    if (ch === '}') {
+      if (blockStack.length > 0) {
+        const popped = blockStack.pop();
+        if (popped === 'exempt') exemptBlockDepth--;
+      }
+      if (inCustomProp && parenExemptStack.length === 0 && blockStack.length < customPropBlockDepth) {
+        inCustomProp = false;
+        customPropBlockDepth = -1;
+      }
+      stmtBuffer = '';
+      identBuffer = '';
+      pendingFnName = '';
+      out += ch;
+      continue;
+    }
+
+    if (ch === ';') {
+      if (inCustomProp && parenExemptStack.length === 0 && blockStack.length === customPropBlockDepth) {
+        inCustomProp = false;
+        customPropBlockDepth = -1;
+      }
+      stmtBuffer = '';
+      identBuffer = '';
+      pendingFnName = '';
+      out += ch;
+      continue;
+    }
+
+    if (ch === ':' && !inCustomProp && parenExemptStack.length === 0 && bracketDepth === 0 && blockStack.length > 0) {
+      const propCandidate = stmtBuffer.trim();
+      if (/^--[a-zA-Z0-9_-]+$/.test(propCandidate)) {
+        inCustomProp = true;
+        customPropBlockDepth = blockStack.length;
+      }
+    }
+
+    // Check bare 0px length token (case-insensitive) outside exempted contexts.
+    if (
+      ch === '0'
+      && (next === 'p' || next === 'P')
+      && (cssText[i + 2] === 'x' || cssText[i + 2] === 'X')
+      && isCssZeroLengthPrevBoundary(cssText[i - 1])
+      && isCssZeroLengthNextBoundary(cssText[i + 3])
+      && mathParenDepth === 0
+      && exemptBlockDepth === 0
+      && bracketDepth === 0
+      && !inCustomProp
+    ) {
+      out += '0';
+      recordIssue(line, 'css-zero-px', 'write bare 0px length token as 0');
+      i += 2;
+      identBuffer = '';
+      pendingFnName = '';
+      stmtBuffer += '0';
+      continue;
+    }
+
+    out += ch;
+    if (ch === '\n') line++;
+    if (isCssIdentChar(ch)) {
+      identBuffer += ch;
+      pendingFnName = '';
+    } else if (/\s/.test(ch)) {
+      if (identBuffer) {
+        pendingFnName = identBuffer;
+        identBuffer = '';
+      }
+    } else {
+      identBuffer = '';
+      pendingFnName = '';
+    }
+    stmtBuffer += ch;
+  }
+
+  return out;
+}
+
+function isCssStructureBalanced(cssText) {
+  let blockDepth = 0;
+  let parenDepth = 0;
+  const lexState = createCssLexState();
+  for (let i = 0; i < cssText.length; i++) {
+    const lex = advanceCssLexical(cssText, i, lexState);
+    if (lex) {
+      i = lex.nextIndex;
+      continue;
+    }
+    const ch = cssText[i];
+    if (ch === '{') {
+      blockDepth++;
+    } else if (ch === '}') {
+      blockDepth--;
+      if (blockDepth < 0) return false;
+    } else if (ch === '(') {
+      parenDepth++;
+    } else if (ch === ')') {
+      parenDepth--;
+      if (parenDepth < 0) return false;
+    }
+  }
+  return !lexState.inComment && !lexState.inSingle && !lexState.inDouble && blockDepth === 0 && parenDepth === 0;
+}
+
+function isContinuedCssDeclaration(trimmed, rawLines, startIdx, state) {
+  if (/^(?:--)?[a-zA-Z*-][a-zA-Z0-9_-]*\s*:(?:\s|$)/.test(trimmed)) {
+    return true;
+  }
+  if (!/^(?:--)?[a-zA-Z*-][a-zA-Z0-9_-]*\s*:(?!:)/.test(trimmed)) {
+    return false;
+  }
+  // Distinguish multi-line `prop:fn(...)` declarations from nested selectors like `span:not(...) {` or `span:hover,`.
+  const probe = {
+    inComment: state.inComment,
+    inSingle: state.inSingle,
+    inDouble: state.inDouble,
+  };
+  let parenDepth = state.parenDepth;
+  for (let idx = startIdx; idx < rawLines.length; idx++) {
+    const line = idx === startIdx ? trimmed : rawLines[idx];
+    for (let i = 0; i < line.length; i++) {
+      const lex = advanceCssLexical(line, i, probe);
+      if (lex) {
+        i = lex.nextIndex;
+        continue;
+      }
+      const ch = line[i];
+      if (ch === '(') parenDepth++;
+      else if (ch === ')' && parenDepth > 0) parenDepth--;
+      else if (parenDepth === 0) {
+        if (ch === ';') return true;
+        if (ch === '{' || ch === '}') return false;
+      }
+    }
+  }
+  return false;
+}
+
+function scanCssLineStructure(trimmed, state, rawLines, startIdx) {
+  let lastCodeChar = '';
+  let lineHadSemicolonAtTop = false;
+  let lineHadOpenBrace = false;
+  let lineHadCloseBrace = false;
+  const wasInComment = state.inComment;
+  const wasInDecl = state.inDecl;
+  const startsInParen = state.parenDepth;
+  const lineStartedDecl = !wasInComment
+    && !state.inSingle
+    && !state.inDouble
+    && !wasInDecl
+    && startsInParen === 0
+    && state.blockDepth > 0
+    && isContinuedCssDeclaration(trimmed, rawLines, startIdx, state);
+
+  let openedMultilineComment = false;
+  for (let i = 0; i < trimmed.length; i++) {
+    const lex = advanceCssLexical(trimmed, i, state);
+    if (lex) {
+      if (lex.opened && lex.kind === 'comment') {
+        openedMultilineComment = true;
+      } else if (lex.opened && (lex.kind === 'single' || lex.kind === 'double')) {
+        lastCodeChar = trimmed[i];
+      }
+      i = lex.nextIndex;
+      continue;
+    }
+    const ch = trimmed[i];
+    if (ch === '(') {
+      state.parenDepth++;
+    } else if (ch === ')' && state.parenDepth > 0) {
+      state.parenDepth--;
+    } else if (ch === '{') {
+      state.blockDepth++;
+      lineHadOpenBrace = true;
+    } else if (ch === '}' && state.blockDepth > 0) {
+      state.blockDepth--;
+      lineHadCloseBrace = true;
+    } else if (ch === ';' && state.parenDepth === 0) {
+      lineHadSemicolonAtTop = true;
+    }
+    if (!/\s/.test(ch)) {
+      lastCodeChar = ch;
+    }
+  }
+
+  if (lineHadCloseBrace || lineHadOpenBrace) {
+    state.inDecl = false;
+    state.declContExtra = 0;
+  } else if (lineStartedDecl) {
+    if (lineHadSemicolonAtTop && state.parenDepth === 0) {
+      state.inDecl = false;
+      state.declContExtra = 0;
+    } else {
+      state.inDecl = true;
+      state.declContExtra = state.parenDepth > 0 ? 0 : 2;
+    }
+  } else if (wasInDecl) {
+    if (lineHadSemicolonAtTop && state.parenDepth === 0) {
+      state.inDecl = false;
+      state.declContExtra = 0;
+    } else if (state.parenDepth === 0) {
+      state.declContExtra = 2;
+    }
+  }
+
+  return { lastCodeChar, openedMultilineComment: openedMultilineComment && state.inComment };
+}
+
+function processCssLayout(cssText, issues = null) {
+  if (!isCssStructureBalanced(cssText)) {
+    return cssText;
+  }
+  const hasTrailingNewline = cssText.endsWith('\n');
+  const rawLines = hasTrailingNewline ? cssText.slice(0, -1).split('\n') : cssText.split('\n');
+  const out = [];
+  const state = {
+    blockDepth: 0,
+    parenDepth: 0,
+    inComment: false,
+    inSingle: false,
+    inDouble: false,
+    inDecl: false,
+    declContExtra: 0,
+  };
+  let commentBaseIndent = 0;
+  let prevNonBlankKind = 'none';
+  let pendingBlankLines = 0;
+
+  const recordIssue = (issueLine, rule, message) => {
+    if (issues) {
+      issues.push({ line: issueLine, rule, message });
+    }
+  };
+
+  for (let idx = 0; idx < rawLines.length; idx++) {
+    const rawLine = rawLines[idx];
+    const lineNum = idx + 1;
+    const trimmed = rawLine.trim();
+
+    if (trimmed === '') {
+      if (state.inComment || state.inSingle || state.inDouble) {
+        out.push(state.inComment ? '' : rawLine);
+      } else {
+        pendingBlankLines++;
+      }
+      continue;
+    }
+
+    if (!state.inComment && !state.inSingle && !state.inDouble) {
+      let desiredBlanks = Math.min(pendingBlankLines, 1);
+      if (prevNonBlankKind === 'none') {
+        desiredBlanks = Math.min(pendingBlankLines, 1);
+      } else if (trimmed.startsWith('}')) {
+        desiredBlanks = 0;
+      } else if (prevNonBlankKind === 'open') {
+        desiredBlanks = 0;
+      } else if (prevNonBlankKind === 'close') {
+        desiredBlanks = 1;
+      }
+
+      if (desiredBlanks !== pendingBlankLines) {
+        if (pendingBlankLines >= 2) {
+          recordIssue(lineNum, 'css-blank-line', 'collapse consecutive blank lines to at most one');
+        } else if (trimmed.startsWith('}') && pendingBlankLines > 0) {
+          recordIssue(lineNum, 'css-blank-line', 'remove trailing blank line before }');
+        } else if (prevNonBlankKind === 'open' && pendingBlankLines > 0) {
+          recordIssue(lineNum, 'css-blank-line', 'remove leading blank line after {');
+        } else if (prevNonBlankKind === 'close' && desiredBlanks === 1 && pendingBlankLines === 0) {
+          recordIssue(lineNum, 'css-blank-line', 'add a blank line after } before the next rule, at-rule, or comment');
+        }
+      }
+      for (let b = 0; b < desiredBlanks; b++) {
+        out.push('');
+      }
+      pendingBlankLines = 0;
+    }
+
+    let formattedLine = rawLine;
+    let currentLineIndent = rawLine.match(/^[ \t]*/)?.[0].length ?? 0;
+
+    if (state.inComment) {
+      if (trimmed.startsWith('*')) {
+        const expectedIndent = commentBaseIndent + 1;
+        const expectedPrefix = ' '.repeat(expectedIndent);
+        const actualPrefix = rawLine.match(/^[ \t]*/)?.[0] ?? '';
+        formattedLine = `${expectedPrefix}${trimmed}`;
+        currentLineIndent = expectedIndent;
+        if (actualPrefix !== expectedPrefix) {
+          recordIssue(
+            lineNum,
+            'css-indent',
+            `align multi-line comment continuation to ${expectedIndent} spaces (got ${actualPrefix.length})`,
+          );
+        }
+      }
+    } else if (!state.inSingle && !state.inDouble) {
+      const effectiveBlockDepth = trimmed.startsWith('}') ? Math.max(0, state.blockDepth - 1) : state.blockDepth;
+      const effectiveParenDepth = trimmed.startsWith(')') ? Math.max(0, state.parenDepth - 1) : state.parenDepth;
+      const extraIndent = trimmed.startsWith('}')
+        ? 0
+        : (state.inDecl ? state.declContExtra : 0) + effectiveParenDepth * 2;
+      const expectedIndent = effectiveBlockDepth * 2 + extraIndent;
+      const expectedPrefix = ' '.repeat(expectedIndent);
+      const actualPrefix = rawLine.match(/^[ \t]*/)?.[0] ?? '';
+      formattedLine = `${expectedPrefix}${trimmed}`;
+      currentLineIndent = expectedIndent;
+      if (actualPrefix !== expectedPrefix) {
+        recordIssue(
+          lineNum,
+          'css-indent',
+          `expected ${expectedIndent} spaces of indentation (got ${actualPrefix.length})`,
+        );
+      }
+    }
+
+    out.push(formattedLine);
+    const { lastCodeChar, openedMultilineComment } = scanCssLineStructure(trimmed, state, rawLines, idx);
+    if (openedMultilineComment) {
+      commentBaseIndent = currentLineIndent;
+    }
+    if (!state.inComment && !state.inSingle && !state.inDouble) {
+      if (lastCodeChar === '{') prevNonBlankKind = 'open';
+      else if (lastCodeChar === '}') prevNonBlankKind = 'close';
+      else prevNonBlankKind = 'other';
+    }
+  }
+
+  return hasTrailingNewline ? `${out.join('\n')}\n` : out.join('\n');
+}
+
+function formatCssContent(cssText) {
+  const expanded = expandMinifiedCssBlock(cssText);
+  const tokenized = processCssTokens(expanded);
+  return processCssLayout(tokenized);
+}
+
+function analyzeCssFormatting(cssText, cssFormattingIssues) {
+  // Normalize CRLF -> LF for consistent parsing without shifting line numbers.
+  const lfText = cssText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  processCssTokens(lfText, cssFormattingIssues);
+  processCssLayout(lfText, cssFormattingIssues);
 }
 
 function stripJsStringLiterals(line) {
@@ -516,6 +988,7 @@ function collectHygieneIssues(rawContent) {
 
 export function analyzeFileFormatting(relPath, rawContent) {
   const minifiedCssIssues = [];
+  const cssFormattingIssues = [];
   const multiStmtIssues = [];
   const longLineIssues = [];
   const lineMetrics = { linesOver160: 0, linesOver200: 0, linesOver220: 0 };
@@ -523,6 +996,7 @@ export function analyzeFileFormatting(relPath, rawContent) {
 
   if (relPath.endsWith('.css')) {
     analyzeCssSegment(normalized, 0, minifiedCssIssues);
+    analyzeCssFormatting(normalized, cssFormattingIssues);
   } else if (relPath.endsWith('.ts')) {
     analyzeScriptSegment(relPath, normalized, 0, multiStmtIssues, longLineIssues, lineMetrics, ts.ScriptKind.TS);
   } else if (relPath.endsWith('.mjs')) {
@@ -530,12 +1004,13 @@ export function analyzeFileFormatting(relPath, rawContent) {
   } else if (relPath.endsWith('.vue')) {
     for (const match of normalized.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {
       const openEnd = match.index + match[0].indexOf('>') + 1;
-      const baseLine = countNewlinesBefore(normalized, openEnd);
+      const baseLine = countNewlinesInRange(normalized, 0, openEnd - 1);
+      // Full CSS token/layout checks apply exclusively to standalone .css files under src/web/src/shared/styles/.
       analyzeCssSegment(match[1], baseLine, minifiedCssIssues);
     }
     for (const match of normalized.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
       const openEnd = match.index + match[0].indexOf('>') + 1;
-      const baseLine = countNewlinesBefore(normalized, openEnd);
+      const baseLine = countNewlinesInRange(normalized, 0, openEnd - 1);
       analyzeScriptSegment(
         relPath,
         match[1],
@@ -551,11 +1026,13 @@ export function analyzeFileFormatting(relPath, rawContent) {
   return {
     hygieneIssues,
     minifiedCssIssues,
+    cssFormattingIssues,
     multiStmtIssues,
     longLineIssues,
     metrics: {
       hygieneViolations: hygieneIssues.length,
       minifiedCssLines: minifiedCssIssues.length,
+      cssFormattingViolations: cssFormattingIssues.length,
       packedMultiStmtLines: multiStmtIssues.length,
       linesOver160: lineMetrics.linesOver160,
       linesOver200: lineMetrics.linesOver200,
@@ -572,10 +1049,12 @@ export function formatFileContent(relPath, rawContent) {
   }
   // 2. Normalize CRLF/CR -> LF.
   content = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  // 3. Expand minified CSS rule blocks safely (CSS and Vue style blocks only).
+  // 3. Expand minified CSS rule blocks and format .css files deterministically.
   if (relPath.endsWith('.css')) {
-    content = expandMinifiedCssBlock(content);
+    content = formatCssContent(content);
   } else if (relPath.endsWith('.vue')) {
+    // Keep Vue <style> handling aligned with analyzeFileFormatting: expand minified blocks only;
+    // full CSS token/layout formatting targets standalone .css files under src/web/src/shared/styles/.
     content = content.replace(
       /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g,
       (_, open, body, close) => `${open}${expandMinifiedCssBlock(body)}${close}`,

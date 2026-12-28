@@ -1,3 +1,5 @@
+/* Document resets, .workspace-design base element styles, Celtic scrollbars, and reduced-motion rules.
+ * Keep .workspace-design scoping intact so ToastViewport and CelticTooltip mounted outside WorkspaceShell stay isolated. */
 @layer base {
   :root {
     --font-ui: 'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif;

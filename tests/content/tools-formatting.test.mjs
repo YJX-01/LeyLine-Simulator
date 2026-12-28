@@ -383,3 +383,459 @@ test('checkWebCalculatorEngineReexport rejects exported value bindings and expor
   assert.equal(issues.length, 3);
   assert.ok(issues.every(issue => issue.message.includes('must not re-export @leyline/engine runtime values')));
 });
+
+test('CSS formatting enforces 2-space indentation, multi-line comment alignment, and continuation indents without breaking malformed braces', () => {
+  const input = [
+    '@layer primitives {',
+    '.card {',
+    '/* Block header',
+    '* continuation line',
+    '*/',
+    'background:',
+    'url("a.svg") top,',
+    'var(--surface);',
+    'background-image: linear-gradient(',
+    '180deg,',
+    'var(--tone-light) 0%,',
+    'var(--tone-deep) 100%',
+    ');',
+    'content: "{ not a block }";',
+    '/* { ignored brace } */',
+    '}',
+    '}',
+    '',
+  ].join('\n');
+
+  const expected = [
+    '@layer primitives {',
+    '  .card {',
+    '    /* Block header',
+    '     * continuation line',
+    '     */',
+    '    background:',
+    '      url("a.svg") top,',
+    '      var(--surface);',
+    '    background-image: linear-gradient(',
+    '      180deg,',
+    '      var(--tone-light) 0%,',
+    '      var(--tone-deep) 100%',
+    '    );',
+    '    content: \'{ not a block }\';',
+    '    /* { ignored brace } */',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+
+  const analysis = analyzeFileFormatting('src/web/src/shared/styles/sample.css', input);
+  assert.ok(analysis.cssFormattingIssues.some(issue => issue.rule === 'css-indent'));
+  assert.ok(analysis.cssFormattingIssues.some(issue => issue.rule === 'css-double-quote'));
+
+  const formatted = formatFileContent('src/web/src/shared/styles/sample.css', input);
+  assert.equal(formatted, expected);
+  assert.equal(formatFileContent('src/web/src/shared/styles/sample.css', formatted), formatted);
+
+  const afterAnalysis = analyzeFileFormatting('src/web/src/shared/styles/sample.css', formatted);
+  assert.deepEqual(afterAnalysis.cssFormattingIssues, []);
+  assert.deepEqual(afterAnalysis.hygieneIssues, []);
+
+  // Multi-line selector parentheses and manual style conventions (multi-selector wrapping / nesting depth) stay warning-free.
+  const nestedWithMultiSelector = [
+    '@layer components {',
+    '  .a, .b {',
+    '    &:hover {',
+    '      & > span {',
+    '        &[data-state=\'on\'] {',
+    '          color: var(--ink);',
+    '        }',
+    '      }',
+    '    }',
+    '  }',
+    '',
+    '  [data-density=\'compact\']:not(',
+    '    .alpha,',
+    '    .beta',
+    '  ) {',
+    '    gap: 0;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+  assert.deepEqual(
+    analyzeFileFormatting('src/web/src/shared/styles/sample.css', nestedWithMultiSelector).cssFormattingIssues,
+    [],
+  );
+
+  // Unbalanced braces must not be corrupted.
+  const malformed = '.broken {\n    color: red;\n';
+  assert.equal(formatFileContent('src/web/src/shared/styles/broken.css', malformed), malformed);
+  assert.equal(formatFileContent('src/web/src/shared/styles/broken.css', formatFileContent('src/web/src/shared/styles/broken.css', malformed)), malformed);
+});
+
+test('CSS formatting enforces blank-line discipline across siblings, at-rules, comments, and block edges', () => {
+  const input = [
+    '@layer components {',
+    '',
+    '  .first {',
+    '',
+    '    color: var(--ink);',
+    '',
+    '  }',
+    '  .second { color: var(--muted); }',
+    '  /* Next rule */',
+    '  .third {',
+    '    color: var(--ink);',
+    '  }',
+    '  @media (min-width: 600px) {',
+    '    .third {',
+    '      color: var(--muted);',
+    '    }',
+    '',
+    '  }',
+    '',
+    '',
+    '  .fourth {',
+    '    gap: 0;',
+    '  }',
+    '',
+    '}',
+    '',
+  ].join('\n');
+
+  const expected = [
+    '@layer components {',
+    '  .first {',
+    '    color: var(--ink);',
+    '  }',
+    '',
+    '  .second { color: var(--muted); }',
+    '',
+    '  /* Next rule */',
+    '  .third {',
+    '    color: var(--ink);',
+    '  }',
+    '',
+    '  @media (min-width: 600px) {',
+    '    .third {',
+    '      color: var(--muted);',
+    '    }',
+    '  }',
+    '',
+    '  .fourth {',
+    '    gap: 0;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+
+  const analysis = analyzeFileFormatting('src/web/src/shared/styles/blanks.css', input);
+  const blankIssues = analysis.cssFormattingIssues.filter(issue => issue.rule === 'css-blank-line');
+  assert.ok(blankIssues.length >= 6, `expected blank-line issues, got ${blankIssues.length}`);
+
+  const formatted = formatFileContent('src/web/src/shared/styles/blanks.css', input);
+  assert.equal(formatted, expected);
+  assert.equal(formatFileContent('src/web/src/shared/styles/blanks.css', formatted), formatted);
+  assert.deepEqual(analyzeFileFormatting('src/web/src/shared/styles/blanks.css', formatted).cssFormattingIssues, []);
+});
+
+test('CSS formatting normalizes double quotes to single quotes safely with escapes, url(), and comments', () => {
+  const input = [
+    '/* Keep "comment" quotes untouched. */',
+    '.item[data-tone="primary"] {',
+    '  content: "hello";',
+    '  font-family: "Microsoft YaHei", sans-serif;',
+    '  background-image: url("icon.svg");',
+    '  --quote-escaped-double: "say \\"hi\\"";',
+    '  --quote-escaped-single: "it\\\'s";',
+    '  --quote-raw-single: "don\'t";',
+    '  --url-data: url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\'/>");',
+    '}',
+    '',
+  ].join('\n');
+
+  const expected = [
+    '/* Keep "comment" quotes untouched. */',
+    '.item[data-tone=\'primary\'] {',
+    '  content: \'hello\';',
+    '  font-family: \'Microsoft YaHei\', sans-serif;',
+    '  background-image: url("icon.svg");',
+    '  --quote-escaped-double: \'say "hi"\';',
+    '  --quote-escaped-single: \'it\\\'s\';',
+    '  --quote-raw-single: "don\'t";',
+    '  --url-data: url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\'/>");',
+    '}',
+    '',
+  ].join('\n');
+
+  const analysis = analyzeFileFormatting('src/web/src/shared/styles/quotes.css', input);
+  const quoteIssues = analysis.cssFormattingIssues.filter(issue => issue.rule === 'css-double-quote');
+  assert.equal(quoteIssues.length, 5);
+
+  const formatted = formatFileContent('src/web/src/shared/styles/quotes.css', input);
+  assert.equal(formatted, expected);
+  assert.equal(formatFileContent('src/web/src/shared/styles/quotes.css', formatted), formatted);
+  assert.deepEqual(analyzeFileFormatting('src/web/src/shared/styles/quotes.css', formatted).cssFormattingIssues, []);
+});
+
+test('CSS formatting normalizes bare 0px to 0 while exempting calc, min, max, clamp, @keyframes, and custom properties', () => {
+  const input = [
+    '@layer components {',
+    '  .box {',
+    '    --offset: 0px;',
+    '    --multiline-offset:',
+    '      0px 4px;',
+    '    margin: 0px 4px;',
+    '    border: 0px solid var(--line);',
+    '    padding: 0.5px 10px 0px;',
+    '    left: -0px;',
+    '    width: calc(100% - 0px);',
+    '    height: min(100px, 0px);',
+    '    min-width: max(0px, var(--offset));',
+    '    max-height: clamp(0px, var(--offset), 20px);',
+    '    top: calc(var(--a, 0px) + min(0px, 8px));',
+    '    content: \'0px\';',
+    '    /* 0px in comment stays */',
+    '    background: url(icon-0px.svg) 0px 0px no-repeat;',
+    '    background-image: linear-gradient(180deg, transparent 0px, currentColor 10px);',
+    '  }',
+    '',
+    '  @keyframes slide-in {',
+    '    from {',
+    '      transform: translateY(0px);',
+    '      top: 0px;',
+    '    }',
+    '',
+    '    to {',
+    '      transform: translateY(12px);',
+    '    }',
+    '  }',
+    '',
+    '  @-webkit-keyframes fade-in {',
+    '    0% {',
+    '      margin-top: 0px;',
+    '    }',
+    '  }',
+    '',
+    '  .after-keyframes {',
+    '    padding-top: 0px;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+
+  const expected = [
+    '@layer components {',
+    '  .box {',
+    '    --offset: 0px;',
+    '    --multiline-offset:',
+    '      0px 4px;',
+    '    margin: 0 4px;',
+    '    border: 0 solid var(--line);',
+    '    padding: 0.5px 10px 0;',
+    '    left: -0px;',
+    '    width: calc(100% - 0px);',
+    '    height: min(100px, 0px);',
+    '    min-width: max(0px, var(--offset));',
+    '    max-height: clamp(0px, var(--offset), 20px);',
+    '    top: calc(var(--a, 0px) + min(0px, 8px));',
+    '    content: \'0px\';',
+    '    /* 0px in comment stays */',
+    '    background: url(icon-0px.svg) 0 0 no-repeat;',
+    '    background-image: linear-gradient(180deg, transparent 0, currentColor 10px);',
+    '  }',
+    '',
+    '  @keyframes slide-in {',
+    '    from {',
+    '      transform: translateY(0px);',
+    '      top: 0px;',
+    '    }',
+    '',
+    '    to {',
+    '      transform: translateY(12px);',
+    '    }',
+    '  }',
+    '',
+    '  @-webkit-keyframes fade-in {',
+    '    0% {',
+    '      margin-top: 0px;',
+    '    }',
+    '  }',
+    '',
+    '  .after-keyframes {',
+    '    padding-top: 0;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+
+  const analysis = analyzeFileFormatting('src/web/src/shared/styles/zero-px.css', input);
+  const zeroPxIssues = analysis.cssFormattingIssues.filter(issue => issue.rule === 'css-zero-px');
+  assert.equal(zeroPxIssues.length, 7);
+
+  const formatted = formatFileContent('src/web/src/shared/styles/zero-px.css', input);
+  assert.equal(formatted, expected);
+  assert.equal(formatFileContent('src/web/src/shared/styles/zero-px.css', formatted), formatted);
+  assert.deepEqual(analyzeFileFormatting('src/web/src/shared/styles/zero-px.css', formatted).cssFormattingIssues, []);
+});
+
+test('CSS formatting expands minified rules and remains idempotent across combined rules', () => {
+  const dirty = '\uFEFF.a{margin:0px;content:"x";padding:0px;}.b{color:var(--ink);gap:0px;display:grid}\r\n';
+  const once = formatFileContent('src/web/src/shared/styles/minified.css', dirty);
+  const twice = formatFileContent('src/web/src/shared/styles/minified.css', once);
+
+  assert.equal(once, [
+    '.a {',
+    '  margin: 0;',
+    '  content: \'x\';',
+    '  padding: 0;',
+    '}',
+    '',
+    '.b {',
+    '  color: var(--ink);',
+    '  gap: 0;',
+    '  display: grid;',
+    '}',
+    '',
+  ].join('\n'));
+  assert.equal(twice, once);
+
+  const after = analyzeFileFormatting('src/web/src/shared/styles/minified.css', once);
+  assert.deepEqual(after.hygieneIssues, []);
+  assert.deepEqual(after.minifiedCssIssues, []);
+  assert.deepEqual(after.cssFormattingIssues, []);
+});
+
+test('CSS formatting preserves 0px in @property, unquoted attribute selectors, and comment-separated calc()', () => {
+  const input = [
+    '@property --gap {',
+    '  syntax: \'<length>\';',
+    '  inherits: false;',
+    '  initial-value: 0px;',
+    '}',
+    '',
+    '.x[data-w=0px] { color: red; }',
+    '',
+    '.calc-comments {',
+    '  width: calc /* c */ (0px);',
+    '  height: calc/* c */(100% - 0px);',
+    '  min-width: min /* c */ (0px, 12px);',
+    '  padding: 0px;',
+    '}',
+    '',
+    '.after-property {',
+    '  margin-top: 0px;',
+    '  grid-template-columns: [start-0px] 0px [end];',
+    '}',
+    '',
+  ].join('\n');
+
+  const expected = [
+    '@property --gap {',
+    '  syntax: \'<length>\';',
+    '  inherits: false;',
+    '  initial-value: 0px;',
+    '}',
+    '',
+    '.x[data-w=0px] { color: red; }',
+    '',
+    '.calc-comments {',
+    '  width: calc /* c */ (0px);',
+    '  height: calc/* c */(100% - 0px);',
+    '  min-width: min /* c */ (0px, 12px);',
+    '  padding: 0;',
+    '}',
+    '',
+    '.after-property {',
+    '  margin-top: 0;',
+    '  grid-template-columns: [start-0px] 0 [end];',
+    '}',
+    '',
+  ].join('\n');
+
+  const analysis = analyzeFileFormatting('src/web/src/shared/styles/zero-px-edges.css', input);
+  const zeroPxIssues = analysis.cssFormattingIssues.filter(issue => issue.rule === 'css-zero-px');
+  assert.equal(zeroPxIssues.length, 3);
+
+  const once = formatFileContent('src/web/src/shared/styles/zero-px-edges.css', input);
+  const twice = formatFileContent('src/web/src/shared/styles/zero-px-edges.css', once);
+  assert.equal(once, expected);
+  assert.equal(twice, once);
+  assert.deepEqual(analyzeFileFormatting('src/web/src/shared/styles/zero-px-edges.css', once).cssFormattingIssues, []);
+});
+
+test('CSS formatting handles colon-tight multi-line declarations and comma continuations after closing parens', () => {
+  const input = [
+    '.card {',
+    'color:rgb(',
+    '1, 2, 3',
+    ');',
+    'background:linear-gradient(',
+    '180deg,',
+    'red,',
+    'blue',
+    '),',
+    'radial-gradient(',
+    'white,',
+    'black',
+    ');',
+    'border-image: linear-gradient(',
+    '90deg,',
+    'var(--a),',
+    'var(--b)',
+    '),',
+    'var(--surface);',
+    'span:hover,',
+    'a:hover {',
+    'opacity: 1;',
+    '}',
+    'span:not(',
+    '.alpha,',
+    '.beta',
+    ') {',
+    'opacity: 0.5;',
+    '}',
+    '}',
+    '',
+  ].join('\n');
+
+  const expected = [
+    '.card {',
+    '  color:rgb(',
+    '    1, 2, 3',
+    '  );',
+    '  background:linear-gradient(',
+    '    180deg,',
+    '    red,',
+    '    blue',
+    '  ),',
+    '    radial-gradient(',
+    '      white,',
+    '      black',
+    '    );',
+    '  border-image: linear-gradient(',
+    '    90deg,',
+    '    var(--a),',
+    '    var(--b)',
+    '  ),',
+    '    var(--surface);',
+    '  span:hover,',
+    '  a:hover {',
+    '    opacity: 1;',
+    '  }',
+    '',
+    '  span:not(',
+    '    .alpha,',
+    '    .beta',
+    '  ) {',
+    '    opacity: 0.5;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+
+  const once = formatFileContent('src/web/src/shared/styles/multiline-decl.css', input);
+  const twice = formatFileContent('src/web/src/shared/styles/multiline-decl.css', once);
+  assert.equal(once, expected);
+  assert.equal(twice, once);
+  assert.deepEqual(analyzeFileFormatting('src/web/src/shared/styles/multiline-decl.css', once).cssFormattingIssues, []);
+});

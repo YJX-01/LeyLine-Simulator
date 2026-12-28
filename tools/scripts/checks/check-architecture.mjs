@@ -384,7 +384,7 @@ function recordFormatting(path, content) {
   if (result.longLineIssues.length > 0) {
     formatting.longLineByArea[area] = (formatting.longLineByArea[area] ?? 0) + result.longLineIssues.length;
   }
-  for (const issue of [...result.minifiedCssIssues, ...result.hygieneIssues]) {
+  for (const issue of [...result.minifiedCssIssues, ...result.cssFormattingIssues, ...result.hygieneIssues]) {
     fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
   }
 }
