@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { elementPalette } from '../../../shared/styles/palette';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryShortcuts from './LibraryShortcuts.vue';
-import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import LibraryFilterDialog from './LibraryFilterDialog.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
-import FilterActions from '../../../shared/workbench/FilterActions.vue';
 import GameIcon from '../../../shared/game/GameIcon.vue';
 import RarityFilter from '../../../shared/game/RarityFilter.vue';
 import FavoriteFilter from './FavoriteFilter.vue';
@@ -20,6 +19,10 @@ const props = defineProps<{
   direction: 'asc' | 'desc';
   label: string;
   sortOptions: { value: string; label: string }[];
+  filterOpen: boolean;
+  sortOpen: boolean;
+  filterCount: number;
+  sorted: boolean;
 }>();
 const emit = defineEmits<{
   'update:query': [value: string];
@@ -29,10 +32,13 @@ const emit = defineEmits<{
   'update:favorites': [value: string[]];
   'update:sort': [value: string];
   'update:direction': [value: 'asc' | 'desc'];
+  'update:filterOpen': [open: boolean];
+  'update:sortOpen': [open: boolean];
+  resetFilters: [];
+  resetSort: [];
+  reset: [];
 }>();
 
-const filterOpen = ref(false);
-const sortOpen = ref(false);
 type Group = 'elements' | 'weapons' | 'rarities' | 'favorites';
 
 function set(id: Group, value: string[]) {
@@ -41,17 +47,6 @@ function set(id: Group, value: string[]) {
   else if (id === 'rarities') emit('update:rarities', value);
   else emit('update:favorites', value);
 }
-
-function clear() {
-  set('elements', []);
-  set('weapons', []);
-  set('rarities', []);
-  if (props.favorites) set('favorites', []);
-}
-
-const count = computed(() =>
-  props.elements.length + props.weapons.length + props.rarities.length + (props.favorites?.length ?? 0),
-);
 
 const elementShortcutOptions = elementPalette.map(item => ({
   value: item.id,
@@ -106,11 +101,6 @@ function sortKey(value: string) {
   emit('update:sort', value);
   emit('update:direction', value === 'name' ? 'asc' : 'desc');
 }
-
-function resetSort() {
-  emit('update:sort', 'release');
-  emit('update:direction', 'desc');
-}
 </script>
 
 <template>
@@ -119,12 +109,12 @@ function resetSort() {
       :model-value="query"
       :label="label"
       placeholder="查找角色…"
-      :filter-count="count"
-      :sorted="sort !== 'release' || direction !== 'desc'"
+      :filter-count="filterCount"
+      :sorted="sorted"
       @update:model-value="emit('update:query', $event)"
-      @filter="filterOpen = true"
-      @sort="sortOpen = true"
-      @reset="clear(); resetSort()"
+      @filter="emit('update:filterOpen', true)"
+      @sort="emit('update:sortOpen', true)"
+      @reset="emit('reset')"
     >
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
@@ -141,54 +131,60 @@ function resetSort() {
         @update:model-value="set('elements', $event)"
       />
     </div>
-    <OverlayDialog v-if="filterOpen" title="筛选角色" size="filter" @close="filterOpen = false">
-      <div class="filter-panel character-filter-panel">
-        <section v-for="group in groups" :key="group.id" :aria-label="group.title">
-          <h3>{{ group.title }}</h3>
-          <RarityFilter
-            v-if="group.id === 'rarities'"
-            :model-value="group.selected"
-            :rarities="group.options.map(item => Number(item.id))"
-            @update:model-value="set(group.id, $event)"
-          />
-          <FavoriteFilter
-            v-else-if="group.id === 'favorites'"
-            :model-value="group.selected"
-            label="角色收藏等级"
-            @update:model-value="set(group.id, $event)"
-          />
-          <div v-else class="filter-options">
-            <button :aria-pressed="!group.selected.length" @click="set(group.id, [])">全部</button>
-            <button
-              v-for="item in group.options"
-              :key="item.id"
-              :aria-pressed="group.selected.includes(item.id)"
-              @click="toggleGroupOption(group, item.id)"
-            >
-              <GameIcon v-if="group.id === 'elements'" kind="elements" :id="item.id" :size="24" />
-              <GameIcon v-else-if="group.id === 'weapons'" kind="weapons" :id="item.icon" :size="24" />
-              <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" />
-              </svg>
-              {{ item.name }}
-            </button>
-          </div>
-        </section>
-      </div>
-      <template #footer>
-        <FilterActions flush @reset="clear" @confirm="filterOpen = false" />
-      </template>
-    </OverlayDialog>
-    <OverlayDialog v-if="sortOpen" title="角色排序" size="filter" @close="sortOpen = false">
+    <LibraryFilterDialog
+      v-if="filterOpen"
+      title="筛选角色"
+      panel-class="character-filter-panel"
+      @reset="emit('resetFilters')"
+      @close="emit('update:filterOpen', false)"
+    >
+      <section v-for="group in groups" :key="group.id" :aria-label="group.title">
+        <h3>{{ group.title }}</h3>
+        <RarityFilter
+          v-if="group.id === 'rarities'"
+          :model-value="group.selected"
+          :rarities="group.options.map(item => Number(item.id))"
+          @update:model-value="set(group.id, $event)"
+        />
+        <FavoriteFilter
+          v-else-if="group.id === 'favorites'"
+          :model-value="group.selected"
+          label="角色收藏等级"
+          @update:model-value="set(group.id, $event)"
+        />
+        <div v-else class="filter-options">
+          <button :aria-pressed="!group.selected.length" @click="set(group.id, [])">全部</button>
+          <button
+            v-for="item in group.options"
+            :key="item.id"
+            :aria-pressed="group.selected.includes(item.id)"
+            @click="toggleGroupOption(group, item.id)"
+          >
+            <GameIcon v-if="group.id === 'elements'" kind="elements" :id="item.id" :size="24" />
+            <GameIcon v-else-if="group.id === 'weapons'" kind="weapons" :id="item.icon" :size="24" />
+            <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" />
+            </svg>
+            {{ item.name }}
+          </button>
+        </div>
+      </section>
+    </LibraryFilterDialog>
+    <LibraryFilterDialog
+      v-if="sortOpen"
+      title="角色排序"
+      :footer="false"
+      @close="emit('update:sortOpen', false)"
+    >
       <SortPanel
         :model-value="sort"
         :direction="direction"
         :options="sortOptions"
         @update:model-value="sortKey"
         @update:direction="emit('update:direction', $event)"
-        @reset="resetSort"
-        @confirm="sortOpen = false"
+        @reset="emit('resetSort')"
+        @confirm="emit('update:sortOpen', false)"
       />
-    </OverlayDialog>
+    </LibraryFilterDialog>
   </div>
 </template>

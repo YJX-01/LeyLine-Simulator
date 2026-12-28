@@ -9,7 +9,6 @@ import type {
 } from '@leyline/engine';
 import type { AccountArtifact } from '../../entities/account/model/account';
 import { formatExpected } from '../../entities/combat';
-import type { ProjectionTaskFor } from './types';
 import ArtifactSummary from '../../entities/account/artifacts/ArtifactSummary.vue';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { formatSharePct } from '../../shared/charts/echarts-theme';
@@ -17,7 +16,6 @@ import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
-import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import UiTable from '../../shared/ui/UiTable.vue';
@@ -37,6 +35,9 @@ import {
   shortProjectionStat,
   substatPairKey,
 } from './projection-options';
+import ProjectionPanelFrame from './ProjectionPanelFrame.vue';
+import type { ProjectionTaskFor } from './types';
+import { useProjectionStaleness } from './use-projection-target-form';
 
 const props = defineProps<{
   dustSingleResult: DustRerollResult | null;
@@ -154,7 +155,60 @@ const dustHistogramOption = computed(() =>
     : null,
 );
 
-const activeDustRankResult = computed(() => isTeamMode.value ? (props.teamDustRankResult ?? null) : props.dustRankResult);
+const activeDustRankResult = computed(() => (isTeamMode.value ? (props.teamDustRankResult ?? null) : props.dustRankResult));
+const teamActorsSignature = computed(() => buildTeamActorsPayload(teamActors.value));
+const activeStalenessSlot = computed<'single' | 'rank' | 'team-rank'>(() =>
+  isTeamMode.value ? 'team-rank' : dustMode.value,
+);
+
+const staleness = useProjectionStaleness<'single' | 'rank' | 'team-rank'>(
+  {
+    single: {
+      result: () => props.dustSingleResult,
+      signature: () => JSON.stringify({
+        guaranteeTier: guaranteeTier.value,
+        initialLinesChoice: initialLinesChoice.value,
+        selectedDustArtifactId: selectedDustArtifactId.value,
+      }),
+    },
+    rank: {
+      result: () => props.dustRankResult,
+      signature: () => JSON.stringify({
+        guaranteeTier: guaranteeTier.value,
+        rankSetMode: rankSetMode.value,
+        rankTopN: rankTopN.value,
+      }),
+    },
+    'team-rank': {
+      result: () => props.teamDustRankResult ?? null,
+      signature: () => JSON.stringify({
+        guaranteeTier: guaranteeTier.value,
+        rankTopN: rankTopN.value,
+        actors: teamActorsSignature.value,
+      }),
+    },
+  },
+  activeStalenessSlot,
+  { running },
+);
+
+const canTriggerRun = computed(() => {
+  if (!canRun.value) return false;
+  if (isTeamMode.value) return Boolean(teamActors.value?.length);
+  return dustMode.value === 'single' ? Boolean(selectedDustArtifact.value) : true;
+});
+
+const runButtonLabel = computed(() => {
+  if (isTeamMode.value) return '扫描全队洗练总榜';
+  return dustMode.value === 'single' ? '计算重塑收益' : '扫描全库候选';
+});
+
+const runButtonTitle = computed(() => {
+  if (isTeamMode.value) return '扫描全队各角色穿戴与圣遗物库中所有 +20 五星圣遗物，按每颗尘带来的全队提伤排序';
+  return dustMode.value === 'single'
+    ? '精确枚举所选圣遗物全部 6 组双副词条自选方案的期望提升与分布'
+    : '扫描当前角色已装备与圣遗物库中的所有 +20 五星圣遗物';
+});
 
 function inferEquippedSetConstraint(): OptimizerSetConstraint {
   if (rankSetMode.value === 'any') return { mode: 'any' };
@@ -174,6 +228,7 @@ function inferEquippedSetConstraint(): OptimizerSetConstraint {
 }
 
 function emitSingleRun(targetArtifact: AccountArtifact) {
+  staleness.capturePending('single');
   emit('run-dust-single', {
     targetArtifact,
     guaranteeTier: guaranteeTier.value,
@@ -182,16 +237,16 @@ function emitSingleRun(targetArtifact: AccountArtifact) {
   });
 }
 
-function runDustSingle() {
-  if (!canRun.value || !selectedDustArtifact.value) return;
-  emitSingleRun(selectedDustArtifact.value);
-}
-
-function runDustRank() {
-  if (!canRun.value) return;
+function handleRun() {
+  if (!canTriggerRun.value) return;
+  if (!isTeamMode.value && dustMode.value === 'single' && selectedDustArtifact.value) {
+    emitSingleRun(selectedDustArtifact.value);
+    return;
+  }
   if (isTeamMode.value) {
     const actors = buildTeamActorsPayload(teamActors.value);
     if (!actors.length) return;
+    staleness.capturePending('team-rank');
     emit('run-team-dust-rank', {
       actors,
       guaranteeTier: guaranteeTier.value,
@@ -199,11 +254,17 @@ function runDustRank() {
     });
     return;
   }
+  staleness.capturePending('rank');
   emit('run-dust-rank', {
     guaranteeTier: guaranteeTier.value,
     setConstraint: inferEquippedSetConstraint(),
     topN: rankTopN.value,
   });
+}
+
+function handleCancel() {
+  staleness.clearPending();
+  emit('cancel');
 }
 
 function jumpToDustSingle(pieceId: string) {
@@ -220,7 +281,20 @@ function jumpToDustSingle(pieceId: string) {
 
 <template>
   <div class="ui-stack" data-gap="lg">
-    <UiCard role="region" aria-label="启圣之尘配置">
+    <ProjectionPanelFrame
+      mode="card"
+      :title="isTeamMode ? '全队启圣之尘洗练配置' : '启圣之尘配置'"
+      :aria-label="isTeamMode ? '全队启圣之尘洗练配置' : '启圣之尘配置'"
+      hint="保留原 4 条副词条种类，重塑后二选一保留更优结果"
+      :running="running"
+      :can-run="canTriggerRun"
+      :run-label="runButtonLabel"
+      :run-title="runButtonTitle"
+      :cancel-title="isTeamMode ? '中止当前全队洗练总榜扫描' : (dustMode === 'single' ? '中止当前重塑收益计算' : '中止当前全库扫描')"
+      :stale="staleness.isStale.value"
+      @run="handleRun"
+      @cancel="handleCancel"
+    >
       <template v-if="isTeamMode">
         <div class="ui-cluster" data-align="end" data-gap="lg">
           <UiField label="保底档位" label-title="选择重塑时保底命中自选 2 条副词条的最低强化次数">
@@ -245,23 +319,6 @@ function jumpToDustSingle(pieceId: string) {
               @update:model-value="rankTopN = Number($event) as 10 | 20"
             />
           </UiField>
-          <div class="action-cell">
-            <UiButton
-              v-if="running"
-              tone="danger"
-              variant="solid"
-              title="中止当前全队洗练总榜扫描"
-              @click="emit('cancel')"
-            >停止计算</UiButton>
-            <UiButton
-              v-else
-              tone="primary"
-              variant="solid"
-              title="扫描全队各角色穿戴与圣遗物库中所有 +20 五星圣遗物，按每颗尘带来的全队提伤排序"
-              :disabled="!canRun || !teamActors?.length"
-              @click="runDustRank"
-            >扫描全队洗练总榜</UiButton>
-          </div>
         </div>
       </template>
 
@@ -316,24 +373,6 @@ function jumpToDustSingle(pieceId: string) {
                 @update:model-value="initialLinesChoice = ($event === 'auto' ? 'auto' : Number($event) as 3 | 4)"
               />
             </UiField>
-
-            <div class="action-cell">
-              <UiButton
-                v-if="running"
-                tone="danger"
-                variant="solid"
-                title="中止当前重塑收益计算"
-                @click="emit('cancel')"
-              >停止计算</UiButton>
-              <UiButton
-                v-else
-                tone="primary"
-                variant="solid"
-                title="精确枚举所选圣遗物全部 6 组双副词条自选方案的期望提升与分布"
-                :disabled="!canRun || !selectedDustArtifact"
-                @click="runDustSingle"
-              >计算重塑收益</UiButton>
-            </div>
           </div>
 
           <div
@@ -370,27 +409,10 @@ function jumpToDustSingle(pieceId: string) {
                 @update:model-value="rankTopN = Number($event) as 10 | 20"
               />
             </UiField>
-            <div class="action-cell">
-              <UiButton
-                v-if="running"
-                tone="danger"
-                variant="solid"
-                title="中止当前全库扫描"
-                @click="emit('cancel')"
-              >停止计算</UiButton>
-              <UiButton
-                v-else
-                tone="primary"
-                variant="solid"
-                title="扫描当前角色已装备与圣遗物库中的所有 +20 五星圣遗物"
-                :disabled="!canRun"
-                @click="runDustRank"
-              >扫描全库候选</UiButton>
-            </div>
           </div>
         </template>
       </template>
-    </UiCard>
+    </ProjectionPanelFrame>
 
     <template v-if="!isTeamMode && dustMode === 'single' && dustSingleResult">
       <div class="ui-stack" data-gap="lg">

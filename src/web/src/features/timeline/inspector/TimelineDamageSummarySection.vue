@@ -25,10 +25,9 @@ import { buildTimelineDamageChoices, type TimelineRecordEdit } from '../domain';
 import type { TimelineDamageDiagnosis, TimeUnit } from '../../../entities/project/timeline';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
-import CalculatorBuffSummaryCard from '../../../entities/combat/ui/CalculatorBuffSummaryCard.vue';
 import CalculatorBuildSection from '../../../entities/project/ui/CalculatorBuildSection.vue';
-import CalculatorDamageCard from '../../../entities/combat/ui/CalculatorDamageCard.vue';
 import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemySettings.vue';
+import CalculatorHitBuffRow from '../../../entities/combat/ui/CalculatorHitBuffRow.vue';
 import CalculatorHitConditions from '../../../entities/combat/ui/CalculatorHitConditions.vue';
 import FormulaDrilldown from '../../../shared/game/FormulaDrilldown.vue';
 import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
@@ -255,35 +254,25 @@ const formatNumber = (value: number | null | undefined) =>
       </template>
       <div :id="`${idPrefix}-basics-body`" v-show="basicsExpanded" class="calculator-basics-body">
         <div class="calculator-selections" aria-label="计算选择">
-          <div v-if="matchedHitChoice || selected.reactionEvent" class="selection-tile damage-slot readonly-damage-slot" data-density="compact" data-empty="false">
-            <CalculatorDamageCard
-              v-if="matchedHitChoice"
-              class="equipment-slot-card"
-              data-density="compact"
-              :hit="matchedHitChoice"
-            />
-            <CalculatorDamageCard
-              v-else-if="selected.reactionEvent"
-              class="equipment-slot-card"
-              data-density="compact"
-              :family="selected.reactionEvent.family"
-              :element="selected.reactionEvent.element"
-              :rules="project.reactionRules"
-              :coefficient="selected.reactionEvent.coefficient"
-              :single-contributor="editableStandaloneCrit"
-            />
-          </div>
-          <CalculatorBuffSummaryCard
-            :tooltip-id="`${idPrefix}-buff-summary`"
+          <CalculatorHitBuffRow
+            :hit="matchedHitChoice"
+            :family="matchedHitChoice ? undefined : selected.reactionEvent?.family"
+            :element="matchedHitChoice ? undefined : selected.reactionEvent?.element"
+            :rules="matchedHitChoice ? undefined : project.reactionRules"
+            :coefficient="matchedHitChoice ? undefined : selected.reactionEvent?.coefficient"
+            :single-contributor="matchedHitChoice ? undefined : editableStandaloneCrit"
+            :damage-interactive="false"
+            hide-empty-damage
+            :buff-tooltip-id="`${idPrefix}-buff-summary`"
             :buff-icons="diagnosis.activeBuffIcons"
-            heading="生效增益"
-            empty-label="暂无生效增益"
-            aria-label="查看生效增益详情"
-            action-kind="detail"
-            compact
-            :interactive="canInspectBuffs"
-            hide-tooltip
-            @click="emit('open-buffs')"
+            buff-heading="生效增益"
+            buff-empty-label="暂无生效增益"
+            buff-aria-label="查看生效增益详情"
+            buff-action-kind="detail"
+            buff-compact
+            :buff-interactive="canInspectBuffs"
+            buff-hide-tooltip
+            @pick-buff="emit('open-buffs')"
           />
         </div>
 

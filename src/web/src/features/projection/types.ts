@@ -12,7 +12,7 @@ import type {
   DamageCalculatorDocument,
 } from '@leyline/schema';
 
-export type ProjectionTabId = 'evolution' | 'roi' | 'reroll' | 'generator';
+export type ProjectionTabId = 'farming' | 'reroll' | 'generator';
 export type ProjectionRerollSubtab = 'dust' | 'elixir' | 'upgrade';
 export type ProjectionScopeMode = 'single' | 'team';
 

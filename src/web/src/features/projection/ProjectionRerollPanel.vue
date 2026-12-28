@@ -9,15 +9,7 @@ import type {
 } from '@leyline/engine';
 import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
 import type { AccountArtifact } from '../../entities/account/model/account';
-import { formatExpected } from '../../entities/combat';
-import type {
-  ProjectionRerollSubtab,
-  ProjectionTaskFor,
-} from './types';
-import { formatExactInteger } from '../../shared/charts/echarts-theme';
 import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
-import UiBadge from '../../shared/ui/UiBadge.vue';
-import UiPanel from '../../shared/ui/UiPanel.vue';
 import {
   PROJECTION_REROLL_CONTEXT_KEY,
   REROLL_SUBTAB_OPTIONS,
@@ -26,15 +18,20 @@ import {
 } from './projection-options';
 import ProjectionDustPanel from './ProjectionDustPanel.vue';
 import ProjectionElixirPanel from './ProjectionElixirPanel.vue';
-import ProjectionProgressBanner from './ProjectionProgressBanner.vue';
+import ProjectionPanelFrame from './ProjectionPanelFrame.vue';
 import ProjectionUpgradePanel from './ProjectionUpgradePanel.vue';
+import type {
+  ProjectionRerollSubtab,
+  ProjectionTaskFor,
+} from './types';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   sets: readonly SetEntry[];
   defaultSetId: string;
   baseDamage: number | null;
   running: boolean;
   progress: ProjectionProgress | null;
+  error?: string;
   canRun: boolean;
   equippedArtifacts: readonly AccountArtifact[];
   inventoryArtifacts: readonly AccountArtifact[];
@@ -46,7 +43,13 @@ const props = defineProps<{
   teamActors?: readonly TeamActorOptionInput[];
   teamDustRankResult?: DustInventoryRankResult | null;
   teamElixirResult?: ElixirAnalysisResult | null;
-}>();
+}>(), {
+  error: '',
+  isTeamMode: false,
+  teamActors: () => [],
+  teamDustRankResult: null,
+  teamElixirResult: null,
+});
 
 const emit = defineEmits<{
   'run-dust-single': [options: Omit<ProjectionTaskFor<'dust-single'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
@@ -68,18 +71,25 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
   canRun: computed(() => props.canRun),
   equippedArtifacts: computed(() => props.equippedArtifacts),
   inventoryArtifacts: computed(() => props.inventoryArtifacts),
-  isTeamMode: computed(() => Boolean(props.isTeamMode)),
-  teamActors: computed(() => props.teamActors ?? []),
+  isTeamMode: computed(() => props.isTeamMode),
+  teamActors: computed(() => props.teamActors),
 });
 </script>
 
 <template>
-  <UiPanel title="重塑与强化" divided aria-label="重塑与强化">
-    <template #title-extra>
-      <UiBadge v-if="baseDamage !== null" tone="neutral" :title="`当前基准精确值：${formatExactInteger(baseDamage)}`">
-        当前基准 {{ formatExpected(baseDamage) }}
-      </UiBadge>
-    </template>
+  <ProjectionPanelFrame
+    title="重塑与强化"
+    aria-label="重塑与强化"
+    :base-damage="baseDamage"
+    base-damage-format="expected"
+    :running="running"
+    :progress="progress"
+    :progress-phase-label="progressPhaseLabel"
+    progress-label="推演计算进度"
+    progress-variant="banner"
+    :error="error"
+    hide-action-buttons
+  >
     <template #actions>
       <ChoiceGroup
         joined
@@ -92,7 +102,6 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
       />
     </template>
 
-    <ProjectionProgressBanner v-if="running" :progress="progress" :phase-label="progressPhaseLabel" variant="banner" label="推演计算进度" />
     <ProjectionDustPanel
       v-show="activeSubtab === 'dust'"
       :dust-single-result="dustSingleResult"
@@ -117,5 +126,5 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
       @run-upgrade="emit('run-upgrade', $event)"
       @cancel="emit('cancel')"
     />
-  </UiPanel>
+  </ProjectionPanelFrame>
 </template>

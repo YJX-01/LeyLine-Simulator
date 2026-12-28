@@ -6,7 +6,6 @@ import type {
 } from '@leyline/engine';
 import type { AccountArtifact } from '../../entities/account/model/account';
 import { formatExpected } from '../../entities/combat';
-import type { ProjectionTaskFor } from './types';
 import ArtifactSummary from '../../entities/account/artifacts/ArtifactSummary.vue';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { formatSharePct } from '../../shared/charts/echarts-theme';
@@ -14,7 +13,6 @@ import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
-import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import UiTable from '../../shared/ui/UiTable.vue';
@@ -31,6 +29,9 @@ import {
   formatArtifactPickerOption,
   formatProjectionSlot,
 } from './projection-options';
+import ProjectionPanelFrame from './ProjectionPanelFrame.vue';
+import type { ProjectionTaskFor } from './types';
+import { useProjectionStaleness } from './use-projection-target-form';
 
 const props = defineProps<{
   upgradeResult: UpgradeDecisionResult | null;
@@ -101,6 +102,21 @@ watch(filteredUpgradeCandidates, items => {
   }
 }, { immediate: true });
 
+const activeStalenessSlot = computed<'upgrade'>(() => 'upgrade');
+const staleness = useProjectionStaleness<'upgrade'>(
+  {
+    upgrade: {
+      result: () => props.upgradeResult,
+      signature: () => JSON.stringify({
+        selectedUpgradeArtifactId: selectedUpgradeArtifactId.value,
+        upgradeTargetRatio: upgradeTargetRatio.value,
+      }),
+    },
+  },
+  activeStalenessSlot,
+  { running },
+);
+
 const upgradeHistogramOption = computed(() =>
   props.upgradeResult
     ? buildGainHistogramOption(props.upgradeResult.gainHistogram, props.upgradeResult.baseDamage, 'geo')
@@ -121,16 +137,35 @@ const upgradeRecommendationMeta = computed<{ label: string; tone: UiTone; title:
 function runUpgrade() {
   const candidateArtifact = selectedUpgradeArtifact.value;
   if (!canRun.value || !candidateArtifact) return;
+  staleness.capturePending('upgrade');
   emit('run-upgrade', {
     candidateArtifact,
     ...(upgradeTargetRatio.value > 0 ? { targetGainRatio: upgradeTargetRatio.value } : {}),
   });
 }
+
+function handleCancel() {
+  staleness.clearPending();
+  emit('cancel');
+}
 </script>
 
 <template>
   <div class="ui-stack" data-gap="lg">
-    <UiCard role="region" aria-label="胚子强化决策配置">
+    <ProjectionPanelFrame
+      mode="card"
+      title="胚子强化决策配置"
+      aria-label="胚子强化决策配置"
+      hint="评估仓库中未满级五星胚子继续拉满 +20 的达标概率与止损建议"
+      :running="running"
+      :can-run="Boolean(canRun && selectedUpgradeArtifact)"
+      run-label="评估强化决策"
+      run-title="模拟该胚子强化至 +20 的所有可能分布，给出继续强化、赌下一跳或止损建议"
+      cancel-title="中止当前胚子强化评估"
+      :stale="staleness.isStale.value"
+      @run="runUpgrade"
+      @cancel="handleCancel"
+    >
       <div class="ui-cluster" data-align="end" data-gap="lg">
         <UiField label="部位筛选" label-title="按圣遗物部位筛选仓库中尚未满级的五星胚子">
           <ChoiceGroup
@@ -170,24 +205,6 @@ function runUpgrade() {
             {{ allUpgradeCandidates.length ? '当前部位暂无未满级五星胚子，可切换上方部位筛选' : '圣遗物库中暂无未满级五星胚子' }}
           </UiBanner>
         </UiField>
-
-        <div class="action-cell">
-          <UiButton
-            v-if="running"
-            tone="danger"
-            variant="solid"
-            title="中止当前胚子强化评估"
-            @click="emit('cancel')"
-          >停止计算</UiButton>
-          <UiButton
-            v-else
-            tone="primary"
-            variant="solid"
-            title="模拟该胚子强化至 +20 的所有可能分布，给出继续强化、赌下一跳或止损建议"
-            :disabled="!canRun || !selectedUpgradeArtifact"
-            @click="runUpgrade"
-          >评估强化决策</UiButton>
-        </div>
       </div>
 
       <div
@@ -198,7 +215,7 @@ function runUpgrade() {
       >
         <ArtifactSummary :item="selectedUpgradeArtifact" variant="compact" hide-wearers />
       </div>
-    </UiCard>
+    </ProjectionPanelFrame>
 
     <div v-if="upgradeResult" class="ui-stack" data-gap="lg">
       <div class="ui-split">

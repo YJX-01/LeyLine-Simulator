@@ -2,20 +2,28 @@
 import type { Enemy } from '@leyline/schema';
 import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef } from 'vue';
 import type { AccountArtifact } from '../../entities/account/model/account';
+import { defaultTransformativeElement } from '../../entities/combat';
 import { useAccountStore } from '../../entities/account/stores/account';
 import { useDamageCalculator } from './use-damage-calculator';
 import CalculatorBasicsSection from './CalculatorBasicsSection.vue';
+import CalculatorBuffPicker from '../../entities/combat/ui/CalculatorBuffPicker.vue';
 import CalculatorBuildSection from '../../entities/project/ui/CalculatorBuildSection.vue';
+import CalculatorDamagePicker from '../../entities/combat/ui/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySettings.vue';
 import CalculatorHitConditions from '../../entities/combat/ui/CalculatorHitConditions.vue';
-import CalculatorPickerDialogs from './CalculatorPickerDialogs.vue';
 import CalculatorResultSection from './CalculatorResultSection.vue';
+import CalculatorSourceDialogs from '../../entities/project/ui/CalculatorSourceDialogs.vue';
 import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
 import ContextMenu from '../../shared/overlays/ContextMenu.vue';
+import UnsavedChangesDialog from '../../shared/overlays/UnsavedChangesDialog.vue';
 import UiStatusBadge from '../../shared/ui/UiStatusBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 
 const ArtifactDetail = defineAsyncComponent(() => import('../../entities/account/artifacts/ArtifactDetailDialog.vue'));
+const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
+const CharacterSelectionDialog = defineAsyncComponent(
+  () => import('../../entities/account/characters/CharacterSelectionDialog.vue'),
+);
 
 const props = defineProps<{ accountId?: string }>();
 const account = useAccountStore();
@@ -41,7 +49,7 @@ const basicsExpanded = ref(true);
 const resultExpanded = ref(true);
 const buildExpanded = ref(true);
 const inspectedArtifact = shallowRef<AccountArtifact>();
-const pickerDialogs = ref<InstanceType<typeof CalculatorPickerDialogs>>();
+const sourceDialogs = ref<InstanceType<typeof CalculatorSourceDialogs>>();
 
 const moreMenuOptions = computed(() => [
   { id: 'open-file', label: '打开计算文件' },
@@ -80,7 +88,7 @@ function leaveCalculator(action: () => void) {
     closeTransientDialogs();
     action();
   };
-  if (pickerDialogs.value) pickerDialogs.value.requestLeave(proceed);
+  if (sourceDialogs.value) sourceDialogs.value.requestLeave(proceed);
   else proceed();
 }
 onDeactivated(closeTransientDialogs);
@@ -127,7 +135,6 @@ defineExpose({ requestLeave: leaveCalculator });
       :effective-stats="sources.effectiveStats(state.character.value?.name ?? '')"
       :query-character="state.queryCharacter.value"
       :damage-hit-id="damage.hit.hitId"
-      :has-damage-card="state.hasDamageCard.value"
       :selected-choice="state.selectedChoice.value"
       :standalone="state.standalone.value"
       :reaction-rules="document?.project.reactionRules"
@@ -223,43 +230,68 @@ defineExpose({ requestLeave: leaveCalculator });
     <ArtifactDetail v-if="inspectedArtifact" :item="inspectedArtifact" readonly @close="inspectedArtifact = undefined" />
     <CalculatorEnemySettings :enemy="enemy" :element="state.standalone.value?.element ?? conditions.hitElement.value" :disabled="!document || !!document.baseline" @change="onEnemyChange" />
     <input ref="file" hidden type="file" accept=".json,application/json" aria-label="打开伤害计算文件" @change="persistence.openFile">
-    <CalculatorPickerDialogs
-      ref="pickerDialogs"
-      :picker="picker"
+    <SavedDamageList
+      v-if="picker === 'list'"
       :account-id="account.account.id"
+      @close="picker = undefined"
+      @open="persistence.reopenDamage"
+      @deleted="persistence.clearListedIfMatch"
+    />
+    <CalculatorDamagePicker
+      v-if="picker === 'damage'"
+      :choices="state.hitChoices.value"
+      :group-settings="state.activeCalculatorDisplay.value?.groups"
+      :selected="state.selectedChoice.value"
+      :swirl-element="state.standalone.value?.family === 'swirl'
+        ? state.standalone.value.element
+        : defaultTransformativeElement(document?.project.candidate.actors ?? [], 'swirl')"
+      :selected-reaction="state.standalone.value?.family"
+      :reaction-rules="document?.project.reactionRules"
+      @close="picker = undefined"
+      @select="actions.selectDamage"
+      @reaction="actions.selectReaction"
+    />
+    <CalculatorBuffPicker
+      v-if="picker === 'buff' && state.hitOwner.value?.id"
+      :choices="state.buffs.value"
+      :damage="damage"
+      :actor-id="state.hitOwner.value.id"
+      :actor-names="state.actorNames.value"
+      :intervals="state.intervals.value"
+      :fields="state.factFields.value"
+      :hit-facts="state.hitFacts.value"
+      :main-page-fact-keys="state.mainPageFactKeys.value"
+      :real-result="state.point.value?.real"
+      :actor-panels="state.actorPanels.value"
+      @close="picker = undefined"
+      @apply="actions.applyBuffs"
+    />
+    <CharacterSelectionDialog
+      v-if="picker === 'candidate' && document"
+      title="试配队员"
+      :members="document.project.candidate.actors"
+      :selected-id="document.actorId"
+      @close="picker = undefined"
+      @select="actions.switchActor"
+    />
+    <CalculatorSourceDialogs
+      ref="sourceDialogs"
+      :picker="picker"
       :has-local-characters="account.account.characters.length > 0"
-      :document="document"
       :selected-team="sources.selectedTeam.value"
       :team-project="sources.teamProject.value"
       :actor-id="state.actor.value?.id"
-      :hit-owner-id="state.hitOwner.value?.id"
       :character-name="state.character.value?.name"
       :query-character-id="state.queryCharacter.value?.id"
       :source="sources.source.value"
       :character-source="sources.characterSource.value"
       :source-choices="sources.sourceChoices.value"
-      :hit-choices="state.hitChoices.value"
-      :damage-group-settings="state.activeCalculatorDisplay.value?.groups"
-      :selected-choice="state.selectedChoice.value"
-      :standalone="state.standalone.value"
-      :buffs="state.buffs.value"
-      :damage="damage"
-      :actor-names="state.actorNames.value"
-      :intervals="state.intervals.value"
-      :fact-fields="state.factFields.value"
-      :hit-facts="state.hitFacts.value"
-      :main-page-fact-keys="state.mainPageFactKeys.value"
-      :real-result="state.point.value?.real"
-      :actor-panels="picker === 'buff' && state.hitOwner.value ? state.actorPanels.value : undefined"
       :editor="sources.editor.value"
       :catalog-session="sources.catalogSession.value"
-      :discard-open="persistence.discardOpen.value"
       :effective-stats="sources.effectiveStats"
       :save-snapshot-draft="sources.saveSnapshotDraft"
       :save-catalog-snapshot-draft="sources.saveCatalogSnapshotDraft"
       @close-picker="picker = undefined"
-      @reopen-damage="persistence.reopenDamage"
-      @deleted-damage="persistence.clearListedIfMatch"
       @choose-team="sources.chooseTeam"
       @inspect-team-member="(characterId, presetId) => { picker = undefined; sources.editor.value = { characterId, presetId, complete: true }; }"
       @choose-character="sources.chooseCharacter"
@@ -267,15 +299,14 @@ defineExpose({ requestLeave: leaveCalculator });
       @choose-catalog-character="sources.chooseCatalogCharacter"
       @close-catalog-session="sources.catalogSession.value = undefined"
       @use-saved-catalog-configuration="sources.useSavedCatalogConfiguration"
-      @select-damage="actions.selectDamage"
-      @select-reaction="actions.selectReaction"
-      @apply-buffs="actions.applyBuffs"
-      @switch-actor="actions.switchActor"
       @use-saved-configuration="sources.useSavedConfiguration"
       @close-editor="sources.editor.value = undefined"
-      @cancel-discard="persistence.cancelDiscard"
-      @discard-changes="persistence.discardChanges"
-      @save-and-leave="persistence.saveAndLeave(state.selectedLabel.value ? persistence.saveDamage : persistence.saveFile)"
+    />
+    <UnsavedChangesDialog
+      v-if="persistence.discardOpen.value"
+      @continue="persistence.cancelDiscard"
+      @discard="persistence.discardChanges"
+      @save="persistence.saveAndLeave(state.selectedLabel.value ? persistence.saveDamage : persistence.saveFile)"
     />
   </WorkspacePageLayout>
 </template>

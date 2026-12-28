@@ -1,31 +1,26 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, toRef, watch } from 'vue';
 import type {
   ArtifactGenerateResult,
   ArtifactSlot,
   GeneratorMode,
   GeneratorRollTierPolicy,
-  OptimizerSetConstraint,
-  OptimizerStatConstraints,
   ProjectionProgress,
 } from '@leyline/engine';
 import { substatStatKeys, type StatKey, type SubstatStatKey } from '@leyline/schema';
 import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
 import { accountMainStats, artifactItemToDisplayArtifact } from '../../entities/account/model/account';
 import { formatExpected } from '../../entities/combat';
-import type { ProjectionTaskFor } from './types';
 import ArtifactSummary from '../../entities/account/artifacts/ArtifactSummary.vue';
-import { formatExactInteger } from '../../shared/charts/echarts-theme';
 import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import GameIcon from '../../shared/game/GameIcon.vue';
-import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
 import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import StatLabel from '../../shared/game/StatLabel.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiField from '../../shared/ui/UiField.vue';
-import UiPanel from '../../shared/ui/UiPanel.vue';
+import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
 import { formatSignedGainPct } from './projection-charts';
 import {
   GENERATOR_BUDGET_PRESETS as budgetPresets,
@@ -41,23 +36,31 @@ import {
   GENERATOR_VARIABLE_SLOT_LABELS as variableSlotLabels,
   readInputValue,
   statPickerOptions,
+  type ProjectionTargetSetMode,
   type SetEntry,
   type VariableMainSlot,
 } from './projection-options';
-import ProjectionProgressBanner from './ProjectionProgressBanner.vue';
+import ProjectionPanelFrame from './ProjectionPanelFrame.vue';
+import type { ProjectionTaskFor } from './types';
+import {
+  useProjectionSetConstraint,
+  useProjectionStaleness,
+  useProjectionStatBounds,
+} from './use-projection-target-form';
 
-type SetConstraintMode = 'set4' | 'set22' | 'any';
-
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   sets: readonly SetEntry[];
   defaultSetId: string;
   baseDamage: number | null;
   running: boolean;
   progress: ProjectionProgress | null;
+  error?: string;
   canRun: boolean;
   canApplyToCalculator: boolean;
   result: ArtifactGenerateResult | null;
-}>();
+}>(), {
+  error: '',
+});
 
 const emit = defineEmits<{
   run: [options: Omit<ProjectionTaskFor<'generate'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
@@ -68,12 +71,10 @@ const emit = defineEmits<{
   'import-to-inventory': [result: ArtifactGenerateResult];
 }>();
 
-const mode = ref<GeneratorMode>('budget-optimal');
-const setMode = ref<SetConstraintMode>('set4');
-const set4Id = ref('');
-const set2a = ref('');
-const set2b = ref('');
+const setForm = useProjectionSetConstraint(toRef(props, 'sets'), toRef(props, 'defaultSetId'), { withIcons: true });
+const statBounds = useProjectionStatBounds();
 
+const mode = ref<GeneratorMode>('budget-optimal');
 const totalEffectiveRolls = ref(24);
 const rollTierPolicy = ref<GeneratorRollTierPolicy>('average');
 const initialLines = ref<3 | 4>(4);
@@ -88,8 +89,6 @@ const mainStats = reactive<Record<VariableMainSlot, StatKey | ''>>({
   goblet: '',
   circlet: '',
 });
-const minEnergyRechargePct = ref('');
-const minCritRatePct = ref('');
 
 const targetRuns = ref(90);
 const targetQuantile = ref(0.5);
@@ -100,31 +99,6 @@ const sampleCount = ref(5);
 const elixirMainStat = ref<StatKey>('attackPercent');
 const elixirSubstatA = ref<SubstatStatKey>('critRate');
 const elixirSubstatB = ref<SubstatStatKey>('critDamage');
-
-const setNameMap = computed(() => new Map(props.sets.map(item => [item.id, item.name])));
-
-const fiveStarSetOptions = computed(() => {
-  const filtered = props.sets.filter(item => item.rarities.includes(5));
-  return (filtered.length ? filtered : props.sets).map(item => ({ id: item.id, name: item.name, icon: item.id }));
-});
-
-watch(
-  [() => props.defaultSetId, fiveStarSetOptions],
-  ([defaultId, options]) => {
-    if (!options.length) {
-      set4Id.value = '';
-      set2a.value = '';
-      set2b.value = '';
-      return;
-    }
-    const preferred = options.find(opt => opt.id === defaultId)?.id ?? options[0].id;
-    const secondary = options.find(opt => opt.id !== preferred)?.id ?? preferred;
-    if (!set4Id.value || !options.some(opt => opt.id === set4Id.value)) set4Id.value = preferred;
-    if (!set2a.value || !options.some(opt => opt.id === set2a.value)) set2a.value = preferred;
-    if (!set2b.value || !options.some(opt => opt.id === set2b.value)) set2b.value = secondary;
-  },
-  { immediate: true },
-);
 
 const elixirMainStatChoices = computed(() =>
   sampleSlot.value === 'all' ? [] : statPickerOptions(accountMainStats[sampleSlot.value]),
@@ -176,51 +150,60 @@ const progressPhaseLabel = computed(() =>
   formatAnalysisProgressPhase(props.progress?.phase, { fallback: '推演生成中' }),
 );
 
+const activeStalenessSlot = computed<'generate'>(() => 'generate');
+const formSignature = computed(() => JSON.stringify({
+  mode: mode.value,
+  setMode: setForm.setMode.value,
+  primarySetId: setForm.primarySetId.value,
+  secondSetId: setForm.secondSetId.value,
+  totalEffectiveRolls: totalEffectiveRolls.value,
+  rollTierPolicy: rollTierPolicy.value,
+  initialLines: initialLines.value,
+  mainStats,
+  minEr: statBounds.minErInput.value.trim(),
+  minCr: statBounds.minCrInput.value.trim(),
+  targetRuns: targetRuns.value,
+  targetQuantile: targetQuantile.value,
+  sampleSource: sampleSource.value,
+  sampleSlot: sampleSlot.value,
+  sampleCount: sampleCount.value,
+  elixirMainStat: elixirMainStat.value,
+  elixirSubstatA: elixirSubstatA.value,
+  elixirSubstatB: elixirSubstatB.value,
+}));
+const staleness = useProjectionStaleness<'generate'>(
+  {
+    generate: {
+      result: () => props.result,
+      signature: () => formSignature.value,
+    },
+  },
+  activeStalenessSlot,
+  { running: toRef(props, 'running') },
+);
+
 const displayPieces = computed(() =>
   (props.result?.pieces ?? []).map(piece => ({
     id: piece.item.id,
     effectiveRolls: piece.effectiveRolls,
     artifact: artifactItemToDisplayArtifact(
       piece.item,
-      setNameMap.value.get(piece.item.setId),
+      setForm.setNameMap.value.get(piece.item.setId),
       { id: piece.item.id, inventoryId: null },
     ),
   })),
 );
 
-function resolveSetConstraint(): OptimizerSetConstraint {
-  if (setMode.value === 'set4' && set4Id.value) return { mode: 'set4', setId: set4Id.value };
-  if (setMode.value === 'set22' && set2a.value && set2b.value) {
-    return { mode: 'set22', pairs: [[set2a.value, set2b.value]] };
-  }
-  return { mode: 'any' };
-}
-
-function parseStatConstraints(): OptimizerStatConstraints | undefined {
-  const next: OptimizerStatConstraints = {};
-  let hasAny = false;
-  const er = Number(minEnergyRechargePct.value.trim());
-  if (minEnergyRechargePct.value.trim() && Number.isFinite(er) && er > 0) {
-    next.minEnergyRecharge = er * 0.01;
-    hasAny = true;
-  }
-  const cr = Number(minCritRatePct.value.trim());
-  if (minCritRatePct.value.trim() && Number.isFinite(cr) && cr > 0) {
-    next.minCritRate = cr * 0.01;
-    hasAny = true;
-  }
-  return hasAny ? next : undefined;
-}
-
 function triggerRun() {
   if (!props.canRun) return;
-  const setConstraint = resolveSetConstraint();
+  staleness.capturePending('generate');
+  const setConstraint = setForm.buildSetConstraint();
   if (mode.value === 'budget-optimal') {
     const pickedMains: Partial<Record<VariableMainSlot, StatKey>> = {};
     for (const slot of ['sands', 'goblet', 'circlet'] as const) {
       if (mainStats[slot]) pickedMains[slot] = mainStats[slot] as StatKey;
     }
-    const statConstraints = parseStatConstraints();
+    const statConstraints = statBounds.buildStatConstraints();
     emit('run', {
       mode: 'budget-optimal',
       setConstraint,
@@ -258,52 +241,44 @@ function triggerRun() {
   });
 }
 
+function handleCancel() {
+  staleness.clearPending();
+  emit('cancel');
+}
+
+function handleClear() {
+  staleness.resetAll();
+  emit('clear');
+}
+
 const hasFullFiveSlots = computed(() =>
   Boolean(props.result && props.result.pieces.length === 5 && new Set(props.result.pieces.map(piece => piece.item.slot)).size === 5),
 );
 </script>
 
 <template>
-  <UiPanel title="圣遗物生成" divided aria-label="圣遗物生成">
-    <template #title-extra>
-      <UiBadge v-if="baseDamage !== null" tone="neutral" :title="`当前基准精确值：${formatExactInteger(baseDamage)}`">
-        当前基准 {{ formatExpected(baseDamage) }}
-      </UiBadge>
-    </template>
-    <template #actions>
-      <UiButton
-        v-if="result && !running"
-        tone="info"
-        variant="soft"
-        size="md"
-        title="清除当前生成的圣遗物预览结果"
-        @click="emit('clear')"
-      >清空结果</UiButton>
-      <UiButton
-        v-if="running"
-        tone="danger"
-        variant="solid"
-        title="中止当前的圣遗物生成计算"
-        @click="emit('cancel')"
-      >停止计算</UiButton>
-      <UiButton
-        v-else
-        tone="primary"
-        variant="solid"
-        title="按当前设定的模式、套装和词条规则生成圣遗物并试算伤害"
-        :disabled="!canRun"
-        @click="triggerRun"
-      >生成圣遗物</UiButton>
-    </template>
-
-    <ProjectionProgressBanner
-      v-if="running"
-      :progress="progress"
-      :phase-label="progressPhaseLabel"
-      variant="banner"
-      label="生成计算进度"
-    />
-
+  <ProjectionPanelFrame
+    title="圣遗物生成"
+    aria-label="圣遗物生成"
+    :base-damage="baseDamage"
+    base-damage-format="expected"
+    :running="running"
+    :progress="progress"
+    :progress-phase-label="progressPhaseLabel"
+    progress-label="生成计算进度"
+    progress-variant="banner"
+    :error="error"
+    :stale="staleness.isStale.value"
+    :show-clear="Boolean(result)"
+    :can-run="canRun"
+    run-label="生成圣遗物"
+    run-title="按当前设定的模式、套装和词条规则生成圣遗物并试算伤害"
+    cancel-title="中止当前的圣遗物生成计算"
+    clear-title="清除当前生成的圣遗物预览结果"
+    @run="triggerRun"
+    @cancel="handleCancel"
+    @clear="handleClear"
+  >
     <div class="ui-stack" data-gap="lg">
       <UiCard role="region" aria-label="生成模式与套装">
         <div class="ui-cluster" data-align="end" data-gap="lg">
@@ -325,37 +300,37 @@ const hasFullFiveSlots = computed(() =>
               small
               tone="info"
               label="套装约束"
-              :model-value="setMode"
+              :model-value="setForm.setMode.value"
               :options="setModeOptions"
-              @update:model-value="setMode = $event as SetConstraintMode"
+              @update:model-value="setForm.setMode.value = $event as ProjectionTargetSetMode"
             />
           </UiField>
         </div>
 
-        <div v-if="setMode === 'set4'" style="max-width: 380px">
+        <div v-if="setForm.setMode.value === 'set4'" style="max-width: 380px">
           <SingleSelectPicker
-            :model-value="set4Id"
-            :options="fiveStarSetOptions"
+            :model-value="setForm.primarySetId.value"
+            :options="setForm.setPickerOptions.value"
             label="选择 4 件套套装"
             image-kind="artifacts"
-            @update:model-value="set4Id = $event"
+            @update:model-value="setForm.primarySetId.value = $event"
           />
         </div>
-        <div v-else-if="setMode === 'set22'" class="set22-picker-row">
+        <div v-else-if="setForm.setMode.value === 'set22'" class="set22-picker-row">
           <SingleSelectPicker
-            :model-value="set2a"
-            :options="fiveStarSetOptions"
+            :model-value="setForm.primarySetId.value"
+            :options="setForm.setPickerOptions.value"
             label="选择第一组 2 件套"
             image-kind="artifacts"
-            @update:model-value="set2a = $event"
+            @update:model-value="setForm.primarySetId.value = $event"
           />
           <UiBadge tone="neutral">2件 +</UiBadge>
           <SingleSelectPicker
-            :model-value="set2b"
-            :options="fiveStarSetOptions"
+            :model-value="setForm.secondSetId.value"
+            :options="setForm.setPickerOptions.value"
             label="选择第二组 2 件套"
             image-kind="artifacts"
-            @update:model-value="set2b = $event"
+            @update:model-value="setForm.secondSetId.value = $event"
           />
           <UiBadge tone="neutral">2件</UiBadge>
         </div>
@@ -445,14 +420,14 @@ const hasFullFiveSlots = computed(() =>
             <input
               id="gen-min-er"
               class="ui-tabular"
-              :value="minEnergyRechargePct"
+              :value="statBounds.minErInput.value"
               type="number"
               min="0"
               step="any"
               placeholder="不限"
               autocomplete="off"
               aria-label="最低元素充能效率百分比"
-              @input="minEnergyRechargePct = readInputValue($event)"
+              @input="statBounds.minErInput.value = readInputValue($event)"
             >
           </UiField>
 
@@ -465,14 +440,14 @@ const hasFullFiveSlots = computed(() =>
             <input
               id="gen-min-cr"
               class="ui-tabular"
-              :value="minCritRatePct"
+              :value="statBounds.minCrInput.value"
               type="number"
               min="0"
               step="any"
               placeholder="不限"
               autocomplete="off"
               aria-label="最低暴击率百分比"
-              @input="minCritRatePct = readInputValue($event)"
+              @input="statBounds.minCrInput.value = readInputValue($event)"
             >
           </UiField>
         </div>
@@ -689,5 +664,5 @@ const hasFullFiveSlots = computed(() =>
         </li>
       </ul>
     </section>
-  </UiPanel>
+  </ProjectionPanelFrame>
 </template>

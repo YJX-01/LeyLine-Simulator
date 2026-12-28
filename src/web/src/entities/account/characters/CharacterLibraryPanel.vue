@@ -16,7 +16,8 @@ import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { bindLibraryFilter, useLibraryPreferencesStore } from '../stores/library-preferences';
 import { useContextMenu } from '../../../shared/overlays/use-context-menu';
-import { useGridPageSize, useLibraryPagination } from '../library/use-library-pagination';
+import { useGridPageSize } from '../library/use-library-pagination';
+import { useLibraryBrowse } from '../library/use-library-browse';
 import CharacterDetailDialog from './CharacterDetailDialog.vue';
 import CharacterCardPortraits from './CharacterCardPortraits.vue';
 import ManualCharacterImport from './ManualCharacterImport.vue';
@@ -56,6 +57,7 @@ const sort = bindLibraryFilter(orderState, 'sort', pickMode, 'release');
 const sortDirection = bindLibraryFilter(orderState, 'direction', pickMode, 'desc');
 const storedPage = bindLibraryFilter(characterState, 'page', pickMode, 1);
 
+const listRoot = ref<HTMLElement>();
 const characterGrid = ref<HTMLElement>();
 const characterDensity = ref<'relaxed' | 'compact'>('relaxed');
 const characterRows = computed(() => ({
@@ -251,15 +253,24 @@ const visibleCharacters = computed(() => {
   });
 });
 
-const pagination = useLibraryPagination({
+const browse = useLibraryBrowse({
   items: visibleCharacters,
   pageSize: characterPageSize,
   page: storedPage,
+  query,
+  sort,
+  direction: sortDirection,
+  defaultSort: { key: 'release', direction: 'desc' },
+  filterCount: () =>
+    elementFilter.value.length + weaponFilter.value.length + rarityFilter.value.length + favoriteFilter.value.length,
+  resetFilters,
   resetOn: pickMode ? [] : [query, elementFilter, weaponFilter, rarityFilter, favoriteFilter, sort, sortDirection],
+  accountId: () => account.value.id,
+  anchor: listRoot,
 });
 
 const galleryEntries = computed(() => {
-  const slice = props.pick ? visibleCharacters.value : pagination.visible.value;
+  const slice = props.pick ? visibleCharacters.value : browse.pagination.visible.value;
   return slice.map(entry => ({
     ...entry,
     presetId: '',
@@ -288,12 +299,11 @@ function resetFilters() {
 }
 
 function showImportedCharacter(id: string) {
-  query.value = '';
-  resetFilters();
+  browse.clearSearchAndFilters();
   characterId.value = id;
   void nextTick(() => {
     const index = visibleCharacters.value.findIndex(entry => entry.id === id);
-    if (index >= 0) pagination.page.value = Math.floor(index / characterPageSize.value) + 1;
+    if (index >= 0) browse.pagination.page.value = Math.floor(index / characterPageSize.value) + 1;
   });
 }
 
@@ -313,7 +323,7 @@ defineExpose({ requestLeave, showImportedCharacter });
 </script>
 
 <template>
-  <div class="character-library-list">
+  <div ref="listRoot" class="character-library-list">
     <CharacterLibraryTools
       v-model:query="query"
       v-model:elements="elementFilter"
@@ -322,8 +332,15 @@ defineExpose({ requestLeave, showImportedCharacter });
       v-model:favorites="favoriteFilter"
       v-model:sort="sort"
       v-model:direction="sortDirection"
+      v-model:filter-open="browse.filterOpen.value"
+      v-model:sort-open="browse.sortOpen.value"
+      :filter-count="browse.filterCount.value"
+      :sorted="browse.isSorted.value"
       label="搜索账号角色"
       :sort-options="sortOptions"
+      @reset-filters="browse.clearFilters"
+      @reset-sort="browse.resetSort"
+      @reset="browse.clearConditions"
     >
       <template v-if="!props.pick" #actions>
         <LibraryImportActions :mona="false" showcase @showcase="emit('showcase')" @create="creating = true" />
@@ -332,8 +349,8 @@ defineExpose({ requestLeave, showImportedCharacter });
 
     <LibraryListHeader
       v-if="!props.pick"
-      v-model:page="pagination.page.value"
-      :pages="pagination.pages.value"
+      v-model:page="browse.pagination.page.value"
+      :pages="browse.pagination.pages.value"
       :count="visibleCharacters.length"
       :total="availableCharacters.length"
       unit="名角色"
@@ -392,7 +409,7 @@ defineExpose({ requestLeave, showImportedCharacter });
       v-if="!visibleCharacters.length && pickMembers"
       title="没有符合条件的队员"
       action="清除搜索与筛选"
-      @action="query = ''; resetFilters()"
+      @action="browse.clearSearchAndFilters"
     />
     <LibraryEmptyState
       v-else-if="!visibleCharacters.length"
@@ -401,12 +418,12 @@ defineExpose({ requestLeave, showImportedCharacter });
       :filtered="!!availableCharacters.length"
       create-label="手动添加角色"
       @create="creating = true"
-      @clear="query = ''; resetFilters()"
+      @clear="browse.clearSearchAndFilters"
     />
     <LibraryPagination
       v-if="!props.pick"
-      v-model:page="pagination.page.value"
-      :pages="pagination.pages.value"
+      v-model:page="browse.pagination.page.value"
+      :pages="browse.pagination.pages.value"
       always
       position="底部"
       full

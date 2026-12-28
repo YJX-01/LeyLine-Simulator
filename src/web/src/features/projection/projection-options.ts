@@ -70,8 +70,7 @@ export const PROJECTION_SOURCE_OPTIONS = [
 ];
 
 export const PROJECTION_TAB_OPTIONS: { value: ProjectionTabId; label: string; title: string }[] = [
-  { value: 'evolution', label: '成长推演', title: '预测未来多次刷本下的伤害成长曲线、词条缺口与五部位短板' },
-  { value: 'roi', label: '刷本收益', title: '对比不同圣遗物副本、还圣奥迹与定向合成组合的刷取效率' },
+  { value: 'farming', label: '刷本推演', title: '单方案查看伤害成长曲线与五部位短板；添加 2 至 3 套方案时自动横向对比每 1000 体力收益' },
   { value: 'reroll', label: '重塑与强化', title: '评估启圣之尘重塑排行、祝圣之霜定向合成收益与胚子强化止损' },
   { value: 'generator', label: '圣遗物生成', title: '按词条预算、等价练度或真实掉落概率生成合法五星圣遗物并试算提升' },
 ];

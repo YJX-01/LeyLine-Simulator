@@ -12,7 +12,7 @@ import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import { useAccountStore } from '../stores/account';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
 import { useLibraryPreferencesStore } from '../stores/library-preferences';
-import { useLibraryPagination } from '../library/use-library-pagination';
+import { useLibraryBrowse } from '../library/use-library-browse';
 import { useContextMenu } from '../../../shared/overlays/use-context-menu';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import ArtifactCombinationEditor from './ArtifactCombinationEditor.vue';
@@ -23,11 +23,10 @@ import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
+import LibraryFilterDialog from '../library/LibraryFilterDialog.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
 import FavoriteMark from '../library/FavoriteMark.vue';
 import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
-import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
-import FilterActions from '../../../shared/workbench/FilterActions.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import GameIcon from '../../../shared/game/GameIcon.vue';
@@ -72,8 +71,6 @@ useErrorToast(() => store.error, { key: 'artifact-combinations-error' });
 const editor = ref<ArtifactCombination>();
 const creating = ref(false);
 const deleteId = ref('');
-const filterOpen = ref(false);
-const sortOpen = ref(false);
 const selectedSets = ref<string[]>([]);
 const favoriteFilter = ref<string[]>([]);
 const sort = ref('rolls');
@@ -108,11 +105,22 @@ const shown = computed(() => {
   });
 });
 
-const pagination = useLibraryPagination({
+const browse = useLibraryBrowse({
   items: shown,
   pageSize,
   page: storedPage,
+  query,
+  sort,
+  direction,
+  defaultSort: { key: 'rolls', direction: 'desc' },
+  filterCount: () => selectedSets.value.length + favoriteFilter.value.length,
+  resetFilters: () => {
+    selectedSets.value = [];
+    favoriteFilter.value = [];
+  },
   resetOn: [query, selectedSets, favoriteFilter, sort, direction],
+  accountId: () => account.account.id,
+  anchor: library,
 });
 
 const contextMenu = useContextMenu<ArtifactCombination>({ accountId: () => account.account.id });
@@ -131,19 +139,6 @@ onMounted(async () => {
     error.value = '套装目录加载失败，请重新打开。';
   }
 });
-
-function clearFilters() {
-  query.value = '';
-  selectedSets.value = [];
-  favoriteFilter.value = [];
-}
-
-function resetAllConditions() {
-  selectedSets.value = [];
-  favoriteFilter.value = [];
-  sort.value = 'rolls';
-  direction.value = 'desc';
-}
 
 function saved(id: string, duplicate: boolean) {
   creating.value = false;
@@ -245,11 +240,11 @@ function closeEditor(deleted = false) {
       v-model="query"
       label="搜索圣遗物组合"
       placeholder="查找组合或参考角色…"
-      :filter-count="selectedSets.length + favoriteFilter.length"
-      :sorted="sort !== 'rolls' || direction !== 'desc'"
-      @filter="filterOpen = true"
-      @sort="sortOpen = true"
-      @reset="resetAllConditions"
+      :filter-count="browse.filterCount.value"
+      :sorted="browse.isSorted.value"
+      @filter="browse.openFilters"
+      @sort="browse.openSort"
+      @reset="browse.clearConditions"
     >
       <template #actions>
         <UiButton tone="primary" class="library-primary-action" aria-label="新建组合" @click="creating = true; editor = undefined">
@@ -258,16 +253,16 @@ function closeEditor(deleted = false) {
       </template>
     </LibraryToolbar>
     <LibraryListHeader
-      v-model:page="pagination.page.value"
-      :pages="pagination.pages.value"
+      v-model:page="browse.pagination.page.value"
+      :pages="browse.pagination.pages.value"
       :count="shown.length"
       :total="all.length"
       unit="组组合"
     />
     <p v-if="pick && referenceName" class="pick-reference">按{{ referenceName }}统计</p>
-    <div v-if="pagination.visible.value.length" class="combination-list">
+    <div v-if="browse.pagination.visible.value.length" class="combination-list">
       <article
-        v-for="combination in pagination.visible.value"
+        v-for="combination in browse.pagination.visible.value"
         :key="combination.id"
         class="combination-row"
         data-testid="combination-row"
@@ -321,9 +316,9 @@ function closeEditor(deleted = false) {
       :filtered="!!all.length"
       create-label="新建组合"
       @create="creating = true; editor = undefined"
-      @clear="clearFilters"
+      @clear="browse.clearSearchAndFilters"
     />
-    <LibraryPagination v-model:page="pagination.page.value" :pages="pagination.pages.value" always position="底部" full />
+    <LibraryPagination v-model:page="browse.pagination.page.value" :pages="browse.pagination.pages.value" always position="底部" full />
     <ContextMenu
       v-if="contextMenu.menu.value"
       :x="contextMenu.menu.value.x"
@@ -333,22 +328,17 @@ function closeEditor(deleted = false) {
       @close="contextMenu.closeMenu()"
       @select="menuAction"
     />
-    <OverlayDialog v-if="filterOpen" title="筛选组合" size="filter" @close="filterOpen = false">
-      <div class="filter-panel">
-        <section>
-          <h3>套装</h3>
-          <ArtifactSetFilter v-model="selectedSets" label="组合套装" :options="sets" />
-        </section>
-        <section>
-          <h3>收藏</h3>
-          <FavoriteFilter v-model="favoriteFilter" label="组合收藏等级" />
-        </section>
-      </div>
-      <template #footer>
-        <FilterActions flush @reset="selectedSets = []; favoriteFilter = []" @confirm="filterOpen = false" />
-      </template>
-    </OverlayDialog>
-    <OverlayDialog v-if="sortOpen" title="组合排序" size="filter" @close="sortOpen = false">
+    <LibraryFilterDialog v-if="browse.filterOpen.value" title="筛选组合" @reset="browse.clearFilters" @close="browse.closeFilters">
+      <section>
+        <h3>套装</h3>
+        <ArtifactSetFilter v-model="selectedSets" label="组合套装" :options="sets" />
+      </section>
+      <section>
+        <h3>收藏</h3>
+        <FavoriteFilter v-model="favoriteFilter" label="组合收藏等级" />
+      </section>
+    </LibraryFilterDialog>
+    <LibraryFilterDialog v-if="browse.sortOpen.value" title="组合排序" :footer="false" @close="browse.closeSort">
       <SortPanel
         v-model="sort"
         v-model:direction="direction"
@@ -358,10 +348,10 @@ function closeEditor(deleted = false) {
           { value: 'pieces', label: '装备件数' },
           { value: 'saved', label: '保存顺序' },
         ]"
-        @reset="sort = 'rolls'; direction = 'desc'"
-        @confirm="sortOpen = false"
+        @reset="browse.resetSort"
+        @confirm="browse.closeSort"
       />
-    </OverlayDialog>
+    </LibraryFilterDialog>
     <ArtifactCombinationEditor
       v-if="creating || editor"
       ref="editorView"

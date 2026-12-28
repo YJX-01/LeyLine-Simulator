@@ -17,7 +17,8 @@ import {
   configurationSortDefaults,
   useLibraryPreferencesStore,
 } from '../stores/library-preferences';
-import { useGridPageSize, useLibraryPagination } from '../library/use-library-pagination';
+import { useGridPageSize } from '../library/use-library-pagination';
+import { useLibraryBrowse } from '../library/use-library-browse';
 import { useContextMenu } from '../../../shared/overlays/use-context-menu';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import ArtifactDensitySwitch from '../artifacts/ArtifactDensitySwitch.vue';
@@ -28,12 +29,11 @@ import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryShortcuts from '../library/LibraryShortcuts.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
+import LibraryFilterDialog from '../library/LibraryFilterDialog.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
 import GameIcon from '../../../shared/game/GameIcon.vue';
-import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
-import FilterActions from '../../../shared/workbench/FilterActions.vue';
 import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
 import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
@@ -122,8 +122,6 @@ const storedPage = computed({
   },
 });
 
-const filterOpen = ref(false);
-const sortOpen = ref(false);
 const selectedRole = computed(() => (props.selectable ? '' : configState.value.roleId));
 const density = computed(() => (props.selectable ? 'compact' : configState.value.density));
 const rows = computed(() =>
@@ -146,20 +144,10 @@ watch([selectedRole, selectedCharacter], ([id, character]) => {
 const favoriteLevel = (item: AccountConfiguration) =>
   loadouts.favoriteLevel(account.account.id, item.character.id, item.presetId);
 
-function resetSort() {
-  sort.value = configurationSortDefaults.key;
-  direction.value = configurationSortDefaults.direction;
-}
-
 function resetFilters() {
   filter.value = 'all';
   favorites.value = [];
   if (!props.selectable) configState.value.roleId = '';
-}
-
-function resetConditions() {
-  resetFilters();
-  resetSort();
 }
 
 const allConfigurations = computed(() =>
@@ -224,16 +212,24 @@ const configurations = computed(() => {
   });
 });
 
-const pagination = useLibraryPagination({
+const browse = useLibraryBrowse({
   items: configurations,
   pageSize,
   page: storedPage,
+  query,
+  sort,
+  direction,
+  defaultSort: configurationSortDefaults,
+  filterCount: () => Number(filter.value !== 'all') + Number(Boolean(selectedRole.value)) + favorites.value.length,
+  resetFilters,
   resetOn: [query, filter, favorites, sort, direction, selectedRole, () => props.characterId],
   syncOffsetOnResize: false,
+  accountId: () => account.account.id,
+  anchor: listRoot,
 });
 
 const visible = computed(() =>
-  pagination.visible.value.map(configuration => ({
+  browse.pagination.visible.value.map(configuration => ({
     configuration,
     presentation: presentations.value.get(configuration.id)!,
   })),
@@ -350,11 +346,11 @@ function confirmDelete() {
       v-model="query"
       label="搜索角色配置"
       placeholder="查找角色、套装或武器…"
-      :filter-count="Number(filter !== 'all') + Number(!!selectedRole) + favorites.length"
-      :sorted="sort !== configurationSortDefaults.key || direction !== configurationSortDefaults.direction"
-      @filter="filterOpen = true"
-      @sort="sortOpen = true"
-      @reset="resetConditions"
+      :filter-count="browse.filterCount.value"
+      :sorted="browse.isSorted.value"
+      @filter="browse.openFilters"
+      @sort="browse.openSort"
+      @reset="browse.clearConditions"
     />
     <div v-if="!selectable" class="ui-cluster configuration-shortcuts" data-gap="md">
       <LibraryShortcuts
@@ -388,8 +384,8 @@ function confirmDelete() {
       <ArtifactDensitySwitch v-model="configState.density" class="configuration-density" />
     </div>
     <LibraryListHeader
-      v-model:page="pagination.page.value"
-      :pages="pagination.pages.value"
+      v-model:page="browse.pagination.page.value"
+      :pages="browse.pagination.pages.value"
       :count="configurations.length"
       :total="allConfigurations.length"
       unit="套配置"
@@ -435,9 +431,9 @@ function confirmDelete() {
       :filtered="!!allConfigurations.length"
       :create-label="selectable ? undefined : '新建角色配置'"
       @create="emit('create')"
-      @clear="query = ''; resetFilters()"
+      @clear="browse.clearSearchAndFilters"
     />
-    <LibraryPagination v-model:page="pagination.page.value" :pages="pagination.pages.value" always position="底部" full />
+    <LibraryPagination v-model:page="browse.pagination.page.value" :pages="browse.pagination.pages.value" always position="底部" full />
     <ContextMenu
       v-if="contextMenu.menu.value"
       :x="contextMenu.menu.value.x"
@@ -460,35 +456,30 @@ function confirmDelete() {
       <p v-if="deletePlan?.promotedId">下一份备选将接替首选。</p>
       <p>圣遗物库存与展柜信息保留。</p>
     </ConfirmationDialog>
-    <OverlayDialog v-if="filterOpen" title="筛选角色配置" size="filter" @close="filterOpen = false">
-      <div class="filter-panel">
-        <section>
-          <h3>配置类型</h3>
-          <ChoiceGroup
-            stretch
-            v-model="filter"
-            label="配置类型"
-            :options="[{ value: 'all', label: '全部' }, { value: 'preferred', label: '首选' }, { value: 'alternate', label: '备选' }]"
-          />
-        </section>
-        <section>
-          <h3>收藏</h3>
-          <FavoriteFilter v-model="favorites" label="配置收藏等级" />
-        </section>
-      </div>
-      <template #footer>
-        <FilterActions flush @reset="filter = 'all'; favorites = []" @confirm="filterOpen = false" />
-      </template>
-    </OverlayDialog>
-    <OverlayDialog v-if="sortOpen" title="配置排序" size="filter" @close="sortOpen = false">
+    <LibraryFilterDialog v-if="browse.filterOpen.value" title="筛选角色配置" @reset="browse.clearFilters" @close="browse.closeFilters">
+      <section>
+        <h3>配置类型</h3>
+        <ChoiceGroup
+          stretch
+          v-model="filter"
+          label="配置类型"
+          :options="[{ value: 'all', label: '全部' }, { value: 'preferred', label: '首选' }, { value: 'alternate', label: '备选' }]"
+        />
+      </section>
+      <section>
+        <h3>收藏</h3>
+        <FavoriteFilter v-model="favorites" label="配置收藏等级" />
+      </section>
+    </LibraryFilterDialog>
+    <LibraryFilterDialog v-if="browse.sortOpen.value" title="配置排序" :footer="false" @close="browse.closeSort">
       <SortPanel
         v-model="sort"
         v-model:direction="direction"
         :fixed-order="sort === 'preferred'"
         :options="[{ value: 'rolls', label: '有效词条数' }, { value: 'preferred', label: '首选优先' }, { value: 'favorite', label: '收藏等级' }]"
-        @reset="resetSort"
-        @confirm="sortOpen = false"
+        @reset="browse.resetSort"
+        @confirm="browse.closeSort"
       />
-    </OverlayDialog>
+    </LibraryFilterDialog>
   </div>
 </template>

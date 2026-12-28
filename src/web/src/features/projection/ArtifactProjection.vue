@@ -22,10 +22,9 @@ import {
   toGeneratedAccountArtifact,
   type SetEntry,
 } from './projection-options';
-import ProjectionEvolutionPanel from './ProjectionEvolutionPanel.vue';
+import ProjectionFarmingPanel from './ProjectionFarmingPanel.vue';
 import ProjectionGeneratorPanel from './ProjectionGeneratorPanel.vue';
 import ProjectionRerollPanel from './ProjectionRerollPanel.vue';
-import ProjectionRoiPanel from './ProjectionRoiPanel.vue';
 import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import ConfirmationDialog from '../../shared/overlays/ConfirmationDialog.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
@@ -68,7 +67,7 @@ const characterLoadouts = useCharacterLoadoutsStore();
 const writeback = useArtifactWriteback();
 const projection = useArtifactProjection();
 
-const activeTab = ref<ProjectionTabId>('evolution');
+const activeTab = ref<ProjectionTabId>('farming');
 const projectionScope = ref<ProjectionScopeMode>('single');
 const selectedTimelineActorId = ref('');
 const actionError = ref('');
@@ -164,11 +163,15 @@ const canApplyToCalculator = computed(() =>
 );
 
 const activeSub = computed(() => projection.running.value ? projection.activeSubkind.value : null);
-const evolutionRunning = computed(() => activeSub.value === 'evolution' || activeSub.value === 'team-evolution');
-const roiRunning = computed(() => activeSub.value === 'roi' || activeSub.value === 'team-roi');
+const farmingRunning = computed(() =>
+  activeSub.value === 'evolution'
+  || activeSub.value === 'team-evolution'
+  || activeSub.value === 'roi'
+  || activeSub.value === 'team-roi',
+);
 const generatorRunning = computed(() => activeSub.value === 'generate');
 const rerollRunning = computed(() =>
-  activeSub.value !== null && !evolutionRunning.value && !roiRunning.value && !generatorRunning.value,
+  activeSub.value !== null && !farmingRunning.value && !generatorRunning.value,
 );
 
 watch(targetActorId, () => {
@@ -197,6 +200,16 @@ function dispatchSingle(subkind: string, options: Record<string, unknown>) {
 function dispatchTeam(subkind: string, options: Record<string, unknown>) {
   if (!isTeamMode.value || !hasAnalyzableTarget.value || !activeTimelineOptimizeTarget.value) return;
   void projection.runProjection({ target: activeTimelineOptimizeTarget.value, subkind, ...options } as Parameters<typeof projection.runProjection>[0]);
+}
+
+function clearFarmingResults() {
+  if (isTeamMode.value) {
+    projection.clearResult('team-evolution');
+    projection.clearResult('team-roi');
+  } else {
+    projection.clearResult('evolution');
+    projection.clearResult('roi');
+  }
 }
 
 const teamDustArtifacts = () => timelineBuiltActors.value.flatMap(actor =>
@@ -415,40 +428,27 @@ function confirmImportToInventory() {
         </div>
       </div>
 
-      <ProjectionEvolutionPanel
-        v-show="activeTab === 'evolution'"
+      <ProjectionFarmingPanel
+        v-show="activeTab === 'farming'"
         :sets="fiveStarSets"
         :default-set-id="defaultSetId"
         :base-damage="baselineExpectedDamage"
-        :running="evolutionRunning"
-        :progress="evolutionRunning ? projection.progress.value : null"
+        :running="farmingRunning"
+        :progress="farmingRunning ? projection.progress.value : null"
+        :error="activeTab === 'farming' ? projection.error.value : ''"
         :can-run="canRunProjection"
-        :result="projection.evolutionResult.value"
+        :evolution-result="projection.evolutionResult.value"
+        :roi-result="projection.roiResult.value"
         :is-team-mode="isTeamMode"
         :team-actors="teamActorSpecs"
-        :team-result="projection.teamEvolutionResult.value"
-        @run="dispatchSingle('evolution', { ...$event, inventory: account.account.artifacts })"
-        @run-team="dispatchTeam('team-evolution', { ...$event, inventory: account.account.artifacts })"
+        :team-evolution-result="projection.teamEvolutionResult.value"
+        :team-roi-result="projection.teamRoiResult.value"
+        @run-evolution="dispatchSingle('evolution', { ...$event, inventory: account.account.artifacts })"
+        @run-team-evolution="dispatchTeam('team-evolution', { ...$event, inventory: account.account.artifacts })"
+        @run-roi="dispatchSingle('roi', { ...$event, inventory: account.account.artifacts })"
+        @run-team-roi="dispatchTeam('team-roi', { ...$event, inventory: account.account.artifacts })"
         @cancel="projection.cancel"
-        @clear="projection.clearResult(isTeamMode ? 'team-evolution' : 'evolution')"
-      />
-
-      <ProjectionRoiPanel
-        v-show="activeTab === 'roi'"
-        :sets="fiveStarSets"
-        :default-set-id="defaultSetId"
-        :base-damage="baselineExpectedDamage"
-        :running="roiRunning"
-        :progress="roiRunning ? projection.progress.value : null"
-        :can-run="canRunProjection"
-        :result="projection.roiResult.value"
-        :is-team-mode="isTeamMode"
-        :team-actors="teamActorSpecs"
-        :team-result="projection.teamRoiResult.value"
-        @run="dispatchSingle('roi', { ...$event, inventory: account.account.artifacts })"
-        @run-team="dispatchTeam('team-roi', { ...$event, inventory: account.account.artifacts })"
-        @cancel="projection.cancel"
-        @clear="projection.clearResult(isTeamMode ? 'team-roi' : 'roi')"
+        @clear="clearFarmingResults"
       />
 
       <ProjectionRerollPanel
@@ -458,6 +458,7 @@ function confirmImportToInventory() {
         :base-damage="baselineExpectedDamage"
         :running="rerollRunning"
         :progress="rerollRunning ? projection.progress.value : null"
+        :error="activeTab === 'reroll' ? projection.error.value : ''"
         :can-run="canRunProjection"
         :equipped-artifacts="equippedArtifacts"
         :inventory-artifacts="account.account.artifacts"
@@ -485,6 +486,7 @@ function confirmImportToInventory() {
         :base-damage="baselineExpectedDamage"
         :running="generatorRunning"
         :progress="generatorRunning ? projection.progress.value : null"
+        :error="activeTab === 'generator' ? projection.error.value : ''"
         :can-run="canRunProjection"
         :can-apply-to-calculator="canApplyToCalculator"
         :result="projection.generateResult.value"

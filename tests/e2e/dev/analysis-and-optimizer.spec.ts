@@ -196,8 +196,8 @@ test('completes artifact projection and damage reverse core calculation loops wi
   await expect(generatedResult.getByTestId('projection-piece-card')).toHaveCount(5, { timeout: 25000 });
   await expect(generatedResult.getByTestId('projection-generated-damage')).toHaveText(/[1-9]/);
 
-  await projection.getByRole('button', { name: '成长推演', exact: true }).click();
-  const evolutionPanel = projection.getByRole('region', { name: '成长推演', exact: true });
+  await projection.getByRole('button', { name: '刷本推演', exact: true }).click();
+  const evolutionPanel = projection.getByRole('region', { name: '刷本推演', exact: true });
   const maxRuns = evolutionPanel.getByRole('spinbutton', { name: '最大刷本次数', exact: true });
   await maxRuns.fill('20');
   await maxRuns.press('Enter');

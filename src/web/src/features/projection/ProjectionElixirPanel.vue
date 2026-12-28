@@ -4,14 +4,11 @@ import type {
   ElixirAnalysisResult,
   ElixirOptionResult,
 } from '@leyline/engine';
-import type { ProjectionTaskFor } from './types';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { formatSharePct } from '../../shared/charts/echarts-theme';
 import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
-import UiButton from '../../shared/ui/UiButton.vue';
-import UiCard from '../../shared/ui/UiCard.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import UiTable from '../../shared/ui/UiTable.vue';
 import {
@@ -28,6 +25,9 @@ import {
   handleInteractiveRowKeydown,
   shortProjectionStat,
 } from './projection-options';
+import ProjectionPanelFrame from './ProjectionPanelFrame.vue';
+import type { ProjectionTaskFor } from './types';
+import { useProjectionSetConstraint, useProjectionStaleness } from './use-projection-target-form';
 
 const props = defineProps<{
   elixirResult: ElixirAnalysisResult | null;
@@ -37,7 +37,6 @@ const props = defineProps<{
 const ctx = inject(PROJECTION_REROLL_CONTEXT_KEY);
 if (!ctx) throw new Error('ProjectionElixirPanel must be rendered inside ProjectionRerollPanel.');
 const { sets, defaultSetId, running, canRun, isTeamMode, teamActors } = ctx;
-const setNameMap = computed(() => new Map(sets.value.map(item => [item.id, item.name])));
 
 const emit = defineEmits<{
   'run-elixir': [options: Omit<ProjectionTaskFor<'elixir'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
@@ -45,32 +44,31 @@ const emit = defineEmits<{
   cancel: [];
 }>();
 
-const elixirSetId = ref('');
+const setForm = useProjectionSetConstraint(sets, defaultSetId, { withIcons: true });
 const selectedElixirIndex = ref(0);
 
-const fiveStarSetOptions = computed(() => {
-  const filtered = sets.value.filter(item => item.rarities.includes(5));
-  return (filtered.length ? filtered : sets.value).map(item => ({ id: item.id, name: item.name, icon: item.id }));
-});
+const activeElixirResult = computed(() => (isTeamMode.value ? (props.teamElixirResult ?? null) : props.elixirResult));
+const teamActorsSignature = computed(() => buildTeamActorsPayload(teamActors.value));
+const activeStalenessSlot = computed<'single' | 'team'>(() => (isTeamMode.value ? 'team' : 'single'));
 
-watch(
-  [defaultSetId, fiveStarSetOptions],
-  ([defaultId, options]) => {
-    if (!options.length) {
-      elixirSetId.value = '';
-      return;
-    }
-    if (!elixirSetId.value || !options.some(opt => opt.id === elixirSetId.value)) {
-      elixirSetId.value = (options.find(opt => opt.id === defaultId) ?? options[0]).id;
-    }
-  },
-  { immediate: true },
-);
-
-const activeElixirResult = computed(() => isTeamMode.value ? (props.teamElixirResult ?? null) : props.elixirResult);
 watch(activeElixirResult, () => {
   selectedElixirIndex.value = 0;
 });
+
+const staleness = useProjectionStaleness<'single' | 'team'>(
+  {
+    single: {
+      result: () => props.elixirResult,
+      signature: () => JSON.stringify({ targetSetId: setForm.primarySetId.value }),
+    },
+    team: {
+      result: () => props.teamElixirResult ?? null,
+      signature: () => JSON.stringify({ actors: teamActorsSignature.value }),
+    },
+  },
+  activeStalenessSlot,
+  { running },
+);
 
 const selectedElixirEntry = computed<ElixirOptionResult | null>(() => {
   const entries = activeElixirResult.value?.entries ?? [];
@@ -83,86 +81,77 @@ const elixirHistogramOption = computed(() =>
     : null,
 );
 
-function runElixir() {
-  if (!canRun.value) return;
+const canTriggerRun = computed(() =>
+  canRun.value && (isTeamMode.value ? Boolean(teamActors.value?.length) : Boolean(setForm.primarySetId.value)),
+);
+
+function handleRun() {
+  if (!canTriggerRun.value) return;
   if (isTeamMode.value) {
     const actors = buildTeamActorsPayload(teamActors.value);
     if (!actors.length) return;
+    staleness.capturePending('team');
     emit('run-team-elixir', { actors });
     return;
   }
-  if (!elixirSetId.value) return;
-  emit('run-elixir', { targetSetId: elixirSetId.value });
+  staleness.capturePending('single');
+  emit('run-elixir', { targetSetId: setForm.primarySetId.value });
+}
+
+function handleCancel() {
+  staleness.clearPending();
+  emit('cancel');
 }
 </script>
 
 <template>
   <div class="ui-stack" data-gap="lg">
-    <UiCard role="region" aria-label="祝圣之霜配置">
+    <ProjectionPanelFrame
+      mode="card"
+      :title="isTeamMode ? '全队祝圣之霜定制配置' : '祝圣之霜配置'"
+      aria-label="祝圣之霜配置"
+      hint="圣言自明机自选主词条与 2 条副词条，保底至少命中自选词条 2 次"
+      :running="running"
+      :can-run="canTriggerRun"
+      :run-label="isTeamMode ? '评估全队各部位收益' : '评估各部位收益'"
+      :run-title="isTeamMode
+        ? '遍历全队角色与五个部位，找出每颗祝圣之霜换取全队总伤提升最高的定制方案'
+        : '评估目标套装五个部位与热门主词条组合的祝圣之霜定制性价比'"
+      :cancel-title="isTeamMode ? '中止当前全队祝圣之霜评估' : '中止当前祝圣之霜收益评估'"
+      :stale="staleness.isStale.value"
+      @run="handleRun"
+      @cancel="handleCancel"
+    >
       <div v-if="isTeamMode" class="ui-cluster" data-align="end" data-gap="lg">
-        <UiField class="grow-field" label="全队定制总榜（各角色目标套装）" label-title="全队定制总榜按各队员当前配装推断的目标套装分别评估五个部位，并按全队每颗霜提伤统一排行">
+        <UiField class="grow-field" label="各角色目标套装" label-title="全队定制总榜按各队员当前配装推断的目标套装分别评估五个部位，并按全队每颗霜提伤统一排行">
           <div v-if="teamActors?.length" class="ui-cluster" data-gap="md">
             <UiBadge
               v-for="actor in teamActors"
               :key="actor.actorId"
               variant="outline"
               tone="neutral"
-              :title="`${actor.actorName} 将按 ${formatSetConstraintText(actor.defaultSetConstraint, setNameMap)} 评估祝圣之霜合成收益`"
+              :title="`${actor.actorName} 将按 ${formatSetConstraintText(actor.defaultSetConstraint, setForm.setNameMap.value)} 评估祝圣之霜合成收益`"
             >
               <strong>{{ actor.actorName }}</strong>
-              <span>{{ formatSetConstraintText(actor.defaultSetConstraint, setNameMap) }}</span>
+              <span>{{ formatSetConstraintText(actor.defaultSetConstraint, setForm.setNameMap.value) }}</span>
             </UiBadge>
           </div>
           <UiBanner v-else variant="empty">暂无可评估的队伍角色</UiBanner>
         </UiField>
-        <div class="action-cell">
-          <UiButton
-            v-if="running"
-            tone="danger"
-            variant="solid"
-            title="中止当前全队祝圣之霜评估"
-            @click="emit('cancel')"
-          >停止计算</UiButton>
-          <UiButton
-            v-else
-            tone="primary"
-            variant="solid"
-            title="遍历全队角色与五个部位，找出每颗祝圣之霜换取全队总伤提升最高的定制方案"
-            :disabled="!canRun || !teamActors?.length"
-            @click="runElixir"
-          >评估全队各部位收益</UiButton>
-        </div>
       </div>
 
       <div v-else class="ui-cluster" data-align="end" data-gap="lg">
         <UiField class="grow-field" label="目标套装" label-title="选择在圣言自明机定制时产出的五星圣遗物套装">
           <SingleSelectPicker
-            :model-value="elixirSetId"
-            :options="fiveStarSetOptions"
+            :model-value="setForm.primarySetId.value"
+            :options="setForm.setPickerOptions.value"
             label="选择祝圣之霜目标套装"
             image-kind="artifacts"
-            @update:model-value="elixirSetId = $event"
+            @update:model-value="setForm.primarySetId.value = $event"
           />
         </UiField>
-        <div class="action-cell">
-          <UiButton
-            v-if="running"
-            tone="danger"
-            variant="solid"
-            title="中止当前祝圣之霜收益评估"
-            @click="emit('cancel')"
-          >停止计算</UiButton>
-          <UiButton
-            v-else
-            tone="primary"
-            variant="solid"
-            title="评估目标套装五个部位与热门主词条组合的祝圣之霜定制性价比"
-            :disabled="!canRun || !elixirSetId"
-            @click="runElixir"
-          >评估各部位收益</UiButton>
-        </div>
       </div>
-    </UiCard>
+    </ProjectionPanelFrame>
 
     <div v-if="activeElixirResult" class="ui-stack" data-gap="lg">
       <div class="ui-split">
@@ -170,7 +159,7 @@ function runElixir() {
           {{ isTeamMode ? '全队定制总榜（按每颗霜提伤排序）' : '各部位定向合成收益排行' }}
         </h3>
         <UiBadge v-if="!isTeamMode && elixirResult?.targetSetId" tone="neutral">
-          {{ setNameMap.get(elixirResult.targetSetId) ?? elixirResult.targetSetId }}
+          {{ setForm.setNameMap.value.get(elixirResult.targetSetId) ?? elixirResult.targetSetId }}
         </UiBadge>
         <UiBadge v-else tone="neutral" title="已综合对比全队角色各部位定制方案">共 {{ activeElixirResult.entries.length }} 项推荐</UiBadge>
       </div>
@@ -205,7 +194,7 @@ function runElixir() {
             >
               <td v-if="isTeamMode"><strong>{{ entry.actorName }}</strong></td>
               <td>{{ formatProjectionSlot(entry.slot) }}</td>
-              <td v-if="isTeamMode">{{ setNameMap.get(entry.setId) ?? entry.setId }}</td>
+              <td v-if="isTeamMode">{{ setForm.setNameMap.value.get(entry.setId) ?? entry.setId }}</td>
               <td>{{ shortProjectionStat(entry.mainStat) }}</td>
               <td><strong>{{ formatSubstatPair(entry.selectedSubstats) }}</strong></td>
               <td class="num">{{ entry.elixirCost }}</td>

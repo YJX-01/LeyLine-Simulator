@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { DamageCalculatorDocument } from '@leyline/schema';
 import { defaultTransformativeElement } from '../../entities/combat';
 import type { ReverseCritFilter } from '@leyline/engine';
 import { useDamageReverse } from './use-damage-reverse';
 import { useErrorToast } from '../../shared/overlays/use-error-toast';
-import CharacterConfigurationCard from '../../entities/account/characters/CharacterConfigurationCard.vue';
-import TeamCard from '../../entities/project/teams/TeamCard.vue';
 import { linkedBuffCards } from './reverse-damage';
 import ReverseConstraintsPanel from './ReverseConstraintsPanel.vue';
 import ReverseMatchResults from './ReverseMatchResults.vue';
+import CalculatorActorRow from '../../entities/project/ui/CalculatorActorRow.vue';
 import CalculatorBuffPicker from '../../entities/combat/ui/CalculatorBuffPicker.vue';
-import CalculatorDamageCard from '../../entities/combat/ui/CalculatorDamageCard.vue';
 import CalculatorDamagePicker from '../../entities/combat/ui/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySettings.vue';
+import CalculatorHitBuffRow from '../../entities/combat/ui/CalculatorHitBuffRow.vue';
 import CalculatorHitConditions from '../../entities/combat/ui/CalculatorHitConditions.vue';
-import CharacterCatalogBrowser from '../../entities/account/library/CharacterCatalogBrowser.vue';
+import CalculatorSourceDialogs from '../../entities/project/ui/CalculatorSourceDialogs.vue';
 import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
 import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
@@ -25,15 +24,6 @@ import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
-import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
-
-const TeamLibraryPanel = defineAsyncComponent(() => import('../../entities/project/teams/TeamLibraryPanel.vue'));
-const CharacterSelectionDialog = defineAsyncComponent(
-  () => import('../../entities/account/characters/CharacterSelectionDialog.vue'),
-);
-const CharacterDetailDialog = defineAsyncComponent(
-  () => import('../../entities/account/characters/CharacterDetailDialog.vue'),
-);
 
 const props = defineProps<{ accountId?: string }>();
 const emit = defineEmits<{ 'open-in-calculator': [document: DamageCalculatorDocument] }>();
@@ -70,33 +60,6 @@ const swirlPreviewElement = computed(() =>
     ? state.locked.lockedStandalone.value.element
     : defaultTransformativeElement(state.project.value?.candidate.actors ?? [], 'swirl'),
 );
-const characterSelectedId = computed(() => {
-  if (state.sources.teamProject.value) return state.actorId.value;
-  const prefix = `${state.sources.characterSource.value}:`;
-  return state.sources.source.value.startsWith(prefix)
-    ? state.sources.source.value.slice(prefix.length)
-    : undefined;
-});
-const detachedEditor = computed(() => {
-  const editor = state.sources.editor.value;
-  if (!editor?.snapshot) return undefined;
-  return {
-    account: editor.snapshot,
-    effectiveStats: state.sources.effectiveStats(state.character.value?.name ?? ''),
-    linked: editor.linked,
-    apply: state.sources.saveSnapshotDraft,
-  };
-});
-const detachedCatalog = computed(() => {
-  const session = state.sources.catalogSession.value;
-  if (!session) return undefined;
-  return {
-    account: session.snapshot,
-    effectiveStats: state.sources.effectiveStats(session.character.name),
-    linked: session.linked,
-    apply: state.sources.saveCatalogSnapshotDraft,
-  };
-});
 
 function toggleMatch(id: string) {
   const next = new Set(openMatchIds.value);
@@ -153,131 +116,74 @@ function runSearch() {
       </header>
       <div id="reverse-basics-body" v-show="basicsExpanded" class="ui-stack" data-gap="md">
         <div class="slot-pair" aria-label="队伍、角色、伤害与增益选择">
-          <TeamCard
-            v-if="state.sources.selectedTeam.value && state.sources.teamProject.value"
-            class="reverse-team equipment-slot-card"
-            data-density="compact"
-            action="replace"
-            :name="state.sources.selectedTeam.value.name"
-            :members="state.sources.teamProject.value.candidate.actors"
-            :title="state.sources.selectedTeam.value.name"
-            :style="{ '--member-count': state.sources.teamProject.value.candidate.actors.length || 1 }"
-            aria-label="选择队伍"
-            aria-haspopup="dialog"
-            :disabled="state.running.value"
-            @click="state.picker.value = 'team'"
-          />
-          <button
-            v-else
-            type="button"
-            class="selection-tile primary-slot equipment-slot-card"
-            data-density="compact"
-            data-empty="true"
-            data-card-action="select"
-            aria-haspopup="dialog"
-            :disabled="state.running.value"
-            @click="state.picker.value = 'team'"
-          >
-            <SlotPlaceholder label="选择队伍" />
-          </button>
-
-          <CharacterConfigurationCard
-            v-if="state.character.value?.build"
-            class="slot-configuration equipment-slot-card"
-            data-density="compact"
-            compact
-            truncate-name
-            :character-name="state.character.value.name"
+          <CalculatorActorRow
+            team-class="reverse-team"
+            :selected-team="state.sources.selectedTeam.value"
+            :team-project="state.sources.teamProject.value"
+            :character="state.character.value"
             :configuration-name="state.configurationName.value"
-            :build="state.character.value.build"
             :entries="state.artifactEntries.value"
             :basis="state.basis.value"
-            :effective-stats="state.sources.effectiveStats(state.character.value.name)"
-            :open-label="`查看${state.character.value.name}详情`"
-            :replace-label="state.running.value ? undefined : `更换${state.character.value.name}`"
-            @open="state.sources.openCharacterDetails"
-            @replace="state.sources.openCharacters"
-          />
-          <button
-            v-else
-            type="button"
-            class="selection-tile primary-slot equipment-slot-card"
-            data-density="compact"
-            data-empty="true"
-            data-card-action="select"
-            aria-haspopup="dialog"
+            :effective-stats="state.sources.effectiveStats(state.character.value?.name ?? '')"
             :disabled="state.running.value"
-            @click="state.sources.openCharacters"
+            @pick-team="state.picker.value = 'team'"
+            @open-character-details="state.sources.openCharacterDetails"
+            @open-characters="state.sources.openCharacters"
+          />
+          <CalculatorHitBuffRow
+            :hit="state.locked.lockedHitChoice.value"
+            :family="state.locked.lockedStandalone.value?.family"
+            :element="state.locked.lockedStandalone.value?.element"
+            :coefficient="state.locked.lockedStandalone.value?.coefficient"
+            :rules="state.project.value?.reactionRules"
+            single-contributor
+            :damage-disabled="!hasCharacter || state.running.value"
+            damage-empty-label="选择伤害（不限）"
+            @pick-damage="state.picker.value = 'damage'"
           >
-            <SlotPlaceholder label="选择角色" />
-          </button>
-
-          <button
-            type="button"
-            class="selection-tile damage-slot"
-            data-density="compact"
-            :data-empty="!hasLockedHitCard"
-            :data-card-action="hasLockedHitCard ? undefined : 'select'"
-            :class="{ 'equipment-slot-card': !hasLockedHitCard }"
-            aria-label="选择伤害"
-            aria-haspopup="dialog"
-            :disabled="!hasCharacter || state.running.value"
-            @click="state.picker.value = 'damage'"
-          >
-            <CalculatorDamageCard
-              v-if="hasLockedHitCard"
-              class="equipment-slot-card"
-              data-density="compact"
-              :hit="state.locked.lockedHitChoice.value"
-              :family="state.locked.lockedStandalone.value?.family"
-              :element="state.locked.lockedStandalone.value?.element"
-              :coefficient="state.locked.lockedStandalone.value?.coefficient"
-              :rules="state.project.value?.reactionRules"
-              single-contributor
-            />
-            <SlotPlaceholder v-else label="选择伤害（不限）" />
-          </button>
-
-          <button
-            type="button"
-            class="selection-tile buff-summary-slot equipment-slot-card"
-            data-density="compact"
-            data-card-action="select"
-            aria-label="配置增益约束"
-            aria-haspopup="dialog"
-            :disabled="!hasCharacter || state.running.value"
-            @click="state.picker.value = 'buff'"
-          >
-            <div v-if="hasCharacter" class="buff-constraint-summary">
-              <div class="ui-cluster" data-gap="sm">
-                <UiBadge tone="primary">生效 {{ state.buffSummary.value.lockedOn }}</UiBadge>
-                <UiBadge tone="info">未知 {{ state.buffSummary.value.unknown }}</UiBadge>
-                <UiBadge tone="danger">排除 {{ state.buffSummary.value.lockedOff }}</UiBadge>
-              </div>
-              <div v-if="state.buffSummary.value.lockedOnIcons.length" class="ui-cluster" data-gap="sm">
-                <span
-                  v-for="item in state.buffSummary.value.lockedOnIcons.slice(0, 10)"
-                  :key="item.id"
-                  class="buff-mini-icon"
-                  :title="item.label"
-                >
-                  <GameIcon
-                    :kind="item.icon.kind"
-                    :id="item.icon.id"
-                    :monochrome="item.icon.kind === 'constellations' || item.icon.kind === 'buffs'"
-                    :size="24"
-                  >
-                    <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="20" /></template>
-                  </GameIcon>
-                </span>
-                <span v-if="state.buffSummary.value.lockedOnIcons.length > 10" class="buff-more-count">
-                  +{{ state.buffSummary.value.lockedOnIcons.length - 10 }}
-                </span>
-              </div>
-              <span v-else class="buff-summary-empty">点击设置增益生效或排除</span>
-            </div>
-            <SlotPlaceholder v-else label="增益约束" />
-          </button>
+            <template #buff>
+              <button
+                type="button"
+                class="selection-tile buff-summary-slot equipment-slot-card"
+                data-density="compact"
+                data-card-action="select"
+                aria-label="配置增益约束"
+                aria-haspopup="dialog"
+                :disabled="!hasCharacter || state.running.value"
+                @click="state.picker.value = 'buff'"
+              >
+                <div v-if="hasCharacter" class="buff-constraint-summary">
+                  <div class="ui-cluster" data-gap="sm">
+                    <UiBadge tone="primary">生效 {{ state.buffSummary.value.lockedOn }}</UiBadge>
+                    <UiBadge tone="info">未知 {{ state.buffSummary.value.unknown }}</UiBadge>
+                    <UiBadge tone="danger">排除 {{ state.buffSummary.value.lockedOff }}</UiBadge>
+                  </div>
+                  <div v-if="state.buffSummary.value.lockedOnIcons.length" class="ui-cluster" data-gap="sm">
+                    <span
+                      v-for="item in state.buffSummary.value.lockedOnIcons.slice(0, 10)"
+                      :key="item.id"
+                      class="buff-mini-icon"
+                      :title="item.label"
+                    >
+                      <GameIcon
+                        :kind="item.icon.kind"
+                        :id="item.icon.id"
+                        :monochrome="item.icon.kind === 'constellations' || item.icon.kind === 'buffs'"
+                        :size="24"
+                      >
+                        <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="20" /></template>
+                      </GameIcon>
+                    </span>
+                    <span v-if="state.buffSummary.value.lockedOnIcons.length > 10" class="buff-more-count">
+                      +{{ state.buffSummary.value.lockedOnIcons.length - 10 }}
+                    </span>
+                  </div>
+                  <span v-else class="buff-summary-empty">点击设置增益生效或排除</span>
+                </div>
+                <SlotPlaceholder v-else label="增益约束" />
+              </button>
+            </template>
+          </CalculatorHitBuffRow>
         </div>
 
         <CalculatorHitConditions
@@ -409,59 +315,36 @@ function runSearch() {
       @change="state.onEnemyChange"
     />
 
-    <OverlayDialog v-if="state.picker.value === 'team'" title="选择队伍" center-title @close="state.picker.value = undefined">
-      <template v-if="state.sources.selectedTeam.value" #header-leading>
-        <UiButton variant="soft" tone="primary" size="md" @click="state.sources.chooseTeam()">清除队伍</UiButton>
-      </template>
-      <WorkspacePageLayout variant="library" bare class="team-library" label="队伍">
-        <TeamLibraryPanel
-          pick
-          :selected-id="state.sources.selectedTeam.value?.id"
-          @select="state.sources.chooseTeam"
-          @inspect="(characterId, presetId) => {
-            state.picker.value = undefined;
-            state.sources.editor.value = { characterId, presetId, complete: true };
-          }"
-        />
-      </WorkspacePageLayout>
-    </OverlayDialog>
-
-    <CharacterSelectionDialog
-      v-if="state.picker.value === 'character'"
-      :members="state.sources.teamProject.value?.candidate.actors"
-      :showcase-only="!state.sources.teamProject.value && state.sources.characterSource.value === 'showcase'"
-      :selected-id="characterSelectedId"
-      @close="state.picker.value = undefined"
-      @select="state.sources.chooseCharacter"
-    >
-      <template v-if="!state.sources.teamProject.value && state.account.account.characters.length > 0" #header-leading>
-        <ChoiceGroup
-          joined
-          small
-          label="角色资料来源"
-          :tone="state.sources.characterSource.value === 'showcase' ? 'special' : 'info'"
-          :model-value="state.sources.characterSource.value"
-          :options="state.sources.sourceChoices.value"
-          @update:model-value="state.sources.characterSource.value = $event as 'local' | 'showcase' | 'catalog'"
-        />
-      </template>
-      <template v-if="!state.sources.teamProject.value && state.sources.characterSource.value === 'catalog'" #browser>
-        <CharacterCatalogBrowser
-          :selected-id="state.queryCharacter.value?.id"
-          @select="state.sources.chooseCatalogCharacter"
-        />
-        <CharacterDetailDialog
-          v-if="state.sources.catalogSession.value"
-          :key="state.sources.catalogSession.value.characterId"
-          :character-id="state.sources.catalogSession.value.characterId"
-          :catalog-character="state.sources.catalogSession.value.character"
-          :detached="detachedCatalog"
-          @back="state.sources.catalogSession.value = undefined"
-          @configuration-saved="(characterId, presetId) => state.sources.useSavedCatalogConfiguration(characterId, presetId)"
-          @close="state.sources.catalogSession.value = undefined"
-        />
-      </template>
-    </CharacterSelectionDialog>
+    <CalculatorSourceDialogs
+      :picker="state.picker.value"
+      :has-local-characters="state.account.account.characters.length > 0"
+      :selected-team="state.sources.selectedTeam.value"
+      :team-project="state.sources.teamProject.value"
+      :actor-id="state.actorId.value"
+      :character-name="state.character.value?.name"
+      :query-character-id="state.queryCharacter.value?.id"
+      :source="state.sources.source.value"
+      :character-source="state.sources.characterSource.value"
+      :source-choices="state.sources.sourceChoices.value"
+      :editor="state.sources.editor.value"
+      :catalog-session="state.sources.catalogSession.value"
+      :effective-stats="state.sources.effectiveStats"
+      :save-snapshot-draft="state.sources.saveSnapshotDraft"
+      :save-catalog-snapshot-draft="state.sources.saveCatalogSnapshotDraft"
+      @close-picker="state.picker.value = undefined"
+      @choose-team="state.sources.chooseTeam"
+      @inspect-team-member="(characterId, presetId) => {
+        state.picker.value = undefined;
+        state.sources.editor.value = { characterId, presetId, complete: true };
+      }"
+      @choose-character="state.sources.chooseCharacter"
+      @update:character-source="state.sources.characterSource.value = $event"
+      @choose-catalog-character="state.sources.chooseCatalogCharacter"
+      @close-catalog-session="state.sources.catalogSession.value = undefined"
+      @use-saved-catalog-configuration="state.sources.useSavedCatalogConfiguration"
+      @use-saved-configuration="state.sources.useSavedConfiguration"
+      @close-editor="state.sources.editor.value = undefined"
+    />
 
     <CalculatorDamagePicker
       v-if="state.picker.value === 'damage'"
@@ -494,16 +377,6 @@ function runSearch() {
       :linked-cards="linkedBuffCards"
       @close="state.picker.value = undefined"
       @apply-constraints="state.applyBuffConstraints"
-    />
-
-    <CharacterDetailDialog
-      v-if="state.sources.editor.value"
-      :character-id="state.sources.editor.value.characterId"
-      :preset-id="state.sources.editor.value.presetId"
-      :complete="state.sources.editor.value.complete"
-      :detached="detachedEditor"
-      @configuration-saved="(characterId, presetId) => state.sources.useSavedConfiguration(characterId, presetId)"
-      @close="state.sources.editor.value = undefined"
     />
   </WorkspacePageLayout>
 </template>

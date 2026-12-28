@@ -3816,8 +3816,10 @@
     width: 128px;
   }
 
-  .artifact-projection .action-cell {
-    margin-inline-start: auto;
+  .artifact-projection .panel-hint {
+    color: var(--muted);
+    font-size: var(--font-badge);
+    line-height: 1.4;
   }
 
   .artifact-projection .set22-picker-row {

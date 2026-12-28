@@ -4,10 +4,9 @@ import { characterListGroup, compareReleaseNewest, releaseMetadata } from '../..
 import GameIcon from '../../../shared/game/GameIcon.vue';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import CharacterLibraryTools from './CharacterLibraryTools.vue';
+import LibraryFilterDialog from './LibraryFilterDialog.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import RarityFilter from '../../../shared/game/RarityFilter.vue';
-import FilterActions from '../../../shared/workbench/FilterActions.vue';
-import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 
 interface CatalogOption {
   id: string;
@@ -73,10 +72,31 @@ const entries = computed(() => {
   });
 });
 
-function resetCatalogFilters() {
-  rarity.value = [];
+const characterFilterCount = computed(() =>
+  characterElements.value.length + characterWeapons.value.length + characterRarities.value.length,
+);
+const isSorted = computed(() => sort.value !== 'release' || direction.value !== 'desc');
+
+function resetCharacterFilters() {
+  characterElements.value = [];
+  characterWeapons.value = [];
+  characterRarities.value = [];
+}
+
+function resetSort() {
   sort.value = 'release';
   direction.value = 'desc';
+}
+
+function resetCharacterConditions() {
+  query.value = '';
+  resetCharacterFilters();
+  resetSort();
+}
+
+function resetCatalogFilters() {
+  rarity.value = [];
+  resetSort();
 }
 </script>
 
@@ -90,8 +110,15 @@ function resetCatalogFilters() {
       v-model:rarities="characterRarities"
       v-model:sort="sort"
       v-model:direction="direction"
+      v-model:filter-open="filterOpen"
+      v-model:sort-open="sortOpen"
+      :filter-count="characterFilterCount"
+      :sorted="isSorted"
       :label="`搜索${label}`"
       :sort-options="[{ value: 'release', label: '实装版本' }, { value: 'name', label: '名称' }]"
+      @reset-filters="resetCharacterFilters"
+      @reset-sort="resetSort"
+      @reset="resetCharacterConditions"
     />
     <LibraryToolbar
       v-else
@@ -99,7 +126,7 @@ function resetCatalogFilters() {
       :label="`搜索${label}`"
       placeholder="查找名称…"
       :filter-count="rarity.length"
-      :sorted="sort !== 'release' || direction !== 'desc'"
+      :sorted="isSorted"
       @sort="sortOpen = true"
       @filter="filterOpen = true"
       @reset="resetCatalogFilters"
@@ -125,25 +152,32 @@ function resetCatalogFilters() {
       </button>
     </div>
     <p v-if="!entries.length">没有符合条件的内容。</p>
-    <OverlayDialog v-if="sortOpen" center-title title="目录排序" size="filter" @close="sortOpen = false">
+    <LibraryFilterDialog
+      v-if="kind !== 'characters' && sortOpen"
+      center-title
+      title="目录排序"
+      :footer="false"
+      @close="sortOpen = false"
+    >
       <SortPanel
         v-model="sort"
         v-model:direction="direction"
         :options="[{ value: 'release', label: '实装版本' }, { value: 'name', label: '名称' }]"
-        @reset="sort = 'release'; direction = 'desc'"
+        @reset="resetSort"
         @confirm="sortOpen = false"
       />
-    </OverlayDialog>
-    <OverlayDialog v-if="filterOpen" center-title title="筛选目录" size="filter" @close="filterOpen = false">
-      <div class="filter-panel">
-        <section v-if="rarities.length" aria-label="星级">
-          <h3>星级</h3>
-          <RarityFilter v-model="rarity" :rarities="rarities" />
-        </section>
-      </div>
-      <template #footer>
-        <FilterActions flush @reset="rarity = []" @confirm="filterOpen = false" />
-      </template>
-    </OverlayDialog>
+    </LibraryFilterDialog>
+    <LibraryFilterDialog
+      v-if="kind !== 'characters' && filterOpen"
+      center-title
+      title="筛选目录"
+      @reset="rarity = []"
+      @close="filterOpen = false"
+    >
+      <section v-if="rarities.length" aria-label="星级">
+        <h3>星级</h3>
+        <RarityFilter v-model="rarity" :rarities="rarities" />
+      </section>
+    </LibraryFilterDialog>
   </section>
 </template>

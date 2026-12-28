@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { AccountSlot } from '../model/account';
-import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import MultiSelectPicker from '../../../shared/workbench/MultiSelectPicker.vue';
 import StatFilterChoices from './StatFilterChoices.vue';
-import FilterActions from '../../../shared/workbench/FilterActions.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
+import LibraryFilterDialog from '../library/LibraryFilterDialog.vue';
 import ArtifactSetFilter from './ArtifactSetFilter.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
@@ -84,97 +83,103 @@ function resetSort() {
 </script>
 
 <template>
-  <OverlayDialog v-if="filterOpen" title="筛选圣遗物" size="filter" @close="emit('update:filterOpen', false)">
-    <div class="filter-panel artifact-filter-panel">
-      <section>
-        <h3>套装</h3>
-        <ArtifactSetFilter
-          :model-value="setFilter"
-          label="筛选套装"
-          :options="sets"
-          @update:model-value="emit('update:setFilter', $event)"
+  <LibraryFilterDialog
+    v-if="filterOpen"
+    title="筛选圣遗物"
+    panel-class="artifact-filter-panel"
+    @reset="emit('resetFilters')"
+    @close="emit('update:filterOpen', false)"
+  >
+    <section>
+      <h3>套装</h3>
+      <ArtifactSetFilter
+        :model-value="setFilter"
+        label="筛选套装"
+        :options="sets"
+        @update:model-value="emit('update:setFilter', $event)"
+      />
+    </section>
+    <section>
+      <h3>主词条</h3>
+      <StatFilterChoices
+        :model-value="statFilter"
+        label="筛选主词条"
+        :options="mainOptions"
+        @update:model-value="emit('update:statFilter', $event)"
+      />
+    </section>
+    <section>
+      <div class="filter-heading">
+        <h3>副词条</h3>
+        <ChoiceGroup
+          :model-value="subMatch"
+          small
+          joined
+          :options="[{ value: 'any', label: '任一' }, { value: 'all', label: '全部' }]"
+          label="副词条匹配方式"
+          @update:model-value="emit('update:subMatch', String($event))"
         />
-      </section>
-      <section>
-        <h3>主词条</h3>
-        <StatFilterChoices
-          :model-value="statFilter"
-          label="筛选主词条"
-          :options="mainOptions"
-          @update:model-value="emit('update:statFilter', $event)"
-        />
-      </section>
-      <section>
-        <div class="filter-heading">
-          <h3>副词条</h3>
-          <ChoiceGroup
-            :model-value="subMatch"
-            small
-            joined
-            :options="[{ value: 'any', label: '任一' }, { value: 'all', label: '全部' }]"
-            label="副词条匹配方式"
-            @update:model-value="emit('update:subMatch', String($event))"
-          />
+      </div>
+      <StatFilterChoices
+        :model-value="subFilter"
+        label="筛选副词条"
+        :options="subOptions"
+        @update:model-value="emit('update:subFilter', $event)"
+      />
+    </section>
+    <section>
+      <h3>强化等级</h3>
+      <div class="artifact-level-filter">
+        <UiButton tone="primary" variant="outline" :pressed="!levelFilter.length" @click="emit('update:levelFilter', [])">全部</UiButton>
+        <div class="artifact-level-presets" role="group" aria-label="常用强化等级">
+          <UiButton
+            v-for="level in ['16', '20']"
+            :key="level"
+            tone="primary"
+            variant="outline"
+            :pressed="levelFilter.includes(level)"
+            @click="toggleLevel(level)"
+          >
+            +{{ level }}
+          </UiButton>
         </div>
-        <StatFilterChoices
-          :model-value="subFilter"
-          label="筛选副词条"
-          :options="subOptions"
-          @update:model-value="emit('update:subFilter', $event)"
-        />
-      </section>
-      <section>
-        <h3>强化等级</h3>
-        <div class="artifact-level-filter">
-          <UiButton tone="primary" variant="outline" :pressed="!levelFilter.length" @click="emit('update:levelFilter', [])">全部</UiButton>
-          <div class="artifact-level-presets" role="group" aria-label="常用强化等级">
-            <UiButton
-              v-for="level in ['16', '20']"
-              :key="level"
-              tone="primary"
-              variant="outline"
-              :pressed="levelFilter.includes(level)"
-              @click="toggleLevel(level)"
-            >
-              +{{ level }}
-            </UiButton>
-          </div>
-          <MultiSelectPicker
-            class="all-levels"
-            :model-value="levelFilter"
-            label="筛选强化等级"
-            placeholder="更多等级"
-            :options="levelOptions"
-            @update:model-value="emit('update:levelFilter', $event)"
-          />
-        </div>
-      </section>
-      <section>
-        <h3>收藏</h3>
-        <FavoriteFilter
-          :model-value="favoriteFilter"
-          label="圣遗物收藏等级"
-          @update:model-value="emit('update:favoriteFilter', $event)"
-        />
-      </section>
-      <section>
-        <h3>装备占用</h3>
         <MultiSelectPicker
-          :model-value="ownerFilter"
-          label="指定角色或装备占用"
-          :options="ownerOptions"
-          image-kind="characters"
-          searchable
-          @update:model-value="emit('update:ownerFilter', $event)"
+          class="all-levels"
+          :model-value="levelFilter"
+          label="筛选强化等级"
+          placeholder="更多等级"
+          :options="levelOptions"
+          @update:model-value="emit('update:levelFilter', $event)"
         />
-      </section>
-    </div>
-    <template #footer>
-      <FilterActions flush @reset="emit('resetFilters')" @confirm="emit('update:filterOpen', false)" />
-    </template>
-  </OverlayDialog>
+      </div>
+    </section>
+    <section>
+      <h3>收藏</h3>
+      <FavoriteFilter
+        :model-value="favoriteFilter"
+        label="圣遗物收藏等级"
+        @update:model-value="emit('update:favoriteFilter', $event)"
+      />
+    </section>
+    <section>
+      <h3>装备占用</h3>
+      <MultiSelectPicker
+        :model-value="ownerFilter"
+        label="指定角色或装备占用"
+        :options="ownerOptions"
+        image-kind="characters"
+        searchable
+        @update:model-value="emit('update:ownerFilter', $event)"
+      />
+    </section>
+  </LibraryFilterDialog>
 
-  <OverlayDialog v-if="sortOpen" title="圣遗物排序" size="filter" @close="emit('update:sortOpen', false)">
+  <LibraryFilterDialog
+    v-if="sortOpen"
+    title="圣遗物排序"
+    :footer="false"
+    @close="emit('update:sortOpen', false)"
+  >
     <SortPanel
       :model-value="sort"
       :direction="sortDirection"
@@ -184,5 +189,5 @@ function resetSort() {
       @reset="resetSort"
       @confirm="emit('update:sortOpen', false)"
     />
-  </OverlayDialog>
+  </LibraryFilterDialog>
 </template>

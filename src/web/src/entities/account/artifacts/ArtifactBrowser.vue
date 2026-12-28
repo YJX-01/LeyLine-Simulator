@@ -17,7 +17,8 @@ import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
 import { bindLibraryFilter, useLibraryPreferencesStore } from '../stores/library-preferences';
-import { useGridPageSize, useLibraryPagination } from '../library/use-library-pagination';
+import { useGridPageSize } from '../library/use-library-pagination';
+import { useLibraryBrowse } from '../library/use-library-browse';
 import { useContextMenu } from '../../../shared/overlays/use-context-menu';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useArtifactRemoval } from '../library/use-inventory-mutations';
@@ -70,9 +71,8 @@ const sortDirection = bindLibraryFilter(orderState, 'direction', pick, 'desc');
 const storedPage = bindLibraryFilter(inventoryState, 'page', pick, 1);
 const inventoryPageSize = bindLibraryFilter(inventoryState, 'pageSize', pick, 30);
 
+const root = ref<HTMLElement>();
 const selectedId = ref('');
-const filterOpen = ref(false);
-const sortOpen = ref(false);
 const grid = ref<HTMLElement>();
 const rows = computed(() => ({
   relaxed: preferences.rows.artifactRelaxed,
@@ -85,7 +85,7 @@ const activeFilters = computed(() =>
 );
 const slotOptions = accountSlots.map(slot => ({ value: slot, label: accountSlotLabels[slot] }));
 
-function clearConditions() {
+function resetFilters() {
   slotFilter.value = [];
   statFilter.value = [];
   ownerFilter.value = [];
@@ -94,19 +94,6 @@ function clearConditions() {
   subFilter.value = [];
   levelFilter.value = [];
   subMatch.value = 'all';
-  sort.value = 'release';
-  sortDirection.value = 'desc';
-}
-
-function resetFilters() {
-  query.value = '';
-  slotFilter.value = [];
-  statFilter.value = [];
-  ownerFilter.value = [];
-  favoriteFilter.value = [];
-  setFilter.value = [];
-  subFilter.value = [];
-  levelFilter.value = [];
 }
 
 const artifactDetail = ref<InstanceType<typeof ArtifactDetail>>();
@@ -213,10 +200,16 @@ const sortedItems = computed(() => {
   return items.map(entry => entry.item);
 });
 
-const pagination = useLibraryPagination({
+const browse = useLibraryBrowse({
   items: sortedItems,
   pageSize,
   page: storedPage,
+  query,
+  sort,
+  direction: sortDirection,
+  defaultSort: { key: 'release', direction: 'desc' },
+  filterCount: () => activeFilters.value + slotFilter.value.length,
+  resetFilters,
   resetOn: [
     query,
     slotFilter,
@@ -231,6 +224,8 @@ const pagination = useLibraryPagination({
     sortDirection,
     () => props.slot,
   ],
+  accountId: () => inventory.value.id,
+  anchor: root,
 });
 
 const deleteArtifact = useArtifactRemoval();
@@ -305,17 +300,17 @@ watch(() => inventory.value.id, () => {
 </script>
 
 <template>
-  <section class="artifact-browser" aria-label="圣遗物库存浏览" :data-page-size="pageSize">
+  <section ref="root" class="artifact-browser" aria-label="圣遗物库存浏览" :data-page-size="pageSize">
     <template v-if="!inline || !selected">
       <LibraryToolbar
         v-model="query"
         label="搜索圣遗物"
         placeholder="查找圣遗物或装备角色"
-        :filter-count="activeFilters + slotFilter.length"
-        :sorted="sort !== 'release' || sortDirection !== 'desc'"
-        @filter="filterOpen = true"
-        @sort="sortOpen = true"
-        @reset="clearConditions"
+        :filter-count="browse.filterCount.value"
+        :sorted="browse.isSorted.value"
+        @filter="browse.openFilters"
+        @sort="browse.openSort"
+        @reset="browse.clearConditions"
       >
         <template v-if="$slots.actions" #actions>
           <slot name="actions" />
@@ -333,11 +328,11 @@ watch(() => inventory.value.id, () => {
           :options="slotOptions"
         />
         <UiButton
-          v-if="activeFilters || query || slotFilter.length"
+          v-if="browse.hasActiveFilters.value || query"
           tone="neutral"
           variant="ghost"
           class="inventory-reset"
-          @click="resetFilters"
+          @click="browse.clearSearchAndFilters"
         >
           清除筛选
         </UiButton>
@@ -349,8 +344,8 @@ watch(() => inventory.value.id, () => {
         />
       </div>
       <ArtifactFilterDialogs
-        v-model:filter-open="filterOpen"
-        v-model:sort-open="sortOpen"
+        v-model:filter-open="browse.filterOpen.value"
+        v-model:sort-open="browse.sortOpen.value"
         v-model:set-filter="setFilter"
         v-model:stat-filter="statFilter"
         v-model:sub-filter="subFilter"
@@ -365,19 +360,19 @@ watch(() => inventory.value.id, () => {
         :main-options="mainOptions"
         :sub-options="subOptions"
         :owner-options="ownerOptions"
-        @reset-filters="resetFilters"
+        @reset-filters="browse.clearFilters"
       />
       <LibraryListHeader
-        v-model:page="pagination.page.value"
-        :pages="pagination.pages.value"
+        v-model:page="browse.pagination.page.value"
+        :pages="browse.pagination.pages.value"
         :count="filtered.length"
         :total="inventoryItems.length"
         unit="件圣遗物"
         class="inventory-results"
       />
-      <div v-if="pagination.visible.value.length" ref="grid" class="inventory-cards" :class="density">
+      <div v-if="browse.pagination.visible.value.length" ref="grid" class="inventory-cards" :class="density">
         <button
-          v-for="item in pagination.visible.value"
+          v-for="item in browse.pagination.visible.value"
           :key="item.id"
           class="inventory-card artifact-item-card"
           data-testid="inventory-card"
@@ -417,9 +412,9 @@ watch(() => inventory.value.id, () => {
         :filtered="inventoryItems.some(item => !slot || item.slot === slot)"
         :create-label="pick ? undefined : '新建圣遗物'"
         @create="emit('create')"
-        @clear="resetFilters"
+        @clear="browse.clearSearchAndFilters"
       />
-      <LibraryPagination v-model:page="pagination.page.value" :pages="pagination.pages.value" always position="底部" full />
+      <LibraryPagination v-model:page="browse.pagination.page.value" :pages="browse.pagination.pages.value" always position="底部" full />
     </template>
     <ArtifactDetail v-if="selected" ref="artifactDetail" :item="selected" :account="props.account" @close="selectedId = ''" />
   </section>
