@@ -2,15 +2,16 @@ import {
   calculatorIntervals,
   classifyEffectRecipientScope,
   compareNumericRelation,
+  formulaTemplateOf,
   mergeEvaluationChoices,
   resolveEvaluatedGrantChoices,
+  selectionFacts,
   staticRankSatisfied,
   type BuffEntity,
   type BuffRecipientScope,
-  type grantedBuildEffects,
+  type CalculatorFactSetting,
 } from '@leyline/engine';
 import {
-  buffEventSelectors,
   createTalentRankReader,
   definitionKey,
   talentParameterAt,
@@ -20,15 +21,17 @@ import {
   type EffectDefinition,
   type Project,
 } from '@leyline/schema';
-import { damageFamilyLabel, realElementLabel } from '../../../shared/lib/workbench-labels';
+import { realElementLabel } from '../../../shared/lib/workbench-labels';
+import { resolveGrantDisplayNote, resolveGrantMeta, type GrantWithBuild } from './grant-meta';
 import { buffFactNames, buffStatLabel, buffTargetLabel } from './labels';
 import type { BuffAutoScale, BuffEffectPart, CalculatorBuff } from './labels';
+import { formatBuffTargetAmount, formatEffectValue, isMultiplierTarget } from './readouts';
 
 type FormulaTemplate = BuffEntity['calculation']['bundle']['formulas'][number]['template'];
 type FormulaBinding = Extract<CalculationBinding, { kind: 'formula' }>;
-type RankReader = ReturnType<typeof createTalentRankReader>;
+export type RankReader = ReturnType<typeof createTalentRankReader>;
 type TeamActor = Project['candidate']['actors'][number];
-type TeamContext = { ownerId: string; members: readonly TeamActor[] };
+export type TeamContext = { ownerId: string; members: readonly TeamActor[] };
 
 function evalTeamCount(
   binding: Extract<CalculationBinding, { kind: 'team-count' }>,
@@ -76,6 +79,77 @@ function evalTeamCountPredicate(
   return undefined;
 }
 
+function isZeroTeamCountContribution(
+  effect: EffectDefinition,
+  entity: BuffEntity,
+  teamContext: TeamContext,
+): boolean {
+  const value = effect.value;
+  if (teamContext.members.length < 2 || value.kind !== 'formula') return false;
+  const tpl = entity.calculation.bundle.formulas.find(
+    entry => definitionKey(entry.identity) === definitionKey(value.formula),
+  )?.template;
+  if (tpl?.id !== 'linear-bonus' || tpl.inputUnit !== 'count' || tpl.offset !== 0) return false;
+  const input = value.inputs[tpl.input];
+  if (input?.kind !== 'team-count') return false;
+  return evalTeamCount(input, teamContext.ownerId, teamContext.members) === 0;
+}
+
+/** Keep only the highest-priority unlocked grant for each exclusive `highest-priority` single-stack group. */
+export function filterExclusivePriorityGrants<T extends { effect: EffectDefinition }>(grants: readonly T[]): T[] {
+  const maxPriorityByGroup = new Map<string, number>();
+  for (const grant of grants) {
+    const stacking = grant.effect.stacking;
+    if (stacking?.retain !== 'highest-priority' || stacking.maxStacks !== 1) continue;
+    const key = `${stacking.group}|${stacking.scope}`;
+    const priority = grant.effect.priority ?? 0;
+    const prev = maxPriorityByGroup.get(key);
+    if (prev === undefined || priority > prev) maxPriorityByGroup.set(key, priority);
+  }
+  return grants.filter(grant => {
+    const stacking = grant.effect.stacking;
+    if (stacking?.retain !== 'highest-priority' || stacking.maxStacks !== 1) return true;
+    const key = `${stacking.group}|${stacking.scope}`;
+    return (grant.effect.priority ?? 0) === maxPriorityByGroup.get(key);
+  });
+}
+
+/** Drop team-count branches that evaluate to false or contribute zero under the current party composition. */
+export function filterGrantsByTeamContext<T extends { effect: EffectDefinition; entity: BuffEntity }>(
+  grants: readonly T[],
+  teamContext: TeamContext | undefined,
+): T[] {
+  if (!teamContext || teamContext.members.length < 2) return [...grants];
+  const filtered = grants.filter(grant =>
+    evalTeamCountPredicate(grant.effect.predicate, grant.entity.calculation.bundle, teamContext.ownerId, teamContext.members) !== false
+    && !isZeroTeamCountContribution(grant.effect, grant.entity, teamContext),
+  );
+  return filtered.length ? filtered : [...grants];
+}
+
+/** Extract conjunctive fact sets inside `not(and(...))` predicates, which `selectionFacts` leaves open. */
+export function extractNegatedRequirements(
+  binding: CalculationBinding | undefined,
+  bundle: BuffEntity['calculation']['bundle'],
+  recipient?: string,
+): CalculatorFactSetting[][] {
+  if (binding?.kind !== 'formula') return [];
+  const tpl = formulaTemplateOf(bundle, binding.formula);
+  if (!tpl || tpl.id !== 'condition-group') return [];
+  if (!tpl.negate && tpl.operator === 'all') {
+    return Object.values(binding.inputs).flatMap(term => extractNegatedRequirements(term, bundle, recipient));
+  }
+  if (tpl.negate && tpl.terms === 1) {
+    const inner = Object.values(binding.inputs)[0];
+    const innerTpl = inner?.kind === 'formula' ? formulaTemplateOf(bundle, inner.formula) : undefined;
+    if (inner && innerTpl?.id === 'condition-group' && !innerTpl.negate && innerTpl.operator === 'all') {
+      const reqs = selectionFacts(inner, bundle, true, recipient);
+      return reqs.length >= 2 ? [reqs] : [];
+    }
+  }
+  return [];
+}
+
 const ALL_RESISTANCE_ELEMENTS = ['anemo', 'geo', 'electro', 'hydro', 'pyro', 'cryo', 'dendro', 'physical'] as const;
 const hasAllResistances = (els: readonly string[]) => ALL_RESISTANCE_ELEMENTS.every(el => els.includes(el));
 const PANEL_AUTO_SCALE_KEYS = new Set<BuffAutoScale['statKey']>([
@@ -94,31 +168,9 @@ const MS_COOLDOWN_TARGETS = new Set([
 const CATEGORY_LABELS: Record<string, string> = {
   normal: '普通攻击', charged: '重击', plunge: '下落攻击', skill: '元素战技', burst: '元素爆发', other: '追加伤害',
 };
-const RELATION_LABELS: Record<'gt' | 'gte' | 'lt' | 'lte' | 'eq', string> = {
-  gt: '高于', gte: '不低于', lt: '低于', lte: '不高于', eq: '等于',
+const COMPACT_CATEGORY_LABELS: Record<string, string> = {
+  normal: '普攻', charged: '重击', plunge: '下落', skill: '战技', burst: '爆发',
 };
-const AURA_SHORT_LABELS: Record<string, string> = {
-  'aura.cryo': '冰附着', 'aura.frozen': '冻结', 'aura.hydro': '水附着', 'aura.pyro': '火附着', 'aura.electro': '雷附着',
-};
-const RADIANCE_SHORT_LABELS: Record<string, string> = { 'stellar-conduct': '星超导', 'stellar-swirl': '星扩散' };
-const STATE_CHANGE_NOTES: Record<string, string> = {
-  nightsoulBurst: '队伍触发夜魂迸发后生效',
-  hpRatioChange: '生命值变动后生效',
-  healingReceived: '触发治疗后生效',
-  healingDone: '触发治疗后生效',
-  shieldCreated: '获得护盾后生效',
-};
-const GLEAM_PREFIX_BY_ELEMENT: Record<string, string> = {
-  pyro: '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%',
-  electro: '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%',
-  cryo: '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%',
-  hydro: '每 1000 点生命值上限提升全队<b>0.6%月曜反应伤害</b>，上限36%',
-  geo: '每 100 点防御力提升全队<b>1%月曜反应伤害</b>，上限36%',
-  anemo: '每 100 点元素精通提升全队<b>2.25%月曜反应伤害</b>，上限36%',
-  dendro: '每 100 点元素精通提升全队<b>2.25%月曜反应伤害</b>，上限36%',
-};
-const TALENT_ORIGIN_TAGS = { normal: '普攻', skill: '战技', burst: '爆发' } as const;
-const TALENT_COMBAT_INDEX = { normal: 1, skill: 2, burst: 3 } as const;
 const SPECIAL_AMOUNT_FORMATS: Record<string, (value: number, label: string) => string> = {
   aimChargeInstant: () => '本次免蓄力',
   confirmedSkillChargesRestored: (v, label) => `${label} ${fmtNum(v)} 次`,
@@ -140,22 +192,8 @@ const isFlatProductTarget = (target: string) => {
   const clean = stripAttr(target);
   return FLAT_PRODUCT_TARGETS.has(clean) || clean.endsWith('.baseDamageBonus') || clean.endsWith('.flatBaseBonus');
 };
-const isScalarPercent = (target: string, unit: string) =>
-  unit === 'scalar' && !['actorEndureDelta', 'lohenWillLimit'].includes(target);
-const isMultiplierTarget = (target: string) =>
-  target.endsWith('baseMultiplier') || target.endsWith('elevationFactor')
-  || target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier';
-
-function formatAmount(target: string, amount: number, unit: string, isMultiplier: boolean): string {
-  if (isMultiplier) return ' ×' + fmtNum(amount);
-  const abs = Math.abs(amount);
-  return `${amount >= 0 ? ' +' : ' -'}${isScalarPercent(target, unit) ? fmtNum(abs * 100) + '%' : fmtNum(abs)}`;
-}
-
-export function formatBuffTargetAmount(rawTarget: string, amount: number, unit: string): string {
-  const target = stripAttr(rawTarget);
-  return `${buffStatLabel(target)}${formatAmount(target, amount, unit, isMultiplierTarget(target))}`;
-}
+const formatAmount = (target: string, amount: number, unit: string) =>
+  ` ${formatEffectValue(target, amount, unit, { signed: true, signedZero: true, compactMultiplier: true, maxDigits: 3, pctDigits: 3 })}`;
 
 function magnitude(
   binding: CalculationBinding | undefined,
@@ -282,7 +320,7 @@ function buildScaledEffectPart(opts: {
     : kind === 'linear' && threshold === 0 && cap === undefined && !isMultiplier
       ? `${label}${rate >= 0 ? ' +' : ' -'}${statLabel} × ${fmtPct(rate, 4)}`
       : cap !== undefined
-        ? `${label} 最高 ${formatAmount(target, cap, outputUnit, isMultiplier).trim()}（按${statLabel}自动计算）`
+        ? `${label} 最高 ${formatAmount(target, cap, outputUnit).trim()}（按${statLabel}自动计算）`
         : `${label} 按${statLabel}自动计算`;
   return {
     target: rawTarget,
@@ -462,7 +500,7 @@ function describeLinearBonus(
   const { statKey } = resolveBasisMeta(inputBinding, tpl.inputUnit, entity);
   if (inputBinding?.kind === 'talent-parameter' && !statKey && tpl.cap === undefined && tpl.capInput === undefined) {
     const val = magnitude(inputBinding, build, entity, rank);
-    if (val) return { target: rawTarget, scope, kind: 'other', text: `${label}${formatAmount(target, tpl.offset + tpl.rate * val.value, tpl.outputUnit, isMultiplier)}` };
+    if (val) return { target: rawTarget, scope, kind: 'other', text: `${label}${formatAmount(target, tpl.offset + tpl.rate * val.value, tpl.outputUnit)}` };
   }
   return buildScaledEffectPart({
     rawTarget, target, label, scope, basisBinding: inputBinding, fallbackUnit: tpl.inputUnit,
@@ -482,7 +520,6 @@ function describeAttributeConversion(
   build: Build,
   entity: BuffEntity,
   rank: RankReader,
-  teamContext?: TeamContext,
 ): BuffEffectPart | undefined {
   const rate = magnitude(binding.inputs[tpl.rate], build, entity, rank);
   const basis = binding.inputs[tpl.attribute];
@@ -620,7 +657,7 @@ function describeFormulaTemplate(
     const negated = target === 'target.ordinaryDamageReduction' && tpl.value < 0;
     return negated
       ? { target: rawTarget, scope, kind: 'constant', unit: 'scalar', numericValue: -tpl.value, text: `敌人受伤害提升 +${fmtPct(-tpl.value)}` }
-      : { target: rawTarget, scope, kind: 'constant', unit: 'scalar', numericValue: tpl.value, text: `${label}${formatAmount(target, tpl.value, 'scalar', isMultiplier)}` };
+      : { target: rawTarget, scope, kind: 'constant', unit: 'scalar', numericValue: tpl.value, text: `${label}${formatAmount(target, tpl.value, 'scalar')}` };
   }
   return undefined;
 }
@@ -666,11 +703,47 @@ export function describeBuffEffectPart(
       ...(element ? { element } : {}),
       unit: amount.unit,
       numericValue: amount.value,
-      text: `${label}${formatAmount(target, amount.value, amount.unit, isMultiplier)}`,
+      text: `${label}${formatAmount(target, amount.value, amount.unit)}`,
     };
   }
   const inputs = [...new Set(bindingInputs(effect.value, entity))];
   return { target: rawTarget, scope, kind: 'other', text: inputs.length ? `${label}（按${inputs.join('、')}计算）` : label };
+}
+
+/** Add compact attack-category prefixes when one buff modifies the same target across distinct categories. */
+export function applyCategoryPrefixesToParts(
+  entries: readonly { effect: Pick<EffectDefinition, 'appliesTo'>; part: BuffEffectPart }[],
+): BuffEffectPart[] {
+  const byTarget = new Map<string, number[]>();
+  entries.forEach(({ part }, index) => {
+    const list = byTarget.get(part.target) ?? [];
+    list.push(index);
+    byTarget.set(part.target, list);
+  });
+  const result = entries.map(entry => entry.part);
+  for (const indices of byTarget.values()) {
+    if (indices.length < 2) continue;
+    const catSigs = new Set(indices.map(i => {
+      const cats = entries[i].effect.appliesTo.categories;
+      return cats?.length ? [...cats].sort().join(',') : '';
+    }));
+    if (catSigs.size < 2) continue;
+    for (const i of indices) {
+      const cats = entries[i].effect.appliesTo.categories;
+      if (!cats?.length || cats.length >= 5) continue;
+      const prefix = cats.map(c => COMPACT_CATEGORY_LABELS[c]).filter(Boolean).join('/');
+      const part = result[i];
+      if (!prefix || part.categoryPrefix || part.text.startsWith(prefix)) continue;
+      const label = buffStatLabel(stripAttr(part.target));
+      const text = part.text.startsWith(label)
+        ? `${prefix}${part.text}`
+        : part.text.includes(label)
+          ? part.text.replace(label, `${prefix}${label}`)
+          : `${prefix}${part.text}`;
+      result[i] = { ...part, categoryPrefix: prefix, text };
+    }
+  }
+  return result;
 }
 
 export function formatMergedEffectParts(parts: readonly BuffEffectPart[], options: { sumAdditive?: boolean } = {}): string {
@@ -682,8 +755,8 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
   const resistanceByEl = new Map<string, number>();
   const selfResistanceByEl = new Map<string, number>();
   const elementBonusByEl = new Map<string, number>();
-  const statProducts = new Map<string, { target: string; basisKey: string; rate: number }>();
-  const additiveGroups = new Map<string, { target: string; unit: string; sum: number; count: number; firstText: string }>();
+  const statProducts = new Map<string, { target: string; basisKey: string; rate: number; categoryPrefix?: string }>();
+  const additiveGroups = new Map<string, { target: string; unit: string; sum: number; count: number; firstText: string; categoryPrefix?: string }>();
   const orderedOthers: ({ kind: 'text'; text: string } | { kind: 'additive'; key: string })[] = [];
   const seenTexts = new Set<string>();
   const pushEl = (map: Map<number, string[]>, val: number, el: string) => {
@@ -702,10 +775,10 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
       if (sumAdditive) elementBonusByEl.set(part.element, (elementBonusByEl.get(part.element) ?? 0) + part.numericValue);
       else pushEl(elementBonusGroups, part.numericValue, part.element);
     } else if (part.kind === 'statProduct' && part.basisKey && part.rateValue !== undefined) {
-      const key = `${part.target}|${part.basisKey}`;
+      const key = `${part.target}|${part.basisKey}|${part.categoryPrefix ?? ''}`;
       const existing = statProducts.get(key);
       if (existing) existing.rate += part.rateValue;
-      else statProducts.set(key, { target: part.target, basisKey: part.basisKey, rate: part.rateValue });
+      else statProducts.set(key, { target: part.target, basisKey: part.basisKey, rate: part.rateValue, categoryPrefix: part.categoryPrefix });
     } else if (
       sumAdditive
       && (part.kind === 'constant' || part.kind === 'linearCount')
@@ -714,13 +787,13 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
       && !isMultiplierTarget(stripAttr(part.target))
       && stripAttr(part.target) !== 'target.ordinaryDamageReduction'
     ) {
-      const key = `${part.target}|${part.unit}`;
+      const key = `${part.target}|${part.unit}|${part.categoryPrefix ?? ''}`;
       const existing = additiveGroups.get(key);
       if (existing) {
         existing.sum += part.numericValue;
         existing.count += 1;
       } else {
-        additiveGroups.set(key, { target: part.target, unit: part.unit, sum: part.numericValue, count: 1, firstText: part.text });
+        additiveGroups.set(key, { target: part.target, unit: part.unit, sum: part.numericValue, count: 1, firstText: part.text, categoryPrefix: part.categoryPrefix });
         orderedOthers.push({ kind: 'additive', key });
       }
     } else if (!seenTexts.has(part.text)) {
@@ -736,11 +809,13 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
   const others = orderedOthers.map(entry => {
     if (entry.kind === 'text') return entry.text;
     const g = additiveGroups.get(entry.key)!;
-    return g.count > 1 ? formatBuffTargetAmount(g.target, g.sum, g.unit) : g.firstText;
+    if (g.count <= 1) return g.firstText;
+    const formatted = formatBuffTargetAmount(g.target, g.sum, g.unit);
+    return g.categoryPrefix ? `${g.categoryPrefix}${formatted}` : formatted;
   });
   const lines = [
-    ...[...statProducts.values()].map(({ target, basisKey, rate }) =>
-      `${buffStatLabel(target)}${rate >= 0 ? ' +' : ' -'}${buffTargetLabel(basisKey)} × ${fmtPct(rate, 4)}`),
+    ...[...statProducts.values()].map(({ target, basisKey, rate, categoryPrefix }) =>
+      `${categoryPrefix ?? ''}${buffStatLabel(target)}${rate >= 0 ? ' +' : ' -'}${buffTargetLabel(basisKey)} × ${fmtPct(rate, 4)}`),
     ...[...elementBonusGroups].map(([val, els]) =>
       `${els.map(realElementLabel).join('、')}元素伤害加成${val >= 0 ? ' +' : ' -'}${fmtPct(val)}`),
     ...[...selfResistanceGroups].map(([val, els]) =>
@@ -751,178 +826,8 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
   return [...lines, ...others].join('；');
 }
 
-function collectPredicateFacts(binding: CalculationBinding | undefined, entity: BuffEntity): { key: string; scope: string }[] {
-  if (!binding) return [];
-  if (binding.kind === 'fact') return [{ key: binding.key, scope: binding.scope }];
-  if (binding.kind === 'formula') {
-    const tpl = entity.calculation.bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
-    if (tpl?.id === 'condition-group' && tpl.negate) return [];
-    return Object.values(binding.inputs).flatMap(input => collectPredicateFacts(input, entity));
-  }
-  return [];
-}
-
-function collectRadianceMode(binding: CalculationBinding | undefined, entity: BuffEntity): string | undefined {
-  if (!binding || binding.kind !== 'formula') return undefined;
-  const tpl = entity.calculation.bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
-  if (tpl?.id === 'enum-condition') {
-    const input = binding.inputs[tpl.input];
-    if (input?.kind === 'fact' && input.key === 'radiance') return RADIANCE_SHORT_LABELS[tpl.equals];
-  }
-  if (tpl?.id === 'condition-group' && !tpl.negate) {
-    for (const input of Object.values(binding.inputs)) {
-      const found = collectRadianceMode(input, entity);
-      if (found) return found;
-    }
-  }
-  return undefined;
-}
-
-export function describeBuffAutoNote(
-  effect: EffectDefinition,
-  entity: BuffEntity,
-  options: {
-    castSkillName?: string;
-    castCategories?: string[];
-    hp?: { relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq'; threshold: number };
-    resonance?: string;
-    gleam?: string;
-    scene?: string;
-    hasStacks?: boolean;
-  } = {},
-): string {
-  if (options.gleam) {
-    const el = entity.kind === 'character-definition' ? entity.identity.element : effect.activation.elements?.[0];
-    const prefix = el ? GLEAM_PREFIX_BY_ELEMENT[el] : '';
-    const body = '非月兆队友施放<b>战技</b>或<b>元素爆发</b>后触发，按实时面板结算，持续20秒，不可叠加，后触发覆盖前者';
-    return prefix ? `${prefix}；${body}` : body;
-  }
-  const clauses: string[] = [];
-  if (effect.trigger.kind === 'event') {
-    const primary = buffEventSelectors(effect.trigger.selector)[0];
-    let triggerClause = '满足触发条件后生效';
-    if (options.castSkillName) triggerClause = `施放<b>${options.castSkillName}</b>后触发`;
-    else if (options.castCategories?.length) triggerClause = `施放<b>${options.castCategories.join('或')}</b>后触发`;
-    else if (primary?.kinds.includes('reaction')) {
-      triggerClause = primary.reactionIds?.length
-        ? `触发${primary.reactionIds.slice(0, 3).map(damageFamilyLabel).join('、')}等反应后生效`
-        : '触发元素反应后生效';
-    } else if (primary?.kinds.includes('state-change')) {
-      triggerClause = STATE_CHANGE_NOTES[primary.observation?.key ?? ''] ?? '触发特定战斗状态后生效';
-    } else if (primary?.kinds.includes('hit')) {
-      triggerClause = primary.categories?.length
-        ? `${primary.categories.slice(0, 2).map(c => CATEGORY_LABELS[c] ?? c).join('或')}命中后生效`
-        : '攻击命中敌人后生效';
-    } else if (primary?.kinds.includes('action')) {
-      triggerClause = primary.categories?.length
-        ? `施放${primary.categories.map(c => CATEGORY_LABELS[c] ?? c).join('或')}后生效`
-        : '施放技能后生效';
-    }
-    if (effect.lifetime.kind === 'interval') {
-      const sec = effect.lifetime.durationMs / 1000;
-      triggerClause += `，持续 ${Number.isInteger(sec) ? String(sec) : sec.toFixed(1).replace(/\.0$/, '')} 秒`;
-    }
-    clauses.push(triggerClause);
-  }
-  const { appliesTo: applies } = effect;
-  const scopeParts = [
-    applies.families?.length && applies.families.length <= 4 ? applies.families.map(damageFamilyLabel).join('、') : '',
-    applies.elements?.length && applies.elements.length < 7 ? applies.elements.map(realElementLabel).join('、') + '元素' : '',
-    applies.categories?.length && applies.categories.length < 5 ? applies.categories.map(c => CATEGORY_LABELS[c] ?? c).join('、') : '',
-  ].filter(Boolean);
-  if (scopeParts.length) clauses.push(`仅作用于<b>${scopeParts.join('')}</b>伤害`);
-  if (options.hp) clauses.push(`生命值${RELATION_LABELS[options.hp.relation]} <b>${Number((options.hp.threshold * 100).toFixed(1).replace(/\.0$/, ''))}%</b> 时生效`);
-  const radiance = collectRadianceMode(effect.predicate, entity);
-  if (radiance) clauses.push(`处于<b>辉映${radiance}</b>状态时生效`);
-  const facts = collectPredicateFacts(effect.predicate, entity);
-  const auras = [...new Set(facts.map(f => AURA_SHORT_LABELS[f.key]).filter(Boolean))];
-  if (auras.length) clauses.push(`目标处于<b>${auras.join('或')}</b>状态时生效`);
-  if (facts.some(f => f.key === 'shielded')) clauses.push('处于<b>护盾庇护</b>下时生效');
-  else if (facts.some(f => f.key === 'onField')) clauses.push('仅对<b>场上角色</b>生效');
-  else if (effect.recipient.role === 'team') clauses.push(effect.recipient.excludeOwner ? '对<b>队友</b>生效' : '对<b>全队</b>生效');
-  if (!clauses.length) {
-    const condFact = facts.find(f => !['onField', 'hpRatio', 'shielded', 'radiance'].includes(f.key) && !f.key.startsWith('aura.'));
-    const clean = (condFact ? entity.metadata.facts?.[condFact.key]?.label ?? buffFactNames[condFact.key] : undefined)?.replace(/（[^）]*）/g, '').trim();
-    if (clean && clean.length <= 24) clauses.push(`${clean}时生效`);
-  }
-  if (!clauses.length) {
-    clauses.push(
-      options.scene ? '当前战斗场景生效效果'
-        : options.resonance ? '元素共鸣常驻生效'
-          : options.gleam ? '满辉队伍状态激活时生效'
-            : options.hasStacks ? '随当前层数提供增益'
-              : entity.kind === 'weapon-definition' ? '装备武器常驻生效'
-                : entity.kind === 'artifact-set-definition' ? '装备套装常驻生效' : '角色常驻生效',
-    );
-  }
-  return clauses.slice(0, 2).join('，');
-}
-
-function resolveGrantMeta(grant: ReturnType<typeof grantedBuildEffects>[number] & { build: Build }) {
-  const { build: { character }, entity, effect, passive, constellation, talent, set, resonance, gleam, field, scene } = grant;
-  const portrait = character.derivedFrom?.id ?? character.id;
-  if (scene) {
-    return { source: '场景效果', name: scene.name, category: 'scene' as const, originTag: '场景', icon: { kind: 'buffs' as const, id: 'crystal-link-crashdamage' } };
-  }
-  if (field) {
-    return {
-      source: effect.identity.id === 'reaction.superconduct.physical-resistance' ? '超导' : '星超导',
-      name: field, category: 'scene' as const,
-      originTag: effect.identity.id === 'reaction.superconduct.physical-resistance' ? '反应' : '领域',
-      icon: { kind: 'elements' as const, id: 'cryo' },
-    };
-  }
-  if (resonance) {
-    const resElement = /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(effect.buff?.id ?? effect.identity.id)?.[1];
-    return {
-      source: '元素共鸣', name: resonance, category: 'resonance' as const, originTag: '共鸣',
-      icon: resElement ? { kind: 'elements' as const, id: resElement } : { kind: 'buffs' as const, id: 'crystal-link-all' },
-    };
-  }
-  if (gleam) {
-    return { source: character.identity.name, name: gleam, category: 'gleam' as const, originTag: '满辉', icon: { kind: 'buffs' as const, id: 'crystal-link-all' } };
-  }
-  const source = character.identity.name;
-  if (entity.kind === 'weapon-definition') {
-    return { source, name: entity.name, category: 'weapon' as const, originTag: '武器', icon: { kind: 'weapons' as const, id: entity.id } };
-  }
-  if (entity.kind === 'artifact-set-definition') {
-    return { source, name: `${entity.name}${set ? ` ${set.pieces}件套` : ''}`, category: 'artifact' as const, originTag: '圣遗物', icon: { kind: 'artifacts' as const, id: entity.id } };
-  }
-  const icon: CalculatorBuff['icon'] = constellation
-    ? { kind: 'constellations', id: `${portrait}-c${constellation.rank}` }
-    : passive
-      ? { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(passive) + 1}` }
-      : talent
-        ? { kind: 'skills', id: `${portrait}-combat${TALENT_COMBAT_INDEX[talent.category]}` }
-        : { kind: 'characters', id: portrait };
-  return {
-    source,
-    name: passive?.name ?? constellation?.name ?? talent?.name ?? source,
-    category: 'character' as const,
-    originTag: set ? '圣遗物' : constellation ? '命座' : passive ? '天赋' : talent ? TALENT_ORIGIN_TAGS[talent.category] : undefined,
-    icon,
-  };
-}
-
-function isZeroTeamCountContribution(
-  effect: EffectDefinition,
-  entity: BuffEntity,
-  teamContext: TeamContext,
-): boolean {
-  const value = effect.value;
-  if (teamContext.members.length < 2 || value.kind !== 'formula') return false;
-  const tpl = entity.calculation.bundle.formulas.find(
-    entry => definitionKey(entry.identity) === definitionKey(value.formula),
-  )?.template;
-  if (tpl?.id !== 'linear-bonus' || tpl.inputUnit !== 'count' || tpl.offset !== 0) return false;
-  const input = value.inputs[tpl.input];
-  if (input?.kind !== 'team-count') return false;
-  return evalTeamCount(input, teamContext.ownerId, teamContext.members) === 0;
-}
-
 function buildGrantPresentation(
-  grant: ReturnType<typeof grantedBuildEffects>[number] & { build: Build },
+  grant: GrantWithBuild,
   rank: RankReader,
   options: {
     matchedCastSkills?: readonly { name: string }[];
@@ -935,22 +840,20 @@ function buildGrantPresentation(
   const meta = resolveGrantMeta(grant);
   const effectPart = describeBuffEffectPart(grant.effect, grant.build, grant.entity, rank, options.teamContext);
   const matchedCastSkills = options.matchedCastSkills ?? [];
-  const autoNoteBase = describeBuffAutoNote(grant.effect, grant.entity, {
-    castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
-    castCategories: matchedCastSkills.length > 1 ? [...(options.castCategoryLabels ?? [])] : undefined,
-    hp: options.hp,
-    resonance: grant.resonance,
-    gleam: grant.gleam,
-    scene: grant.scene?.name,
-    hasStacks: Boolean(options.hasStacks),
-  });
-  const formulaHint = grant.gleam ? undefined : effectPart.autoScale?.formulaHint;
-  const autoNote = formulaHint && !autoNoteBase.includes(formulaHint)
-    ? (autoNoteBase ? `${formulaHint}；${autoNoteBase}` : formulaHint)
-    : autoNoteBase;
+  const autoNote = resolveGrantDisplayNote(
+    grant,
+    grant.build.character,
+    { hp: options.hp, stacks: options.hasStacks ? { key: '', max: 1 } : undefined },
+    {
+      formulaHint: effectPart.autoScale?.formulaHint,
+      castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
+      castCategories: matchedCastSkills.length > 1 ? options.castCategoryLabels : undefined,
+      preferCardNote: false,
+    },
+  );
   return {
     ...meta,
-    recipientScope: classifyEffectRecipientScope(grant.effect, grant.entity.calculation.bundle),
+    recipientScope: meta.scope,
     effectPart,
     description: effectPart.text,
     autoNote,
@@ -988,10 +891,12 @@ export function calculatorBuffChoices(
   if (!batch) return [];
   const choices: CalculatorBuff[] = [];
   const teamFilteredIds = new Set<string>();
+  const effectById = new Map<string, EffectDefinition>();
   const members = project.candidate.actors;
   for (const evaluated of batch.grants) {
     const { grant, controls, castContext, items } = evaluated;
     if (!items.length) continue;
+    effectById.set(grant.effect.identity.id, grant.effect);
     const teamContext: TeamContext = { ownerId: grant.ownerId, members };
     const teamPredicateFalse = evalTeamCountPredicate(grant.effect.predicate, grant.entity.calculation.bundle, grant.ownerId, members) === false;
     const zeroTeamCount = isZeroTeamCountContribution(grant.effect, grant.entity, teamContext);
@@ -1003,14 +908,21 @@ export function calculatorBuffChoices(
       hasStacks: Boolean(controls.stacks),
       teamContext,
     });
-    const modifierSpec = { id: grant.effect.identity.id, target: grant.target, requirements: [...controls.requirements], part: presentation.effectPart };
+    const excludedBy = extractNegatedRequirements(grant.effect.predicate, grant.entity.calculation.bundle, grant.ownerId);
+    const modifierSpec = {
+      id: grant.effect.identity.id,
+      target: grant.target,
+      requirements: [...controls.requirements],
+      ...(excludedBy.length ? { excludedBy } : {}),
+      part: presentation.effectPart,
+    };
     for (const item of items) {
       const note = formatChoiceNote(evaluated, item, batch.timeMs);
       choices.push({
         ...item.entry,
         name: presentation.name,
-        alias: grant.card?.alias,
-        code: grant.card?.code,
+        alias: presentation.alias,
+        code: presentation.code,
         intro: grant.card?.note,
         category: presentation.category,
         originTag: presentation.originTag,
@@ -1041,10 +953,20 @@ export function calculatorBuffChoices(
   for (const choice of merged) {
     if (!choice.modifierSpecs || choice.modifierSpecs.length < 2) continue;
     const activeSpecs = choice.modifierSpecs.filter(spec => !teamFilteredIds.has(spec.id));
-    if (activeSpecs.length > 0 && activeSpecs.length < choice.modifierSpecs.length) {
-      choice.modifierSpecs = activeSpecs;
-      choice.effectParts = activeSpecs.map(spec => spec.part);
-      choice.description = formatMergedEffectParts(choice.effectParts);
+    const chosenSpecs = activeSpecs.length > 0 && activeSpecs.length < choice.modifierSpecs.length
+      ? activeSpecs
+      : choice.modifierSpecs;
+    const prefixed = applyCategoryPrefixesToParts(
+      chosenSpecs.map(spec => ({
+        effect: effectById.get(spec.id) ?? { appliesTo: {} },
+        part: spec.part,
+      })),
+    );
+    const changed = prefixed.some((part, idx) => part !== chosenSpecs[idx].part);
+    if (chosenSpecs !== choice.modifierSpecs || changed) {
+      choice.modifierSpecs = chosenSpecs.map((spec, idx) => ({ ...spec, part: prefixed[idx] }));
+      choice.effectParts = prefixed;
+      choice.description = formatMergedEffectParts(prefixed);
     }
   }
   return merged;

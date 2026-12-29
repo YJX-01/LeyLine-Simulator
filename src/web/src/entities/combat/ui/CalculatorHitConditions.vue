@@ -19,7 +19,7 @@ import {
   type Talent,
 } from '@leyline/schema';
 import {
-  buffFactNames,
+  formatCompactFactLabel,
   inputNames,
   radianceLabels,
   reactionNames,
@@ -143,12 +143,19 @@ function inputNumericValue(input: NonNullable<Talent['inputs']>[number]): number
   return input.min;
 }
 
-function inputLabel(id: string): string {
-  return inputNames[id] ?? props.queryFacts?.[id]?.label ?? buffFactNames[id] ?? id;
+function inputLabelMeta(id: string) {
+  return formatCompactFactLabel({
+    key: id,
+    preferredLabel: inputNames[id],
+    metaLabel: props.queryFacts?.[id]?.label,
+  });
 }
 
-function extraFieldLabel(field: CalculatorMainPageEventField): string {
-  return field.label ?? props.queryFacts?.[field.key]?.label ?? buffFactNames[field.key] ?? field.key;
+function extraFieldLabelMeta(field: CalculatorMainPageEventField) {
+  return formatCompactFactLabel({
+    key: field.key,
+    metaLabel: field.label ?? props.queryFacts?.[field.key]?.label,
+  });
 }
 
 function extraFieldEnumOptions(field: CalculatorMainPageEventField) {
@@ -283,19 +290,25 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
 
       <template v-for="input in hitInputs" :key="input.id">
         <div v-if="input.id === 'counterCharge'" class="ui-field condition-field">
-          <span class="ui-truncate condition-label">{{ inputLabel(input.id) }}</span>
+          <span class="ui-truncate condition-label" :title="inputLabelMeta(input.id).tooltip">{{ inputLabelMeta(input.id).label }}</span>
           <SingleSelectPicker
-            :label="inputLabel(input.id)"
+            :label="inputLabelMeta(input.id).label"
             :model-value="String(inputNumericValue(input))"
             :options="counterChargeOptions"
             :disabled="disabled"
             @update:model-value="emit('set-input', input.id, Number($event))"
           />
         </div>
-        <UiField v-else :for-id="`${idPrefix}-input-${input.id}`" :label="inputLabel(input.id)" class="condition-field">
+        <UiField
+          v-else
+          :for-id="`${idPrefix}-input-${input.id}`"
+          :label="inputLabelMeta(input.id).label"
+          :label-title="inputLabelMeta(input.id).tooltip"
+          class="condition-field"
+        >
           <UiNumberStepper
             :input-id="`${idPrefix}-input-${input.id}`"
-            :label="inputLabel(input.id)"
+            :label="inputLabelMeta(input.id).label"
             :model-value="inputNumericValue(input)"
             :minimum="input.min"
             :maximum="talentInputMaximum(input, constellation)"
@@ -309,19 +322,25 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
 
       <template v-for="field in extraEventFields" :key="field.key">
         <div v-if="field.type.kind === 'enum'" class="ui-field condition-field">
-          <span class="ui-truncate condition-label">{{ extraFieldLabel(field) }}</span>
+          <span class="ui-truncate condition-label" :title="extraFieldLabelMeta(field).tooltip">{{ extraFieldLabelMeta(field).label }}</span>
           <SingleSelectPicker
-            :label="extraFieldLabel(field)"
+            :label="extraFieldLabelMeta(field).label"
             :model-value="String(eventFactValue(field.key) ?? field.type.values[0])"
             :options="extraFieldEnumOptions(field)"
             :disabled="disabled"
             @update:model-value="emit('set-extra-event-field', field.key, $event)"
           />
         </div>
-        <UiField v-else :for-id="`${idPrefix}-extra-${field.key}`" :label="extraFieldLabel(field)" class="condition-field">
+        <UiField
+          v-else
+          :for-id="`${idPrefix}-extra-${field.key}`"
+          :label="extraFieldLabelMeta(field).label"
+          :label-title="extraFieldLabelMeta(field).tooltip"
+          class="condition-field"
+        >
           <UiNumberStepper
             :input-id="`${idPrefix}-extra-${field.key}`"
-            :label="extraFieldLabel(field)"
+            :label="extraFieldLabelMeta(field).label"
             :model-value="extraFieldNumericValue(field)"
             :minimum="field.min ?? 0"
             :maximum="field.max"

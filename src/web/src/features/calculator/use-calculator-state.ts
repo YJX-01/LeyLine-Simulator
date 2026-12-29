@@ -20,16 +20,13 @@ import type { AccountCharacter } from '../../entities/account/model/account';
 import { buildRollBasis } from '../../entities/account/model/artifacts';
 import { teamArtifactEntries } from '../../entities/account/model/team-members';
 import {
-  buffDisplayName,
-  buffOriginTone,
+  buildBuffIconSummaries,
   buildCalculatorFactFields,
   calculatorBuffChoices,
-  calculatorBuffReadouts,
   calculatorHitChoices,
   formatCalculatorUnavailable,
   type CalculatorBuff,
 } from '../../entities/combat';
-import { stripRichText } from '../../shared/lib/rich-text';
 import { damageFamilyLabel } from '../../shared/lib/workbench-labels';
 import type { useAccountStore } from '../../entities/account/stores/account';
 import type { useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
@@ -139,19 +136,7 @@ export function useCalculatorState(options: {
     document.value.recordId,
     intervals.value,
   ) : []);
-  const buffIcons = computed(() => {
-    const values = calculatorBuffReadouts(point.value?.real, buffs.value);
-    return buffs.value.filter(buff => buff.checked).map(buff => {
-      const detailText = buff.intro || buff.autoNote || buff.description;
-      return {
-        id: buff.id,
-        icon: buff.icon,
-        tone: buffOriginTone(buff),
-        label: [buffDisplayName(buff), buff.source, detailText ? stripRichText(detailText) : ''].filter(Boolean).join(' '),
-        rows: values.get(buff.id) ?? [],
-      };
-    });
-  });
+  const buffIcons = computed(() => buildBuffIconSummaries(point.value?.real, buffs.value, { labelMode: 'compact' }));
   const mainPageFactKeys = computed(() => calculatorMainPageFactKeys(selectedBinding.value, hitOwner.value?.build?.constellation ?? 0));
   const factFields = computed(() => buildCalculatorFactFields({
     project: document.value?.project,

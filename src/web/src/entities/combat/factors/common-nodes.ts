@@ -1,4 +1,3 @@
-import { nullSourceInstanceId } from '@leyline/engine';
 import {
   definitionKey,
   type Build,
@@ -9,9 +8,9 @@ import {
   type Project,
   type StatKey,
 } from '@leyline/schema';
-import { damageNumber, formatCompactValue, formatPercent, type FormulaFormat, type FormulaNode, type FormulaTone } from '../../../shared/lib/formula-tree';
+import { formatCompactValue, formatPercent, type FormulaFormat, type FormulaNode, type FormulaTone } from '../../../shared/lib/formula-tree';
 import { realElementLabel, realStatLabel } from '../../../shared/lib/workbench-labels';
-import { buffShortName, buffTargetLabel, inputNames, type CalculatorBuff } from '../buffs';
+import { inputNames, type CalculatorBuff } from '../buffs';
 import {
   buildStatBreakdown,
   collectDirectEffects,
@@ -157,65 +156,6 @@ function findScalingTermsFromTrace(
     multiplier: traceNumeric(ratio),
     contribution: traceNumeric(contrib) ?? traceNumeric(traceById.get(searchId ?? '')),
   }];
-}
-
-const SCALAR_NUMERIC_TARGETS = new Set(['actorEndureDelta', 'lohenWillLimit']);
-const MULTIPLIER_TARGETS = new Set(['lohenWillGainMultiplier', 'incomingPoiseDamageMultiplier']);
-const SPECIAL_ROW_FORMATS: Record<string, (value: number) => string | undefined> = {
-  aimChargeInstant: v => (v === 1 ? '本次免蓄力' : undefined),
-  aimChargeTimeReductionPerEnergy: v => `${damageNumber(v / 1000)} 秒/点`,
-  confirmedSkillCooldownResetMs: v => `${damageNumber(v / 1000)} 秒（重置后 0 秒）`,
-  confirmedSkillChargesRestored: v => `${damageNumber(v)} 次`,
-};
-
-export function formatEffectValue(
-  targetId: string,
-  value: number,
-  unit?: string,
-  options?: { signed?: boolean },
-): string {
-  const target = targetId.replace(/^attribute\./, '');
-  const signed = options?.signed === true;
-  if (signed) {
-    if (target === 'aimChargeInstant' && value === 1) return '免蓄力';
-  } else {
-    const special = SPECIAL_ROW_FORMATS[target]?.(value);
-    if (special) return special;
-  }
-  if (unit === 'milliseconds') return `${damageNumber(value / 1000)} 秒`;
-  if (!Number.isFinite(value)) return '—';
-  if (target.endsWith('baseMultiplier') || target.endsWith('elevationFactor') || MULTIPLIER_TARGETS.has(target)) {
-    return `× ${damageNumber(value)}`;
-  }
-  const sign = signed && value > 0 ? '+' : '';
-  return unit === 'scalar' && !SCALAR_NUMERIC_TARGETS.has(target)
-    ? `${sign}${formatPercent(value)}`
-    : `${sign}${damageNumber(value)}`;
-}
-
-function buffRow(source: CalculatorBuff | undefined, modifierId: string, value: number | null, unit?: string): [string, string] | undefined {
-  const modifier = source?.modifiers.find(entry => entry.id === modifierId);
-  if (!source || !modifier) return;
-  const label = buffShortName(source);
-  const name = `${source.source === label ? label : `${source.source} / ${label}`} ${buffTargetLabel(modifier.target)}`;
-  return [name, value == null ? '—' : formatEffectValue(modifier.target, value, unit)];
-}
-
-export function calculatorBuffReadouts(real: DamageResult | undefined, buffs: readonly CalculatorBuff[]) {
-  const sources = new Map(buffs.map(buff => [buff.id, buff]));
-  const bySource = new Map<string, [string, string][]>();
-  for (const entry of real?.panel.effectValues ?? []) {
-    const exact = sources.get(entry.instanceId);
-    const fallbackKey = exact ? undefined : nullSourceInstanceId(entry.instanceId);
-    const candidate = fallbackKey ? sources.get(fallbackKey) : undefined;
-    const source = exact ?? (candidate?.checked ? candidate : undefined);
-    const row = buffRow(source, entry.modifierId, entry.value, entry.unit);
-    if (!source || !row) continue;
-    const rows = bySource.get(source.id);
-    if (rows) rows.push(row);
-    else bySource.set(source.id, [row]);
-  }
-  return bySource;
 }
 
 export function buildCritNode(

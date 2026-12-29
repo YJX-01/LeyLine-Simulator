@@ -1,4 +1,4 @@
-import type { DefinitionRef } from '@leyline/schema';
+import type { DefinitionRef, ValueType } from '@leyline/schema';
 import type { BuffRecipientScope, CalculatorBuffEvaluationEntry, CalculatorFactSetting } from '@leyline/engine';
 import { damageFamilyLabel, realElementLabel, realStatLabels } from '../../../shared/lib/workbench-labels';
 
@@ -177,6 +177,7 @@ export const buffFactNames: Record<string, string> = {
   'anastasya.loveBlessing': '慈爱',
   'anastasya.honorBlessing': '荣耀',
   'anastasya.sealed': '封存',
+  'vodyanitsa.c2VortexDuet': '流荡风旋',
   'silverdawn.whiteCrownBequest': '银昼 / 白冕的遗礼',
   'torrentsofspring.measure': '春潮 / 侍者的律准',
   'torrentsofspring.enhanced': '春潮 / 侍者的律准已强化',
@@ -253,6 +254,101 @@ export function buffShortName(item: Pick<CalculatorBuff, 'name' | 'alias'>) {
   return item.alias || item.name;
 }
 
+const GENERIC_FIELD_PREFIXES = new Set(['本击', '队伍']);
+
+function normalizeFactDots(text: string): string {
+  return text.replace(/\s*·\s*/g, ' ').trim();
+}
+
+function stripRedundantFactPrefixes(text: string, prefixes: readonly (string | undefined)[]): string {
+  let result = text.trim();
+  for (const rawPrefix of prefixes) {
+    if (!rawPrefix) continue;
+    const trimmed = rawPrefix.trim();
+    if (!trimmed) continue;
+    const isGeneric = GENERIC_FIELD_PREFIXES.has(trimmed);
+    const candidates = [...new Set([trimmed, normalizeFactDots(trimmed)])];
+    let stripped = false;
+    for (const candidate of candidates) {
+      if (result.startsWith(`${candidate} `)) {
+        result = result.slice(candidate.length + 1).trim();
+        stripped = true;
+        break;
+      }
+      if (!isGeneric && result.startsWith(candidate)) {
+        const rest = result.slice(candidate.length).trim();
+        if (rest.length >= 2) {
+          result = rest;
+          stripped = true;
+          break;
+        }
+      }
+    }
+    if (stripped) break;
+  }
+  return result;
+}
+
+function extractParentheticalUnit(text: string): string | undefined {
+  const matches = text.match(/[（(][^）)]*[）)]/g);
+  if (!matches) return undefined;
+  for (const raw of matches) {
+    const inner = raw.slice(1, -1).trim();
+    if (/^(?:.*单位[：:]\s*)?毫秒$/.test(inner)) return '毫秒';
+    if (/^(?:.*单位[：:]\s*)?米$/.test(inner)) return '米';
+  }
+  return undefined;
+}
+
+/** Return true when a scalar quantity fact represents a 0–1 (or 0–2) percentage ratio. */
+export function isRatioBuffFact(key: string, type: ValueType, label?: string, max?: number): boolean {
+  if (type.kind !== 'quantity' || type.unit !== 'scalar') return false;
+  if (/(ratio|bond|crit|hp$)/i.test(key)) return true;
+  if (label && (label.includes('比例') || label.includes('暴击率'))) return true;
+  return max !== undefined && max <= 2 && !/(distance|米|秒|ms|flight)/i.test(`${key} ${label ?? ''}`);
+}
+
+interface CompactFactLabelResult {
+  label: string;
+  tooltip?: string;
+}
+
+/**
+ * Single source of truth for concise UI fact control labels shared across Calculator buff cards,
+ * Reverse-mode constraints, Timeline buff inspectors, and Hit condition controls.
+ * Strips redundant actor/scope prefixes and verbose parenthetical rules while preserving units and tooltips.
+ */
+export function formatCompactFactLabel(options: {
+  key: string;
+  preferredLabel?: string;
+  metaLabel?: string;
+  fallback?: string;
+  stripPrefixes?: readonly (string | undefined)[];
+  isRatio?: boolean;
+}): CompactFactLabelResult {
+  const prefixes = options.stripPrefixes ?? [];
+  const known = Object.hasOwn(buffFactNames, options.key) ? buffFactNames[options.key] : undefined;
+  const baseRaw = options.preferredLabel?.trim() || known || options.metaLabel?.trim() || options.fallback?.trim() || options.key;
+  const fullRaw = options.metaLabel?.trim() || options.preferredLabel?.trim() || known || options.fallback?.trim();
+
+  const baseStripped = stripRedundantFactPrefixes(baseRaw, prefixes);
+  const fullStripped = fullRaw ? stripRedundantFactPrefixes(fullRaw, prefixes) : undefined;
+  const preservedUnit = extractParentheticalUnit(baseStripped) ?? (fullStripped ? extractParentheticalUnit(fullStripped) : undefined);
+
+  const withoutParens = normalizeFactDots(baseStripped.replace(/[（(][^）)]*[）)]/g, ''));
+  let label = withoutParens || normalizeFactDots(baseStripped) || options.key;
+
+  if (options.isRatio) {
+    if (!label.endsWith('（%）')) label = `${label}（%）`;
+  } else if (preservedUnit && !label.includes(preservedUnit)) {
+    label = `${label}（${preservedUnit}）`;
+  }
+
+  const normalizedTooltip = fullStripped ? normalizeFactDots(fullStripped) : undefined;
+  const tooltip = normalizedTooltip && normalizedTooltip !== label ? normalizedTooltip : undefined;
+  return { label, ...(tooltip ? { tooltip } : {}) };
+}
+
 export interface BuffAutoScale {
   kind: 'linear' | 'capped' | 'product';
   statKey: 'attack' | 'whiteAttack' | 'hp' | 'whiteHp' | 'defense' | 'whiteDefense' | 'elementalMastery' | 'energyRecharge';
@@ -278,6 +374,7 @@ export interface BuffEffectPart {
   scope: BuffRecipientScope;
   text: string;
   kind?: 'resistance' | 'selfResistance' | 'elementBonus' | 'statProduct' | 'linearCount' | 'constant' | 'other';
+  categoryPrefix?: string;
   element?: string;
   unit?: string;
   numericValue?: number;
@@ -288,10 +385,11 @@ export interface BuffEffectPart {
   autoScale?: BuffAutoScale;
 }
 
-interface BuffModifierSpec {
+export interface BuffModifierSpec {
   id: string;
   target: string;
   requirements: CalculatorFactSetting[];
+  excludedBy?: CalculatorFactSetting[][];
   part: BuffEffectPart;
 }
 
@@ -338,6 +436,7 @@ export interface QuickBuffOption {
     originLabel: string;
     originTag: string;
     originKind: 'character' | 'weapon' | 'set' | 'public';
+    metaTag?: string;
     valueText: string;
     summary: string;
   };

@@ -1,12 +1,14 @@
 import {
   calculatorFactPreset,
   calculatorFieldKey,
-  derivedTeamFactKeys,
 } from '@leyline/engine';
 import { computed, ref } from 'vue';
 import type { Value } from '@leyline/schema';
 import {
+  filterEditableBuffFields,
+  formatCompactFactLabel,
   isBuffCardLocked,
+  isRatioBuffFact,
   type BuffCardTier,
   type CalculatorBuffCard,
   type CalculatorBuffGroup,
@@ -52,22 +54,22 @@ function cloneConstraints(source: Readonly<Record<string, BuffConstraint>>): Rec
 /** Return editable fact fields for a buff card in reverse mode, including cards that start unchecked. */
 function editableReverseFields(card: CalculatorBuffCard): BuffPickerField[] {
   if (card.fields.length) return card.fields;
-  const seen = new Set<string>();
-  const out: BuffPickerField[] = [];
-  for (const field of card.primary.controls.fields) {
-    if (field.fromTrigger) continue;
-    if (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
-    if (card.primary.controls.toggleFact && field.key === card.primary.controls.toggleFact) continue;
-    const key = calculatorFieldKey(field);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({
+  const stripPrefixes = [card.primary.source, '本击', '队伍'];
+  return filterEditableBuffFields(card.primary.controls.fields, [card.primary]).map(field => {
+    const isRatio = isRatioBuffFact(field.key, field.type, field.label);
+    const formatted = formatCompactFactLabel({
+      key: field.key,
+      metaLabel: field.label,
+      stripPrefixes,
+      isRatio,
+    });
+    return {
       ...field,
       label: field.label ?? field.key,
-      displayLabel: field.key === 'hpRatio' ? '生命比例（%）' : (field.label ?? field.key),
-    });
-  }
-  return out;
+      displayLabel: formatted.label,
+      ...(formatted.tooltip ? { displayTooltip: formatted.tooltip } : {}),
+    };
+  });
 }
 
 /** Reverse-mode buff constraint draft, memoized editable fields, counts, and linked-card mutations. */
@@ -162,7 +164,8 @@ export function useReverseBuffConstraints(getInput: () => ReverseBuffConstraints
     const actorId = getInput()?.actorId ?? '';
     const override = reverseDraft.value[card.key]?.factOverrides?.[calculatorFieldKey(field)];
     const raw = override?.value ?? calculatorFactPreset(field, actorId).value;
-    return field.key === 'hpRatio' ? Number(raw) * 100 : (raw as string | number | boolean);
+    const isRatio = isRatioBuffFact(field.key, field.type, field.displayLabel);
+    return isRatio ? Number((Number(raw) * 100).toFixed(2)) : (raw as string | number | boolean);
   }
 
   function setReverseFieldValue(card: CalculatorBuffCard, field: BuffPickerField, value: Value) {
@@ -183,8 +186,9 @@ export function useReverseBuffConstraints(getInput: () => ReverseBuffConstraints
   function setReverseInputField(card: CalculatorBuffCard, field: BuffPickerField, event: Event) {
     const raw = (event.target as HTMLInputElement | HTMLSelectElement).value;
     if (raw === '') return;
+    const isRatio = isRatioBuffFact(field.key, field.type, field.displayLabel);
     const value: Value = field.type.kind === 'quantity'
-      ? { ...field.type, value: Number(raw) / (field.key === 'hpRatio' ? 100 : 1) }
+      ? { ...field.type, value: Number(raw) / (isRatio ? 100 : 1) }
       : field.type.kind === 'boolean'
         ? { kind: 'boolean', value: raw === 'true' }
         : { kind: 'enum', value: raw };

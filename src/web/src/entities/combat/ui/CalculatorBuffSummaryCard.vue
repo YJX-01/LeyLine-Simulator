@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import type { CalculatorBuff, CardTone } from '..';
+import type { BuffIconSummary, CardTone } from '..';
 import GameIcon from '../../../shared/game/GameIcon.vue';
 import SlotPlaceholder from '../../../shared/game/SlotPlaceholder.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
 import type { UiCategory } from '../../../shared/ui/ui-types';
 
-export interface CalculatorBuffIconSummary {
-  id: string;
-  icon: CalculatorBuff['icon'];
-  tone?: CardTone;
-  label: string;
-  rows: readonly (readonly [string, string])[];
-}
+export type CalculatorBuffIconSummary = BuffIconSummary;
 
 withDefaults(defineProps<{
   buffIcons: readonly CalculatorBuffIconSummary[];

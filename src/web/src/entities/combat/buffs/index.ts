@@ -36,13 +36,34 @@ export {
   buffShortName,
   buffStatLabel,
   buffTargetLabel,
+  formatCompactFactLabel,
   inputNames,
+  isRatioBuffFact,
 } from './labels';
 export {
+  calculatorBuffReadouts,
+  collectBuffEffectReadouts,
+  formatEffectValue,
+  isMultiplierTarget,
+} from './readouts';
+export {
+  buffOriginTone,
+  buffScopeInfo,
+  buffValueTone,
+  buildBuffIconSummaries,
+  elementTone,
+  resolveBuiltinEffectMeta,
+  resolveGlobalBuffLabel,
+  resolveGrantDisplayNote,
+  resolveGrantMeta,
+  type BuffIconSummary,
+  type CardTone,
+  type GrantWithBuild,
+} from './grant-meta';
+export {
   calculatorBuffChoices,
-  describeBuffAutoNote,
   describeBuffEffectPart,
-  formatBuffTargetAmount,
+  filterExclusivePriorityGrants,
   formatMergedEffectParts,
 } from './describe';
 export {
@@ -53,7 +74,9 @@ export {
   buffCardOrigin,
   buffFieldDraftValue,
   buildCalculatorBuffCards,
+  filterEditableBuffFields,
   isBuffCardLocked,
+  summarizeBuffGrantsForTimeline,
   type BuffCardTier,
   type BuffDurationFilter,
   type BuffOriginFilter,

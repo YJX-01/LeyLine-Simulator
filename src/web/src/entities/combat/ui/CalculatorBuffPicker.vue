@@ -327,6 +327,7 @@ function applyConstraints() {
             :source="item.actorName"
             :scope-tag="buffScopeInfo(item.recipientScope)?.label"
             :scope-tone="buffScopeInfo(item.recipientScope)?.tone"
+            :meta-tag="item.display.metaTag"
             :note="item.display.note"
             :note-tone="timelineValueTone(item)"
             :value="item.display.valueText"

@@ -7,6 +7,7 @@ import {
   buffScopeInfo,
   buffValueTone,
   isBuffCardLocked,
+  isRatioBuffFact,
   type BuffCardTier,
   type CalculatorBuffCard,
 } from '..';
@@ -57,8 +58,12 @@ function isCountField(field: CalculatorBuffCardField) {
 }
 
 function fieldMax(field: CalculatorBuffCardField): number | undefined {
-  if (field.key === 'hpRatio') return 100;
-  return resolveCalculatorFactMax(props.card.primary, field);
+  const rawMax = resolveCalculatorFactMax(props.card.primary, field);
+  if (isRatioBuffFact(field.key, field.type, field.displayLabel, rawMax)) {
+    if (rawMax !== undefined) return Number((rawMax * 100).toFixed(2));
+    return field.key === 'hpRatio' || field.key === 'targetHpRatio' ? 100 : undefined;
+  }
+  return rawMax;
 }
 
 function fieldInputId(field: CalculatorBuffCardField) {
@@ -177,7 +182,7 @@ function checkboxLabel(): string {
         </div>
         <div v-if="displayFields.length" class="buff-fields">
           <template v-for="field in displayFields" :key="calculatorFieldKey(field)">
-            <UiField v-if="isCountField(field)" :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
+            <UiField v-if="isCountField(field)" :for-id="fieldInputId(field)" :label="field.displayLabel" :label-title="field.displayTooltip" class="buff-field">
               <UiNumberStepper
                 :input-id="fieldInputId(field)"
                 :label="field.displayLabel"
@@ -188,7 +193,7 @@ function checkboxLabel(): string {
                 @update:model-value="!readonly && emit('set-count-field', field, $event)"
               />
             </UiField>
-            <UiField v-else :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
+            <UiField v-else :for-id="fieldInputId(field)" :label="field.displayLabel" :label-title="field.displayTooltip" class="buff-field">
               <select v-if="field.type.kind !== 'quantity'" :id="fieldInputId(field)" :disabled="readonly" :value="String(fieldValue(field))" @change="!readonly && emit('set-field', field, $event)">
                 <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
                 <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ buffEnumLabel(value) }}</option></template>

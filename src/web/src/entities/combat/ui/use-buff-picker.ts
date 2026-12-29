@@ -22,6 +22,7 @@ import {
   buffValueTone,
   buildCalculatorBuffCards,
   emptyDamageRequest,
+  isRatioBuffFact,
   type BuffCardTier,
   type BuffDurationFilter,
   type BuffOriginFilter,
@@ -120,7 +121,7 @@ const timelineItemDuration = (item: QuickBuffOption): BuffDurationFilter =>
 
 export function timelineOriginTone(item: QuickBuffOption) {
   const category = item.display.originKind === 'public'
-    ? (item.globalKind === 'resonance' ? 'resonance' : item.globalKind === 'gleam' ? 'gleam' : 'scene')
+    ? (item.globalKind ?? 'scene')
     : item.display.originKind === 'set'
       ? 'artifact'
       : item.display.originKind;
@@ -481,8 +482,9 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
     const src = getSource();
     if (src.mode !== 'calculator') return '';
     const preset = calculatorFactPreset(field, src.actorId).value;
+    const isRatio = isRatioBuffFact(field.key, field.type, field.displayLabel);
     const val = buffFieldDraftValue(field, current.value, src.choices, src.actorId, preset);
-    return val == null || val === '' ? (field.key === 'hpRatio' ? Number(preset) * 100 : preset) : val;
+    return val == null || val === '' ? (isRatio ? Number((Number(preset) * 100).toFixed(2)) : preset) : val;
   }
 
   function setField(card: CalculatorBuffCard, field: BuffPickerField, event: Event) {
@@ -492,8 +494,9 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
     const input = event.target as HTMLInputElement;
     const raw = input.value;
     const type = field.type;
+    const isRatio = isRatioBuffFact(field.key, field.type, field.displayLabel);
     const value: Value = raw === '' ? calculatorFactPreset(field, src.actorId)
-      : type.kind === 'quantity' ? { ...type, value: Number(raw) / (field.key === 'hpRatio' ? 100 : 1) }
+      : type.kind === 'quantity' ? { ...type, value: Number(raw) / (isRatio ? 100 : 1) }
         : type.kind === 'boolean' ? { kind: 'boolean', value: raw === 'true' }
           : { kind: 'enum', value: raw };
     applyBuffCardFieldValue(card, field, value, ctx);

@@ -77,7 +77,7 @@ const categoryAttr = (tone?: CardTone): UiCategory | undefined =>
         </template>
         <slot />
       </span>
-      <span class="value" :data-category="categoryAttr(valueTone)" :class="{ empty: !value }" :title="value">{{ value }}</span>
+      <span class="value" :data-category="categoryAttr(valueTone)" :class="{ empty: !value }" :title="value"><span class="value-text">{{ value }}</span></span>
     </span>
   </span>
 </template>

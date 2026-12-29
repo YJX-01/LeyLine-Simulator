@@ -1,7 +1,6 @@
 import {
   calculatorHitFactFields,
   calculatorOnFieldActor,
-  type BuffRecipientScope,
   type CalculatorFactField,
 } from '@leyline/engine';
 import {
@@ -19,9 +18,14 @@ import {
 } from '@leyline/schema';
 import type { CalculatorHitChoice } from '../hits';
 import { calculatorSupportText } from '../factors';
-import { buffFactNames, inputNames, type CalculatorBuff } from '../buffs';
+import {
+  buffFactNames,
+  elementTone,
+  inputNames,
+  type CalculatorBuff,
+  type CardTone,
+} from '../buffs';
 
-export type CardTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
 type DamageGradientKind =
   | 'lunar-charged'
   | 'lunar-bloom'
@@ -52,7 +56,6 @@ const VALID_ELEMENTS = new Set<Element>([
   'cryo',
   'physical',
 ]);
-const REAL_ELEMENT_TONES = new Set<CardTone>(['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo']);
 const GRADIENT_FAMILIES = new Set<DamageGradientKind>([
   'lunar-charged',
   'lunar-bloom',
@@ -88,21 +91,6 @@ const TRANSFORMATIVE_REACTION_GLOW: Record<string, Element> = {
   burgeon: 'pyro',
   shatter: 'cryo',
 };
-const hydroDefenseTargets = new Set(['target.defenseReduction', 'attribute.defenseIgnore']);
-const geoCritTargets = new Set([
-  'attribute.critRate',
-  'attribute.critDamage',
-  'attribute.reaction.transformative.critRate',
-  'attribute.reaction.transformative.critDamage',
-]);
-const anemoBaseTargets = new Set(['attribute.baseDamageBonus', 'base-flat', 'attribute.baseMultiplier']);
-const reactionBasePattern = /^attribute\.reaction\.[^.]+\.(baseBonus|baseDamageBonus|baseMultiplier|coefficientBonus|flatBaseBonus)$/;
-const electroReactionTargets = new Set([
-  'attribute.amplifyingReactionBonus',
-  'attribute.additiveReactionBonus',
-  'attribute.elementalMastery',
-]);
-const elementBonusPattern = /^attribute\.(anemo|geo|electro|dendro|hydro|pyro|cryo|physical)Bonus$/;
 
 export const radianceLabels: Record<string, string> = {
   none: '无',
@@ -128,10 +116,6 @@ export const formatCritical = (value?: number | null) =>
 
 export const formatExpected = (value?: number | null) =>
   value == null || !Number.isFinite(value) ? '—' : expectedFormat.format(value);
-
-export function elementTone(element?: string): CardTone {
-  return element && REAL_ELEMENT_TONES.has(element as CardTone) ? (element as CardTone) : 'neutral';
-}
 
 export function reactionTone(family?: string, element?: string): CardTone {
   switch (family) {
@@ -167,79 +151,6 @@ export function reactionTone(family?: string, element?: string): CardTone {
 
 export function hitChoiceTone(hit: Pick<CalculatorHitChoice, 'element' | 'group'>): CardTone {
   return hit.group === 'scene' ? 'geo' : elementTone(hit.element);
-}
-
-export function buffOriginTone(
-  buff: Pick<CalculatorBuff, 'category' | 'originTag'> & { icon?: CalculatorBuff['icon'] },
-): CardTone {
-  if (buff.category === 'resonance' && buff.icon?.kind === 'elements') return elementTone(buff.icon.id);
-  if (buff.category === 'weapon') return 'geo';
-  if (buff.category === 'artifact') return 'dendro';
-  if (buff.category === 'resonance' || buff.category === 'gleam' || buff.category === 'scene') return 'anemo';
-  if (buff.originTag === '命座' || (buff.originTag && /\d+命$/.test(buff.originTag))) return 'electro';
-  return buff.category === 'character' ? 'hydro' : 'neutral';
-}
-
-export function buffScopeInfo(scope?: BuffRecipientScope): { label: string; tone: CardTone } | undefined {
-  if (scope === 'team') return { label: '全队', tone: 'anemo' };
-  if (scope === 'on-field') return { label: '前台', tone: 'geo' };
-  if (scope === 'target') return { label: '怪物', tone: 'pyro' };
-  if (scope === 'specific') return { label: '特定', tone: 'hydro' };
-  return undefined;
-}
-
-function classifyTargetTone(target: string): { tone: CardTone; priority: number } {
-  if (target === 'attribute.elevationFactor' || target.endsWith('.elevation')) {
-    return { tone: 'dendro', priority: 5 };
-  }
-  if (target.startsWith('target.resistance.')) return { tone: 'cryo', priority: 5 };
-  if (hydroDefenseTargets.has(target)) return { tone: 'hydro', priority: 5 };
-  if (geoCritTargets.has(target)) return { tone: 'geo', priority: 4 };
-  if (anemoBaseTargets.has(target) || reactionBasePattern.test(target)) {
-    return { tone: 'anemo', priority: 1 };
-  }
-  if (target.startsWith('attribute.reaction.') || electroReactionTargets.has(target)) {
-    return { tone: 'electro', priority: 3 };
-  }
-  if (
-    target === 'attribute.damageBonus'
-    || target === 'target.ordinaryDamageReduction'
-    || elementBonusPattern.test(target)
-    || target.endsWith('DamageBonus')
-  ) {
-    return { tone: 'pyro', priority: 3 };
-  }
-  if (
-    target.startsWith('attribute.attack')
-    || target.startsWith('attribute.hp')
-    || target.startsWith('attribute.defense')
-  ) {
-    return { tone: 'anemo', priority: 1 };
-  }
-  return { tone: 'neutral', priority: 0 };
-}
-
-export function buffValueTone(
-  buff: Pick<CalculatorBuff, 'target' | 'modifiers' | 'effectParts'>,
-  relevant = true,
-): CardTone {
-  if (!relevant) return 'neutral';
-  let bestTone: CardTone = 'neutral';
-  let bestPriority = 0;
-  const allTargets = [
-    ...buff.modifiers.map(m => m.target),
-    ...(buff.effectParts ?? []).map(p => p.target),
-    buff.target,
-  ];
-  for (const target of allTargets) {
-    if (!target) continue;
-    const match = classifyTargetTone(target);
-    if (match.priority > bestPriority) {
-      bestTone = match.tone;
-      bestPriority = match.priority;
-    }
-  }
-  return bestTone;
 }
 
 function asElement(value?: string | null): Element | undefined {

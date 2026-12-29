@@ -11,22 +11,21 @@ import type {
   CalculationBinding,
   CalculationTraceNode,
   EffectDefinition,
-  Element,
   PanelStaticBreakdown,
   StatKey,
 } from '@leyline/schema';
 import type { FormulaFormat, FormulaNode } from '../../../shared/lib/formula-tree';
 import { realElementLabel, realStatLabels } from '../../../shared/lib/workbench-labels';
-import { buffFactNames, buffShortName, buffTargetLabel, type CalculatorBuff } from '../buffs';
+import {
+  buffFactNames,
+  buffShortName,
+  buffTargetLabel,
+  resolveBuiltinEffectMeta,
+  resolveGlobalBuffLabel,
+  type CalculatorBuff,
+} from '../buffs';
 
 type EffectMeta = { name: string; source: string; target?: string };
-type BuiltinEffectMeta = {
-  name: string;
-  detailName?: string;
-  source: string;
-  category: CalculatorBuff['category'];
-  tone: Exclude<Element, 'physical'> | 'neutral';
-};
 
 export type PanelBreakdownContext = {
   panel?: AttributePanel;
@@ -60,51 +59,6 @@ export const slotOrder: Record<ArtifactItem['slot'], number> = {
   circlet: 4,
 };
 
-const BUILTIN_EFFECT_META: Readonly<Record<string, BuiltinEffectMeta>> = {
-  'resonance.pyro': { name: '热诚之火', source: '元素共鸣', category: 'resonance', tone: 'pyro' },
-  'resonance.hydro': { name: '愈疗之水', source: '元素共鸣', category: 'resonance', tone: 'hydro' },
-  'resonance.cryo': { name: '粉碎之冰', source: '元素共鸣', category: 'resonance', tone: 'cryo' },
-  'resonance.dendro': { name: '蔓生之草', source: '元素共鸣', category: 'resonance', tone: 'dendro' },
-  'resonance.dendro.first': {
-    name: '蔓生之草',
-    detailName: '蔓生之草（激化/绽放）',
-    source: '元素共鸣',
-    category: 'resonance',
-    tone: 'dendro',
-  },
-  'resonance.dendro.second': {
-    name: '蔓生之草',
-    detailName: '蔓生之草（超激/超绽）',
-    source: '元素共鸣',
-    category: 'resonance',
-    tone: 'dendro',
-  },
-  'resonance.geo': { name: '坚定之岩', source: '元素共鸣', category: 'resonance', tone: 'geo' },
-  'resonance.geo.shield': { name: '坚定之岩', source: '元素共鸣', category: 'resonance', tone: 'geo' },
-  'resonance.geo.damage': {
-    name: '坚定之岩',
-    detailName: '坚定之岩（护盾增伤）',
-    source: '元素共鸣',
-    category: 'resonance',
-    tone: 'geo',
-  },
-  'resonance.geo.resistance': {
-    name: '坚定之岩',
-    detailName: '坚定之岩（减岩抗）',
-    source: '元素共鸣',
-    category: 'resonance',
-    tone: 'geo',
-  },
-  'resonance.anemo': { name: '迅捷之风', source: '元素共鸣', category: 'resonance', tone: 'anemo' },
-  'resonance.electro': { name: '强能之雷', source: '元素共鸣', category: 'resonance', tone: 'electro' },
-  'resonance.protectiveCanopy': { name: '交织之护', source: '元素共鸣', category: 'resonance', tone: 'neutral' },
-  'reaction.superconduct.physical-resistance': { name: '超导减物抗', source: '超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.polar-field': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.polar-field-bonus': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.polar-field-coefficient': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.physical-resistance': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-};
-
 const RUNTIME_NODE_LABELS: Record<string, string> = {
   constellation: '命座等级',
   refinement: '武器精炼等级',
@@ -131,10 +85,6 @@ const buildEffectCache = new WeakMap<Build, {
 
 const cleanFactLabel = (raw: string) => raw.replace(/（[^）]*）/g, '').trim();
 const isTechnicalIdentifier = (label: string) => /^[A-Za-z0-9_$.:-]+$/.test(label.trim());
-
-export function resolveBuiltinEffectMeta(id: string): BuiltinEffectMeta | undefined {
-  return Object.hasOwn(BUILTIN_EFFECT_META, id) ? BUILTIN_EFFECT_META[id] : undefined;
-}
 
 function buildEffectCatalog(build: Build) {
   const cached = buildEffectCache.get(build);
@@ -170,12 +120,18 @@ function buildEffectCatalog(build: Build) {
     }
   }
   for (const grant of grantedResonances([{ id: 'owner', build }])?.grants ?? []) {
-    meta.set(grant.effect.identity.id, { name: grant.resonance ?? grant.effect.identity.id, source: '元素共鸣' });
+    meta.set(grant.effect.identity.id, {
+      name: resolveGlobalBuffLabel(grant.effect.identity.id, grant.resonance ?? grant.effect.identity.id, undefined, 'resonance'),
+      source: '元素共鸣',
+    });
     grants.set(grant.effect.identity.id, { entity: grant.entity, effect: grant.effect });
   }
   for (const list of grantedGleamEffects([{ id: 'owner', build }]).values()) {
     for (const grant of list) {
-      meta.set(grant.effect.identity.id, { name: grant.gleam ?? grant.effect.identity.id, source: '月兆' });
+      meta.set(grant.effect.identity.id, {
+        name: resolveGlobalBuffLabel(grant.effect.identity.id, grant.gleam ?? grant.effect.identity.id, undefined, 'gleam'),
+        source: '月兆',
+      });
       grants.set(grant.effect.identity.id, { entity: grant.entity, effect: grant.effect });
     }
   }
