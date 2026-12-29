@@ -15,6 +15,7 @@ import {
   DEFAULT_PRACTICAL_DELAYS_MS,
   DEFAULT_PROJECT_TIMING,
   OPTIMAL_ACTION_DELAYS_MS,
+  characterHitRef,
   projectSchema,
   subjectFacts,
   type Build,
@@ -59,6 +60,7 @@ import type { AxisRequest, AxisResponse } from '../../src/web/src/entities/proje
 import {
   addActorFromBuild,
   addParticlePickup,
+  addSelectedHit,
   addSkillAction,
   addSkillHit,
   addSingleContributorReaction,
@@ -551,6 +553,110 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
       }
     }
     expect(enumStates).toEqual([]);
+  });
+
+  it('deduplicates timeline buff choices, aggregates conditional tiers without dead switches, and edits numeric buff facts', async () => {
+    const [anaC6, xianyun, furinaC2] = await Promise.all([
+      loadTestBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
+      loadTestBuild('xianyun', 'favoniuscodex'),
+      loadTestBuild('furina', 'favoniussword', { constellation: 2 }),
+    ]);
+
+    const anaTeam = createEmptyProject('ana-timeline-choices', newTimelineTiming());
+    anaTeam.enemy = createDefaultEnemy();
+    const anaId = addActorFromBuild(anaTeam, anaC6, '安娜丝塔夏');
+    addActorFromBuild(anaTeam, structuredClone(kaeya), '凯亚');
+    addActorFromBuild(anaTeam, structuredClone(jean), '琴');
+    addActorFromBuild(anaTeam, structuredClone(vesna), '薇斯纳');
+
+    const anaAccoladeIds = buildTimelineBuffChoices(anaTeam, anaId).all
+      .filter(c => c.ref.id.includes('accolades'))
+      .map(c => c.ref.id);
+    expect(anaAccoladeIds).toEqual(expect.arrayContaining(['anastasya.c4.accolades-self', 'anastasya.c4.accolades-team']));
+    expect(anaAccoladeIds.some(id => id.includes('.a1.') || id.includes('.c1.'))).toBe(false);
+
+    const xianyunProj = createEmptyProject('xianyun-tiers', newTimelineTiming());
+    const xianyunId = addActorFromBuild(xianyunProj, xianyun);
+    const pinion = buildTimelineBuffChoices(xianyunProj, xianyunId).all.find(c => c.ref.id === 'xianyun.a0.storm-pinion-crit');
+    expect(pinion?.display.valueText).toContain('暴击率 +4%（满层 +10%）');
+
+    // Overlapping honor accolades (unsealed -> atomic set-facts seal) + Grace prerequisite suppression.
+    const setupAnastasyaSkill = async (proj: Project, actorId: string, actionId: string) => {
+      await hydrateProjectActionStates(proj);
+      const def = proj.actionStates!.find(s => s.actorId === actorId)!.actions.actions.find(a => a.id === actionId)!;
+      proj.timeline.push({ id: actionId, actor: actorId, timeMs: 0, order: 0, kind: 'action', actionId: def.id, ...(def.skillId ? { skillId: def.skillId } : {}) });
+      spawnBuffsForRecords(proj, [actionId]);
+      addSelectedHit(proj, actorId, characterHitRef(anaC6.character, 'anastasya.burst.param14'), 2000, { crit: 'expected', reaction: 'none' });
+      return proj.buffs!.find(b => b.buff.id === 'anastasya.c4.accolades-self')!;
+    };
+
+    const selfBuff = await setupAnastasyaSkill(anaTeam, anaId, 'anastasya.skill.hold');
+    const unsealedEval = evaluateTimeline(anaTeam);
+    const unsealedBar = projectTimelineBuffBars(anaTeam, unsealedEval).byActor.get(anaId)!.find(b => b.recordId === selfBuff.id)!;
+    const unsealed = buildTimelineBuffInspection(anaTeam, unsealedEval, unsealedBar);
+    expect(unsealed.activeTierLabel).toBe('常规（未封存）');
+    expect(unsealed.card.metaTag).toBe('常规（未封存）');
+    expect(unsealed.card.valueText).toContain('暴击伤害 +15.6%');
+    expect(unsealed.card.valueText).toContain('攻击力 +19.5%');
+    expect(unsealed.tierSpec?.tiers.every(t => t.facts.length === 1 && t.facts[0].key === 'anastasya.sealed')).toBe(true);
+
+    const cursorSelf = collectActiveBuffSnapshotsAt(anaTeam, unsealedEval, 2000, { actorId: anaId })
+      .timed.find(item => item.bar.recordId === selfBuff.id)!;
+    expect(cursorSelf.inspection.card.source).toBe('安娜丝塔夏');
+    expect(cursorSelf.inspection.activeTierLabel).toBe('常规（未封存）');
+
+    editProjectBuff(anaTeam, { kind: 'set-facts', id: selfBuff.id, facts: [{ key: 'anastasya.sealed', value: { kind: 'boolean', value: true } }] });
+    const sealedEval = evaluateTimeline(anaTeam);
+    const sealed = buildTimelineBuffInspection(
+      anaTeam,
+      sealedEval,
+      projectTimelineBuffBars(anaTeam, sealedEval).byActor.get(anaId)!.find(b => b.recordId === selfBuff.id)!,
+    );
+    expect(sealed.activeTierLabel).toBe('荣耀封存');
+    expect(sealed.card.valueText).toContain('暴击伤害 +62.4%');
+    expect(sealed.card.valueText).toContain('攻击力 +39%');
+    expect(sealed.card.valueText).toContain('元素精通 +156');
+
+    const loveProj = createEmptyProject('ana-love-accolades', newTimelineTiming());
+    loveProj.enemy = createDefaultEnemy();
+    const loveAnaId = addActorFromBuild(loveProj, anaC6, '安娜丝塔夏');
+    const loveSelfBuff = await setupAnastasyaSkill(loveProj, loveAnaId, 'anastasya.skill.tap');
+    const loveEval = evaluateTimeline(loveProj);
+    const loveInspect = buildTimelineBuffInspection(
+      loveProj,
+      loveEval,
+      projectTimelineBuffBars(loveProj, loveEval).byActor.get(loveAnaId)!.find(b => b.recordId === loveSelfBuff.id)!,
+    );
+    expect(loveInspect.tierSpec).toBeUndefined();
+    expect(loveInspect.factSpecs?.some(f => f.key === 'anastasya.sealed')).toBeFalsy();
+
+    // Numeric Buff-local fact editing (Furina C2 fanfarePoints).
+    const furinaProj = createEmptyProject('furina-fanfare-edit', newTimelineTiming());
+    furinaProj.enemy = createDefaultEnemy();
+    const furinaId = addActorFromBuild(furinaProj, furinaC2, '芙宁娜');
+    const fanfareId = addTimelineBuff(furinaProj, { actorId: furinaId, ref: { namespace: 'builtin', id: 'furina.fanfare' }, startMs: 0, durationMs: 18000 });
+    const furinaHitId = addSkillHit(furinaProj, furinaId, 'furina.skill', 0, 2000, { crit: 'expected', reaction: 'none' });
+    editProjectBuff(furinaProj, {
+      kind: 'set-facts',
+      id: fanfareId,
+      facts: [
+        { key: 'furina.fanfarePoints', value: { kind: 'quantity', unit: 'scalar', value: 0 } },
+        { key: 'furina.excessFanfare', value: { kind: 'quantity', unit: 'scalar', value: 0 } },
+      ],
+    });
+    const lowEval = evaluateTimeline(furinaProj);
+    const fanfareInspect = buildTimelineBuffInspection(
+      furinaProj,
+      lowEval,
+      projectTimelineBuffBars(furinaProj, lowEval).byActor.get(furinaId)!.find(b => b.recordId === fanfareId)!,
+    );
+    expect(fanfareInspect.factSpecs?.find(f => f.key === 'furina.fanfarePoints')?.max).toBe(400);
+    const lowDmg = lowEval.points.find(p => p.id === furinaHitId)?.value ?? 0;
+
+    editProjectBuff(furinaProj, { kind: 'set-fact', id: fanfareId, key: 'furina.fanfarePoints', value: { kind: 'quantity', unit: 'scalar', value: 400 } });
+    const highDmg = evaluateTimeline(furinaProj).points.find(p => p.id === furinaHitId)?.value ?? 0;
+    expect(lowDmg).toBeGreaterThan(0);
+    expect(highDmg).toBeGreaterThan(lowDmg);
   });
 });
 

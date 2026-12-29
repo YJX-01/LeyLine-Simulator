@@ -17,6 +17,7 @@ import {
   evaluateDamage,
   evaluateSingleHit,
   evaluateTimeline,
+  grantedBuildEffects,
   nextTimelineRecordId,
   prepareCalculatorEvaluationProject,
   presetCalculatorHitInputs,
@@ -72,10 +73,12 @@ import {
   calculatorHitChoices,
   calculatorRequest,
   calculatorWorkerRequest,
+  collectBuffEffectReadouts,
   createDamageCalculation,
   describeBuffEffectPart,
   formatMergedEffectParts,
   parseDamageCalculator,
+  summarizeBuffGrantsForTimeline,
 } from '../../src/web/src/entities/combat';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import {
@@ -1058,6 +1061,54 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const lohenC4Text = describeBuff(lohen, 'lohen.c4.burst-will-cap');
     expect(lohenC4Text).toContain('每点争胜上限 大权区倍率 +');
     expect(lohenC4Text).not.toContain('scalar');
+  });
+
+  it('aggregates same-target modifiers, adds cross-category prefixes, and avoids summing mutually exclusive boolean tiers', async () => {
+    const readouts = collectBuffEffectReadouts(
+      [
+        { instanceId: 'i1', modifierId: 'cd1', value: 0.156, unit: 'scalar' },
+        { instanceId: 'i1', modifierId: 'cd2', value: 0.468, unit: 'scalar' },
+        { instanceId: 'i2', modifierId: 'res1', value: -0.2, unit: 'scalar' },
+        { instanceId: 'i2', modifierId: 'res2', value: -0.15, unit: 'scalar' },
+        { instanceId: 'i3', modifierId: 'mul1', value: 1.5, unit: 'scalar' },
+        { instanceId: 'i3', modifierId: 'mul2', value: 2, unit: 'scalar' },
+      ],
+      new Map([
+        ['cd1', 'critDamage'],
+        ['cd2', 'critDamage'],
+        ['res1', 'target.resistance.pyro'],
+        ['res2', 'target.resistance.pyro'],
+        ['mul1', 'baseMultiplier'],
+        ['mul2', 'baseMultiplier'],
+      ]),
+      { labelMode: 'compact', signed: true },
+    );
+    expect(readouts.map(r => r.text)).toEqual(['暴击伤害 +62.4%', '火抗性 -35%', '大权区倍率 × 3']);
+
+    const [hamayumiBow, vodyanitsaC2] = await Promise.all([
+      cachedBuild('amber', 'hamayumi'),
+      cachedBuild('vodyanitsa', 'favoniuscodex', { constellation: 2 }),
+    ]);
+    const rank = createTalentRankReader([]);
+    const grantsFor = (build: Build, buffId: string) =>
+      grantedBuildEffects(build)
+        .filter(g => (g.effect.buff?.id ?? g.effect.identity.id) === buffId)
+        .map(g => ({ ...g, build }));
+
+    const hamayumiSummary = summarizeBuffGrantsForTimeline({ grants: grantsFor(hamayumiBow, 'hamayumi.full-energy'), rank });
+    expect(hamayumiSummary.ruleSummary).toBe('普攻伤害加成 +16%；重击伤害加成 +12%');
+
+    const vodGrants = grantsFor(vodyanitsaC2, 'vodyanitsa.c2-duet');
+    const vodStatic = summarizeBuffGrantsForTimeline({ grants: vodGrants, rank });
+    expect(vodStatic.ruleSummary).toBe('暴击伤害 +50%（流荡风旋 +60%）');
+    expect(vodStatic.ruleSummary).not.toContain('+110%');
+    expect(
+      summarizeBuffGrantsForTimeline({
+        grants: vodGrants,
+        rank,
+        activeFacts: { 'vodyanitsa.c2VortexDuet': { kind: 'boolean', value: true } },
+      }).valueText,
+    ).toBe('暴击伤害 +60%');
   });
 
   it('resets transient hit state on team actor switches and never zeroes damage from inactive default actionStates', async () => {
