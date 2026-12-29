@@ -87,9 +87,7 @@ export function formatStateValueText(
 }
 
 function stateBarLabel(stateLabel: string, value: Value | null, valueText: string): string {
-  if (value?.kind === 'boolean') {
-    return value.value ? stateLabel : `${stateLabel} 关闭`;
-  }
+  if (value?.kind === 'boolean') return stateLabel;
   return `${stateLabel} ${valueText}`;
 }
 

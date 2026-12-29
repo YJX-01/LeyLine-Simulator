@@ -7,7 +7,7 @@ import {
   type FormulaDefinition,
   type Project,
 } from '@leyline/schema';
-import type { CardTone } from '../../../../entities/combat';
+import { elementTone, type CardTone } from '../../../../entities/combat';
 import { actorLabel, realElementLabel } from '../../../../shared/lib/workbench-labels';
 import { formatTimelineTime } from '../../../../entities/project/timeline';
 import type { ActorStateVariableOption } from '../projection/states';
@@ -31,16 +31,6 @@ interface TimelineStateCardView {
   characterId?: string;
 }
 
-const ELEMENT_CARD_TONE: Partial<Record<Element, CardTone>> = {
-  anemo: 'anemo',
-  geo: 'geo',
-  electro: 'electro',
-  dendro: 'dendro',
-  hydro: 'hydro',
-  pyro: 'pyro',
-  cryo: 'cryo',
-};
-
 const CATEGORY_LABELS: Record<string, string> = {
   normal: '普攻',
   charged: '重击',
@@ -49,8 +39,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   burst: '爆发',
 };
 
-function elementTone(element: Element | undefined): CardTone {
-  return (element && ELEMENT_CARD_TONE[element]) || 'anemo';
+function stateCardElementTone(element: Element | undefined): CardTone {
+  const tone = elementTone(element);
+  return tone === 'neutral' ? 'anemo' : tone;
 }
 
 function isNegatedFormula(call: string, template: FormulaTemplate | undefined): boolean {
@@ -255,10 +246,10 @@ export function buildTimelineStateCardView(
 
   // Origin tag & tone
   let originTag = '状态';
-  let originTone: CardTone = elementTone(actorElement);
+  let originTone: CardTone = stateCardElementTone(actorElement);
   if (infusionElement) {
     originTag = '附魔';
-    originTone = elementTone(infusionElement);
+    originTone = stateCardElementTone(infusionElement);
   } else if (variable.isRatio) {
     originTag = '比例';
     originTone = 'pyro';
@@ -320,7 +311,7 @@ export function buildTimelineStateCardView(
     source: actorName,
     originTag,
     originTone,
-    portraitTone: elementTone(actorElement),
+    portraitTone: stateCardElementTone(actorElement),
     ...(scopeTag ? { scopeTag, scopeTone } : {}),
     ...(metaTag ? { metaTag } : {}),
     valueText,

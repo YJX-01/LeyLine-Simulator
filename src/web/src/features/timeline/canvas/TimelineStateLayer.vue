@@ -73,8 +73,12 @@ function isSelected(item: ProjectedStateItem): boolean {
   return Boolean(props.selectedStateItemId && props.selectedStateItemId === item.id);
 }
 
+function isDisabledState(item: ProjectedStateItem): boolean {
+  return item.variable.type.kind === 'boolean' && item.value?.kind === 'boolean' && !item.value.value;
+}
+
 function showValueBadge(item: ProjectedStateItem): boolean {
-  return item.variable.type.kind !== 'boolean' || item.value?.value !== true;
+  return item.variable.type.kind !== 'boolean';
 }
 
 function itemTooltip(item: ProjectedStateItem): string {
@@ -92,6 +96,7 @@ function itemTooltip(item: ProjectedStateItem): string {
       :key="item.id"
       class="state-bar interactive"
       :class="{
+        disabled: isDisabledState(item),
         selected: isSelected(item),
         editable: !locked,
         locked,
@@ -125,7 +130,12 @@ function itemTooltip(item: ProjectedStateItem): string {
       ></span>
       <span class="state-label">{{ item.variable.label }}</span>
       <span
-        v-if="showValueBadge(item) && spanPx(item) >= 48"
+        v-if="isDisabledState(item) && spanPx(item) >= 48"
+        class="state-badge off-tag"
+        data-ui-badge="mini"
+      >禁用</span>
+      <span
+        v-else-if="showValueBadge(item) && spanPx(item) >= 48"
         class="state-badge"
         data-ui-badge="mini"
       >{{ item.valueText }}</span>
@@ -144,6 +154,7 @@ function itemTooltip(item: ProjectedStateItem): string {
       :key="item.id"
       class="state-strip-v interactive"
       :class="{
+        disabled: isDisabledState(item),
         selected: isSelected(item),
         editable: !locked,
         locked,

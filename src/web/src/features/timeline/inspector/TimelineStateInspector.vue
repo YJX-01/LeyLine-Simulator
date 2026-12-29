@@ -196,8 +196,35 @@ function updateDuration(event: Event) {
   commitChange({ endMs: startMs.value + nextDur });
 }
 
-function setBooleanValue(next: boolean) {
-  commitChange({ value: { kind: 'boolean', value: next } });
+const isBooleanState = computed(() => valueType.value.kind === 'boolean');
+const isBooleanDisabled = computed(() =>
+  isBooleanState.value && currentValue.value.kind === 'boolean' && !currentValue.value.value,
+);
+const hasStateControls = computed(() => !isBooleanState.value);
+
+function hasUnderlyingDerivedTrue(): boolean {
+  const run = props.result?.actionStateRuns?.find(entry => entry.actorId === props.item.actorId);
+  if (!run?.segments?.length) return false;
+  return run.segments.some(seg =>
+    seg.stateKey === props.item.variable.key
+    && seg.value?.kind === 'boolean'
+    && seg.value.value === true
+    && seg.startMs <= startMs.value
+    && (seg.endMs === null || seg.endMs >= endMs.value),
+  );
+}
+
+function toggleBooleanDisable(disabled: boolean) {
+  if (props.locked || !isBooleanState.value) return;
+  if (disabled) {
+    commitChange({ value: { kind: 'boolean', value: false } });
+    return;
+  }
+  if (overrideRecord.value && hasUnderlyingDerivedTrue()) {
+    emit('state-edit', { kind: 'delete', id: overrideRecord.value.id });
+    return;
+  }
+  commitChange({ value: { kind: 'boolean', value: true } });
 }
 
 function setEnumValue(next: string) {
@@ -216,7 +243,7 @@ function commitNumericRaw(rawDisplay: number) {
 
 <template>
   <div class="ui-stack" data-gap="md">
-    <!-- 1. 状态信息（复用状态卡样式，与增益浮窗统一） -->
+    <!-- 1. 状态信息（复用统一增益卡样式，与增益浮窗完全同构） -->
     <UiPanel surface="raised" class="state-info-card" :aria-labelledby="`${idPrefix}-info-title`">
       <template #header>
         <UiDisclosureHeading
@@ -226,21 +253,33 @@ function commitNumericRaw(rawDisplay: number) {
           :expanded="infoExpanded"
           @toggle="infoExpanded = !infoExpanded"
         />
+        <div v-if="isBooleanState" class="ui-cluster" data-gap="sm">
+          <UiButton
+            variant="soft"
+            :tone="isBooleanDisabled ? 'primary' : 'danger'"
+            size="sm"
+            :disabled="locked"
+            @click="toggleBooleanDisable(!isBooleanDisabled)"
+          >
+            {{ isBooleanDisabled ? '启用状态' : '禁用状态' }}
+          </UiButton>
+        </div>
       </template>
       <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="ui-stack" data-gap="md">
-        <div class="state-card-shell chosen">
+        <div class="state-card-shell" :class="{ chosen: !isBooleanDisabled, muted: isBooleanDisabled }">
           <CalculatorChoiceCard
             :name="stateCard.name"
             :origin-tag="stateCard.originTag"
-            :origin-tone="stateCard.originTone"
-            :portrait-tone="stateCard.portraitTone"
+            :origin-tone="isBooleanDisabled ? 'neutral' : stateCard.originTone"
+            :portrait-tone="isBooleanDisabled ? 'neutral' : stateCard.portraitTone"
             :source="stateCard.source"
             :scope-tag="stateCard.scopeTag"
-            :scope-tone="stateCard.scopeTone"
-            :meta-tag="stateCard.metaTag"
+            :scope-tone="isBooleanDisabled ? 'neutral' : stateCard.scopeTone"
+            :meta-tag="isBooleanDisabled ? '已禁用' : stateCard.metaTag"
             :note="stateCard.note"
             :value="stateCard.valueText"
-            :value-tone="stateCard.valueTone"
+            :value-tone="isBooleanDisabled ? 'neutral' : stateCard.valueTone"
+            :muted="isBooleanDisabled"
           >
             <template #icon>
               <GameIcon
@@ -250,39 +289,28 @@ function commitNumericRaw(rawDisplay: number) {
                 :size="34"
               />
             </template>
+            <template v-if="isBooleanState" #trailing>
+              <input
+                type="checkbox"
+                class="buff-check-input"
+                :checked="!isBooleanDisabled"
+                :disabled="locked"
+                :aria-label="isBooleanDisabled ? '启用状态' : '禁用状态'"
+                @change="toggleBooleanDisable(!($event.target as HTMLInputElement).checked)"
+              >
+            </template>
           </CalculatorChoiceCard>
 
-          <!-- 数值 / 常用值快捷按钮（直接位于状态卡下方，与计算器增益卡一致） -->
-          <div class="state-card-controls">
-            <div v-if="valueType.kind === 'boolean'" class="ui-cluster" data-gap="sm" role="group" aria-label="状态开关">
-              <UiButton
-                :variant="currentValue.kind === 'boolean' && currentValue.value ? 'solid' : 'outline'"
-                tone="info"
-                size="sm"
-                class="ui-tabular"
-                :disabled="locked"
-                :pressed="currentValue.kind === 'boolean' && currentValue.value"
-                @click="setBooleanValue(true)"
-              >开启</UiButton>
-              <UiButton
-                :variant="currentValue.kind === 'boolean' && !currentValue.value ? 'solid' : 'outline'"
-                tone="info"
-                size="sm"
-                class="ui-tabular"
-                :disabled="locked"
-                :pressed="currentValue.kind === 'boolean' && !currentValue.value"
-                @click="setBooleanValue(false)"
-              >关闭</UiButton>
-            </div>
-
-            <div v-else-if="valueType.kind === 'enum'" class="ui-cluster" data-gap="sm" role="group" aria-label="状态档位">
+          <!-- 数值 / 档位控件（与计算器、增益浮窗统一 .choice-card-controls 版式） -->
+          <div v-if="hasStateControls" class="choice-card-controls">
+            <div v-if="valueType.kind === 'enum'" class="buff-tiers" role="group" aria-label="状态档位">
               <UiButton
                 v-for="preset in quickPresets"
                 :key="preset.label"
                 :variant="isPresetActive(preset.value) ? 'solid' : 'outline'"
-                tone="info"
+                :tone="isPresetActive(preset.value) ? 'info' : 'neutral'"
                 size="sm"
-                class="ui-tabular"
+                class="buff-tier-btn ui-tabular"
                 :disabled="locked"
                 :pressed="isPresetActive(preset.value)"
                 @click="setEnumValue(preset.label)"
@@ -290,31 +318,37 @@ function commitNumericRaw(rawDisplay: number) {
             </div>
 
             <template v-else-if="valueType.kind === 'quantity'">
-              <div v-if="quickPresets.length" class="ui-cluster" data-gap="sm" role="group" aria-label="常用数值">
+              <div v-if="quickPresets.length" class="buff-tiers" role="group" aria-label="常用数值">
                 <UiButton
                   v-for="preset in quickPresets"
                   :key="preset.label"
                   :variant="isPresetActive(preset.value) ? 'solid' : 'outline'"
-                  tone="info"
+                  :tone="isPresetActive(preset.value) ? 'info' : 'neutral'"
                   size="sm"
-                  class="ui-tabular"
+                  class="buff-tier-btn ui-tabular"
                   :disabled="locked"
                   :pressed="isPresetActive(preset.value)"
                   @click="commitChange({ value: preset.value })"
                 >{{ preset.label }}</UiButton>
               </div>
-              <div class="ui-split" data-gap="sm">
-                <span class="axis-muted">{{ isRatio ? '当前比例（%）' : '当前层数 / 数值' }}</span>
-                <UiNumberStepper
-                  :label="isRatio ? `${item.variable.label}（%）` : item.variable.label"
-                  :model-value="numericDisplayValue"
-                  :minimum="0"
-                  :maximum="maxDisplayValue"
-                  :step="isRatio ? 5 : 1"
-                  :allow-decimal="!valueType.integer && valueType.unit !== 'count'"
-                  :disabled="locked"
-                  @update:model-value="commitNumericRaw($event)"
-                />
+              <div class="buff-fields">
+                <UiField
+                  :for-id="`${idPrefix}-state-value`"
+                  :label="isRatio ? '当前比例（%）' : '当前层数 / 数值'"
+                  class="buff-field"
+                >
+                  <UiNumberStepper
+                    :input-id="`${idPrefix}-state-value`"
+                    :label="isRatio ? `${item.variable.label}（%）` : item.variable.label"
+                    :model-value="numericDisplayValue"
+                    :minimum="0"
+                    :maximum="maxDisplayValue"
+                    :step="isRatio ? 5 : 1"
+                    :allow-decimal="!valueType.integer && valueType.unit !== 'count'"
+                    :disabled="locked"
+                    @update:model-value="commitNumericRaw($event)"
+                  />
+                </UiField>
               </div>
             </template>
           </div>
