@@ -342,7 +342,10 @@ export function reactionOccurrence(eventId: string, reaction: ProjectReaction, f
       levelMultiplier: call('reaction-level-multiplier', { level: attr('level') }), em: attr('elementalMastery'), critFactor, resistanceFactor,
       reactionBaseBonus: special('baseBonus'), reactionBonus: special('damageBonus'), flatBaseBonus: special('flatBaseBonus'),
       elevationFactor: call((stellar ? 'stellar' : 'lunar') + '-elevation-factor', { input: special('elevation') }),
-      ...(stellar ? { reactionCoefficient: { kind: 'fact' as const, scope: 'query' as const, key: 'reactionCoefficient', type: { kind: 'quantity' as const, unit: 'scalar' as const } } } : {}),
+      ...(stellar ? {
+        reactionCoefficient: { kind: 'fact' as const, scope: 'query' as const, key: 'reactionCoefficient', type: { kind: 'quantity' as const, unit: 'scalar' as const } },
+        ...(hasAttribute('reaction.stellar-swirl.coefficientBonus') ? { reactionCoefficientBonus: special('coefficientBonus') } : {}),
+      } : {}),
     } }, frame: { ...frame, contributorId: actorId,
       factOverrides: [...frame.factOverrides.filter(entry => entry.subject.kind !== 'actor' || entry.subject.id !== actorId),
         { subject: { kind: 'actor', id: actorId }, facts: { ...frame.factOverrides.find(entry => entry.subject.kind === 'actor' && entry.subject.id === actorId)?.facts, ...facts } }],

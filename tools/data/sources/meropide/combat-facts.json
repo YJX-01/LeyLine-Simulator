@@ -21,6 +21,16 @@
       "path": ".references/meropide/pages/characters/米提亚.theorycraft.html",
       "sha256": "547a46e9c1b1a16cde3aa5fa8ca4612bb5ca049b58cfda9f86656417dfbf5530"
     },
+    "characters/达妮卡.theorycraft.html": {
+      "url": "https://meropide.cn/chs/characters/%E8%BE%BE%E5%A6%AE%E5%8D%A1/theorycraft/",
+      "path": ".references/meropide/pages/characters/达妮卡.theorycraft.html",
+      "sha256": "de63fb85aaf21ef5e7188be57ba498ed1f78dd975ebc199db0ff924101f3a257"
+    },
+    "characters/安娜丝塔夏.theorycraft.html": {
+      "url": "https://meropide.cn/chs/characters/%E5%AE%89%E5%A8%9C%E4%B8%9D%E5%A1%94%E5%A4%8F/theorycraft/",
+      "path": ".references/meropide/pages/characters/安娜丝塔夏.theorycraft.html",
+      "sha256": "b29a0c4871ae1ad4f7cf496dc504b875f3d705dae8d1c60819d7f71fd54346d9"
+    },
     "characters/哥伦比娅.theorycraft.html": {
       "url": "https://meropide.cn/chs/characters/%E5%93%A5%E4%BC%A6%E6%AF%94%E5%A8%85/theorycraft/",
       "path": ".references/meropide/pages/characters/哥伦比娅.theorycraft.html",
@@ -160,6 +170,25 @@
     },
     "placement": "稳态六命将炉心命中的技能伤害基数乘以1.15。直接星超导的伤害基数仍受反应基础倍率、基础伤害加成和反应增伤影响。固定加值在这些乘区之后加入，反应擢升再作用于全段。过载下的四命命中保留其原技能基数。",
     "scope": "依据梅洛彼得堡信息处理中心米提亚机制页与伤害公式页核对命中归属、乘区位置及命座数值。"
+  },
+  "danicaMechanics": {
+    "snapshot": ".references/meropide/pages/characters/达妮卡.theorycraft.html",
+    "particles": {
+      "skillOrProtect": 5,
+      "sharedCooldownSeconds": 16,
+      "purge": 0
+    },
+    "burstCleanerPurge": {
+      "placement": "女仆·清扫者形态下元素爆发对荡除之志的伤害提升归属星烁大权区（attribute.reaction.stellar-conduct.baseMultiplier）。一命与原本数值乘算：1 + param8 * (1 + 1.2)，十级为 1 + 0.70272 * 2.2 = 2.545984。",
+      "c1GuardAttackCapMultiplier": 2,
+      "c1CleanerMultiplier": 2.2
+    },
+    "c2Chorus": {
+      "placement": "星烁羽毛区（attribute.reaction.stellar-conduct.flatBaseBonus）：非清扫者消耗1层附加80%攻击力；女仆·清扫者消耗2层附加500%攻击力。"
+    },
+    "c4Energy": {
+      "recipients": "除达妮卡之外的其余队友（excludeOwner: true），每次3点，冷却3.5秒。"
+    }
   },
   "partyInfusion": {
     "snapshot": ".references/meropide/pages/reference/队伍加成.html",

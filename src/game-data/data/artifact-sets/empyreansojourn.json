@@ -1,0 +1,65 @@
+{
+  "kind": "artifact-set-definition",
+  "id": "empyreansojourn",
+  "name": "遥天奉翠华引",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
+  "slots": [
+    "flower",
+    "plume",
+    "sands",
+    "goblet",
+    "circlet"
+  ],
+  "effects": [
+    {
+      "pieces": 2,
+      "buffs": [
+        {
+          "id": "empyreansojourn.static-energyRecharge",
+          "modifiers": [
+            {
+              "target": "attribute.energyRecharge",
+              "value": 0.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "buffs": [
+        {
+          "id": "empyreansojourn.skill-burst-damage",
+          "appliesTo": {
+            "categories": [
+              "skill",
+              "burst"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.damageBonus",
+              "value": 0.25
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "calculator": {
+    "buffs": {
+      "empyreansojourn.static-energyRecharge": {
+        "alias": "2遥天充能",
+        "note": "元素充能效率提高<b>20%</b>"
+      },
+      "empyreansojourn.skill-burst-damage": {
+        "alias": "4遥天战技爆发增伤",
+        "note": "<b>元素战技</b>与<b>元素爆发</b>造成的伤害提升<b>25%</b>"
+      }
+    }
+  }
+}

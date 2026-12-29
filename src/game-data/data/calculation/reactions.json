@@ -682,6 +682,26 @@
     "attributes": [
       {
         "identity": {
+          "id": "attribute.reaction.stellar-swirl.coefficientBonus"
+        },
+        "type": {
+          "kind": "quantity",
+          "unit": "scalar"
+        },
+        "scope": "hit",
+        "domain": "damage",
+        "base": {
+          "kind": "constant",
+          "value": {
+            "kind": "quantity",
+            "unit": "scalar",
+            "value": 0
+          }
+        },
+        "combine": "sum"
+      },
+      {
+        "identity": {
           "id": "attribute.reaction.stellar-swirl.baseMultiplier"
         },
         "type": {

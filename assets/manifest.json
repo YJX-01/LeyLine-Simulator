@@ -4,6 +4,43 @@
     "maxAssetBytes": 32768,
     "maxTotalBytes": 16777216
   },
+  "sharedBuffStatIcons": [
+    {
+      "key": "crit-damage",
+      "stat": "critDamage",
+      "name": "暴击伤害"
+    },
+    {
+      "key": "flat-attack",
+      "stat": "attack",
+      "name": "攻击力（数值）"
+    },
+    {
+      "key": "flat-defense",
+      "stat": "defense",
+      "name": "防御力（数值）"
+    },
+    {
+      "key": "flat-hp",
+      "stat": "hp",
+      "name": "生命值（数值）"
+    },
+    {
+      "key": "attack-percent",
+      "stat": "attackPercent",
+      "name": "攻击力%"
+    },
+    {
+      "key": "defense-percent",
+      "stat": "defensePercent",
+      "name": "防御力%"
+    },
+    {
+      "key": "hp-percent",
+      "stat": "hpPercent",
+      "name": "生命值%"
+    }
+  ],
   "assets": [
     {
       "kind": "artifactSlots",
@@ -678,6 +715,86 @@
       "id": "emblemofseveredfate",
       "file": "assets/game/artifacts/emblemofseveredfate-sands.webp",
       "name": "绝缘之旗印",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "empyreansojourn-circlet",
+      "id": "empyreansojourn",
+      "file": "assets/game/artifacts/empyreansojourn-circlet.webp",
+      "name": "遥天奉翠华引",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "empyreansojourn-flower",
+      "id": "empyreansojourn",
+      "file": "assets/game/artifacts/empyreansojourn-flower.webp",
+      "name": "遥天奉翠华引",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "empyreansojourn-goblet",
+      "id": "empyreansojourn",
+      "file": "assets/game/artifacts/empyreansojourn-goblet.webp",
+      "name": "遥天奉翠华引",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "empyreansojourn-plume",
+      "id": "empyreansojourn",
+      "file": "assets/game/artifacts/empyreansojourn-plume.webp",
+      "name": "遥天奉翠华引",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "empyreansojourn-sands",
+      "id": "empyreansojourn",
+      "file": "assets/game/artifacts/empyreansojourn-sands.webp",
+      "name": "遥天奉翠华引",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "epochaladvent-circlet",
+      "id": "epochaladvent",
+      "file": "assets/game/artifacts/epochaladvent-circlet.webp",
+      "name": "肇史之遗",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "epochaladvent-flower",
+      "id": "epochaladvent",
+      "file": "assets/game/artifacts/epochaladvent-flower.webp",
+      "name": "肇史之遗",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "epochaladvent-goblet",
+      "id": "epochaladvent",
+      "file": "assets/game/artifacts/epochaladvent-goblet.webp",
+      "name": "肇史之遗",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "epochaladvent-plume",
+      "id": "epochaladvent",
+      "file": "assets/game/artifacts/epochaladvent-plume.webp",
+      "name": "肇史之遗",
+      "element": null
+    },
+    {
+      "kind": "artifacts",
+      "key": "epochaladvent-sands",
+      "id": "epochaladvent",
+      "file": "assets/game/artifacts/epochaladvent-sands.webp",
+      "name": "肇史之遗",
       "element": null
     },
     {
@@ -2729,6 +2846,15 @@
     },
     {
       "kind": "characters",
+      "key": "anastasya",
+      "id": "anastasya",
+      "file": "assets/game/characters/anastasya.webp",
+      "name": "安娜丝塔夏",
+      "element": "cryo",
+      "rarity": 5
+    },
+    {
+      "kind": "characters",
       "key": "aratakiitto",
       "id": "aratakiitto",
       "file": "assets/game/characters/aratakiitto.webp",
@@ -2888,6 +3014,15 @@
       "name": "塔利雅",
       "element": "hydro",
       "rarity": 4
+    },
+    {
+      "kind": "characters",
+      "key": "danica",
+      "id": "danica",
+      "file": "assets/game/characters/danica.webp",
+      "name": "达妮卡",
+      "element": "electro",
+      "rarity": 5
     },
     {
       "kind": "characters",
@@ -4160,6 +4295,66 @@
     },
     {
       "kind": "constellations",
+      "key": "anastasya-c1",
+      "id": "anastasya-c1",
+      "file": "assets/game/constellations/anastasya-c1.webp",
+      "name": "致往年，致未曾止熄的心",
+      "element": null,
+      "slot": "c1",
+      "character": "anastasya"
+    },
+    {
+      "kind": "constellations",
+      "key": "anastasya-c2",
+      "id": "anastasya-c2",
+      "file": "assets/game/constellations/anastasya-c2.webp",
+      "name": "致严冬，致同饮苦寒的人",
+      "element": null,
+      "slot": "c2",
+      "character": "anastasya"
+    },
+    {
+      "kind": "constellations",
+      "key": "anastasya-c3",
+      "id": "anastasya-c3",
+      "file": "assets/game/constellations/anastasya-c3.webp",
+      "name": "向白夜，把死难的伤烧亮",
+      "element": null,
+      "slot": "c3",
+      "character": "anastasya"
+    },
+    {
+      "kind": "constellations",
+      "key": "anastasya-c4",
+      "id": "anastasya-c4",
+      "file": "assets/game/constellations/anastasya-c4.webp",
+      "name": "向暴君，把反抗的歌来唱",
+      "element": null,
+      "slot": "c4",
+      "character": "anastasya"
+    },
+    {
+      "kind": "constellations",
+      "key": "anastasya-c5",
+      "id": "anastasya-c5",
+      "file": "assets/game/constellations/anastasya-c5.webp",
+      "name": "进军吧，让腐朽化作飞灰",
+      "element": null,
+      "slot": "c5",
+      "character": "anastasya"
+    },
+    {
+      "kind": "constellations",
+      "key": "anastasya-c6",
+      "id": "anastasya-c6",
+      "file": "assets/game/constellations/anastasya-c6.webp",
+      "name": "仰望吧，无垢的黎明将升",
+      "element": null,
+      "slot": "c6",
+      "character": "anastasya"
+    },
+    {
+      "kind": "constellations",
       "key": "aratakiitto-c1",
       "id": "aratakiitto-c1",
       "file": "assets/game/constellations/aratakiitto-c1.webp",
@@ -5237,6 +5432,66 @@
       "element": null,
       "slot": "c6",
       "character": "dahlia"
+    },
+    {
+      "kind": "constellations",
+      "key": "danica-c1",
+      "id": "danica-c1",
+      "file": "assets/game/constellations/danica-c1.webp",
+      "name": "冰宫殿的奉侍",
+      "element": null,
+      "slot": "c1",
+      "character": "danica"
+    },
+    {
+      "kind": "constellations",
+      "key": "danica-c2",
+      "id": "danica-c2",
+      "file": "assets/game/constellations/danica-c2.webp",
+      "name": "炽流砂的静心",
+      "element": null,
+      "slot": "c2",
+      "character": "danica"
+    },
+    {
+      "kind": "constellations",
+      "key": "danica-c3",
+      "id": "danica-c3",
+      "file": "assets/game/constellations/danica-c3.webp",
+      "name": "刃林锋的游影",
+      "element": null,
+      "slot": "c3",
+      "character": "danica"
+    },
+    {
+      "kind": "constellations",
+      "key": "danica-c4",
+      "id": "danica-c4",
+      "file": "assets/game/constellations/danica-c4.webp",
+      "name": "苦寒地的护持",
+      "element": null,
+      "slot": "c4",
+      "character": "danica"
+    },
+    {
+      "kind": "constellations",
+      "key": "danica-c5",
+      "id": "danica-c5",
+      "file": "assets/game/constellations/danica-c5.webp",
+      "name": "纠葛场的斡旋",
+      "element": null,
+      "slot": "c5",
+      "character": "danica"
+    },
+    {
+      "kind": "constellations",
+      "key": "danica-c6",
+      "id": "danica-c6",
+      "file": "assets/game/constellations/danica-c6.webp",
+      "name": "醒于晨前之星",
+      "element": null,
+      "slot": "c6",
+      "character": "danica"
     },
     {
       "kind": "constellations",
@@ -11844,6 +12099,56 @@
     },
     {
       "kind": "skills",
+      "key": "anastasya-combat2",
+      "id": "anastasya-combat2",
+      "file": "assets/game/skills/anastasya-combat2.webp",
+      "name": "极星圣裁",
+      "element": null,
+      "slot": "combat2",
+      "character": "anastasya"
+    },
+    {
+      "kind": "skills",
+      "key": "anastasya-combat3",
+      "id": "anastasya-combat3",
+      "file": "assets/game/skills/anastasya-combat3.webp",
+      "name": "致新世界",
+      "element": null,
+      "slot": "combat3",
+      "character": "anastasya"
+    },
+    {
+      "kind": "skills",
+      "key": "anastasya-passive1",
+      "id": "anastasya-passive1",
+      "file": "assets/game/skills/anastasya-passive1.webp",
+      "name": "煌夜的明威",
+      "element": null,
+      "slot": "passive1",
+      "character": "anastasya"
+    },
+    {
+      "kind": "skills",
+      "key": "anastasya-passive2",
+      "id": "anastasya-passive2",
+      "file": "assets/game/skills/anastasya-passive2.webp",
+      "name": "未挽的悼亡",
+      "element": null,
+      "slot": "passive2",
+      "character": "anastasya"
+    },
+    {
+      "kind": "skills",
+      "key": "anastasya-passive3",
+      "id": "anastasya-passive3",
+      "file": "assets/game/skills/anastasya-passive3.webp",
+      "name": "星耀祝礼·无染复临",
+      "element": null,
+      "slot": "passive3",
+      "character": "anastasya"
+    },
+    {
+      "kind": "skills",
       "key": "aratakiitto-combat2",
       "id": "aratakiitto-combat2",
       "file": "assets/game/skills/aratakiitto-combat2.webp",
@@ -12621,6 +12926,56 @@
       "element": null,
       "slot": "passive2",
       "character": "dahlia"
+    },
+    {
+      "kind": "skills",
+      "key": "danica-combat2",
+      "id": "danica-combat2",
+      "file": "assets/game/skills/danica-combat2.webp",
+      "name": "涤尘准锚",
+      "element": null,
+      "slot": "combat2",
+      "character": "danica"
+    },
+    {
+      "kind": "skills",
+      "key": "danica-combat3",
+      "id": "danica-combat3",
+      "file": "assets/game/skills/danica-combat3.webp",
+      "name": "净世卫仪",
+      "element": null,
+      "slot": "combat3",
+      "character": "danica"
+    },
+    {
+      "kind": "skills",
+      "key": "danica-passive1",
+      "id": "danica-passive1",
+      "file": "assets/game/skills/danica-passive1.webp",
+      "name": "古海浪的咏歌",
+      "element": null,
+      "slot": "passive1",
+      "character": "danica"
+    },
+    {
+      "kind": "skills",
+      "key": "danica-passive2",
+      "id": "danica-passive2",
+      "file": "assets/game/skills/danica-passive2.webp",
+      "name": "应是扫除之日",
+      "element": null,
+      "slot": "passive2",
+      "character": "danica"
+    },
+    {
+      "kind": "skills",
+      "key": "danica-passive3",
+      "id": "danica-passive3",
+      "file": "assets/game/skills/danica-passive3.webp",
+      "name": "星耀祝礼·纤毫不遗",
+      "element": null,
+      "slot": "passive3",
+      "character": "danica"
     },
     {
       "kind": "skills",
@@ -15130,9 +15485,45 @@
           "slot": "combat1"
         },
         {
+          "key": "alhaitham-combat1",
+          "name": "溯因反绎法",
+          "character": "alhaitham",
+          "slot": "combat1"
+        },
+        {
           "key": "bennett-combat1",
           "name": "好运剑",
           "character": "bennett",
+          "slot": "combat1"
+        },
+        {
+          "key": "chiori-combat1",
+          "name": "心织刀流",
+          "character": "chiori",
+          "slot": "combat1"
+        },
+        {
+          "key": "clorinde-combat1",
+          "name": "逐影之誓",
+          "character": "clorinde",
+          "slot": "combat1"
+        },
+        {
+          "key": "dahlia-combat1",
+          "name": "西风剑术·祭仪",
+          "character": "dahlia",
+          "slot": "combat1"
+        },
+        {
+          "key": "durin-combat1",
+          "name": "芒焰之翼斩",
+          "character": "durin",
+          "slot": "combat1"
+        },
+        {
+          "key": "furina-combat1",
+          "name": "独舞之邀",
+          "character": "furina",
           "slot": "combat1"
         },
         {
@@ -15160,9 +15551,51 @@
           "slot": "combat1"
         },
         {
+          "key": "kamisatoayato-combat1",
+          "name": "神里流·转",
+          "character": "kamisatoayato",
+          "slot": "combat1"
+        },
+        {
           "key": "keqing-combat1",
           "name": "云来剑法",
           "character": "keqing",
+          "slot": "combat1"
+        },
+        {
+          "key": "kirara-combat1",
+          "name": "箱纸切削术",
+          "character": "kirara",
+          "slot": "combat1"
+        },
+        {
+          "key": "kukishinobu-combat1",
+          "name": "忍流飞刃斩",
+          "character": "kukishinobu",
+          "slot": "combat1"
+        },
+        {
+          "key": "layla-combat1",
+          "name": "熠辉轨度剑",
+          "character": "layla",
+          "slot": "combat1"
+        },
+        {
+          "key": "lynette-combat1",
+          "name": "迅捷礼刺剑",
+          "character": "lynette",
+          "slot": "combat1"
+        },
+        {
+          "key": "nilou-combat1",
+          "name": "弦月舞步",
+          "character": "nilou",
+          "slot": "combat1"
+        },
+        {
+          "key": "odette-combat1",
+          "name": "雪鹄变奏",
+          "character": "odette",
           "slot": "combat1"
         },
         {
@@ -15172,9 +15605,27 @@
           "slot": "combat1"
         },
         {
+          "key": "skirk-combat1",
+          "name": "极恶技·断",
+          "character": "skirk",
+          "slot": "combat1"
+        },
+        {
           "key": "traveleranemo-combat1",
           "name": "异邦铁风",
           "character": "traveleranemo",
+          "slot": "combat1"
+        },
+        {
+          "key": "travelercryo-combat1",
+          "name": "异邦寒芒",
+          "character": "travelercryo",
+          "slot": "combat1"
+        },
+        {
+          "key": "travelerdendro-combat1",
+          "name": "异邦草翦",
+          "character": "travelerdendro",
           "slot": "combat1"
         },
         {
@@ -15190,87 +15641,9 @@
           "slot": "combat1"
         },
         {
-          "key": "xingqiu-combat1",
-          "name": "古华剑法",
-          "character": "xingqiu",
-          "slot": "combat1"
-        },
-        {
-          "key": "kamisatoayato-combat1",
-          "name": "神里流·转",
-          "character": "kamisatoayato",
-          "slot": "combat1"
-        },
-        {
-          "key": "kukishinobu-combat1",
-          "name": "忍流飞刃斩",
-          "character": "kukishinobu",
-          "slot": "combat1"
-        },
-        {
-          "key": "travelerdendro-combat1",
-          "name": "异邦草翦",
-          "character": "travelerdendro",
-          "slot": "combat1"
-        },
-        {
-          "key": "nilou-combat1",
-          "name": "弦月舞步",
-          "character": "nilou",
-          "slot": "combat1"
-        },
-        {
-          "key": "layla-combat1",
-          "name": "熠辉轨度剑",
-          "character": "layla",
-          "slot": "combat1"
-        },
-        {
-          "key": "alhaitham-combat1",
-          "name": "溯因反绎法",
-          "character": "alhaitham",
-          "slot": "combat1"
-        },
-        {
-          "key": "kirara-combat1",
-          "name": "箱纸切削术",
-          "character": "kirara",
-          "slot": "combat1"
-        },
-        {
           "key": "travelerhydro-combat1",
           "name": "异邦激流",
           "character": "travelerhydro",
-          "slot": "combat1"
-        },
-        {
-          "key": "lynette-combat1",
-          "name": "迅捷礼刺剑",
-          "character": "lynette",
-          "slot": "combat1"
-        },
-        {
-          "key": "furina-combat1",
-          "name": "独舞之邀",
-          "character": "furina",
-          "slot": "combat1"
-        },
-        {
-          "key": "chiori-combat1",
-          "name": "心织刀流",
-          "character": "chiori",
-          "slot": "combat1"
-        },
-        {
-          "key": "clorinde-combat1",
-          "name": "逐影之誓",
-          "character": "clorinde",
-          "slot": "combat1"
-        },
-        {
-          "key": "xilonen-combat1",
-          "name": "锐锋攫猎",
-          "character": "xilonen",
           "slot": "combat1"
         },
         {
@@ -15280,21 +15653,33 @@
           "slot": "combat1"
         },
         {
-          "key": "travelercryo-combat1",
-          "name": "异邦寒芒",
-          "character": "travelercryo",
+          "key": "valeriy-combat1",
+          "name": "近卫战法·盾剑攻斥",
+          "character": "valeriy",
           "slot": "combat1"
         },
         {
-          "key": "skirk-combat1",
-          "name": "极恶技·断",
-          "character": "skirk",
+          "key": "vesna-combat1",
+          "name": "巡风剑舞",
+          "character": "vesna",
           "slot": "combat1"
         },
         {
-          "key": "dahlia-combat1",
-          "name": "西风剑术·祭仪",
-          "character": "dahlia",
+          "key": "xilonen-combat1",
+          "name": "锐锋攫猎",
+          "character": "xilonen",
+          "slot": "combat1"
+        },
+        {
+          "key": "xingqiu-combat1",
+          "name": "古华剑法",
+          "character": "xingqiu",
+          "slot": "combat1"
+        },
+        {
+          "key": "zibai-combat1",
+          "name": "金铗点桂",
+          "character": "zibai",
           "slot": "combat1"
         },
         {
@@ -15307,36 +15692,6 @@
           "key": "manekina-combat1",
           "name": "manekina-combat1",
           "character": "manekina",
-          "slot": "combat1"
-        },
-        {
-          "key": "durin-combat1",
-          "name": "芒焰之翼斩",
-          "character": "durin",
-          "slot": "combat1"
-        },
-        {
-          "key": "zibai-combat1",
-          "name": "金铗点桂",
-          "character": "zibai",
-          "slot": "combat1"
-        },
-        {
-          "key": "odette-combat1",
-          "name": "雪鹄变奏",
-          "character": "odette",
-          "slot": "combat1"
-        },
-        {
-          "key": "vesna-combat1",
-          "name": "巡风剑舞",
-          "character": "vesna",
-          "slot": "combat1"
-        },
-        {
-          "key": "valeriy-combat1",
-          "name": "近卫战法·盾剑攻斥",
-          "character": "valeriy",
           "slot": "combat1"
         }
       ],
@@ -15351,15 +15706,45 @@
       "element": null,
       "aliases": [
         {
+          "key": "aloy-combat1",
+          "name": "快速射击",
+          "character": "aloy",
+          "slot": "combat1"
+        },
+        {
           "key": "amber-combat1",
           "name": "神射手",
           "character": "amber",
           "slot": "combat1"
         },
         {
+          "key": "anastasya-combat1",
+          "name": "长冬破晓",
+          "character": "anastasya",
+          "slot": "combat1"
+        },
+        {
+          "key": "chasca-combat1",
+          "name": "迷羽流击",
+          "character": "chasca",
+          "slot": "combat1"
+        },
+        {
+          "key": "collei-combat1",
+          "name": "祈颂射艺",
+          "character": "collei",
+          "slot": "combat1"
+        },
+        {
           "key": "diona-combat1",
           "name": "猎人射术",
           "character": "diona",
+          "slot": "combat1"
+        },
+        {
+          "key": "faruzan-combat1",
+          "name": "迴身箭术",
+          "character": "faruzan",
           "slot": "combat1"
         },
         {
@@ -15375,93 +15760,9 @@
           "slot": "combat1"
         },
         {
-          "key": "tartaglia-combat1",
-          "name": "断雨",
-          "character": "tartaglia",
-          "slot": "combat1"
-        },
-        {
-          "key": "venti-combat1",
-          "name": "神代射术",
-          "character": "venti",
-          "slot": "combat1"
-        },
-        {
-          "key": "yoimiya-combat1",
-          "name": "烟火打扬",
-          "character": "yoimiya",
-          "slot": "combat1"
-        },
-        {
-          "key": "kujousara-combat1",
-          "name": "天狗传弓术",
-          "character": "kujousara",
-          "slot": "combat1"
-        },
-        {
-          "key": "aloy-combat1",
-          "name": "快速射击",
-          "character": "aloy",
-          "slot": "combat1"
-        },
-        {
           "key": "gorou-combat1",
           "name": "呲牙裂扇箭",
           "character": "gorou",
-          "slot": "combat1"
-        },
-        {
-          "key": "yelan-combat1",
-          "name": "潜形隐曜弓",
-          "character": "yelan",
-          "slot": "combat1"
-        },
-        {
-          "key": "collei-combat1",
-          "name": "祈颂射艺",
-          "character": "collei",
-          "slot": "combat1"
-        },
-        {
-          "key": "tighnari-combat1",
-          "name": "藏蕴破障",
-          "character": "tighnari",
-          "slot": "combat1"
-        },
-        {
-          "key": "faruzan-combat1",
-          "name": "迴身箭术",
-          "character": "faruzan",
-          "slot": "combat1"
-        },
-        {
-          "key": "lyney-combat1",
-          "name": "迫牌易位式",
-          "character": "lyney",
-          "slot": "combat1"
-        },
-        {
-          "key": "sigewinne-combat1",
-          "name": "靶向治疗",
-          "character": "sigewinne",
-          "slot": "combat1"
-        },
-        {
-          "key": "sethos-combat1",
-          "name": "王家苇箭术",
-          "character": "sethos",
-          "slot": "combat1"
-        },
-        {
-          "key": "chasca-combat1",
-          "name": "迷羽流击",
-          "character": "chasca",
-          "slot": "combat1"
-        },
-        {
-          "key": "ororon-combat1",
-          "name": "宿灵闪箭",
-          "character": "ororon",
           "slot": "combat1"
         },
         {
@@ -15471,9 +15772,69 @@
           "slot": "combat1"
         },
         {
+          "key": "kujousara-combat1",
+          "name": "天狗传弓术",
+          "character": "kujousara",
+          "slot": "combat1"
+        },
+        {
           "key": "linnea-combat1",
           "name": "捕获方案",
           "character": "linnea",
+          "slot": "combat1"
+        },
+        {
+          "key": "lyney-combat1",
+          "name": "迫牌易位式",
+          "character": "lyney",
+          "slot": "combat1"
+        },
+        {
+          "key": "ororon-combat1",
+          "name": "宿灵闪箭",
+          "character": "ororon",
+          "slot": "combat1"
+        },
+        {
+          "key": "sethos-combat1",
+          "name": "王家苇箭术",
+          "character": "sethos",
+          "slot": "combat1"
+        },
+        {
+          "key": "sigewinne-combat1",
+          "name": "靶向治疗",
+          "character": "sigewinne",
+          "slot": "combat1"
+        },
+        {
+          "key": "tartaglia-combat1",
+          "name": "断雨",
+          "character": "tartaglia",
+          "slot": "combat1"
+        },
+        {
+          "key": "tighnari-combat1",
+          "name": "藏蕴破障",
+          "character": "tighnari",
+          "slot": "combat1"
+        },
+        {
+          "key": "venti-combat1",
+          "name": "神代射术",
+          "character": "venti",
+          "slot": "combat1"
+        },
+        {
+          "key": "yelan-combat1",
+          "name": "潜形隐曜弓",
+          "character": "yelan",
+          "slot": "combat1"
+        },
+        {
+          "key": "yoimiya-combat1",
+          "name": "烟火打扬",
+          "character": "yoimiya",
           "slot": "combat1"
         }
       ],
@@ -15488,15 +15849,117 @@
       "element": null,
       "aliases": [
         {
+          "key": "alyosha-combat1",
+          "name": "角枪驰弋",
+          "character": "alyosha",
+          "slot": "combat1"
+        },
+        {
+          "key": "arlecchino-combat1",
+          "name": "斩首之邀",
+          "character": "arlecchino",
+          "slot": "combat1"
+        },
+        {
+          "key": "candace-combat1",
+          "name": "流耀枪术·守势",
+          "character": "candace",
+          "slot": "combat1"
+        },
+        {
+          "key": "chevreuse-combat1",
+          "name": "线列枪刺·改",
+          "character": "chevreuse",
+          "slot": "combat1"
+        },
+        {
+          "key": "cyno-combat1",
+          "name": "七圣枪术",
+          "character": "cyno",
+          "slot": "combat1"
+        },
+        {
+          "key": "emilie-combat1",
+          "name": "逐影枪术·改",
+          "character": "emilie",
+          "slot": "combat1"
+        },
+        {
+          "key": "escoffier-combat1",
+          "name": "后厨手艺",
+          "character": "escoffier",
+          "slot": "combat1"
+        },
+        {
+          "key": "flins-combat1",
+          "name": "扈圣魔枪",
+          "character": "flins",
+          "slot": "combat1"
+        },
+        {
           "key": "hutao-combat1",
           "name": "往生秘传枪法",
           "character": "hutao",
           "slot": "combat1"
         },
         {
+          "key": "iansan-combat1",
+          "name": "负重锥击",
+          "character": "iansan",
+          "slot": "combat1"
+        },
+        {
+          "key": "illuga-combat1",
+          "name": "守誓枪术",
+          "character": "illuga",
+          "slot": "combat1"
+        },
+        {
+          "key": "ineffa-combat1",
+          "name": "除尘旋刃",
+          "character": "ineffa",
+          "slot": "combat1"
+        },
+        {
+          "key": "kachina-combat1",
+          "name": "嵴之啮咬",
+          "character": "kachina",
+          "slot": "combat1"
+        },
+        {
+          "key": "lohen-combat1",
+          "name": "西风枪术·破誓",
+          "character": "lohen",
+          "slot": "combat1"
+        },
+        {
+          "key": "mika-combat1",
+          "name": "西风枪术·镝传",
+          "character": "mika",
+          "slot": "combat1"
+        },
+        {
+          "key": "raidenshogun-combat1",
+          "name": "源流",
+          "character": "raidenshogun",
+          "slot": "combat1"
+        },
+        {
           "key": "rosaria-combat1",
           "name": "教会枪术",
           "character": "rosaria",
+          "slot": "combat1"
+        },
+        {
+          "key": "shenhe-combat1",
+          "name": "踏辰摄斗",
+          "character": "shenhe",
+          "slot": "combat1"
+        },
+        {
+          "key": "thoma-combat1",
+          "name": "迅破枪势",
+          "character": "thoma",
           "slot": "combat1"
         },
         {
@@ -15512,27 +15975,9 @@
           "slot": "combat1"
         },
         {
-          "key": "zhongli-combat1",
-          "name": "岩雨",
-          "character": "zhongli",
-          "slot": "combat1"
-        },
-        {
-          "key": "raidenshogun-combat1",
-          "name": "源流",
-          "character": "raidenshogun",
-          "slot": "combat1"
-        },
-        {
-          "key": "thoma-combat1",
-          "name": "迅破枪势",
-          "character": "thoma",
-          "slot": "combat1"
-        },
-        {
-          "key": "shenhe-combat1",
-          "name": "踏辰摄斗",
-          "character": "shenhe",
+          "key": "yaoyao-combat1",
+          "name": "颠扑连环枪",
+          "character": "yaoyao",
           "slot": "combat1"
         },
         {
@@ -15542,93 +15987,9 @@
           "slot": "combat1"
         },
         {
-          "key": "cyno-combat1",
-          "name": "七圣枪术",
-          "character": "cyno",
-          "slot": "combat1"
-        },
-        {
-          "key": "candace-combat1",
-          "name": "流耀枪术·守势",
-          "character": "candace",
-          "slot": "combat1"
-        },
-        {
-          "key": "yaoyao-combat1",
-          "name": "颠扑连环枪",
-          "character": "yaoyao",
-          "slot": "combat1"
-        },
-        {
-          "key": "mika-combat1",
-          "name": "西风枪术·镝传",
-          "character": "mika",
-          "slot": "combat1"
-        },
-        {
-          "key": "chevreuse-combat1",
-          "name": "线列枪刺·改",
-          "character": "chevreuse",
-          "slot": "combat1"
-        },
-        {
-          "key": "arlecchino-combat1",
-          "name": "斩首之邀",
-          "character": "arlecchino",
-          "slot": "combat1"
-        },
-        {
-          "key": "emilie-combat1",
-          "name": "逐影枪术·改",
-          "character": "emilie",
-          "slot": "combat1"
-        },
-        {
-          "key": "kachina-combat1",
-          "name": "嵴之啮咬",
-          "character": "kachina",
-          "slot": "combat1"
-        },
-        {
-          "key": "iansan-combat1",
-          "name": "负重锥击",
-          "character": "iansan",
-          "slot": "combat1"
-        },
-        {
-          "key": "escoffier-combat1",
-          "name": "后厨手艺",
-          "character": "escoffier",
-          "slot": "combat1"
-        },
-        {
-          "key": "ineffa-combat1",
-          "name": "除尘旋刃",
-          "character": "ineffa",
-          "slot": "combat1"
-        },
-        {
-          "key": "flins-combat1",
-          "name": "扈圣魔枪",
-          "character": "flins",
-          "slot": "combat1"
-        },
-        {
-          "key": "illuga-combat1",
-          "name": "守誓枪术",
-          "character": "illuga",
-          "slot": "combat1"
-        },
-        {
-          "key": "lohen-combat1",
-          "name": "西风枪术·破誓",
-          "character": "lohen",
-          "slot": "combat1"
-        },
-        {
-          "key": "alyosha-combat1",
-          "name": "角枪驰弋",
-          "character": "alyosha",
+          "key": "zhongli-combat1",
+          "name": "岩雨",
+          "character": "zhongli",
           "slot": "combat1"
         }
       ],
@@ -15643,6 +16004,18 @@
       "element": null,
       "aliases": [
         {
+          "key": "aino-combat1",
+          "name": "敲打修理法",
+          "character": "aino",
+          "slot": "combat1"
+        },
+        {
+          "key": "aratakiitto-combat1",
+          "name": "喧哗屋传说",
+          "character": "aratakiitto",
+          "slot": "combat1"
+        },
+        {
           "key": "beidou-combat1",
           "name": "征涛",
           "character": "beidou",
@@ -15655,51 +16028,9 @@
           "slot": "combat1"
         },
         {
-          "key": "diluc-combat1",
-          "name": "淬炼之剑",
-          "character": "diluc",
-          "slot": "combat1"
-        },
-        {
-          "key": "eula-combat1",
-          "name": "西风剑术·宗室",
-          "character": "eula",
-          "slot": "combat1"
-        },
-        {
-          "key": "noelle-combat1",
-          "name": "西风剑术·女仆",
-          "character": "noelle",
-          "slot": "combat1"
-        },
-        {
-          "key": "razor-combat1",
-          "name": "钢脊",
-          "character": "razor",
-          "slot": "combat1"
-        },
-        {
-          "key": "sayu-combat1",
-          "name": "忍刀·终末番",
-          "character": "sayu",
-          "slot": "combat1"
-        },
-        {
-          "key": "xinyan-combat1",
-          "name": "炎舞",
-          "character": "xinyan",
-          "slot": "combat1"
-        },
-        {
-          "key": "aratakiitto-combat1",
-          "name": "喧哗屋传说",
-          "character": "aratakiitto",
-          "slot": "combat1"
-        },
-        {
-          "key": "dori-combat1",
-          "name": "妙显剑舞·改",
-          "character": "dori",
+          "key": "danica-combat1",
+          "name": "至洁典律",
+          "character": "danica",
           "slot": "combat1"
         },
         {
@@ -15709,9 +16040,21 @@
           "slot": "combat1"
         },
         {
-          "key": "kaveh-combat1",
-          "name": "旋规设矩",
-          "character": "kaveh",
+          "key": "diluc-combat1",
+          "name": "淬炼之剑",
+          "character": "diluc",
+          "slot": "combat1"
+        },
+        {
+          "key": "dori-combat1",
+          "name": "妙显剑舞·改",
+          "character": "dori",
+          "slot": "combat1"
+        },
+        {
+          "key": "eula-combat1",
+          "name": "西风剑术·宗室",
+          "character": "eula",
           "slot": "combat1"
         },
         {
@@ -15721,15 +16064,15 @@
           "slot": "combat1"
         },
         {
-          "key": "navia-combat1",
-          "name": "直率的辞绝",
-          "character": "navia",
-          "slot": "combat1"
-        },
-        {
           "key": "gaming-combat1",
           "name": "刃爪悬星",
           "character": "gaming",
+          "slot": "combat1"
+        },
+        {
+          "key": "kaveh-combat1",
+          "name": "旋规设矩",
+          "character": "kaveh",
           "slot": "combat1"
         },
         {
@@ -15745,9 +16088,33 @@
           "slot": "combat1"
         },
         {
-          "key": "aino-combat1",
-          "name": "敲打修理法",
-          "character": "aino",
+          "key": "navia-combat1",
+          "name": "直率的辞绝",
+          "character": "navia",
+          "slot": "combat1"
+        },
+        {
+          "key": "noelle-combat1",
+          "name": "西风剑术·女仆",
+          "character": "noelle",
+          "slot": "combat1"
+        },
+        {
+          "key": "razor-combat1",
+          "name": "钢脊",
+          "character": "razor",
+          "slot": "combat1"
+        },
+        {
+          "key": "sandrone-combat1",
+          "name": "事象数式·自明演绎",
+          "character": "sandrone",
+          "slot": "combat1"
+        },
+        {
+          "key": "sayu-combat1",
+          "name": "忍刀·终末番",
+          "character": "sayu",
           "slot": "combat1"
         },
         {
@@ -15757,9 +16124,9 @@
           "slot": "combat1"
         },
         {
-          "key": "sandrone-combat1",
-          "name": "事象数式·自明演绎",
-          "character": "sandrone",
+          "key": "xinyan-combat1",
+          "name": "炎舞",
+          "character": "xinyan",
           "slot": "combat1"
         }
       ],
@@ -15774,93 +16141,15 @@
       "element": null,
       "aliases": [
         {
-          "key": "barbara-combat1",
-          "name": "水之浅唱",
-          "character": "barbara",
-          "slot": "combat1"
-        },
-        {
-          "key": "klee-combat1",
-          "name": "砰砰",
-          "character": "klee",
-          "slot": "combat1"
-        },
-        {
-          "key": "lisa-combat1",
-          "name": "指尖雷暴",
-          "character": "lisa",
-          "slot": "combat1"
-        },
-        {
-          "key": "mona-combat1",
-          "name": "因果点破",
-          "character": "mona",
-          "slot": "combat1"
-        },
-        {
-          "key": "ningguang-combat1",
-          "name": "千金掷",
-          "character": "ningguang",
-          "slot": "combat1"
-        },
-        {
-          "key": "sucrose-combat1",
-          "name": "简式风灵作成",
-          "character": "sucrose",
-          "slot": "combat1"
-        },
-        {
-          "key": "yanfei-combat1",
-          "name": "火漆制印",
-          "character": "yanfei",
-          "slot": "combat1"
-        },
-        {
-          "key": "sangonomiyakokomi-combat1",
-          "name": "水有常形",
-          "character": "sangonomiyakokomi",
-          "slot": "combat1"
-        },
-        {
-          "key": "yaemiko-combat1",
-          "name": "狐灵食罪式",
-          "character": "yaemiko",
-          "slot": "combat1"
-        },
-        {
-          "key": "shikanoinheizou-combat1",
-          "name": "不动流格斗术",
-          "character": "shikanoinheizou",
-          "slot": "combat1"
-        },
-        {
-          "key": "nahida-combat1",
-          "name": "行相",
-          "character": "nahida",
-          "slot": "combat1"
-        },
-        {
-          "key": "wanderer-combat1",
-          "name": "行幡鸣弦",
-          "character": "wanderer",
-          "slot": "combat1"
-        },
-        {
           "key": "baizhu-combat1",
           "name": "金匮针解",
           "character": "baizhu",
           "slot": "combat1"
         },
         {
-          "key": "wriothesley-combat1",
-          "name": "迅烈倾霜拳",
-          "character": "wriothesley",
-          "slot": "combat1"
-        },
-        {
-          "key": "neuvillette-combat1",
-          "name": "如水从平",
-          "character": "neuvillette",
+          "key": "barbara-combat1",
+          "name": "水之浅唱",
+          "character": "barbara",
           "slot": "combat1"
         },
         {
@@ -15870,57 +16159,9 @@
           "slot": "combat1"
         },
         {
-          "key": "xianyun-combat1",
-          "name": "清风散花词",
-          "character": "xianyun",
-          "slot": "combat1"
-        },
-        {
-          "key": "mualani-combat1",
-          "name": "降温处理",
-          "character": "mualani",
-          "slot": "combat1"
-        },
-        {
           "key": "citlali-combat1",
           "name": "宿灵捕影",
           "character": "citlali",
-          "slot": "combat1"
-        },
-        {
-          "key": "lanyan-combat1",
-          "name": "玄鸾画水",
-          "character": "lanyan",
-          "slot": "combat1"
-        },
-        {
-          "key": "yumemizukimizuki-combat1",
-          "name": "梦我梦心",
-          "character": "yumemizukimizuki",
-          "slot": "combat1"
-        },
-        {
-          "key": "varesa-combat1",
-          "name": "角力搏摔",
-          "character": "varesa",
-          "slot": "combat1"
-        },
-        {
-          "key": "ifa-combat1",
-          "name": "祛风妙仪",
-          "character": "ifa",
-          "slot": "combat1"
-        },
-        {
-          "key": "lauma-combat1",
-          "name": "林麓旅踏",
-          "character": "lauma",
-          "slot": "combat1"
-        },
-        {
-          "key": "nefer-combat1",
-          "name": "游虵吐信",
-          "character": "nefer",
           "slot": "combat1"
         },
         {
@@ -15930,9 +16171,81 @@
           "slot": "combat1"
         },
         {
+          "key": "ifa-combat1",
+          "name": "祛风妙仪",
+          "character": "ifa",
+          "slot": "combat1"
+        },
+        {
+          "key": "klee-combat1",
+          "name": "砰砰",
+          "character": "klee",
+          "slot": "combat1"
+        },
+        {
+          "key": "lanyan-combat1",
+          "name": "玄鸾画水",
+          "character": "lanyan",
+          "slot": "combat1"
+        },
+        {
+          "key": "lauma-combat1",
+          "name": "林麓旅踏",
+          "character": "lauma",
+          "slot": "combat1"
+        },
+        {
+          "key": "lisa-combat1",
+          "name": "指尖雷暴",
+          "character": "lisa",
+          "slot": "combat1"
+        },
+        {
+          "key": "mitya-combat1",
+          "name": "链式反应",
+          "character": "mitya",
+          "slot": "combat1"
+        },
+        {
+          "key": "mona-combat1",
+          "name": "因果点破",
+          "character": "mona",
+          "slot": "combat1"
+        },
+        {
+          "key": "mualani-combat1",
+          "name": "降温处理",
+          "character": "mualani",
+          "slot": "combat1"
+        },
+        {
+          "key": "nahida-combat1",
+          "name": "行相",
+          "character": "nahida",
+          "slot": "combat1"
+        },
+        {
+          "key": "nefer-combat1",
+          "name": "游虵吐信",
+          "character": "nefer",
+          "slot": "combat1"
+        },
+        {
+          "key": "neuvillette-combat1",
+          "name": "如水从平",
+          "character": "neuvillette",
+          "slot": "combat1"
+        },
+        {
           "key": "nicole-combat1",
           "name": "托喻",
           "character": "nicole",
+          "slot": "combat1"
+        },
+        {
+          "key": "ningguang-combat1",
+          "name": "千金掷",
+          "character": "ningguang",
           "slot": "combat1"
         },
         {
@@ -15942,15 +16255,69 @@
           "slot": "combat1"
         },
         {
+          "key": "sangonomiyakokomi-combat1",
+          "name": "水有常形",
+          "character": "sangonomiyakokomi",
+          "slot": "combat1"
+        },
+        {
+          "key": "shikanoinheizou-combat1",
+          "name": "不动流格斗术",
+          "character": "shikanoinheizou",
+          "slot": "combat1"
+        },
+        {
+          "key": "sucrose-combat1",
+          "name": "简式风灵作成",
+          "character": "sucrose",
+          "slot": "combat1"
+        },
+        {
+          "key": "varesa-combat1",
+          "name": "角力搏摔",
+          "character": "varesa",
+          "slot": "combat1"
+        },
+        {
           "key": "vodyanitsa-combat1",
           "name": "水色咏叹",
           "character": "vodyanitsa",
           "slot": "combat1"
         },
         {
-          "key": "mitya-combat1",
-          "name": "链式反应",
-          "character": "mitya",
+          "key": "wanderer-combat1",
+          "name": "行幡鸣弦",
+          "character": "wanderer",
+          "slot": "combat1"
+        },
+        {
+          "key": "wriothesley-combat1",
+          "name": "迅烈倾霜拳",
+          "character": "wriothesley",
+          "slot": "combat1"
+        },
+        {
+          "key": "xianyun-combat1",
+          "name": "清风散花词",
+          "character": "xianyun",
+          "slot": "combat1"
+        },
+        {
+          "key": "yaemiko-combat1",
+          "name": "狐灵食罪式",
+          "character": "yaemiko",
+          "slot": "combat1"
+        },
+        {
+          "key": "yanfei-combat1",
+          "name": "火漆制印",
+          "character": "yanfei",
+          "slot": "combat1"
+        },
+        {
+          "key": "yumemizukimizuki-combat1",
+          "name": "梦我梦心",
+          "character": "yumemizukimizuki",
           "slot": "combat1"
         }
       ],
@@ -18447,6 +18814,16 @@
     },
     {
       "kind": "weapons",
+      "key": "blazinglionfang",
+      "id": "blazinglionfang",
+      "file": "assets/game/weapons/blazinglionfang.webp",
+      "name": "炎烈狮牙",
+      "element": null,
+      "rarity": 4,
+      "weaponType": "WEAPON_CLAYMORE"
+    },
+    {
+      "kind": "weapons",
       "key": "bloodsoakedruins",
       "id": "bloodsoakedruins",
       "file": "assets/game/weapons/bloodsoakedruins.webp",
@@ -20017,6 +20394,16 @@
     },
     {
       "kind": "weapons",
+      "key": "silverdawn",
+      "id": "silverdawn",
+      "file": "assets/game/weapons/silverdawn.webp",
+      "name": "银昼",
+      "element": null,
+      "rarity": 5,
+      "weaponType": "WEAPON_BOW"
+    },
+    {
+      "kind": "weapons",
       "key": "silverlight",
       "id": "silverlight",
       "file": "assets/game/weapons/silverlight.webp",
@@ -20487,6 +20874,16 @@
     },
     {
       "kind": "weapons",
+      "key": "torrentsofspring",
+      "id": "torrentsofspring",
+      "file": "assets/game/weapons/torrentsofspring.webp",
+      "name": "春潮",
+      "element": null,
+      "rarity": 5,
+      "weaponType": "WEAPON_CLAYMORE"
+    },
+    {
+      "kind": "weapons",
       "key": "toukaboushigure",
       "id": "toukaboushigure",
       "file": "assets/game/weapons/toukaboushigure.webp",
@@ -20714,43 +21111,6 @@
       "element": null,
       "rarity": 4,
       "weaponType": "WEAPON_SWORD_ONE_HAND"
-    }
-  ],
-  "sharedBuffStatIcons": [
-    {
-      "key": "crit-damage",
-      "stat": "critDamage",
-      "name": "暴击伤害"
-    },
-    {
-      "key": "flat-attack",
-      "stat": "attack",
-      "name": "攻击力（数值）"
-    },
-    {
-      "key": "flat-defense",
-      "stat": "defense",
-      "name": "防御力（数值）"
-    },
-    {
-      "key": "flat-hp",
-      "stat": "hp",
-      "name": "生命值（数值）"
-    },
-    {
-      "key": "attack-percent",
-      "stat": "attackPercent",
-      "name": "攻击力%"
-    },
-    {
-      "key": "defense-percent",
-      "stat": "defensePercent",
-      "name": "防御力%"
-    },
-    {
-      "key": "hp-percent",
-      "stat": "hpPercent",
-      "name": "生命值%"
     }
   ]
 }

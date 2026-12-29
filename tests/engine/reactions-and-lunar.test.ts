@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
+import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getReactionCalculationBundle, getWeapon } from '@leyline/game-data';
 import {
   damageRequestSchema,
   elements,
@@ -31,6 +31,7 @@ import {
   describeCalculationTemplate,
   evaluateAggregate,
   evaluateBoundAggregate,
+  evaluateCombatBindings,
   evaluateDamage,
   evaluateDamageQuery,
   evaluateStructuredHit,
@@ -680,5 +681,742 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     expect(vesnaRes.execution).toBe('complete');
     expect(numeric(vesnaRes.totals.all)).toBeGreaterThan(0);
     expect(vesnaRes.trace.some(node => node.nodeId === 'defenseFactor')).toBe(false);
+  });
+
+  it('evaluates Danica 7.3 shield, Guard ATK transfer, Cleaner Purge baseMultiplier, C2 Chorus, and C6', async () => {
+    const [danicaBase, kaeyaBase] = await Promise.all([
+      buildFrom('danica', 'torrentsofspring'),
+      buildFrom('kaeya', 'favoniussword'),
+    ]);
+    const danicaChar = danicaBase.character;
+    const springWeapon = danicaBase.weapon!;
+    const danicaWhite = danicaChar.attributes.base.attack * danicaChar.progression.curves.attack[90]
+      + danicaChar.progression.promotion[6].attack
+      + springWeapon.baseAttack * springWeapon.attackCurve[90]
+      + springWeapon.promotion[6];
+    const kaeyaChar = kaeyaBase.character;
+    const dullBlade = kaeyaBase.weapon!;
+    const kaeyaWhite = kaeyaChar.attributes.base.attack * kaeyaChar.progression.curves.attack[90]
+      + kaeyaChar.progression.promotion[6].attack
+      + dullBlade.baseAttack * dullBlade.attackCurve[90]
+      + dullBlade.promotion[6];
+    const springSubAtkPct = springWeapon.baseStat * springWeapon.statCurve[90];
+    const danicaAscAtkPct = danicaChar.progression.promotion[6].specialized;
+    const skill = danicaChar.talents.find(t => t.id === 'danica.skill')!;
+    const burst = danicaChar.talents.find(t => t.id === 'danica.burst')!;
+    const paramAt = (talent: typeof skill, id: string, level: number) =>
+      talent.parameters.find(p => p.id === id)!.values[level - 1];
+
+    const makeDanicaTeam = (constellation: number) => {
+      const build: Build = {
+        ...danicaBase,
+        constellation,
+        talents: { normal: 10, skill: 10, burst: 10 },
+      };
+      const prepared = prepareStructuredBuilds([
+        { id: 'danica', build },
+        { id: 'kaeya', build: kaeyaBase },
+      ]);
+      expect(prepared.ok).toBe(true);
+      if (!prepared.ok) throw new Error('failed to prepare danica team');
+      return prepared.team;
+    };
+
+    const danicaFacts = (overrides: Record<string, Value> = {}) => ({
+      onField: fact({ kind: 'boolean', value: true }),
+      radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
+      'danica.anchorActive': fact({ kind: 'boolean', value: false }),
+      'danica.shieldActive': fact({ kind: 'boolean', value: false }),
+      'danica.form': fact({ kind: 'enum', value: 'none' }),
+      'danica.burstActive': fact({ kind: 'boolean', value: false }),
+      'danica.purgeStacks': fact(quantity('count', 0)),
+      'danica.directEnergy.c1': fact({ kind: 'boolean', value: false }),
+      'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
+      'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
+      'danica.directEnergy.c4': fact({ kind: 'boolean', value: false }),
+      'torrentsofspring.measure': fact({ kind: 'boolean', value: false }),
+      'torrentsofspring.enhanced': fact({ kind: 'boolean', value: false }),
+      ...Object.fromEntries(Object.entries(overrides).map(([key, value]) => [key, fact(value)])),
+    });
+
+    const evalAttr = (
+      team: ReturnType<typeof makeDanicaTeam>,
+      actorId: 'danica' | 'kaeya',
+      attrId: string,
+      overrides: Record<string, Value>,
+      eventFacts: Record<string, Value> = {},
+    ) => {
+      const setup = {
+        targets: [{
+          id: 'enemy',
+          inputs: {
+            level: fact(quantity('count', 90)),
+            defenseReduction: fact(quantity('scalar', 0)),
+            ordinaryDamageReduction: fact(quantity('scalar', 0)),
+            'resistance.electro': fact(quantity('scalar', 0.1)),
+            'resistance.cryo': fact(quantity('scalar', 0.1)),
+          },
+          facts: {},
+        }],
+        team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
+        sources: [],
+        factIntervals: [
+          { id: 'd-facts', subject: { kind: 'actor' as const, id: 'danica' }, startMs: 0, endMs: 5000, facts: danicaFacts(overrides) },
+          { id: 'k-facts', subject: { kind: 'actor' as const, id: 'kaeya' }, startMs: 0, endMs: 5000, facts: { onField: fact({ kind: 'boolean', value: false }) } },
+        ],
+        events: [{ id: 'ev', kind: 'capture' as const, actorId, targetIds: ['enemy'], timeMs: 1000, order: 0, sourceEventIds: [], facts: {} }],
+      };
+      const context = createStructuredCombatContext(team, setup);
+      const res = evaluateCombatBindings(
+        team.program,
+        context,
+        {
+          value: {
+            kind: 'attribute',
+            actor: { role: 'owner' },
+            key: ref(`attribute.${attrId}`),
+            at: { kind: 'current', phase: 'same' },
+          },
+        },
+        {
+          ownerId: actorId,
+          recipientId: actorId,
+          contributorId: null,
+          targetId: 'enemy',
+          eventId: 'ev',
+          sourceEventId: null,
+          phase: 'before',
+          facts: Object.fromEntries(Object.entries(eventFacts).map(([key, value]) => [key, fact(value)])),
+          actorFacts: {},
+          captures: {},
+          applications: [],
+          factOverrides: [],
+          hit: null,
+        },
+      );
+      return numeric(res.outputs.value);
+    };
+
+    // Guard ATK transfer: C0 (param6=10%, cap 400) vs C1 (2x rate & cap), no self-loop via extraAttack.
+    const teamC0 = makeDanicaTeam(0);
+    const teamC1 = makeDanicaTeam(1);
+    const guardPreAtk = danicaWhite * (1 + danicaAscAtkPct + springSubAtkPct + 0.16 + 0.2);
+    const c0Transfer = Math.min(paramAt(burst, 'param7', 10), guardPreAtk * paramAt(burst, 'param6', 10));
+    const c1Transfer = Math.min(2 * paramAt(burst, 'param7', 10), guardPreAtk * 2 * paramAt(burst, 'param6', 10));
+    const guardOverrides: Record<string, Value> = {
+      'danica.form': { kind: 'enum', value: 'guard' },
+      'danica.burstActive': { kind: 'boolean', value: true },
+    };
+    expect(evalAttr(teamC0, 'danica', 'attack', guardOverrides)).toBeCloseTo(guardPreAtk + c0Transfer, 6);
+    expect(evalAttr(teamC0, 'kaeya', 'attack', guardOverrides)).toBeCloseTo(kaeyaWhite + c0Transfer, 6);
+    expect(evalAttr(teamC1, 'danica', 'attack', guardOverrides)).toBeCloseTo(guardPreAtk + c1Transfer, 6);
+    expect(evalAttr(teamC1, 'kaeya', 'attack', guardOverrides)).toBeCloseTo(kaeyaWhite + c1Transfer, 6);
+
+    // Skill shield absorption: normal vs 2.5x Electro absorption.
+    const shieldBaseAtk = danicaWhite * (1 + danicaAscAtkPct + springSubAtkPct + 0.16);
+    const expectedShield = shieldBaseAtk * paramAt(skill, 'param5', 10) + paramAt(skill, 'param6', 10);
+    const shieldOn: Record<string, Value> = { 'danica.shieldActive': { kind: 'boolean', value: true } };
+    expect(evalAttr(teamC0, 'danica', 'effectiveShieldAbsorption', shieldOn, { incomingShieldElement: { kind: 'enum', value: 'physical' } }))
+      .toBeCloseTo(expectedShield, 6);
+    expect(evalAttr(teamC0, 'danica', 'effectiveShieldAbsorption', shieldOn, { incomingShieldElement: { kind: 'enum', value: 'electro' } }))
+      .toBeCloseTo(expectedShield * 2.5, 6);
+
+    // Direct stellar-conduct Purge (danica.skill.param3): Cleaner Q baseMultiplier, C1 2.2x, C2 Chorus 500% ATK & Edict 1.5x, C6 elevation + crit.
+    const evalPurge = (
+      team: ReturnType<typeof makeDanicaTeam>,
+      overrides: Record<string, Value>,
+      critMode: 'noncritical' | 'critical' | 'expected' = 'noncritical',
+    ) => {
+      const setup = {
+        targets: [{
+          id: 'enemy',
+          inputs: {
+            level: fact(quantity('count', 90)),
+            defenseReduction: fact(quantity('scalar', 0)),
+            ordinaryDamageReduction: fact(quantity('scalar', 0)),
+            'resistance.electro': fact(quantity('scalar', 0.1)),
+          },
+          facts: {},
+        }],
+        team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
+        sources: [],
+        factIntervals: [
+          { id: 'd-facts', subject: { kind: 'actor' as const, id: 'danica' }, startMs: 0, endMs: 5000, facts: danicaFacts(overrides) },
+          { id: 'k-facts', subject: { kind: 'actor' as const, id: 'kaeya' }, startMs: 0, endMs: 5000, facts: { onField: fact({ kind: 'boolean', value: false }) } },
+        ],
+        events: [{
+          id: 'hit',
+          kind: 'hit' as const,
+          actorId: 'danica',
+          targetIds: ['enemy'],
+          timeMs: 1000,
+          order: 0,
+          skillId: 'danica.skill',
+          hitId: 'danica.skill.param3',
+          category: 'skill' as const,
+          sourceEventIds: [],
+          facts: {},
+        }],
+      };
+      const res = evaluateStructuredHit(team, setup, {
+        actorId: 'danica',
+        hit: { definition: { group: 'characters', namespace: 'builtin', id: 'danica' }, hitId: 'danica.skill.param3' },
+        critMode,
+        reactionMode: 'none',
+        frame: { targetId: 'enemy', eventId: 'hit', sourceEventId: null, phase: 'before', facts: {}, actorFacts: {}, captures: {}, applications: [], factOverrides: [] },
+      });
+      expect(res.execution).toBe('complete');
+      return numeric(res.totals.all);
+    };
+
+    const cleanerAtk = danicaWhite * (1 + danicaAscAtkPct + springSubAtkPct + 0.16);
+    const blessingBonus = Math.min(0.14, cleanerAtk * 0.00007);
+    const purgeCoeffL10 = paramAt(skill, 'param3', 10);
+    const qBoostL10 = paramAt(burst, 'param8', 10);
+    const cleanerOn: Record<string, Value> = {
+      'danica.form': { kind: 'enum', value: 'cleaner' },
+      'danica.burstActive': { kind: 'boolean', value: true },
+    };
+    const expectedC0Purge = cleanerAtk * purgeCoeffL10 * (1 + qBoostL10) * (1 + blessingBonus) * 0.9;
+    expect(evalPurge(teamC0, cleanerOn)).toBeCloseTo(expectedC0Purge, 6);
+
+    const expectedC1Purge = cleanerAtk * purgeCoeffL10 * (1 + 2.2 * qBoostL10) * (1 + blessingBonus) * 0.9;
+    expect(evalPurge(teamC1, cleanerOn)).toBeCloseTo(expectedC1Purge, 6);
+
+    const teamC2 = makeDanicaTeam(2);
+    const expectedC2Purge = (cleanerAtk * purgeCoeffL10 * (1 + 2.2 * qBoostL10) * 1.5 * (1 + blessingBonus) + 5 * cleanerAtk) * 0.9;
+    expect(evalPurge(teamC2, {
+      ...cleanerOn,
+      'danica.c2CleansingEdict': { kind: 'boolean', value: true },
+      'danica.c2ChorusActive': { kind: 'boolean', value: true },
+    })).toBeCloseTo(expectedC2Purge, 6);
+
+    // C6: C3 (+3 burst -> L13) & C5 (+3 skill -> L13) + anchor shred (-30% electro res -> -0.2 -> 1.1x) + 15% elevation + C6 Cleaner crit.
+    const teamC6 = makeDanicaTeam(6);
+    const purgeCoeffL13 = paramAt(skill, 'param3', 13);
+    const qBoostL13 = paramAt(burst, 'param8', 13);
+    const c6Cr = 0.05 + Math.min(0.1, (cleanerAtk / 500) * 0.025);
+    const c6Cd = 0.5 + Math.min(1, (cleanerAtk / 500) * 0.25);
+    const expectedC6Expected = cleanerAtk * purgeCoeffL13 * (1 + 2.2 * qBoostL13) * (1 + blessingBonus) * (1 + c6Cr * c6Cd) * 1.1 * 1.15;
+    expect(evalPurge(teamC6, { ...cleanerOn, 'danica.anchorActive': { kind: 'boolean', value: true } }, 'expected'))
+      .toBeCloseTo(expectedC6Expected, 6);
+  });
+
+  it('evaluates Anastasya 7.3 A4 stellar-swirl coefficient bonus, Accolades shares (C0/C1/C4), C2 Honor, and C6', async () => {
+    const [anastasyaBase, kaeyaBase, vesnaBase, danicaBase] = await Promise.all([
+      buildFrom('anastasya', 'favoniuswarbow'),
+      buildFrom('kaeya', 'favoniussword'),
+      buildFrom('vesna', 'favoniussword'),
+      buildFrom('danica', 'favoniusgreatsword'),
+    ]);
+    const anaChar = anastasyaBase.character;
+    const bow = anastasyaBase.weapon!;
+    const anaWhite = anaChar.attributes.base.attack * anaChar.progression.curves.attack[90]
+      + anaChar.progression.promotion[6].attack
+      + bow.baseAttack * bow.attackCurve[90]
+      + bow.promotion[6];
+    const anaBaseCd = anaChar.attributes.base.critDamage + anaChar.progression.promotion[6].specialized;
+
+    // 1. A4 +10% stellar-swirl base reaction coefficient through timeline evaluation (with vs without Anastasya).
+    const reactionRules = await getReactionCalculationBundle();
+    const makeSwirlTimeline = (includeAnastasya: boolean) => {
+      const project = createTimelineProject(`swirl-a4-${includeAnastasya}`);
+      project.enemy = structuredClone(enemy);
+      project.reactionRules = reactionRules;
+      const vesnaId = addTimelineActor(project, { ...vesnaBase, constellation: 0 }, 'vesna');
+      const partnerId = includeAnastasya
+        ? addTimelineActor(project, { ...anastasyaBase, constellation: 0 }, 'anastasya')
+        : addTimelineActor(project, { ...kaeyaBase, constellation: 0 }, 'kaeya');
+      project.timeline.push({
+        id: 'swirl-rx',
+        actor: vesnaId,
+        timeMs: 1000,
+        order: 0,
+        kind: 'damage',
+        reactionEvent: {
+          family: 'stellar-swirl',
+          element: 'anemo',
+          coefficient: 0.75,
+          contributors: [{ actorId: vesnaId, qualified: true, crit: 'noncritical' }],
+          facts: [
+            {
+              subject: { kind: 'actor', id: vesnaId },
+              values: {
+                radiance: fact({ kind: 'enum', value: 'none' }),
+                'vesna.stance': fact({ kind: 'boolean', value: false }),
+                'vesna.c6Window': fact({ kind: 'boolean', value: false }),
+                'vesna.disciplineStacks': fact(quantity('count', 0)),
+              },
+            },
+            ...(includeAnastasya ? [{
+              subject: { kind: 'actor' as const, id: partnerId },
+              values: {
+                radiance: fact({ kind: 'enum', value: 'none' }),
+                'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
+                'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
+                'anastasya.accolades': fact({ kind: 'boolean', value: false }),
+                'anastasya.sealedMode': fact({ kind: 'enum', value: 'none' }),
+                'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
+                'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
+              },
+            }] : []),
+          ],
+        },
+      });
+      const res = evaluateTimeline(project);
+      expect(res.status).toBe('complete');
+      expect(projectSchema.safeParse(structuredClone(project)).success).toBe(true);
+      return res.totalValue!;
+    };
+    const swirlWithoutAna = makeSwirlTimeline(false);
+    const swirlWithAna = makeSwirlTimeline(true);
+    const anaP3Bonus = Math.min(0.14, anaWhite * 0.00007);
+    const vesnaChar = vesnaBase.character;
+    const vesnaDull = vesnaBase.weapon!;
+    const vesnaWhite = vesnaChar.attributes.base.attack * vesnaChar.progression.curves.attack[90]
+      + vesnaChar.progression.promotion[6].attack
+      + vesnaDull.baseAttack * vesnaDull.attackCurve[90]
+      + vesnaDull.promotion[6];
+    const vesnaP3Bonus = Math.min(0.14, vesnaWhite * 0.00007);
+    const expectedRatio = 1.1 * ((1 + vesnaP3Bonus + anaP3Bonus) / (1 + vesnaP3Bonus));
+    expect(swirlWithAna / swirlWithoutAna).toBeCloseTo(expectedRatio, 7);
+
+    // 2. P1 / C1 / C4 Accolades & Love/Honor sealing shares on a 4-member team (2 Cryo + 2 non-Cryo).
+    const makeAnaTeam = (constellation: number) => {
+      const prepared = prepareStructuredBuilds([
+        { id: 'anastasya', build: { ...anastasyaBase, constellation, talents: { normal: 10, skill: 10, burst: 10 } } },
+        { id: 'kaeya', build: kaeyaBase },
+        { id: 'vesna', build: vesnaBase },
+        { id: 'danica', build: danicaBase },
+      ]);
+      expect(prepared.ok).toBe(true);
+      if (!prepared.ok) throw new Error('failed to prepare anastasya team');
+      return prepared.team;
+    };
+
+    const anaFacts = (overrides: Record<string, Value> = {}) => ({
+      onField: fact({ kind: 'boolean', value: true }),
+      radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
+      'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
+      'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
+      'anastasya.accolades': fact({ kind: 'boolean', value: false }),
+      'anastasya.sealedMode': fact({ kind: 'enum', value: 'none' }),
+      'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
+      'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
+      ...Object.fromEntries(Object.entries(overrides).map(([key, value]) => [key, fact(value)])),
+    });
+
+    const readMemberAttr = (
+      team: ReturnType<typeof makeAnaTeam>,
+      actorId: 'anastasya' | 'kaeya' | 'vesna',
+      attrId: string,
+      overrides: Record<string, Value>,
+    ) => {
+      const setup = {
+        targets: [{ id: 'enemy', inputs: { level: fact(quantity('count', 90)), 'resistance.cryo': fact(quantity('scalar', 0.1)) }, facts: {} }],
+        team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
+        sources: [],
+        factIntervals: [
+          { id: 'a-facts', subject: { kind: 'actor' as const, id: 'anastasya' }, startMs: 0, endMs: 5000, facts: anaFacts(overrides) },
+        ],
+        events: [{ id: 'ev', kind: 'capture' as const, actorId, targetIds: ['enemy'], timeMs: 1000, order: 0, sourceEventIds: [], facts: {} }],
+      };
+      const context = createStructuredCombatContext(team, setup);
+      const res = evaluateCombatBindings(
+        team.program,
+        context,
+        {
+          value: {
+            kind: 'attribute',
+            actor: { role: 'owner' },
+            key: ref(`attribute.${attrId}`),
+            at: { kind: 'current', phase: 'same' },
+          },
+        },
+        {
+          ownerId: actorId,
+          recipientId: actorId,
+          contributorId: null,
+          targetId: 'enemy',
+          eventId: 'ev',
+          sourceEventId: null,
+          phase: 'before',
+          facts: {},
+          actorFacts: {},
+          captures: {},
+          applications: [],
+          factOverrides: [],
+          hit: null,
+        },
+      );
+      return numeric(res.outputs.value);
+    };
+
+    const teamC0 = makeAnaTeam(0);
+    const teamC1 = makeAnaTeam(1);
+    const teamC4 = makeAnaTeam(4);
+    const loveSealed: Record<string, Value> = {
+      'anastasya.accolades': { kind: 'boolean', value: true },
+      'anastasya.blessing': { kind: 'enum', value: 'love' },
+      'anastasya.sealedMode': { kind: 'enum', value: 'self' },
+    };
+    const honorSealed: Record<string, Value> = {
+      'anastasya.accolades': { kind: 'boolean', value: true },
+      'anastasya.blessing': { kind: 'enum', value: 'honor' },
+      'anastasya.sealedMode': { kind: 'enum', value: 'teammates' },
+    };
+
+    // C0 Love sealed (3 others): Anastasya loses own 12% CD; teammates get 12% + 4% = 16% CD.
+    expect(readMemberAttr(teamC0, 'anastasya', 'critDamage', loveSealed)).toBeCloseTo(anaBaseCd, 8);
+    expect(readMemberAttr(teamC0, 'kaeya', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.16, 8);
+    expect(readMemberAttr(teamC0, 'vesna', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.16, 8);
+
+    // C1 Love sealed: Anastasya keeps own +12% CD & +15% ATK; Cryo teammate +24% CD & +30% ATK; non-Cryo +24% CD, +60 EM, +15% ATK (donor-element retained).
+    expect(readMemberAttr(teamC1, 'anastasya', 'critDamage', loveSealed)).toBeCloseTo(anaBaseCd + 0.12, 8);
+    expect(readMemberAttr(teamC1, 'anastasya', 'attackPercent', loveSealed)).toBeCloseTo(0.15, 8);
+    expect(readMemberAttr(teamC1, 'kaeya', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.24, 8);
+    expect(readMemberAttr(teamC1, 'kaeya', 'attackPercent', loveSealed)).toBeCloseTo(0.3, 8);
+    expect(readMemberAttr(teamC1, 'vesna', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.24, 8);
+    expect(readMemberAttr(teamC1, 'vesna', 'attackPercent', loveSealed)).toBeCloseTo(0.15, 8);
+    expect(readMemberAttr(teamC1, 'vesna', 'elementalMastery', loveSealed)).toBeCloseTo(60, 8);
+
+    // C4 Honor sealed (1 Cryo + 2 non-Cryo teammates): 1.3x all Accolades -> Anastasya gets 4*15.6% CD, 2*19.5% ATK, 2*78 EM.
+    expect(readMemberAttr(teamC4, 'anastasya', 'critDamage', honorSealed)).toBeCloseTo(anaBaseCd + 0.624, 8);
+    expect(readMemberAttr(teamC4, 'anastasya', 'attackPercent', honorSealed)).toBeCloseTo(0.39, 8);
+    expect(readMemberAttr(teamC4, 'anastasya', 'elementalMastery', honorSealed)).toBeCloseTo(156, 8);
+
+    // 3. C2 Honor 1.3x baseMultiplier (no double-multiply on stellar-conduct-direct) + 5% elevation; C6 Doom III 250% + 20% elevation.
+    const teamC2 = makeAnaTeam(2);
+    const teamC6 = makeAnaTeam(6);
+    const evalAnaHit = (team: ReturnType<typeof makeAnaTeam>, hitId: string, overrides: Record<string, Value>) => {
+      const setup = {
+        targets: [{
+          id: 'enemy',
+          inputs: {
+            level: fact(quantity('count', 90)),
+            defenseReduction: fact(quantity('scalar', 0)),
+            ordinaryDamageReduction: fact(quantity('scalar', 0)),
+            'resistance.cryo': fact(quantity('scalar', 0.1)),
+          },
+          facts: {},
+        }],
+        team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
+        sources: [],
+        factIntervals: [
+          { id: 'a-facts', subject: { kind: 'actor' as const, id: 'anastasya' }, startMs: 0, endMs: 5000, facts: anaFacts(overrides) },
+          {
+            id: 'd-facts',
+            subject: { kind: 'actor' as const, id: 'danica' },
+            startMs: 0,
+            endMs: 5000,
+            facts: {
+              'danica.anchorActive': fact({ kind: 'boolean', value: false }),
+              'danica.form': fact({ kind: 'enum', value: 'none' }),
+              'danica.burstActive': fact({ kind: 'boolean', value: false }),
+              'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
+              'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
+            },
+          },
+        ],
+        events: [{
+          id: 'hit',
+          kind: 'hit' as const,
+          actorId: 'anastasya',
+          targetIds: ['enemy'],
+          timeMs: 1000,
+          order: 0,
+          skillId: 'anastasya.burst',
+          hitId,
+          category: 'skill' as const,
+          sourceEventIds: [],
+          facts: {},
+        }],
+      };
+      const res = evaluateStructuredHit(team, setup, {
+        actorId: 'anastasya',
+        hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId },
+        critMode: 'noncritical',
+        reactionMode: 'none',
+        frame: { targetId: 'enemy', eventId: 'hit', sourceEventId: null, phase: 'before', facts: {}, actorFacts: {}, captures: {}, applications: [], factOverrides: [] },
+      });
+      expect(res.execution).toBe('complete');
+      return numeric(res.totals.all);
+    };
+
+    const honorState: Record<string, Value> = {
+      'anastasya.blessing': { kind: 'enum', value: 'honor' },
+      'anastasya.c2Window': { kind: 'boolean', value: true },
+      'anastasya.c6Window': { kind: 'boolean', value: true },
+    };
+    const doomC0 = evalAnaHit(teamC0, 'anastasya.burst.param14', honorState);
+    const doomC2 = evalAnaHit(teamC2, 'anastasya.burst.param14', honorState);
+    expect(doomC2 / doomC0).toBeCloseTo(1.3 * 1.05, 7);
+
+    const doomC6Regular = evalAnaHit(teamC6, 'anastasya.burst.param14', honorState);
+    const doomC6Special = evalAnaHit(teamC6, 'anastasya.c6.doom-conduct', honorState);
+    // C6 Doom III is 250% of Doom III base ratio; C6 Honor gives 1.25x elevation vs C2's 1.05x (and C3 +3 burst levels).
+    expect(doomC6Special / doomC6Regular).toBeCloseTo(2.5, 7);
+    const burstTalent = anaChar.talents.find(t => t.id === 'anastasya.burst')!;
+    const p14L10 = burstTalent.parameters.find(p => p.id === 'param14')!.values[9];
+    const p14L13 = burstTalent.parameters.find(p => p.id === 'param14')!.values[12];
+    expect(doomC6Regular / doomC2).toBeCloseTo((p14L13 / p14L10) * (1.25 / 1.05), 7);
+  });
+
+  it('evaluates 7.3 weapons (silverdawn, torrentsofspring, blazinglionfang) and artifact sets (epochaladvent, empyreansojourn)', async () => {
+    const [epochal, empyrean] = await Promise.all([
+      getArtifactSet('epochaladvent'),
+      getArtifactSet('empyreansojourn'),
+    ]);
+
+    // 1. Silverdawn R1 (+40% ATK, +40% stellar CD only on stellar hits) + Epochal Advent 4pc (+18% ATK, +20% Cryo CR, +40% Cryo Stellar CR).
+    const anaSilver = await buildFrom('anastasya', 'silverdawn');
+    const anaEquipped: Build = {
+      ...anaSilver,
+      talents: { normal: 10, skill: 10, burst: 10 },
+      sets: [epochal],
+      theoreticalSetSlots: epochal.slots.slice(0, 4).map(slot => ({ slot, setId: epochal.id })),
+    };
+    const anaPrepared = prepareStructuredBuilds([{ id: 'anastasya', build: anaEquipped }]);
+    expect(anaPrepared.ok).toBe(true);
+    if (!anaPrepared.ok) return;
+
+    const evalAnaGear = (
+      hitId: string,
+      skillId: string,
+      category: 'skill' | 'burst',
+      critMode: 'noncritical' | 'critical' | 'expected',
+    ) => {
+      const setup = {
+        targets: [{
+          id: 'enemy',
+          inputs: {
+            level: fact(quantity('count', 90)),
+            defenseReduction: fact(quantity('scalar', 0)),
+            ordinaryDamageReduction: fact(quantity('scalar', 0)),
+            'resistance.cryo': fact(quantity('scalar', 0.1)),
+          },
+          facts: {},
+        }],
+        team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
+        sources: [],
+        factIntervals: [{
+          id: 'gear',
+          subject: { kind: 'actor' as const, id: 'anastasya' },
+          startMs: 0,
+          endMs: 5000,
+          facts: {
+            onField: fact({ kind: 'boolean', value: true }),
+            radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
+            'anastasya.blessing': fact({ kind: 'enum', value: 'honor' }),
+            'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
+            'anastasya.accolades': fact({ kind: 'boolean', value: false }),
+            'anastasya.sealedMode': fact({ kind: 'enum', value: 'none' }),
+            'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
+            'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
+            'silverdawn.whiteCrownBequest': fact({ kind: 'boolean', value: true }),
+            'silverdawn.energyReady': fact({ kind: 'boolean', value: false }),
+            'epochaladvent.undyingRadiance': fact({ kind: 'boolean', value: true }),
+          },
+        }],
+        events: [{ id: 'hit', kind: 'hit' as const, actorId: 'anastasya', targetIds: ['enemy'], timeMs: 1000, order: 0, skillId, hitId, category, sourceEventIds: [], facts: {} }],
+      };
+      const res = evaluateStructuredHit(anaPrepared.team, setup, {
+        actorId: 'anastasya',
+        hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId },
+        critMode,
+        reactionMode: 'none',
+        frame: { targetId: 'enemy', eventId: 'hit', sourceEventId: null, phase: 'before', facts: {}, actorFacts: {}, captures: {}, applications: [], factOverrides: [] },
+      });
+      expect(res.execution).toBe('complete');
+      return numeric(res.totals.all);
+    };
+
+    const silverCd = anaSilver.weapon!.baseStat * anaSilver.weapon!.statCurve[90];
+    const baseCd = anaSilver.character.attributes.base.critDamage + anaSilver.character.progression.promotion[6].specialized + silverCd;
+    // Ordinary Cryo skill hit (anastasya.skill.param2): +20% CR from Epochal Advent 4pc, NO +40% stellar CD from Silverdawn.
+    const ordNonCrit = evalAnaGear('anastasya.skill.param2', 'anastasya.skill', 'skill', 'noncritical');
+    const ordCrit = evalAnaGear('anastasya.skill.param2', 'anastasya.skill', 'skill', 'critical');
+    const ordExp = evalAnaGear('anastasya.skill.param2', 'anastasya.skill', 'skill', 'expected');
+    expect(ordCrit / ordNonCrit).toBeCloseTo(1 + baseCd, 7);
+    expect(ordExp / ordNonCrit).toBeCloseTo(1 + (0.05 + 0.2) * baseCd, 7);
+
+    // Stellar Cryo hit (anastasya.burst.param7): +40% CR from Epochal Advent 4pc AND +40% stellar CD from Silverdawn.
+    const stNonCrit = evalAnaGear('anastasya.burst.param7', 'anastasya.burst', 'burst', 'noncritical');
+    const stCrit = evalAnaGear('anastasya.burst.param7', 'anastasya.burst', 'burst', 'critical');
+    const stExp = evalAnaGear('anastasya.burst.param7', 'anastasya.burst', 'burst', 'expected');
+    expect(stCrit / stNonCrit).toBeCloseTo(1 + baseCd + 0.4, 7);
+    expect(stExp / stNonCrit).toBeCloseTo(1 + (0.05 + 0.4) * (baseCd + 0.4), 7);
+
+    // 2. Torrents of Spring R1: base +16% ATK, measure +20% on-field team stellar-conduct DMG, enhanced doubles both (+32% ATK, +40% conduct DMG).
+    const danicaSpring = await buildFrom('danica', 'torrentsofspring');
+    const springPrepared = prepareStructuredBuilds([
+      { id: 'danica', build: { ...danicaSpring, talents: { normal: 10, skill: 10, burst: 10 } } },
+    ]);
+    expect(springPrepared.ok).toBe(true);
+    if (!springPrepared.ok) return;
+    const springWhite = danicaSpring.character.attributes.base.attack * danicaSpring.character.progression.curves.attack[90]
+      + danicaSpring.character.progression.promotion[6].attack
+      + danicaSpring.weapon!.baseAttack * danicaSpring.weapon!.attackCurve[90]
+      + danicaSpring.weapon!.promotion[6];
+    const springSub = danicaSpring.weapon!.baseStat * danicaSpring.weapon!.statCurve[90];
+    const danicaAsc = danicaSpring.character.progression.promotion[6].specialized;
+    const purgeCoeff = danicaSpring.character.talents.find(t => t.id === 'danica.skill')!.parameters.find(p => p.id === 'param3')!.values[9];
+    const evalSpring = (measure: boolean, enhanced: boolean) => {
+      const setup = {
+        targets: [{
+          id: 'enemy',
+          inputs: { level: fact(quantity('count', 90)), 'resistance.electro': fact(quantity('scalar', 0.1)) },
+          facts: {},
+        }],
+        team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
+        sources: [],
+        factIntervals: [{
+          id: 'spring',
+          subject: { kind: 'actor' as const, id: 'danica' },
+          startMs: 0,
+          endMs: 5000,
+          facts: {
+            onField: fact({ kind: 'boolean', value: true }),
+            radiance: fact({ kind: 'enum', value: 'none' }),
+            'danica.anchorActive': fact({ kind: 'boolean', value: false }),
+            'danica.form': fact({ kind: 'enum', value: 'none' }),
+            'danica.burstActive': fact({ kind: 'boolean', value: false }),
+            'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
+            'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
+            'torrentsofspring.measure': fact({ kind: 'boolean', value: measure }),
+            'torrentsofspring.enhanced': fact({ kind: 'boolean', value: enhanced }),
+          },
+        }],
+        events: [{
+          id: 'hit',
+          kind: 'hit' as const,
+          actorId: 'danica',
+          targetIds: ['enemy'],
+          timeMs: 1000,
+          order: 0,
+          skillId: 'danica.skill',
+          hitId: 'danica.skill.param3',
+          category: 'skill' as const,
+          sourceEventIds: [],
+          facts: {},
+        }],
+      };
+      const res = evaluateStructuredHit(springPrepared.team, setup, {
+        actorId: 'danica',
+        hit: { definition: { group: 'characters', namespace: 'builtin', id: 'danica' }, hitId: 'danica.skill.param3' },
+        critMode: 'noncritical',
+        reactionMode: 'none',
+        frame: { targetId: 'enemy', eventId: 'hit', sourceEventId: null, phase: 'before', facts: {}, actorFacts: {}, captures: {}, applications: [], factOverrides: [] },
+      });
+      expect(res.execution).toBe('complete');
+      return numeric(res.totals.all);
+    };
+    const atkMeasure = springWhite * (1 + danicaAsc + springSub + 0.16);
+    const atkEnhanced = springWhite * (1 + danicaAsc + springSub + 0.32);
+    expect(evalSpring(true, false)).toBeCloseTo(
+      atkMeasure * purgeCoeff * (1 + Math.min(0.14, atkMeasure * 0.00007)) * 1.2 * 0.9,
+      6,
+    );
+    expect(evalSpring(true, true)).toBeCloseTo(
+      atkEnhanced * purgeCoeff * (1 + Math.min(0.14, atkEnhanced * 0.00007)) * 1.4 * 0.9,
+      6,
+    );
+
+    // 3. Blazing Lionfang R1 (+20% ATK & 280% switch-aoe physical hit) + Empyrean Sojourn 4pc (+20% ER, +25% Skill/Burst DMG only).
+    const kaeyaLion = await buildFrom('danica', 'blazinglionfang');
+    const danicaEmpyrean: Build = {
+      ...kaeyaLion,
+      sets: [empyrean],
+      theoreticalSetSlots: empyrean.slots.slice(0, 4).map(slot => ({ slot, setId: empyrean.id })),
+    };
+    const lionPrepared = prepareStructuredBuilds([{ id: 'danica', build: danicaEmpyrean }]);
+    expect(lionPrepared.ok).toBe(true);
+    if (!lionPrepared.ok) return;
+
+    const lionWeapon = kaeyaLion.weapon!;
+    const danicaLionWhite = kaeyaLion.character.attributes.base.attack * kaeyaLion.character.progression.curves.attack[90]
+      + kaeyaLion.character.progression.promotion[6].attack
+      + lionWeapon.baseAttack * lionWeapon.attackCurve[90]
+      + lionWeapon.promotion[6];
+    const lionAtk = danicaLionWhite * (1 + kaeyaLion.character.progression.promotion[6].specialized + 0.2);
+
+    const evalLionHit = (definition: { group: 'characters' | 'weapons'; id: string }, hitId: string, category: 'normal' | 'skill' | 'burst' | null) => {
+      const setup = {
+        targets: [{
+          id: 'enemy',
+          inputs: {
+            level: fact(quantity('count', 90)),
+            defenseReduction: fact(quantity('scalar', 0)),
+            ordinaryDamageReduction: fact(quantity('scalar', 0)),
+            'resistance.physical': fact(quantity('scalar', 0.1)),
+            'resistance.electro': fact(quantity('scalar', 0.1)),
+          },
+          facts: {},
+        }],
+        team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
+        sources: [],
+        factIntervals: [{
+          id: 'lion',
+          subject: { kind: 'actor' as const, id: 'danica' },
+          startMs: 0,
+          endMs: 5000,
+          facts: {
+            onField: fact({ kind: 'boolean', value: true }),
+            radiance: fact({ kind: 'enum', value: 'none' }),
+            'danica.anchorActive': fact({ kind: 'boolean', value: false }),
+            'danica.form': fact({ kind: 'enum', value: 'none' }),
+            'danica.burstActive': fact({ kind: 'boolean', value: false }),
+            'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
+            'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
+            'blazinglionfang.spark': fact({ kind: 'boolean', value: true }),
+          },
+        }],
+        events: [{
+          id: 'hit',
+          kind: 'hit' as const,
+          actorId: 'danica',
+          targetIds: ['enemy'],
+          timeMs: 1000,
+          order: 0,
+          ...(category ? { skillId: `danica.${category}`, category } : {}),
+          hitId,
+          sourceEventIds: [],
+          facts: {},
+        }],
+      };
+      const res = evaluateStructuredHit(lionPrepared.team, setup, {
+        actorId: 'danica',
+        hit: { definition: { group: definition.group, namespace: 'builtin', id: definition.id }, hitId },
+        critMode: 'noncritical',
+        reactionMode: 'none',
+        frame: {
+          targetId: 'enemy',
+          eventId: 'hit',
+          sourceEventId: null,
+          phase: 'before',
+          facts: { 'blazinglionfang.switchHitReady': fact({ kind: 'boolean', value: true }) },
+          actorFacts: {},
+          captures: {},
+          applications: [],
+          factOverrides: [],
+        },
+      });
+      expect(res.execution).toBe('complete');
+      return numeric(res.totals.all);
+    };
+
+    // Blazing Lionfang R1 switch-aoe: 280% ATK physical ordinary hit (no Empyrean 4pc skill/burst bonus).
+    expect(evalLionHit({ group: 'weapons', id: 'blazinglionfang' }, 'blazinglionfang.switch-aoe', null))
+      .toBeCloseTo(lionAtk * 2.8 * 0.5 * 0.9, 6);
+    // Empyrean Sojourn 4pc: +25% DMG on Skill (param1) & Burst (param1), +0% on Normal (param1).
+    const normalP1 = kaeyaLion.character.talents.find(t => t.id === 'danica.normal')!.parameters.find(p => p.id === 'param1')!.values[8];
+    const skillP1 = kaeyaLion.character.talents.find(t => t.id === 'danica.skill')!.parameters.find(p => p.id === 'param1')!.values[8];
+    const burstP1 = kaeyaLion.character.talents.find(t => t.id === 'danica.burst')!.parameters.find(p => p.id === 'param1')!.values[8];
+    expect(evalLionHit({ group: 'characters', id: 'danica' }, 'danica.normal.param1', 'normal'))
+      .toBeCloseTo(lionAtk * normalP1 * 0.5 * 0.9, 6);
+    expect(evalLionHit({ group: 'characters', id: 'danica' }, 'danica.skill.param1', 'skill'))
+      .toBeCloseTo(lionAtk * skillP1 * 1.25 * 0.5 * 0.9, 6);
+    expect(evalLionHit({ group: 'characters', id: 'danica' }, 'danica.burst.param1', 'burst'))
+      .toBeCloseTo(lionAtk * burstP1 * 1.25 * 0.5 * 0.9, 6);
   });
 });

@@ -167,6 +167,9 @@ function reactionReferenceDamage(build, hit, setup, base, steadyCore, stats, res
   if (c6 && character.id === 'odette' && ['stellar-conduct', 'stellar-swirl'].includes(family)) {
     elevation = valueOfFact('odette.splendorStacks') > 0 ? 1.45 : 1.2;
   }
+  if (withBuffs && character.id === 'anastasya' && build.constellation >= 2 && ['stellar-conduct', 'stellar-swirl'].includes(family)) {
+    elevation = 1.05;
+  }
   const lunarBonus = (withBuffs && character.id === 'zibai' && family === 'lunar-crystallize' && build.constellation >= 2 && valueOfFact('zibai.lunarPhase') ? 0.3 : 0)
     + (withBuffs && character.id === 'wriothesley' && family === 'stellar-conduct' && valueOfFact('radiance') === 'stellar-conduct' ? 0.3 : 0);
   const emTerm = 1 + (6 * mastery) / (2000 + mastery) + lunarBonus;

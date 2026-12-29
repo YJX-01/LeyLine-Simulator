@@ -1,0 +1,838 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "anastasya.actions"
+  },
+  "character": {
+    "id": "anastasya"
+  },
+  "stances": [
+    {
+      "id": "love",
+      "role": "alt",
+      "entersOnActionIds": [
+        "anastasya.skill.tap"
+      ]
+    },
+    {
+      "id": "honor",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "anastasya.skill.hold"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "anastasya.normal.1",
+      "skillId": "anastasya.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 1
+    },
+    {
+      "id": "anastasya.normal.2",
+      "skillId": "anastasya.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 2
+    },
+    {
+      "id": "anastasya.normal.3",
+      "skillId": "anastasya.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param3",
+          "offsetsMs": [
+            null,
+            null
+          ]
+        }
+      ],
+      "comboStep": 3
+    },
+    {
+      "id": "anastasya.normal.4",
+      "skillId": "anastasya.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param4",
+          "offsetsMs": [
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "comboStep": 4
+    },
+    {
+      "id": "anastasya.normal.5",
+      "skillId": "anastasya.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 5
+    },
+    {
+      "id": "anastasya.honor.normal.1",
+      "skillId": "anastasya.skill",
+      "kind": "normal",
+      "variant": "spear-a1",
+      "stance": "honor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.skill.param6",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param11",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param12",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 1
+    },
+    {
+      "id": "anastasya.honor.normal.2",
+      "skillId": "anastasya.skill",
+      "kind": "normal",
+      "variant": "spear-a2",
+      "stance": "honor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.skill.param7",
+          "offsetsMs": [
+            null,
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param13",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param14",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 2
+    },
+    {
+      "id": "anastasya.honor.normal.3",
+      "skillId": "anastasya.skill",
+      "kind": "normal",
+      "variant": "spear-a3",
+      "stance": "honor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.skill.param8",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param15",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param16",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 3
+    },
+    {
+      "id": "anastasya.honor.normal.4",
+      "skillId": "anastasya.skill",
+      "kind": "normal",
+      "variant": "spear-a4",
+      "stance": "honor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.skill.param9",
+          "offsetsMs": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param17",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param18",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 4
+    },
+    {
+      "id": "anastasya.honor.normal.5",
+      "skillId": "anastasya.skill",
+      "kind": "normal",
+      "variant": "spear-a5",
+      "stance": "honor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.skill.param10",
+          "offsetsMs": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param19",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.skill.param20",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 5
+    },
+    {
+      "id": "anastasya.aim",
+      "skillId": "anastasya.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param7",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "unfocused": {
+          "hits": [
+            {
+              "hitId": "anastasya.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "anastasya.plunge",
+      "skillId": "anastasya.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "anastasya.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "anastasya.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "anastasya.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "anastasya.skill.tap",
+      "skillId": "anastasya.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "slotOrder": 1,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "anastasya.skill.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": null,
+          "countMax": null,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ],
+      "summonCadence": {
+        "id": "anastasya.palestar-crown",
+        "spawnOffsetMs": null,
+        "firstTickOffsetMs": null,
+        "intervalMs": 2000,
+        "durationMs": 20000,
+        "hitId": "anastasya.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true
+      }
+    },
+    {
+      "id": "anastasya.skill.hold",
+      "skillId": "anastasya.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "slotOrder": 2,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "anastasya.skill.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": null,
+          "countMax": null,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ]
+    },
+    {
+      "id": "anastasya.skill.triumph",
+      "skillId": "anastasya.burst",
+      "kind": "skill",
+      "variant": "triumph",
+      "layer": "L3",
+      "slotOrder": 1,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.burst.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.skill.doom",
+      "skillId": "anastasya.burst",
+      "kind": "skill",
+      "variant": "doom",
+      "layer": "L3",
+      "slotOrder": 2,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "anastasya.burst.param9",
+          "offsetsMs": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param10",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param11",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param12",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param13",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param14",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param15",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.burst.love",
+      "skillId": "anastasya.burst",
+      "kind": "burst",
+      "variant": "love",
+      "slotOrder": 1,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "energyDrainOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "anastasya.burst.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.burst.honor",
+      "skillId": "anastasya.burst",
+      "kind": "burst",
+      "variant": "honor",
+      "slotOrder": 2,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "energyDrainOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "anastasya.burst.param7",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "anastasya.burst.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "anastasya.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "anastasya.blessing",
+              "label": "极星圣裁加护",
+              "type": {
+                "kind": "enum",
+                "values": [
+                  "none",
+                  "love",
+                  "honor"
+                ]
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "enum",
+                "value": "none"
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            },
+            {
+              "key": "anastasya.accolades",
+              "label": "荣勋",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            },
+            {
+              "key": "anastasya.newWorldActive",
+              "label": "致新世界",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            },
+            {
+              "key": "anastasya.c2Window",
+              "label": "二命加护强化",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "anastasya.c6Window",
+              "label": "六命星烁擢升",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-love",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "anastasya.skill.tap"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "anastasya.blessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "enum",
+                      "value": "love"
+                    }
+                  }
+                },
+                {
+                  "state": "anastasya.accolades",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "anastasya.c2Window",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "anastasya.c6Window",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-honor",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "anastasya.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "anastasya.blessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "enum",
+                      "value": "honor"
+                    }
+                  }
+                },
+                {
+                  "state": "anastasya.accolades",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "anastasya.c2Window",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "anastasya.c6Window",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-new-world",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "anastasya.burst.love"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "anastasya.newWorldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "anastasya.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "anastasya.timing-unmeasured",
+      "area": "timing"
+    }
+  ]
+}

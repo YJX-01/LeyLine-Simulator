@@ -164,6 +164,36 @@
         "icon": "UI_Talent_Explosion_Glide"
       }
     },
+    "anastasya": {
+      "combat1": {
+        "name": "长冬破晓",
+        "icon": "Skill_A_02"
+      },
+      "combat2": {
+        "name": "极星圣裁",
+        "icon": "Skill_S_Anastasya_01"
+      },
+      "combat3": {
+        "name": "致新世界",
+        "icon": "Skill_E_Anastasya_01"
+      },
+      "passive1": {
+        "name": "煌夜的明威",
+        "icon": "UI_Talent_S_Anastasya_05"
+      },
+      "passive2": {
+        "name": "未挽的悼亡",
+        "icon": "UI_Talent_S_Anastasya_06"
+      },
+      "passive3": {
+        "name": "星耀祝礼·无染复临",
+        "icon": "UI_Talent_S_Anastasya_07"
+      },
+      "passive4": {
+        "name": "雪降的恩眷",
+        "icon": "UI_Talent_S_Anastasya_08"
+      }
+    },
     "aratakiitto": {
       "combat1": {
         "name": "喧哗屋传说",
@@ -642,6 +672,36 @@
       "passive3": {
         "name": "归风相随的巡礼",
         "icon": "UI_Talent_S_Dehya_07"
+      }
+    },
+    "danica": {
+      "combat1": {
+        "name": "至洁典律",
+        "icon": "Skill_A_04"
+      },
+      "combat2": {
+        "name": "涤尘准锚",
+        "icon": "Skill_S_Danica_01"
+      },
+      "combat3": {
+        "name": "净世卫仪",
+        "icon": "Skill_E_Danica_01"
+      },
+      "passive1": {
+        "name": "古海浪的咏歌",
+        "icon": "UI_Talent_S_Danica_05"
+      },
+      "passive2": {
+        "name": "应是扫除之日",
+        "icon": "UI_Talent_S_Danica_06"
+      },
+      "passive3": {
+        "name": "星耀祝礼·纤毫不遗",
+        "icon": "UI_Talent_S_Danica_07"
+      },
+      "passive4": {
+        "name": "霜雪无犯之姿",
+        "icon": "UI_Talent_S_Danica_08"
       }
     },
     "dehya": {
@@ -3604,6 +3664,32 @@
         "icon": "UI_Talent_S_Ambor_04"
       }
     },
+    "anastasya": {
+      "c1": {
+        "name": "致往年，致未曾止熄的心",
+        "icon": "UI_Talent_S_Anastasya_01"
+      },
+      "c2": {
+        "name": "致严冬，致同饮苦寒的人",
+        "icon": "UI_Talent_S_Anastasya_02"
+      },
+      "c3": {
+        "name": "向白夜，把死难的伤烧亮",
+        "icon": "UI_Talent_U_Anastasya_01"
+      },
+      "c4": {
+        "name": "向暴君，把反抗的歌来唱",
+        "icon": "UI_Talent_S_Anastasya_03"
+      },
+      "c5": {
+        "name": "进军吧，让腐朽化作飞灰",
+        "icon": "UI_Talent_U_Anastasya_02"
+      },
+      "c6": {
+        "name": "仰望吧，无垢的黎明将升",
+        "icon": "UI_Talent_S_Anastasya_04"
+      }
+    },
     "aratakiitto": {
       "c1": {
         "name": "倘若不知，我讲你听",
@@ -4070,6 +4156,32 @@
       "c6": {
         "name": "愿一切欢睦陪伴你",
         "icon": "UI_Talent_S_Dahlia_04"
+      }
+    },
+    "danica": {
+      "c1": {
+        "name": "冰宫殿的奉侍",
+        "icon": "UI_Talent_S_Danica_01"
+      },
+      "c2": {
+        "name": "炽流砂的静心",
+        "icon": "UI_Talent_S_Danica_02"
+      },
+      "c3": {
+        "name": "刃林锋的游影",
+        "icon": "UI_Talent_U_Danica_02"
+      },
+      "c4": {
+        "name": "苦寒地的护持",
+        "icon": "UI_Talent_S_Danica_03"
+      },
+      "c5": {
+        "name": "纠葛场的斡旋",
+        "icon": "UI_Talent_U_Danica_01"
+      },
+      "c6": {
+        "name": "醒于晨前之星",
+        "icon": "UI_Talent_S_Danica_04"
       }
     },
     "dehya": {

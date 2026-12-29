@@ -1,0 +1,89 @@
+{
+  "kind": "artifact-set-definition",
+  "id": "epochaladvent",
+  "name": "肇史之遗",
+  "rarity": 5,
+  "rarities": [
+    4,
+    5
+  ],
+  "slots": [
+    "flower",
+    "plume",
+    "sands",
+    "goblet",
+    "circlet"
+  ],
+  "facts": {
+    "epochaladvent.undyingRadiance": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "持有「星火」并处于「不灭明光」状态"
+    }
+  },
+  "effects": [
+    {
+      "pieces": 2,
+      "buffs": [
+        {
+          "id": "epochaladvent.static-attackPercent",
+          "modifiers": [
+            {
+              "target": "attribute.attackPercent",
+              "value": 0.18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "buffs": [
+        {
+          "id": "epochaladvent.undying-radiance",
+          "condition": {
+            "fact": "epochaladvent.undyingRadiance"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critRate",
+              "value": 0.2,
+              "appliesTo": {
+                "elements": [
+                  "cryo"
+                ]
+              }
+            },
+            {
+              "target": "attribute.critRate",
+              "value": 0.2,
+              "appliesTo": {
+                "elements": [
+                  "cryo"
+                ],
+                "families": [
+                  "stellar-conduct",
+                  "stellar-swirl"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "calculator": {
+    "buffs": {
+      "epochaladvent.static-attackPercent": {
+        "alias": "2肇史加攻",
+        "note": "攻击力加成提高<b>18%</b>"
+      },
+      "epochaladvent.undying-radiance": {
+        "alias": "4肇史冰星暴击",
+        "note": "施放<b>战技</b>、<b>爆发</b>或普攻获得至多<b>2枚星火</b>并进入<b>不灭明光</b>（站场每3秒移除1枚）：冰伤暴击率提升<b>20%</b>，<b>星烁反应</b>冰伤暴击率额外提升<b>20%</b>"
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ import { readContentSource, writeContentSource } from '../catalog/content-source
 import { parseCliArgs } from '../shared/cli.mjs';
 import { portablePath, readJson, repoPath, sha256, writeJsonAtomic } from '../shared/repo.mjs';
 
-export const DEFAULT_REVISION = 'bd35e243fa436f141f015cf221a6e19d0c34b7ca';
+export const DEFAULT_REVISION = '660786898272e87b5c80560aa4b1e0f6b7cd908c';
 export const REPO_URL = 'https://github.com/DimbreathBot/AnimeGameData';
 export const OUTPUT_ROOT = repoPath('tools/data/sources/anime-game-data');
 

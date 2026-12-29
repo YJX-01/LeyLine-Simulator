@@ -1,0 +1,4635 @@
+{
+  "kind": "character-definition",
+  "id": "anastasya",
+  "identity": {
+    "name": "安娜丝塔夏",
+    "title": "霜冕昭苏",
+    "description": "全至冬的女皇，「愚人众」所效忠的对象，誓要反抗天理的冰之魔神。",
+    "element": "cryo",
+    "weaponType": "WEAPON_BOW",
+    "rarity": 5,
+    "gameId": 10000149,
+    "region": "至冬"
+  },
+  "attributes": {
+    "base": {
+      "hp": 991.4528,
+      "attack": 27.7438,
+      "defense": 60.60779,
+      "critRate": 0.05,
+      "critDamage": 0.5
+    },
+    "specialized": "critDamage"
+  },
+  "progression": {
+    "curveIds": {
+      "hp": "GROW_CURVE_HP_S5",
+      "attack": "GROW_CURVE_ATTACK_S5",
+      "defense": "GROW_CURVE_HP_S5"
+    },
+    "promotion": [
+      {
+        "maxLevel": 20,
+        "hp": 0,
+        "attack": 0,
+        "defense": 0,
+        "specialized": 0
+      },
+      {
+        "maxLevel": 40,
+        "hp": 850.0811,
+        "attack": 23.786062,
+        "defense": 51.9669,
+        "specialized": 0
+      },
+      {
+        "maxLevel": 50,
+        "hp": 1454.0862,
+        "attack": 40.686684,
+        "defense": 88.89075,
+        "specialized": 0.096
+      },
+      {
+        "maxLevel": 60,
+        "hp": 2259.4263,
+        "attack": 63.220848,
+        "defense": 138.12254,
+        "specialized": 0.192
+      },
+      {
+        "maxLevel": 70,
+        "hp": 2863.4312,
+        "attack": 80.121475,
+        "defense": 175.0464,
+        "specialized": 0.192
+      },
+      {
+        "maxLevel": 80,
+        "hp": 3467.4363,
+        "attack": 97.022095,
+        "defense": 211.97025,
+        "specialized": 0.288
+      },
+      {
+        "maxLevel": 90,
+        "hp": 4071.4412,
+        "attack": 113.922714,
+        "defense": 248.8941,
+        "specialized": 0.384
+      }
+    ]
+  },
+  "talents": [
+    {
+      "id": "anastasya.normal",
+      "name": "长冬破晓",
+      "description": "<color=#FFD780FF>普通攻击</color>\n进行至多五段的连续弓箭射击。\n\n<color=#FFD780FF>重击</color>\n进行伤害更高、更为精准的<color=#FFD780FF>瞄准射击</color>。\n瞄准时，冰元素会在箭矢上持续积聚。聚满了冰元素之力的箭矢会造成<color=#99FFFFFF>冰元素伤害</color>。\n\n<color=#FFD780FF>下落攻击</color>\n从空中射出箭雨，并迅速下坠冲击地面，攻击下落路径上的敌人，在落地时造成范围伤害。",
+      "category": "normal",
+      "element": "physical",
+      "details": [
+        {
+          "label": "一段伤害",
+          "template": "{param1:F1P}"
+        },
+        {
+          "label": "二段伤害",
+          "template": "{param2:F1P}"
+        },
+        {
+          "label": "三段伤害",
+          "template": "{param3:F1P}*2"
+        },
+        {
+          "label": "四段伤害",
+          "template": "{param4:F1P}*3"
+        },
+        {
+          "label": "五段伤害",
+          "template": "{param5:F1P}"
+        },
+        {
+          "label": "瞄准射击",
+          "template": "{param6:F1P}"
+        },
+        {
+          "label": "满蓄力瞄准射击",
+          "template": "{param7:F1P}"
+        },
+        {
+          "label": "下坠期间伤害",
+          "template": "{param8:F1P}"
+        },
+        {
+          "label": "低空/高空坠地冲击伤害",
+          "template": "{param9:F1P}/{param10:F1P}"
+        }
+      ],
+      "parameters": [
+        {
+          "id": "param1",
+          "unit": "ratio",
+          "values": [
+            0.396193,
+            0.428442,
+            0.46069,
+            0.506759,
+            0.539007,
+            0.575862,
+            0.626538,
+            0.677214,
+            0.72789,
+            0.783173,
+            0.838456,
+            0.893739,
+            0.949021,
+            1.004304,
+            1.059587
+          ]
+        },
+        {
+          "id": "param2",
+          "unit": "ratio",
+          "values": [
+            0.402936,
+            0.435733,
+            0.46853,
+            0.515383,
+            0.54818,
+            0.585662,
+            0.637201,
+            0.688739,
+            0.740277,
+            0.796501,
+            0.852725,
+            0.908948,
+            0.965172,
+            1.021395,
+            1.077619
+          ]
+        },
+        {
+          "id": "param3",
+          "unit": "ratio",
+          "values": [
+            0.25247,
+            0.27302,
+            0.29357,
+            0.322927,
+            0.343477,
+            0.366962,
+            0.399255,
+            0.431548,
+            0.463841,
+            0.499069,
+            0.534297,
+            0.569526,
+            0.604754,
+            0.639983,
+            0.675211
+          ]
+        },
+        {
+          "id": "param4",
+          "unit": "ratio",
+          "values": [
+            0.18318,
+            0.19809,
+            0.213,
+            0.2343,
+            0.24921,
+            0.26625,
+            0.28968,
+            0.31311,
+            0.33654,
+            0.3621,
+            0.38766,
+            0.41322,
+            0.43878,
+            0.46434,
+            0.4899
+          ]
+        },
+        {
+          "id": "param5",
+          "unit": "ratio",
+          "values": [
+            0.657135,
+            0.710622,
+            0.76411,
+            0.840521,
+            0.894009,
+            0.955137,
+            1.03919,
+            1.123242,
+            1.207294,
+            1.298987,
+            1.39068,
+            1.482373,
+            1.574067,
+            1.66576,
+            1.757453
+          ]
+        },
+        {
+          "id": "param6",
+          "unit": "ratio",
+          "values": [
+            0.4386,
+            0.4743,
+            0.51,
+            0.561,
+            0.5967,
+            0.6375,
+            0.6936,
+            0.7497,
+            0.8058,
+            0.867,
+            0.9282,
+            0.9894,
+            1.0506,
+            1.1118,
+            1.173
+          ]
+        },
+        {
+          "id": "param7",
+          "unit": "ratio",
+          "values": [
+            1.24,
+            1.333,
+            1.426,
+            1.55,
+            1.643,
+            1.736,
+            1.86,
+            1.984,
+            2.108,
+            2.232,
+            2.356,
+            2.48,
+            2.635,
+            2.79,
+            2.945
+          ]
+        },
+        {
+          "id": "param8",
+          "unit": "ratio",
+          "values": [
+            0.568288,
+            0.614544,
+            0.6608,
+            0.72688,
+            0.773136,
+            0.826,
+            0.898688,
+            0.971376,
+            1.044064,
+            1.12336,
+            1.202656,
+            1.281952,
+            1.361248,
+            1.440544,
+            1.51984
+          ]
+        },
+        {
+          "id": "param9",
+          "unit": "ratio",
+          "values": [
+            1.136335,
+            1.228828,
+            1.32132,
+            1.453452,
+            1.545944,
+            1.65165,
+            1.796995,
+            1.94234,
+            2.087686,
+            2.246244,
+            2.404802,
+            2.563361,
+            2.721919,
+            2.880478,
+            3.039036
+          ]
+        },
+        {
+          "id": "param10",
+          "unit": "ratio",
+          "values": [
+            1.419344,
+            1.534872,
+            1.6504,
+            1.81544,
+            1.930968,
+            2.063,
+            2.244544,
+            2.426088,
+            2.607632,
+            2.80568,
+            3.003728,
+            3.201776,
+            3.399824,
+            3.597872,
+            3.79592
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "anastasya.normal.param1",
+          "name": "一段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param2",
+          "name": "二段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param3",
+          "name": "三段伤害",
+          "selection": {
+            "repetitions": 2
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param4",
+          "name": "四段伤害",
+          "selection": {
+            "repetitions": 3
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param5",
+          "name": "五段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param6",
+          "name": "瞄准射击",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param7",
+          "name": "满蓄力瞄准射击",
+          "element": "cryo",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param8",
+          "name": "下坠期间伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param8"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param9",
+          "name": "低空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.normal.param10",
+          "name": "高空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.skill",
+      "name": "极星圣裁",
+      "description": "揭示「超越」的实质，造成<color=#99FFFFFF>冰元素范围伤害</color>，依据点按、长按，以不同的方式解放权能，并获得不同的{LINK#N11490001}<color=#FFD780FF>加护</color>{/LINK}。\n\n<color=#FFD780FF>点按</color>\n赐予<color=#FFD780FF>「慈爱」</color>的加护，并掷出王廷传承的<color=#FFD780FF>苍星圣冕</color>。\n<color=#FFD780FF>苍星圣冕</color>会跟随当前场上角色，每2秒对附近的敌人造成两次<color=#99FFFFFF>冰元素范围伤害</color>。\n{LINK#N11500004}<color=#FFD780FF>辉映·星烁</color>{/LINK}：<color=#FFD780FF>苍星圣冕</color>每次攻击时造成的第二次伤害，改为造成视为对应星烁反应伤害的<color=#99FFFFFF>冰元素范围伤害</color>。\n\n<color=#FFD780FF>长按</color>\n赐予<color=#FFD780FF>「荣耀」</color>的加护，并展现王廷传承的精湛枪技。\n处于该模式下时，安娜丝塔夏的普通攻击将转为以<color=#FFD780FF>圣佑之枪·德戈梅诺</color>进行至多五段的连续攻击，造成无法被附魔覆盖的<color=#99FFFFFF>冰元素范围伤害</color>，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。\n<color=#FFD780FF>辉映·星烁</color>：以<color=#FFD780FF>圣佑之枪</color>进行普通攻击时，每段攻击造成的最后一次伤害，改为造成视为对应星烁反应伤害的<color=#99FFFFFF>冰元素范围伤害</color>。",
+      "category": "skill",
+      "element": "cryo",
+      "cooldownParameter": "param23",
+      "details": [
+        {
+          "label": "点按技能伤害",
+          "template": "{param1:F1P}"
+        },
+        {
+          "label": "长按技能伤害",
+          "template": "{param2:F1P}"
+        },
+        {
+          "label": "苍星圣冕冰元素伤害",
+          "template": "{param3:F1P}*2"
+        },
+        {
+          "label": "苍星圣冕星超导/星扩散伤害",
+          "template": "{param4:F1P}/{param5:F1P}"
+        },
+        {
+          "label": "一段冰元素伤害",
+          "template": "{param6:F1P}"
+        },
+        {
+          "label": "二段冰元素伤害",
+          "template": "{param7:F1P}*2"
+        },
+        {
+          "label": "三段冰元素伤害",
+          "template": "{param8:F1P}"
+        },
+        {
+          "label": "四段冰元素伤害",
+          "template": "{param9:F1P}*3"
+        },
+        {
+          "label": "五段冰元素伤害",
+          "template": "{param10:F1P}*3"
+        },
+        {
+          "label": "一段星超导/星扩散伤害",
+          "template": "{param11:F1P}/{param12:F1P}"
+        },
+        {
+          "label": "二段星超导/星扩散伤害",
+          "template": "{param13:F1P}/{param14:F1P}"
+        },
+        {
+          "label": "三段星超导/星扩散伤害",
+          "template": "{param15:F1P}/{param16:F1P}"
+        },
+        {
+          "label": "四段星超导/星扩散伤害",
+          "template": "{param17:F1P}/{param18:F1P}"
+        },
+        {
+          "label": "五段星超导/星扩散伤害",
+          "template": "{param19:F1P}/{param20:F1P}"
+        },
+        {
+          "label": "苍星圣冕持续时间",
+          "template": "{param21:F1}秒"
+        },
+        {
+          "label": "荣耀加护持续时间",
+          "template": "{param22:F1}秒"
+        },
+        {
+          "label": "冷却时间",
+          "template": "{param23:F1}秒"
+        }
+      ],
+      "parameters": [
+        {
+          "id": "param1",
+          "unit": "ratio",
+          "values": [
+            1.182,
+            1.27065,
+            1.3593,
+            1.4775,
+            1.56615,
+            1.6548,
+            1.773,
+            1.8912,
+            2.0094,
+            2.1276,
+            2.2458,
+            2.364,
+            2.51175,
+            2.6595,
+            2.80725
+          ]
+        },
+        {
+          "id": "param2",
+          "unit": "ratio",
+          "values": [
+            1.576,
+            1.6942,
+            1.8124,
+            1.97,
+            2.0882,
+            2.2064,
+            2.364,
+            2.5216,
+            2.6792,
+            2.8368,
+            2.9944,
+            3.152,
+            3.349,
+            3.546,
+            3.743
+          ]
+        },
+        {
+          "id": "param3",
+          "unit": "ratio",
+          "values": [
+            0.64,
+            0.688,
+            0.736,
+            0.8,
+            0.848,
+            0.896,
+            0.96,
+            1.024,
+            1.088,
+            1.152,
+            1.216,
+            1.28,
+            1.36,
+            1.44,
+            1.52
+          ]
+        },
+        {
+          "id": "param4",
+          "unit": "ratio",
+          "values": [
+            0.336,
+            0.3612,
+            0.3864,
+            0.42,
+            0.4452,
+            0.4704,
+            0.504,
+            0.5376,
+            0.5712,
+            0.6048,
+            0.6384,
+            0.672,
+            0.714,
+            0.756,
+            0.798
+          ]
+        },
+        {
+          "id": "param5",
+          "unit": "ratio",
+          "values": [
+            0.504,
+            0.5418,
+            0.5796,
+            0.63,
+            0.6678,
+            0.7056,
+            0.756,
+            0.8064,
+            0.8568,
+            0.9072,
+            0.9576,
+            1.008,
+            1.071,
+            1.134,
+            1.197
+          ]
+        },
+        {
+          "id": "param6",
+          "unit": "ratio",
+          "values": [
+            0.626984,
+            0.674008,
+            0.721032,
+            0.78373,
+            0.830754,
+            0.877778,
+            0.940476,
+            1.003174,
+            1.065873,
+            1.128571,
+            1.19127,
+            1.253968,
+            1.332341,
+            1.410714,
+            1.489087
+          ]
+        },
+        {
+          "id": "param7",
+          "unit": "ratio",
+          "values": [
+            0.328488,
+            0.353125,
+            0.377761,
+            0.41061,
+            0.435247,
+            0.459883,
+            0.492732,
+            0.525581,
+            0.55843,
+            0.591278,
+            0.624127,
+            0.656976,
+            0.698037,
+            0.739098,
+            0.780159
+          ]
+        },
+        {
+          "id": "param8",
+          "unit": "ratio",
+          "values": [
+            0.797496,
+            0.857308,
+            0.91712,
+            0.99687,
+            1.056682,
+            1.116494,
+            1.196244,
+            1.275994,
+            1.355743,
+            1.435493,
+            1.515242,
+            1.594992,
+            1.694679,
+            1.794366,
+            1.894053
+          ]
+        },
+        {
+          "id": "param9",
+          "unit": "ratio",
+          "values": [
+            0.294176,
+            0.316239,
+            0.338302,
+            0.36772,
+            0.389783,
+            0.411846,
+            0.441264,
+            0.470682,
+            0.500099,
+            0.529517,
+            0.558934,
+            0.588352,
+            0.625124,
+            0.661896,
+            0.698668
+          ]
+        },
+        {
+          "id": "param10",
+          "unit": "ratio",
+          "values": [
+            0.354328,
+            0.380903,
+            0.407477,
+            0.44291,
+            0.469485,
+            0.496059,
+            0.531492,
+            0.566925,
+            0.602358,
+            0.63779,
+            0.673223,
+            0.708656,
+            0.752947,
+            0.797238,
+            0.841529
+          ]
+        },
+        {
+          "id": "param11",
+          "unit": "ratio",
+          "values": [
+            0.433362,
+            0.465864,
+            0.498366,
+            0.541702,
+            0.574204,
+            0.606706,
+            0.650042,
+            0.693379,
+            0.736715,
+            0.780051,
+            0.823387,
+            0.866723,
+            0.920893,
+            0.975064,
+            1.029234
+          ]
+        },
+        {
+          "id": "param12",
+          "unit": "ratio",
+          "values": [
+            0.650042,
+            0.698796,
+            0.747549,
+            0.812553,
+            0.861306,
+            0.910059,
+            0.975064,
+            1.040068,
+            1.105072,
+            1.170076,
+            1.235081,
+            1.300085,
+            1.38134,
+            1.462595,
+            1.543851
+          ]
+        },
+        {
+          "id": "param13",
+          "unit": "ratio",
+          "values": [
+            0.454093,
+            0.48815,
+            0.522207,
+            0.567616,
+            0.601673,
+            0.63573,
+            0.681139,
+            0.726548,
+            0.771958,
+            0.817367,
+            0.862776,
+            0.908186,
+            0.964947,
+            1.021709,
+            1.07847
+          ]
+        },
+        {
+          "id": "param14",
+          "unit": "ratio",
+          "values": [
+            0.681139,
+            0.732225,
+            0.78331,
+            0.851424,
+            0.902509,
+            0.953595,
+            1.021709,
+            1.089823,
+            1.157937,
+            1.226051,
+            1.294164,
+            1.362278,
+            1.447421,
+            1.532563,
+            1.617706
+          ]
+        },
+        {
+          "id": "param15",
+          "unit": "ratio",
+          "values": [
+            0.551219,
+            0.592561,
+            0.633902,
+            0.689024,
+            0.730365,
+            0.771707,
+            0.826829,
+            0.881951,
+            0.937073,
+            0.992195,
+            1.047316,
+            1.102438,
+            1.171341,
+            1.240243,
+            1.309146
+          ]
+        },
+        {
+          "id": "param16",
+          "unit": "ratio",
+          "values": [
+            0.826829,
+            0.888841,
+            0.950853,
+            1.033536,
+            1.095548,
+            1.15756,
+            1.240243,
+            1.322926,
+            1.405609,
+            1.488292,
+            1.570975,
+            1.653658,
+            1.757011,
+            1.860365,
+            1.963718
+          ]
+        },
+        {
+          "id": "param17",
+          "unit": "ratio",
+          "values": [
+            0.630021,
+            0.677273,
+            0.724525,
+            0.787527,
+            0.834778,
+            0.88203,
+            0.945032,
+            1.008034,
+            1.071036,
+            1.134038,
+            1.197041,
+            1.260043,
+            1.338795,
+            1.417548,
+            1.496301
+          ]
+        },
+        {
+          "id": "param18",
+          "unit": "ratio",
+          "values": [
+            0.945032,
+            1.015909,
+            1.086787,
+            1.18129,
+            1.252167,
+            1.323045,
+            1.417548,
+            1.512051,
+            1.606554,
+            1.701058,
+            1.795561,
+            1.890064,
+            2.008193,
+            2.126322,
+            2.244451
+          ]
+        },
+        {
+          "id": "param19",
+          "unit": "ratio",
+          "values": [
+            0.768709,
+            0.826363,
+            0.884016,
+            0.960887,
+            1.01854,
+            1.076193,
+            1.153064,
+            1.229935,
+            1.306806,
+            1.383677,
+            1.460548,
+            1.537419,
+            1.633507,
+            1.729596,
+            1.825685
+          ]
+        },
+        {
+          "id": "param20",
+          "unit": "ratio",
+          "values": [
+            1.153064,
+            1.239544,
+            1.326024,
+            1.44133,
+            1.52781,
+            1.61429,
+            1.729596,
+            1.844902,
+            1.960209,
+            2.075515,
+            2.190822,
+            2.306128,
+            2.450261,
+            2.594394,
+            2.738527
+          ]
+        },
+        {
+          "id": "param21",
+          "unit": "seconds",
+          "values": [
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20
+          ]
+        },
+        {
+          "id": "param22",
+          "unit": "seconds",
+          "values": [
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "id": "param23",
+          "unit": "seconds",
+          "values": [
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "anastasya.skill.param1",
+          "name": "点按技能伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param2",
+          "name": "长按技能伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param3",
+          "name": "苍星圣冕冰元素伤害",
+          "selection": {
+            "repetitions": 2
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param4",
+          "name": "苍星圣冕星超导伤害",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param5",
+          "name": "苍星圣冕星扩散伤害",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param6",
+          "name": "圣佑之枪一段冰伤",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param7",
+          "name": "圣佑之枪二段冰伤",
+          "category": "normal",
+          "selection": {
+            "repetitions": 2
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param8",
+          "name": "圣佑之枪三段冰伤",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param8"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param9",
+          "name": "圣佑之枪四段冰伤",
+          "category": "normal",
+          "selection": {
+            "repetitions": 3
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param10",
+          "name": "圣佑之枪五段冰伤",
+          "category": "normal",
+          "selection": {
+            "repetitions": 3
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param11",
+          "name": "圣佑之枪一段星超导",
+          "category": "normal",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param11"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param12",
+          "name": "圣佑之枪一段星扩散",
+          "category": "normal",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param12"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param13",
+          "name": "圣佑之枪二段星超导",
+          "category": "normal",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param13"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param14",
+          "name": "圣佑之枪二段星扩散",
+          "category": "normal",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param14"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param15",
+          "name": "圣佑之枪三段星超导",
+          "category": "normal",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param15"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param16",
+          "name": "圣佑之枪三段星扩散",
+          "category": "normal",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param16"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param17",
+          "name": "圣佑之枪四段星超导",
+          "category": "normal",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param17"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param18",
+          "name": "圣佑之枪四段星扩散",
+          "category": "normal",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param18"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param19",
+          "name": "圣佑之枪五段星超导",
+          "category": "normal",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param19"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.skill.param20",
+          "name": "圣佑之枪五段星扩散",
+          "category": "normal",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param20"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.burst",
+      "name": "致新世界",
+      "description": "依据安娜丝塔夏持有的{LINK#N11490001}<color=#FFD780FF>加护</color>{/LINK}，可以施放对应的元素爆发，并以不同的方式运用{LINK#N11490002}<color=#FFD780FF>封存</color>{/LINK}的权能。\n\n<color=#FFD780FF>致新世界</color>\n持有<color=#FFD780FF>「慈爱」</color>的加护时可以施放。造成<color=#99FFFFFF>冰元素范围伤害</color>，并暂停苍星圣冕的持续时间计时。\n期间，队伍中附近的所有角色造成的星烁反应伤害提升，且苍星圣冕在攻击时会额外造成一次视为星超导反应伤害的<color=#99FFFFFF>冰元素范围伤害</color>；安娜丝塔夏切换至队伍后台时，还会将自身<color=#FFD780FF>封存</color>，并在<color=#FFD780FF>封存</color>结束时，可以施放特殊的解封元素战技{LINK#N11490003}<color=#FFD780FF>苍星圣敕·凯旋</color>{/LINK}。\n\n<color=#FFD780FF>永夜将明</color>\n持有<color=#FFD780FF>「荣耀」</color>的加护时可以施放。解放<color=#FFD780FF>圣佑之枪</color>的力量，造成视为星超导反应伤害的<color=#99FFFFFF>冰元素范围伤害</color>，并暂停加护的持续时间计时。\n此外，安娜丝塔夏还会<color=#FFD780FF>封存</color>队伍中至多三名其他角色，并在<color=#FFD780FF>封存</color>结束时，可以施放特殊的解封元素战技{LINK#N11490004}<color=#FFD780FF>苍星圣敕·裁灭</color>{/LINK}。\n\n<color=#FFD780FF>辉映·星烁</color>：上述所有星超导反应伤害改为造成视为对应星烁反应伤害的<color=#99FFFFFF>冰元素范围伤害</color>。",
+      "category": "burst",
+      "element": "cryo",
+      "energyCapacity": {
+        "parameter": "param19"
+      },
+      "cooldownParameter": "param18",
+      "details": [
+        {
+          "label": "致新世界技能伤害",
+          "template": "{param1:F1P}"
+        },
+        {
+          "label": "致新世界星烁反应伤害提升",
+          "template": "{param2:F1P}"
+        },
+        {
+          "label": "苍星圣冕额外星超导/星扩散伤害",
+          "template": "{param3:F1P}/{param4:F1P}"
+        },
+        {
+          "label": "凯旋星超导/星扩散伤害",
+          "template": "{param5:F1P}/{param6:F1P}"
+        },
+        {
+          "label": "永夜将明星超导/星扩散伤害",
+          "template": "{param7:F1P}/{param8:F1P}"
+        },
+        {
+          "label": "裁灭一段冰元素伤害",
+          "template": "{param9:F1P}*5"
+        },
+        {
+          "label": "裁灭一段星超导/星扩散伤害",
+          "template": "{param10:F1P}/{param11:F1P}"
+        },
+        {
+          "label": "裁灭二段星超导/星扩散伤害",
+          "template": "{param12:F1P}/{param13:F1P}"
+        },
+        {
+          "label": "裁灭三段星超导/星扩散伤害",
+          "template": "{param14:F1P}/{param15:F1P}"
+        },
+        {
+          "label": "致新世界持续时间",
+          "template": "{param16:F1}秒"
+        },
+        {
+          "label": "永夜将明持续时间",
+          "template": "{param17:F1}秒"
+        },
+        {
+          "label": "冷却时间",
+          "template": "{param18:F1}秒"
+        },
+        {
+          "label": "元素能量",
+          "template": "{param19:I}"
+        }
+      ],
+      "parameters": [
+        {
+          "id": "param1",
+          "unit": "ratio",
+          "values": [
+            2.004,
+            2.1543,
+            2.3046,
+            2.505,
+            2.6553,
+            2.8056,
+            3.006,
+            3.2064,
+            3.4068,
+            3.6072,
+            3.8076,
+            4.008,
+            4.2585,
+            4.509,
+            4.7595
+          ]
+        },
+        {
+          "id": "param2",
+          "unit": "ratio",
+          "values": [
+            0.165,
+            0.18,
+            0.195,
+            0.21,
+            0.225,
+            0.24,
+            0.255,
+            0.27,
+            0.285,
+            0.3,
+            0.318,
+            0.336,
+            0.354,
+            0.372,
+            0.39
+          ]
+        },
+        {
+          "id": "param3",
+          "unit": "ratio",
+          "values": [
+            0.112,
+            0.1204,
+            0.1288,
+            0.14,
+            0.1484,
+            0.1568,
+            0.168,
+            0.1792,
+            0.1904,
+            0.2016,
+            0.2128,
+            0.224,
+            0.238,
+            0.252,
+            0.266
+          ]
+        },
+        {
+          "id": "param4",
+          "unit": "ratio",
+          "values": [
+            0.168,
+            0.1806,
+            0.1932,
+            0.21,
+            0.2226,
+            0.2352,
+            0.252,
+            0.2688,
+            0.2856,
+            0.3024,
+            0.3192,
+            0.336,
+            0.357,
+            0.378,
+            0.399
+          ]
+        },
+        {
+          "id": "param5",
+          "unit": "ratio",
+          "values": [
+            2.226667,
+            2.393667,
+            2.560667,
+            2.783333,
+            2.950333,
+            3.117333,
+            3.34,
+            3.562667,
+            3.785333,
+            4.008,
+            4.230667,
+            4.453333,
+            4.731667,
+            5.01,
+            5.288333
+          ]
+        },
+        {
+          "id": "param6",
+          "unit": "ratio",
+          "values": [
+            3.34,
+            3.5905,
+            3.841,
+            4.175,
+            4.4255,
+            4.676,
+            5.01,
+            5.344,
+            5.678,
+            6.012,
+            6.346,
+            6.68,
+            7.0975,
+            7.515,
+            7.9325
+          ]
+        },
+        {
+          "id": "param7",
+          "unit": "ratio",
+          "values": [
+            3.117333,
+            3.351133,
+            3.584933,
+            3.896667,
+            4.130467,
+            4.364267,
+            4.676,
+            4.987733,
+            5.299467,
+            5.6112,
+            5.922933,
+            6.234667,
+            6.624333,
+            7.014,
+            7.403667
+          ]
+        },
+        {
+          "id": "param8",
+          "unit": "ratio",
+          "values": [
+            4.676,
+            5.0267,
+            5.3774,
+            5.845,
+            6.1957,
+            6.5464,
+            7.014,
+            7.4816,
+            7.9492,
+            8.4168,
+            8.8844,
+            9.352,
+            9.9365,
+            10.521,
+            11.1055
+          ]
+        },
+        {
+          "id": "param9",
+          "unit": "ratio",
+          "values": [
+            0.2672,
+            0.28724,
+            0.30728,
+            0.334,
+            0.35404,
+            0.37408,
+            0.4008,
+            0.42752,
+            0.45424,
+            0.48096,
+            0.50768,
+            0.5344,
+            0.5678,
+            0.6012,
+            0.6346
+          ]
+        },
+        {
+          "id": "param10",
+          "unit": "ratio",
+          "values": [
+            0.668,
+            0.7181,
+            0.7682,
+            0.835,
+            0.8851,
+            0.9352,
+            1.002,
+            1.0688,
+            1.1356,
+            1.2024,
+            1.2692,
+            1.336,
+            1.4195,
+            1.503,
+            1.5865
+          ]
+        },
+        {
+          "id": "param11",
+          "unit": "ratio",
+          "values": [
+            1.002,
+            1.07715,
+            1.1523,
+            1.2525,
+            1.32765,
+            1.4028,
+            1.503,
+            1.6032,
+            1.7034,
+            1.8036,
+            1.9038,
+            2.004,
+            2.12925,
+            2.2545,
+            2.37975
+          ]
+        },
+        {
+          "id": "param12",
+          "unit": "ratio",
+          "values": [
+            1.113333,
+            1.196833,
+            1.280333,
+            1.391667,
+            1.475167,
+            1.558667,
+            1.67,
+            1.781333,
+            1.892667,
+            2.004,
+            2.115333,
+            2.226667,
+            2.365833,
+            2.505,
+            2.644167
+          ]
+        },
+        {
+          "id": "param13",
+          "unit": "ratio",
+          "values": [
+            1.67,
+            1.79525,
+            1.9205,
+            2.0875,
+            2.21275,
+            2.338,
+            2.505,
+            2.672,
+            2.839,
+            3.006,
+            3.173,
+            3.34,
+            3.54875,
+            3.7575,
+            3.96625
+          ]
+        },
+        {
+          "id": "param14",
+          "unit": "ratio",
+          "values": [
+            1.558667,
+            1.675567,
+            1.792467,
+            1.948333,
+            2.065233,
+            2.182133,
+            2.338,
+            2.493867,
+            2.649733,
+            2.8056,
+            2.961467,
+            3.117333,
+            3.312167,
+            3.507,
+            3.701833
+          ]
+        },
+        {
+          "id": "param15",
+          "unit": "ratio",
+          "values": [
+            2.338,
+            2.51335,
+            2.6887,
+            2.9225,
+            3.09785,
+            3.2732,
+            3.507,
+            3.7408,
+            3.9746,
+            4.2084,
+            4.4422,
+            4.676,
+            4.96825,
+            5.2605,
+            5.55275
+          ]
+        },
+        {
+          "id": "param16",
+          "unit": "seconds",
+          "values": [
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20
+          ]
+        },
+        {
+          "id": "param17",
+          "unit": "seconds",
+          "values": [
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14
+          ]
+        },
+        {
+          "id": "param18",
+          "unit": "seconds",
+          "values": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ]
+        },
+        {
+          "id": "param19",
+          "unit": "energy",
+          "values": [
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "anastasya.burst.param1",
+          "name": "致新世界技能伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param3",
+          "name": "苍星圣冕额外星超导",
+          "category": "skill",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param4",
+          "name": "苍星圣冕额外星扩散",
+          "category": "skill",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param5",
+          "name": "苍星圣敕·凯旋星超导",
+          "category": "skill",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param6",
+          "name": "苍星圣敕·凯旋星扩散",
+          "category": "skill",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param7",
+          "name": "永夜将明星超导",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param8",
+          "name": "永夜将明星扩散",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param8"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param9",
+          "name": "裁灭一段冰元素伤害",
+          "category": "skill",
+          "selection": {
+            "repetitions": 5
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param10",
+          "name": "裁灭一段星超导",
+          "category": "skill",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param11",
+          "name": "裁灭一段星扩散",
+          "category": "skill",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param11"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param12",
+          "name": "裁灭二段星超导",
+          "category": "skill",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param12"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param13",
+          "name": "裁灭二段星扩散",
+          "category": "skill",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param13"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param14",
+          "name": "裁灭三段星超导",
+          "category": "skill",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param14"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.burst.param15",
+          "name": "裁灭三段星扩散",
+          "category": "skill",
+          "family": "stellar-swirl",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param15"
+            }
+          ],
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ],
+      "buffs": [
+        {
+          "id": "anastasya.burst.new-world-stellar",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "anastasya.blessing-love",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.blessing"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "anastasya.newWorldActive"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.damageBonus",
+              "value": {
+                "skill": "anastasya.burst",
+                "parameter": "param2"
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.damageBonus",
+              "value": {
+                "skill": "anastasya.burst",
+                "parameter": "param2"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "passives": [
+    {
+      "id": "anastasya.passive1",
+      "name": "煌夜的明威",
+      "description": "安娜丝塔夏施放元素战技<color=#FFD780FF>极星圣裁</color>后，队伍中所有角色获得持续20秒的<color=#FFD780FF>荣勋</color>：暴击伤害提升12%。\n队伍中的角色被{LINK#N11490002}<color=#FFD780FF>封存</color>{/LINK}时，直至封存结束的8秒后，其所拥有的<color=#FFD780FF>荣勋</color>将会暂时均分给未被<color=#FFD780FF>封存</color>的角色。",
+      "unlockAscension": 1,
+      "buffs": [
+        {
+          "id": "anastasya.a1.accolades-self",
+          "priority": 0,
+          "stacking": {
+            "group": "anastasya.accolades-self",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.sealed-self",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.sealedMode"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.a1.accolades-team",
+          "recipient": "team",
+          "excludeOwner": true,
+          "priority": 0,
+          "stacking": {
+            "group": "anastasya.accolades-team",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.sealed-teammates",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.sealedMode"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.a1.accolades-love-share",
+          "recipient": "team",
+          "excludeOwner": true,
+          "priority": 0,
+          "stacking": {
+            "group": "anastasya.accolades-love-share",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "anastasya.sealed-self",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.sealedMode"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-1",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.06,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-2",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.04,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-3",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.a1.accolades-honor-share",
+          "priority": 0,
+          "stacking": {
+            "group": "anastasya.accolades-honor-share",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "anastasya.sealed-teammates",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.sealedMode"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "call": "anastasya.accolade-cd",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.passive2",
+      "name": "未挽的悼亡",
+      "description": "安娜丝塔夏在队伍中时，队伍中所有角色触发的星烁反应将分别获得以下效果：\n·<color=#FFD780FF>星超导反应</color>：极星辉域每次给予增益效果时，使其进一步提升；且创造星辉棱晶时，也会使极星辉域立即产生一次增益效果；\n·<color=#FFD780FF>星扩散反应</color>：星辉风旋与流荡风旋在创造时便会提升至二级，该效果每1秒至多触发一次；此外，星扩散反应的基础反应系数提升10%。",
+      "unlockAscension": 4,
+      "buffs": [
+        {
+          "id": "anastasya.a4.stellar-swirl-coeff",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-swirl"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-swirl.coefficientBonus",
+              "value": 0.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.passive3",
+      "name": "星耀祝礼·无染复临",
+      "description": "处于{LINK#N11330003}<color=#FFD780FF>极星辉域</color>{/LINK}中时/队伍中的角色在附近触发星扩散反应后的8秒内，安娜丝塔夏将分别进入<color=#FFD780FF>辉映·星超导</color>/<color=#FFD780FF>辉映·星扩散</color>状态。\n队伍中的角色触发超导/冰元素扩散反应时，将转为触发星超导/星扩散反应，且基于安娜丝塔夏的攻击力，提升队伍中角色造成的上述反应的基础伤害：每100点攻击力都将提升0.7%上述反应的基础伤害，至多通过这种方式提升14%伤害。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "anastasya.reaction-blessing",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.baseBonus",
+              "value": {
+                "call": "blessing.attack",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.baseBonus",
+              "value": {
+                "call": "blessing.attack",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya.passive4",
+      "name": "雪降的恩眷",
+      "description": "在至冬地区（挪德卡莱除外），队伍中的角色不处于战斗状态下时，将逐渐恢复生命值。该效果在秘境、征讨领域、深境螺旋中无效。\n此外，安娜丝塔夏在队伍中时，「灰眸」的能量不会下降；若其能量低于30%，还会立刻恢复至30%。",
+      "unlockAscension": null
+    }
+  ],
+  "constellations": [
+    {
+      "rank": 1,
+      "name": "致往年，致未曾止熄的心",
+      "description": "突破天赋{LINK#P1492101}<color=#FFD780FF>煌夜的明威</color>{/LINK}获得强化：<color=#FFD780FF>荣勋</color>还会使元素类型为<color=#99FFFFFF>冰元素</color>的角色的攻击力提升15%，使其他元素类型的角色的元素精通提升60点。\n此外，角色被{LINK#N11490002}<color=#FFD780FF>封存</color>{/LINK}时，均分<color=#FFD780FF>荣勋</color>不再会使分享者的<color=#FFD780FF>荣勋</color>消失；安娜丝塔夏通过施放元素爆发<color=#FFD780FF>致新世界</color>封存自己时，均分至其他每名角色的<color=#FFD780FF>荣勋</color>将改为原本的300%。",
+      "buffs": [
+        {
+          "id": "anastasya.c1.accolades-self",
+          "priority": 1,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-self",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "fact": "anastasya.accolades"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.15,
+                "unit": "scalar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c1.accolades-team",
+          "recipient": "team",
+          "excludeOwner": true,
+          "priority": 1,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-team",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "fact": "anastasya.accolades"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.15,
+                "unit": "scalar"
+              },
+              "recipientElements": [
+                "cryo"
+              ]
+            },
+            {
+              "target": "attribute.elementalMastery",
+              "value": {
+                "amount": 60,
+                "unit": "elementalMastery"
+              },
+              "recipientElements": [
+                "pyro",
+                "hydro",
+                "electro",
+                "anemo",
+                "geo",
+                "dendro"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c1.accolades-love-share",
+          "recipient": "team",
+          "excludeOwner": true,
+          "priority": 1,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-love-share",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "anastasya.sealed-self",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.sealedMode"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.36,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-1",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.45,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-1",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.18,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-2",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.225,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-2",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-3",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.15,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-3",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c1.accolades-honor-share",
+          "priority": 1,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-honor-share",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "anastasya.sealed-teammates",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.sealedMode"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "call": "anastasya.accolade-cd",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "call": "anastasya.accolade-atk",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.elementalMastery",
+              "value": {
+                "call": "anastasya.accolade-em",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "exclude",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "name": "致严冬，致同饮苦寒的人",
+      "description": "施放元素战技<color=#FFD780FF>极星圣裁</color>后，依据安娜丝塔夏持有的加护，将分别获得以下效果：\n·<color=#FFD780FF>「慈爱」</color>：队伍中附近的所有角色造成的星烁反应伤害的暴击伤害提升50%，持续30秒；\n·<color=#FFD780FF>「荣耀」</color>：安娜丝塔夏的普通攻击、元素爆发<color=#FFD780FF>永夜将明</color>、解封元素战技{LINK#N11490004}<color=#FFD780FF>苍星圣敕·裁灭</color>{/LINK}会造成原本130%的伤害，持续15秒。\n\n此外，队伍中附近的所有角色造成的星烁反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}5%。",
+      "buffs": [
+        {
+          "id": "anastasya.c2.stellar-elevation",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.elevation",
+              "value": 0.05
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.elevation",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c2.love-crit",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "anastasya.blessing-love",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.blessing"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "anastasya.c2Window"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.5,
+                "unit": "scalar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c2.honor-multiplier",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "anastasya.blessing-honor",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.blessing"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "anastasya.c2Window"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.baseMultiplier",
+              "value": 1.3,
+              "appliesTo": {
+                "hitIds": [
+                  "anastasya.normal.param1",
+                  "anastasya.normal.param2",
+                  "anastasya.normal.param3",
+                  "anastasya.normal.param4",
+                  "anastasya.normal.param5",
+                  "anastasya.skill.param6",
+                  "anastasya.skill.param7",
+                  "anastasya.skill.param8",
+                  "anastasya.skill.param9",
+                  "anastasya.skill.param10",
+                  "anastasya.burst.param9"
+                ],
+                "families": [
+                  "ordinary"
+                ]
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-conduct.baseMultiplier",
+              "value": 1.3,
+              "appliesTo": {
+                "hitIds": [
+                  "anastasya.skill.param11",
+                  "anastasya.skill.param13",
+                  "anastasya.skill.param15",
+                  "anastasya.skill.param17",
+                  "anastasya.skill.param19",
+                  "anastasya.burst.param7",
+                  "anastasya.burst.param10",
+                  "anastasya.burst.param12",
+                  "anastasya.burst.param14",
+                  "anastasya.c6.doom-conduct"
+                ],
+                "families": [
+                  "stellar-conduct"
+                ]
+              }
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.baseMultiplier",
+              "value": 1.3,
+              "appliesTo": {
+                "hitIds": [
+                  "anastasya.skill.param12",
+                  "anastasya.skill.param14",
+                  "anastasya.skill.param16",
+                  "anastasya.skill.param18",
+                  "anastasya.skill.param20",
+                  "anastasya.burst.param8",
+                  "anastasya.burst.param11",
+                  "anastasya.burst.param13",
+                  "anastasya.burst.param15",
+                  "anastasya.c6.doom-swirl"
+                ],
+                "families": [
+                  "stellar-swirl"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "name": "向白夜，把死难的伤烧亮",
+      "description": "元素爆发<color=#FFD780FF>{LINK#S11495}致新世界{/LINK}</color>的技能等级提高3级。\n至多提升至15级。",
+      "talentBonuses": [
+        {
+          "category": "burst",
+          "levels": 3
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "name": "向暴君，把反抗的歌来唱",
+      "description": "<color=#FFD780FF>{LINK#P1492101}荣勋{/LINK}{LINK#T1491}{/LINK}</color>获得强化：暴击伤害、攻击力与元素精通提升的效果改为原本的130%。",
+      "buffs": [
+        {
+          "id": "anastasya.c4.accolades-self",
+          "priority": 2,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-self",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "fact": "anastasya.accolades"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.156,
+                "unit": "scalar"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.195,
+                "unit": "scalar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c4.accolades-team",
+          "recipient": "team",
+          "excludeOwner": true,
+          "priority": 2,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-team",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "fact": "anastasya.accolades"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.156,
+                "unit": "scalar"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.195,
+                "unit": "scalar"
+              },
+              "recipientElements": [
+                "cryo"
+              ]
+            },
+            {
+              "target": "attribute.elementalMastery",
+              "value": {
+                "amount": 78,
+                "unit": "elementalMastery"
+              },
+              "recipientElements": [
+                "pyro",
+                "hydro",
+                "electro",
+                "anemo",
+                "geo",
+                "dendro"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c4.accolades-love-share",
+          "recipient": "team",
+          "excludeOwner": true,
+          "priority": 2,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-love-share",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "anastasya.sealed-self",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.sealedMode"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.468,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-1",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.585,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-1",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.234,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-2",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.2925,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-2",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.156,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-3",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.195,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "anastasya.others-eq-3",
+                "inputs": {
+                  "count": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c4.accolades-honor-share",
+          "priority": 2,
+          "activation": {
+            "ascension": 1
+          },
+          "stacking": {
+            "group": "anastasya.accolades-honor-share",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "anastasya.accolades"
+              },
+              "term1": {
+                "call": "anastasya.sealed-teammates",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.sealedMode"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "call": "anastasya.accolade-cd-c4",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "call": "anastasya.accolade-atk-c4",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.elementalMastery",
+              "value": {
+                "call": "anastasya.accolade-em-c4",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "exclude",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "name": "进军吧，让腐朽化作飞灰",
+      "description": "元素战技<color=#FFD780FF>{LINK#S11492}极星圣裁{/LINK}</color>的技能等级提高3级。\n至多提升至15级。",
+      "talentBonuses": [
+        {
+          "category": "skill",
+          "levels": 3
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "name": "仰望吧，无垢的黎明将升",
+      "description": "施放元素战技<color=#FFD780FF>极星圣裁</color>后，依据安娜丝塔夏持有的加护，将分别获得以下效果：\n·<color=#FFD780FF>「慈爱」</color>：下一次将其他角色切换至场上时，会触发一次等同于{LINK#N11490003}<color=#FFD780FF>苍星圣敕·凯旋</color>{/LINK}的效果，造成原本200%的伤害；此外，队伍中附近所有角色造成的星烁反应伤害<color=#FFD780FF>擢升</color>10%；\n·<color=#FFD780FF>「荣耀」</color>：下一次点按元素战技时，会触发一次等同于{LINK#N11490004}<color=#FFD780FF>苍星圣敕·裁灭</color>{/LINK}第三段攻击的效果，造成原本250%的伤害。若其他角色未被{LINK#N11490002}<color=#FFD780FF>封存</color>{/LINK}，则安娜丝塔夏的本次攻击视为拥有队伍中所有角色的{LINK#P1492101}<color=#FFD780FF>荣勋</color>{/LINK}。队伍中其他角色的<color=#FFD780FF>封存</color>状态结束时，上述效果将移除。此外，安娜丝塔夏造成的星烁反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}20%。\n\n上述效果持续30秒，每15秒至多触发一次。",
+      "hits": [
+        {
+          "id": "anastasya.c6.triumph-conduct",
+          "name": "六命切人·凯旋星超导",
+          "skill": "anastasya.burst",
+          "element": "cryo",
+          "category": "skill",
+          "family": "stellar-conduct",
+          "base": {
+            "template": "attack-damage-base",
+            "inputs": {
+              "attribute": {
+                "stat": "attack"
+              },
+              "ratio": {
+                "call": "product.scalar",
+                "inputs": {
+                  "basis": {
+                    "skill": "anastasya.burst",
+                    "parameter": "param5"
+                  },
+                  "rate": 2
+                }
+              }
+            },
+            "output": "base"
+          },
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c6.triumph-swirl",
+          "name": "六命切人·凯旋星扩散",
+          "skill": "anastasya.burst",
+          "element": "cryo",
+          "category": "skill",
+          "family": "stellar-swirl",
+          "base": {
+            "template": "attack-damage-base",
+            "inputs": {
+              "attribute": {
+                "stat": "attack"
+              },
+              "ratio": {
+                "call": "product.scalar",
+                "inputs": {
+                  "basis": {
+                    "skill": "anastasya.burst",
+                    "parameter": "param6"
+                  },
+                  "rate": 2
+                }
+              }
+            },
+            "output": "base"
+          },
+          "when": [
+            {
+              "call": "anastasya.blessing-love",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c6.doom-conduct",
+          "name": "六命点按·裁灭三段星超导",
+          "skill": "anastasya.burst",
+          "element": "cryo",
+          "category": "skill",
+          "family": "stellar-conduct",
+          "base": {
+            "template": "attack-damage-base",
+            "inputs": {
+              "attribute": {
+                "stat": "attack"
+              },
+              "ratio": {
+                "call": "product.scalar",
+                "inputs": {
+                  "basis": {
+                    "skill": "anastasya.burst",
+                    "parameter": "param14"
+                  },
+                  "rate": 2.5
+                }
+              }
+            },
+            "output": "base"
+          },
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "condition.not",
+              "inputs": {
+                "term0": {
+                  "call": "anastasya.radiance-swirl",
+                  "inputs": {
+                    "value": {
+                      "fact": "radiance"
+                    }
+                  },
+                  "output": "active"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c6.doom-swirl",
+          "name": "六命点按·裁灭三段星扩散",
+          "skill": "anastasya.burst",
+          "element": "cryo",
+          "category": "skill",
+          "family": "stellar-swirl",
+          "base": {
+            "template": "attack-damage-base",
+            "inputs": {
+              "attribute": {
+                "stat": "attack"
+              },
+              "ratio": {
+                "call": "product.scalar",
+                "inputs": {
+                  "basis": {
+                    "skill": "anastasya.burst",
+                    "parameter": "param15"
+                  },
+                  "rate": 2.5
+                }
+              }
+            },
+            "output": "base"
+          },
+          "when": [
+            {
+              "call": "anastasya.blessing-honor",
+              "inputs": {
+                "mode": {
+                  "fact": "anastasya.blessing"
+                }
+              },
+              "output": "active"
+            },
+            {
+              "call": "anastasya.radiance-swirl",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ],
+      "buffs": [
+        {
+          "id": "anastasya.c6.love-elevation",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "anastasya.blessing-love",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.blessing"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "anastasya.c6Window"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.elevation",
+              "value": 0.1
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.elevation",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "id": "anastasya.c6.honor-elevation",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "anastasya.blessing-honor",
+                "inputs": {
+                  "mode": {
+                    "fact": "anastasya.blessing"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "fact": "anastasya.c6Window"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.elevation",
+              "value": 0.2
+            },
+            {
+              "target": "attribute.reaction.stellar-swirl.elevation",
+              "value": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "anastasya.blessing": {
+      "scope": "owner",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "love",
+          "honor"
+        ]
+      },
+      "label": "极星圣裁加护形态（无 / 慈爱 / 荣耀）"
+    },
+    "anastasya.newWorldActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "致新世界持续中（20秒，全队星烁增伤）"
+    },
+    "anastasya.accolades": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "队伍持有「荣勋」（极星圣裁后20秒）"
+    },
+    "anastasya.sealedMode": {
+      "scope": "owner",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "self",
+          "teammates"
+        ]
+      },
+      "label": "封存均分状态（未封存 / 慈爱封存自身 / 荣耀封存队友）"
+    },
+    "anastasya.c2Window": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "二命战技后加护强化窗口（慈爱30秒 / 荣耀15秒）"
+    },
+    "anastasya.c6Window": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "六命战技后星烁擢升窗口（30秒）"
+    }
+  },
+  "formulas": [
+    {
+      "id": "anastasya.blessing-love",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "none",
+          "love",
+          "honor"
+        ],
+        "equals": "love"
+      }
+    },
+    {
+      "id": "anastasya.blessing-honor",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "none",
+          "love",
+          "honor"
+        ],
+        "equals": "honor"
+      }
+    },
+    {
+      "id": "anastasya.radiance-conduct",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "stellar-conduct",
+          "stellar-swirl"
+        ],
+        "equals": "stellar-conduct"
+      }
+    },
+    {
+      "id": "anastasya.radiance-swirl",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "stellar-conduct",
+          "stellar-swirl"
+        ],
+        "equals": "stellar-swirl"
+      }
+    },
+    {
+      "id": "anastasya.sealed-self",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "none",
+          "self",
+          "teammates"
+        ],
+        "equals": "self"
+      }
+    },
+    {
+      "id": "anastasya.sealed-teammates",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "none",
+          "self",
+          "teammates"
+        ],
+        "equals": "teammates"
+      }
+    },
+    {
+      "id": "anastasya.others-eq-1",
+      "template": {
+        "id": "quantity-condition",
+        "input": "count",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 1,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "anastasya.others-eq-2",
+      "template": {
+        "id": "quantity-condition",
+        "input": "count",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 2,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "anastasya.others-eq-3",
+      "template": {
+        "id": "quantity-condition",
+        "input": "count",
+        "unit": "count",
+        "relation": "eq",
+        "threshold": 3,
+        "maxInput": 3
+      }
+    },
+    {
+      "id": "anastasya.accolade-cd",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.12,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    },
+    {
+      "id": "anastasya.accolade-atk",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.15,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    },
+    {
+      "id": "anastasya.accolade-em",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "elementalMastery",
+        "rate": 60,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    },
+    {
+      "id": "anastasya.accolade-cd-c4",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.156,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    },
+    {
+      "id": "anastasya.accolade-atk-c4",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.195,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    },
+    {
+      "id": "anastasya.accolade-em-c4",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "elementalMastery",
+        "rate": 78,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    }
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "anastasya.burst.param5",
+      "anastasya.burst.param6",
+      "anastasya.burst.param7",
+      "anastasya.burst.param8",
+      "anastasya.burst.param14",
+      "anastasya.burst.param15",
+      "anastasya.skill.param4",
+      "anastasya.skill.param5"
+    ],
+    "hits": {
+      "anastasya.skill.param1": {
+        "code": "e1",
+        "alias": "点按E冰伤",
+        "note": "点按<b>战技</b>进入<b>慈爱</b>加护并掷出<b>苍星圣冕</b>时的初始<b>冰伤</b>"
+      },
+      "anastasya.skill.param2": {
+        "code": "e2",
+        "alias": "长按E冰伤",
+        "note": "长按<b>战技</b>进入<b>荣耀</b>加护时的初始<b>冰伤</b>"
+      },
+      "anastasya.skill.param3": {
+        "code": "e3",
+        "alias": "圣冕冰伤",
+        "note": "<b>慈爱</b>下<b>苍星圣冕</b>每2秒攻击的单段常规<b>冰伤</b>（无辉映2次，辉映下1次）"
+      },
+      "anastasya.skill.param4": {
+        "code": "e3超",
+        "alias": "圣冕星超导",
+        "note": "<b>辉映星超导</b>且<b>慈爱</b>下，<b>苍星圣冕</b>每次攻击第2段转化的<b>星超导</b>冰伤"
+      },
+      "anastasya.skill.param5": {
+        "code": "e3扩",
+        "alias": "圣冕星扩散",
+        "note": "<b>辉映星扩散</b>且<b>慈爱</b>下，<b>苍星圣冕</b>每次攻击第2段转化的<b>星扩散</b>冰伤"
+      },
+      "anastasya.skill.param6": {
+        "code": "枪a1",
+        "alias": "圣佑枪1段冰伤",
+        "note": "<b>荣耀</b>下圣佑之枪普攻1段常规<b>冰伤</b>（辉映时转为星烁）"
+      },
+      "anastasya.skill.param7": {
+        "code": "枪a2",
+        "alias": "圣佑枪2段冰伤",
+        "note": "<b>荣耀</b>下圣佑之枪普攻2段单段常规<b>冰伤</b>（共2击）"
+      },
+      "anastasya.skill.param8": {
+        "code": "枪a3",
+        "alias": "圣佑枪3段冰伤",
+        "note": "<b>荣耀</b>下圣佑之枪普攻3段常规<b>冰伤</b>（辉映时转为星烁）"
+      },
+      "anastasya.skill.param9": {
+        "code": "枪a4",
+        "alias": "圣佑枪4段冰伤",
+        "note": "<b>荣耀</b>下圣佑之枪普攻4段单段常规<b>冰伤</b>（共3击）"
+      },
+      "anastasya.skill.param10": {
+        "code": "枪a5",
+        "alias": "圣佑枪5段冰伤",
+        "note": "<b>荣耀</b>下圣佑之枪普攻5段单段常规<b>冰伤</b>（共3击）"
+      },
+      "anastasya.skill.param11": {
+        "code": "枪a1超",
+        "alias": "圣佑枪1段星超导",
+        "note": "<b>荣耀</b>且<b>辉映星超导</b>下，圣佑之枪1段末击转化的<b>星超导</b>冰伤"
+      },
+      "anastasya.skill.param12": {
+        "code": "枪a1扩",
+        "alias": "圣佑枪1段星扩散",
+        "note": "<b>荣耀</b>且<b>辉映星扩散</b>下，圣佑之枪1段末击转化的<b>星扩散</b>冰伤"
+      },
+      "anastasya.skill.param13": {
+        "code": "枪a2超",
+        "alias": "圣佑枪2段星超导",
+        "note": "<b>荣耀</b>且<b>辉映星超导</b>下，圣佑之枪2段末击转化的<b>星超导</b>冰伤"
+      },
+      "anastasya.skill.param14": {
+        "code": "枪a2扩",
+        "alias": "圣佑枪2段星扩散",
+        "note": "<b>荣耀</b>且<b>辉映星扩散</b>下，圣佑之枪2段末击转化的<b>星扩散</b>冰伤"
+      },
+      "anastasya.skill.param15": {
+        "code": "枪a3超",
+        "alias": "圣佑枪3段星超导",
+        "note": "<b>荣耀</b>且<b>辉映星超导</b>下，圣佑之枪3段末击转化的<b>星超导</b>冰伤"
+      },
+      "anastasya.skill.param16": {
+        "code": "枪a3扩",
+        "alias": "圣佑枪3段星扩散",
+        "note": "<b>荣耀</b>且<b>辉映星扩散</b>下，圣佑之枪3段末击转化的<b>星扩散</b>冰伤"
+      },
+      "anastasya.skill.param17": {
+        "code": "枪a4超",
+        "alias": "圣佑枪4段星超导",
+        "note": "<b>荣耀</b>且<b>辉映星超导</b>下，圣佑之枪4段末击转化的<b>星超导</b>冰伤"
+      },
+      "anastasya.skill.param18": {
+        "code": "枪a4扩",
+        "alias": "圣佑枪4段星扩散",
+        "note": "<b>荣耀</b>且<b>辉映星扩散</b>下，圣佑之枪4段末击转化的<b>星扩散</b>冰伤"
+      },
+      "anastasya.skill.param19": {
+        "code": "枪a5超",
+        "alias": "圣佑枪5段星超导",
+        "note": "<b>荣耀</b>且<b>辉映星超导</b>下，圣佑之枪5段末击转化的<b>星超导</b>冰伤"
+      },
+      "anastasya.skill.param20": {
+        "code": "枪a5扩",
+        "alias": "圣佑枪5段星扩散",
+        "note": "<b>荣耀</b>且<b>辉映星扩散</b>下，圣佑之枪5段末击转化的<b>星扩散</b>冰伤"
+      },
+      "anastasya.burst.param1": {
+        "code": "q1",
+        "alias": "慈爱Q冰伤",
+        "note": "<b>慈爱</b>下施放<b>致新世界</b>造成的范围<b>冰伤</b>"
+      },
+      "anastasya.burst.param3": {
+        "code": "q冕超",
+        "alias": "圣冕Q额外星超导",
+        "note": "<b>致新世界</b>期间，<b>苍星圣冕</b>每次攻击额外触发的<b>星超导</b>冰伤"
+      },
+      "anastasya.burst.param4": {
+        "code": "q冕扩",
+        "alias": "圣冕Q额外星扩散",
+        "note": "<b>辉映星扩散</b>且<b>致新世界</b>期间，<b>苍星圣冕</b>额外触发的<b>星扩散</b>冰伤"
+      },
+      "anastasya.burst.param5": {
+        "code": "特e凯超",
+        "alias": "凯旋星超导",
+        "note": "<b>慈爱</b>解封施放<b>苍星圣敕·凯旋</b>造成的<b>星超导</b>冰伤"
+      },
+      "anastasya.burst.param6": {
+        "code": "特e凯扩",
+        "alias": "凯旋星扩散",
+        "note": "<b>辉映星扩散</b>下，<b>苍星圣敕·凯旋</b>造成的<b>星扩散</b>冰伤"
+      },
+      "anastasya.burst.param7": {
+        "code": "q永超",
+        "alias": "荣耀Q星超导",
+        "note": "<b>荣耀</b>下施放<b>永夜将明</b>造成的<b>星超导</b>冰伤"
+      },
+      "anastasya.burst.param8": {
+        "code": "q永扩",
+        "alias": "荣耀Q星扩散",
+        "note": "<b>辉映星扩散</b>且<b>荣耀</b>下，<b>永夜将明</b>造成的<b>星扩散</b>冰伤"
+      },
+      "anastasya.burst.param9": {
+        "code": "裁1冰",
+        "alias": "裁灭1段冰伤",
+        "note": "<b>荣耀</b>解封<b>苍星圣敕·裁灭</b>第1段单段常规<b>冰伤</b>（共5击）"
+      },
+      "anastasya.burst.param10": {
+        "code": "裁1超",
+        "alias": "裁灭1段星超导",
+        "note": "<b>荣耀</b>解封<b>苍星圣敕·裁灭</b>第1段造成的<b>星超导</b>冰伤"
+      },
+      "anastasya.burst.param11": {
+        "code": "裁1扩",
+        "alias": "裁灭1段星扩散",
+        "note": "<b>辉映星扩散</b>下，<b>苍星圣敕·裁灭</b>第1段造成的<b>星扩散</b>冰伤"
+      },
+      "anastasya.burst.param12": {
+        "code": "裁2超",
+        "alias": "裁灭2段星超导",
+        "note": "<b>荣耀</b>解封<b>苍星圣敕·裁灭</b>第2段造成的<b>星超导</b>冰伤"
+      },
+      "anastasya.burst.param13": {
+        "code": "裁2扩",
+        "alias": "裁灭2段星扩散",
+        "note": "<b>辉映星扩散</b>下，<b>苍星圣敕·裁灭</b>第2段造成的<b>星扩散</b>冰伤"
+      },
+      "anastasya.burst.param14": {
+        "code": "裁3超",
+        "alias": "裁灭3段星超导",
+        "note": "<b>荣耀</b>解封<b>苍星圣敕·裁灭</b>第3段造成的<b>星超导</b>冰伤"
+      },
+      "anastasya.burst.param15": {
+        "code": "裁3扩",
+        "alias": "裁灭3段星扩散",
+        "note": "<b>辉映星扩散</b>下，<b>苍星圣敕·裁灭</b>第3段造成的<b>星扩散</b>冰伤"
+      },
+      "anastasya.c6.triumph-conduct": {
+        "code": "6命凯超",
+        "alias": "六命切人凯旋超导",
+        "note": "<b>六命</b>，<b>慈爱</b>下切队友上场触发<b>200%</b>倍率的<b>凯旋星超导</b>冰伤"
+      },
+      "anastasya.c6.triumph-swirl": {
+        "code": "6命凯扩",
+        "alias": "六命切人凯旋扩散",
+        "note": "<b>六命</b>，<b>慈爱</b>且<b>辉映星扩散</b>下切队友上场触发<b>200%</b>倍率的<b>凯旋星扩散</b>冰伤"
+      },
+      "anastasya.c6.doom-conduct": {
+        "code": "6命裁超",
+        "alias": "六命点按裁灭超导",
+        "note": "<b>六命</b>，<b>荣耀</b>下点按战技触发<b>250%</b>倍率的<b>裁灭3段星超导</b>冰伤"
+      },
+      "anastasya.c6.doom-swirl": {
+        "code": "6命裁扩",
+        "alias": "六命点按裁灭扩散",
+        "note": "<b>六命</b>，<b>荣耀</b>且<b>辉映星扩散</b>下点按战技触发<b>250%</b>倍率的<b>裁灭3段星扩散</b>冰伤"
+      }
+    },
+    "buffs": {
+      "anastasya.burst.new-world-stellar": {
+        "alias": "致新世界全队星烁",
+        "note": "<b>慈爱</b>下施放<b>致新世界</b>期间（<b>20秒</b>），全队<b>星烁反应</b>伤害提升（10级<b>30%</b>）"
+      },
+      "anastasya.a1.accolades-self": {
+        "alias": "荣勋自身暴伤",
+        "note": "施放<b>战技</b>后20秒获得<b>荣勋</b>，暴击伤害提升<b>12%</b>（零命被封存时暂转给队友）"
+      },
+      "anastasya.a1.accolades-team": {
+        "alias": "荣勋队友暴伤",
+        "note": "施放<b>战技</b>后20秒全队获得<b>荣勋</b>，暴击伤害提升<b>12%</b>（零命被封存时暂转给安娜丝塔夏）"
+      },
+      "anastasya.a1.accolades-love-share": {
+        "alias": "慈爱封存均分荣勋",
+        "note": "<b>慈爱</b>封存自身时至封存结束后8秒，将自身<b>荣勋</b>均分给其余未封存队友（4人队每人<b>+4%</b>暴伤）"
+      },
+      "anastasya.a1.accolades-honor-share": {
+        "alias": "荣耀封存汇集荣勋",
+        "note": "<b>荣耀</b>封存其余队友时至封存结束后8秒，安娜丝塔夏汇总获得全部队友的<b>荣勋</b>（每名<b>+12%</b>暴伤）"
+      },
+      "anastasya.a4.stellar-swirl-coeff": {
+        "alias": "星扩散基础系数+10%",
+        "note": "安娜丝塔夏在队时，全队<b>星扩散</b>基础反应系数提升<b>10%</b>（并直接升至二级风旋，极星辉域增益同步提升）"
+      },
+      "anastasya.reaction-blessing": {
+        "alias": "安娜丝塔夏星耀祝礼",
+        "note": "每<b>100</b>点攻击力提升队伍<b>0.7%星超导/星扩散基础伤害</b>，2000攻吃满<b>14%</b>"
+      },
+      "anastasya.c1.accolades-self": {
+        "alias": "一命荣勋自身攻暴",
+        "note": "<b>一命</b>，<b>荣勋</b>使自身暴伤+<b>12%</b>且攻击+<b>15%</b>，封存均分不再失去自身荣勋"
+      },
+      "anastasya.c1.accolades-team": {
+        "alias": "一命荣勋队友攻精暴",
+        "note": "<b>一命</b>，<b>荣勋</b>使冰队友攻击+<b>15%</b>、非冰队友精通+<b>60</b>、全员暴伤+<b>12%</b>，封存不再消失"
+      },
+      "anastasya.c1.accolades-love-share": {
+        "alias": "一命慈爱三倍均分",
+        "note": "<b>一命</b>，<b>慈爱</b>封存自身时均分给队友的<b>荣勋</b>提升至<b>300%</b>（4人队每人额外<b>+12%</b>暴伤与<b>+15%</b>攻击）"
+      },
+      "anastasya.c1.accolades-honor-share": {
+        "alias": "一命荣耀汇集攻精暴",
+        "note": "<b>一命</b>，<b>荣耀</b>封存队友时按队友元素汇总获得其<b>荣勋</b>（每名+12%暴伤，冰队友+15%攻，非冰队友+60精通）"
+      },
+      "anastasya.c2.stellar-elevation": {
+        "alias": "二命全队星烁擢升",
+        "note": "<b>二命</b>，全队造成的<b>星超导</b>与<b>星扩散</b>反应伤害常驻<b>擢升5%</b>"
+      },
+      "anastasya.c2.love-crit": {
+        "alias": "二命慈爱全队星烁暴伤",
+        "note": "<b>二命</b>，<b>慈爱</b>下施放<b>战技</b>后<b>30秒</b>，全队<b>星烁反应</b>伤害暴击伤害提升<b>50%</b>"
+      },
+      "anastasya.c2.honor-multiplier": {
+        "alias": "二命荣耀130%大权",
+        "note": "<b>二命</b>，<b>荣耀</b>下施放<b>战技</b>后<b>15秒</b>，普攻、<b>永夜将明</b>与<b>裁灭</b>造成原本<b>130%</b>伤害"
+      },
+      "anastasya.c4.accolades-self": {
+        "alias": "四命荣勋自身130%",
+        "note": "<b>四命</b>，<b>荣勋</b>效果变为原本<b>130%</b>，自身暴伤+<b>15.6%</b>、攻击+<b>19.5%</b>"
+      },
+      "anastasya.c4.accolades-team": {
+        "alias": "四命荣勋队友130%",
+        "note": "<b>四命</b>，<b>荣勋</b>效果变为原本<b>130%</b>，队友暴伤+<b>15.6%</b>、冰队友攻击+<b>19.5%</b>、非冰队友精通+<b>78</b>"
+      },
+      "anastasya.c4.accolades-love-share": {
+        "alias": "四命慈爱均分130%",
+        "note": "<b>四命</b>，<b>慈爱</b>封存均分的<b>荣勋</b>同步提升至<b>130%</b>（4人队每人额外<b>+15.6%</b>暴伤与<b>+19.5%</b>攻击）"
+      },
+      "anastasya.c4.accolades-honor-share": {
+        "alias": "四命荣耀汇集130%",
+        "note": "<b>四命</b>，<b>荣耀</b>汇集队友的<b>荣勋</b>同步提升至<b>130%</b>（每名+15.6%暴伤，冰+19.5%攻，非冰+78精通）"
+      },
+      "anastasya.c6.love-elevation": {
+        "alias": "六命慈爱全队擢升",
+        "note": "<b>六命</b>，<b>慈爱</b>下施放<b>战技</b>后<b>30秒</b>，全队<b>星烁反应</b>伤害额外<b>擢升10%</b>"
+      },
+      "anastasya.c6.honor-elevation": {
+        "alias": "六命荣耀自身擢升",
+        "note": "<b>六命</b>，<b>荣耀</b>下施放<b>战技</b>后<b>30秒</b>，安娜丝塔夏自身<b>星烁反应</b>伤害额外<b>擢升20%</b>"
+      }
+    }
+  }
+}

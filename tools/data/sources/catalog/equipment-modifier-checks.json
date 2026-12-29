@@ -161,6 +161,12 @@
     "pattern": "攻击力(?:提升|提高|增加)([\\d.]+)%",
     "divisor": 100
   },
+  "blazinglionfang.spark-attack": {
+    "entity": "blazinglionfang",
+    "stat": "attackPercent",
+    "pattern": "攻击力(?:提升|提高|增加)([\\d.]+)%",
+    "divisor": 100
+  },
   "bloodtaintedgreatsword.targetBonus": {
     "entity": "bloodtaintedgreatsword",
     "stat": "damageBonus",
@@ -624,6 +630,24 @@
     "pattern": "伤害(?:都会)?(?:提升|提高|增加)([\\d.]+)%",
     "divisor": 100
   },
+  "silverdawn.bequest": {
+    "entity": "silverdawn",
+    "stat": "attackPercent",
+    "pattern": "攻击力(?:提升|提高|增加)([\\d.]+)%",
+    "divisor": 100
+  },
+  "silverdawn.bequest.1": {
+    "entity": "silverdawn",
+    "stat": "critDamage",
+    "pattern": "星烁反应的暴击伤害(?:提升|提高|增加)([\\d.]+)%",
+    "divisor": 100
+  },
+  "silverdawn.energy": {
+    "entity": "silverdawn",
+    "stat": "directEnergyRestored",
+    "pattern": "恢复([\\d.]+)点元素能量",
+    "divisor": 1
+  },
   "silverlight.skill-mastery": {
     "entity": "silverlight",
     "stat": "elementalMastery",
@@ -820,6 +844,30 @@
     "entity": "tomeoftheeternalflow",
     "stat": "hpPercent",
     "pattern": "生命值(?:上限)?(?:提升|提高|增加)([\\d.]+)%",
+    "divisor": 100
+  },
+  "torrentsofspring.attackPercent": {
+    "entity": "torrentsofspring",
+    "stat": "attackPercent",
+    "pattern": "^装备者的攻击力提升([\\d.]+)%",
+    "divisor": 100
+  },
+  "torrentsofspring.enhanced-attack": {
+    "entity": "torrentsofspring",
+    "stat": "attackPercent",
+    "pattern": "装备者的攻击力进一步提升([\\d.]+)%",
+    "divisor": 100
+  },
+  "torrentsofspring.enhanced-conduct": {
+    "entity": "torrentsofspring",
+    "stat": "reaction.stellar-conduct.damageBonus",
+    "pattern": "星超导反应伤害进一步提升([\\d.]+)%",
+    "divisor": 100
+  },
+  "torrentsofspring.measure": {
+    "entity": "torrentsofspring",
+    "stat": "reaction.stellar-conduct.damageBonus",
+    "pattern": "星超导反应伤害提升([\\d.]+)%",
     "divisor": 100
   },
   "twinnephrite.defeat": {

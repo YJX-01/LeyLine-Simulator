@@ -20,7 +20,7 @@
 
 ### GenshinTools
 
-参考仓库为 https://github.com/Anyrainel/GenshinTools，固定提交 `345edc8b1ade7b57cd47153844cb1abae8c3e415`，本地路径 `.references/GenshinTools`。研究采用静态源码阅读，许可状态记录在参考清单中。
+参考仓库为 https://github.com/Anyrainel/GenshinTools，固定提交 `0331ba6443269d5316c9be21a6dad94a5cc21f4e`，本地路径 `.references/GenshinTools`。研究采用静态源码阅读，许可状态记录在参考清单中。
 
 | 关注点 | 上游路径 | 采用的结论 |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Mona 的 average 使用显示舍入后的四档值；本项目平均条数采用
 
 | 数值族 | 固定来源与采用位置 |
 | --- | --- |
-| 角色基础、成长、突破及天赋参数 | `DimbreathBot/AnimeGameData`（`bd35e243fa436f141f015cf221a6e19d0c34b7ca`）；`sources/anime-game-data/`（`characters.json`、`character-curves.json`、`talent-params.json`）及正式角色目录 |
+| 角色基础、成长、突破及天赋参数 | `DimbreathBot/AnimeGameData`（`660786898272e87b5c80560aa4b1e0f6b7cd908c`）；`sources/anime-game-data/`（`characters.json`、`character-curves.json`、`talent-params.json`）及正式角色目录 |
 | 武器基础、副属性、曲线与突破 | 同一 `AnimeGameData` 固定版本（`weapons.json`、`weapon-curves.json`） |
 | 主词条与副词条档位 | 同一 `AnimeGameData` 的 `ReliquaryLevel`、`ReliquaryAffix` 原表；规范化输出在 `sources/anime-game-data/reliquary.json` |
 | 角色原始技能配置、Enka ID 及文本补充 | 同一 `AnimeGameData` 的 `AvatarSkillDepot`、`ProudSkill` 与双语 `TextMap`；[基础与奇偶摘录](sources/anime-game-data/base-and-manekin.json)、`sources/anime-game-data/enka-ids.json` |
@@ -84,7 +84,7 @@ KQM 反应等级曲线收录1至100级，0级为 null。与固定 Mona 社区1�
 
 #### 基础形态与文本
 
-[采用摘录](sources/anime-game-data/base-and-manekin.json)保留18份绑定、原技能库与技能行，以及411条引用文本；完整文本与原始下载位于忽略目录 `.references/anime-game-data/bd35e243fa436f141f015cf221a6e19d0c34b7ca`，正式技能/被动/命座文本及 `<color>` 原文已直接并入各角色元数据。
+[采用摘录](sources/anime-game-data/base-and-manekin.json)保留18份绑定、原技能库与技能行，以及411条引用文本；完整文本与原始下载位于忽略目录 `.references/anime-game-data/660786898272e87b5c80560aa4b1e0f6b7cd908c`，正式技能/被动/命座文本及 `<color>` 原文已直接并入各角色元数据。
 
 | 定义 | 配置内容 |
 | --- | --- |
@@ -92,7 +92,7 @@ KQM 反应等级曲线收录1至100级，0级为 null。与固定 Mona 社区1�
 | 男女奇偶基础形态 | 普通攻击“外域剑术·安谨守望”及三个固有天赋；战技和爆发为空 |
 | 男女奇偶各七元素形态 | 普通攻击、战技“戒惩轰击”、对应元素爆发“禁入限区”和三个固有天赋；命座为空 |
 
-配置、数值和文本统一采用 `DimbreathBot/AnimeGameData`（`bd35e243fa436f141f015cf221a6e19d0c34b7ca`）的技能库、技能、ProudSkill 及 `TextMapCHS`、`TextMap_MediumCHS`，逐字段按原文本哈希关联。游戏版本取自对应来源记录。
+配置、数值和文本统一采用 `DimbreathBot/AnimeGameData`（`660786898272e87b5c80560aa4b1e0f6b7cd908c`）的技能库、技能、ProudSkill 及 `TextMapCHS`、`TextMap_MediumCHS`，逐字段按原文本哈希关联。游戏版本取自对应来源记录。
 
 受控颜色和斜体标记转为安全文本，换行和风味说明保留语义。文本、参数与结构化命座加级由同一定义提供，列表投影确定性生成；角色与培养页的展示遵循已确认交互。
 
@@ -112,7 +112,7 @@ KQM 反应等级曲线收录1至100级，0级为 null。与固定 Mona 社区1�
 
 #### 原始关联
 
-主数据源 `DimbreathBot/AnimeGameData` 固定提交为 `bd35e243fa436f141f015cf221a6e19d0c34b7ca`，规范化提取位于 `sources/anime-game-data/`，原始表缓存位于 `.references/anime-game-data/<提交>`。
+主数据源 `DimbreathBot/AnimeGameData` 固定提交为 `660786898272e87b5c80560aa4b1e0f6b7cd908c`，规范化提取位于 `sources/anime-game-data/`，原始表缓存位于 `.references/anime-game-data/<提交>`。
 
 | 来源 | 已取得内容 |
 | --- | --- |

@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "repository": "https://github.com/DimbreathBot/AnimeGameData",
-  "revision": "bd35e243fa436f141f015cf221a6e19d0c34b7ca",
-  "capturedAt": "2026-11-28T03:23:16.462Z",
+  "revision": "660786898272e87b5c80560aa4b1e0f6b7cd908c",
+  "capturedAt": "2026-12-29T03:10:23.140Z",
   "rawFiles": [
     {
       "path": "ExcelBinOutput/AvatarExcelConfigData.json",
-      "bytes": 357668,
-      "sha256": "dbed6b4f540fe24f8d96dc46b545ac2f8c0d0197f38e4b9a4cac0762a569a897"
+      "bytes": 362258,
+      "sha256": "f4dc5e642ebc12e67521d37545c2269cda847b2c3db81c1609f2a9129f603b02"
     },
     {
       "path": "ExcelBinOutput/AvatarCurveExcelConfigData.json",
@@ -16,38 +16,38 @@
     },
     {
       "path": "ExcelBinOutput/AvatarPromoteExcelConfigData.json",
-      "bytes": 625025,
-      "sha256": "689fd5beade86158015222892aa860f45c377028c6b5d31566d5e22dd76c2a7b"
+      "bytes": 635005,
+      "sha256": "6d6dc3a1e72f0b741944bf9211d4f9f05de5d1dfd1b68d507fe07e964513afb9"
     },
     {
       "path": "ExcelBinOutput/AvatarSkillDepotExcelConfigData.json",
-      "bytes": 126837,
-      "sha256": "c149f12cce4df46aa9af15701a107b42a45feb7716c7f13448ccb6d7b90258b8"
+      "bytes": 128445,
+      "sha256": "d8a26dfac9aaf44a059a65cf0bb608b8c7a146a6ca3a7bc4e849ded435b7fa1a"
     },
     {
       "path": "ExcelBinOutput/AvatarSkillExcelConfigData.json",
-      "bytes": 541497,
-      "sha256": "d799dcba02f383dae99fe32b3393408773f67001fe9622801366a524732102d7"
+      "bytes": 549595,
+      "sha256": "26f6e5eca715e074cdbac89e04a8173bdb78397ec97eb04e00f2b8568d520648"
     },
     {
       "path": "ExcelBinOutput/AvatarTalentExcelConfigData.json",
-      "bytes": 360463,
-      "sha256": "f573e89101fc47a8a395def6b840f075dd7dfb52d6df69488b9fefbe2b6ab0d4"
+      "bytes": 366108,
+      "sha256": "2052a82c3fad5b5caad07bde5fd26ec7212c6ddcc435ce8cc33bd103ba2e0fa6"
     },
     {
       "path": "ExcelBinOutput/FetterInfoExcelConfigData.json",
-      "bytes": 105075,
-      "sha256": "8e51aba6143d211e5cb4807764f87b9eb8e16816da77b30979f98bfd09ed7c9f"
+      "bytes": 110974,
+      "sha256": "14f819f8152204cf35f64130e0c12fa1b8a94e4c9508396d348ed6e7f04839ec"
     },
     {
       "path": "ExcelBinOutput/ProudSkillExcelConfigData.json",
-      "bytes": 9164062,
-      "sha256": "f2cc961874ed0e76b768eb59287979a722a531c334b131f263aa75601a8e0b55"
+      "bytes": 9663426,
+      "sha256": "5521f21eac9c5660596a7422503a4dcc4bae7e1361bf01505475aaade911f593"
     },
     {
       "path": "ExcelBinOutput/WeaponExcelConfigData.json",
-      "bytes": 370713,
-      "sha256": "a6e2fec1b1f6ba842c016fcde9a3f54b28a3c9b098d5e6271574720687f92f4e"
+      "bytes": 374728,
+      "sha256": "c7f7b7fb24a4b17da6c085486e43f8021b12df53d93e97fcbeba55165bd8f397"
     },
     {
       "path": "ExcelBinOutput/WeaponCurveExcelConfigData.json",
@@ -56,28 +56,28 @@
     },
     {
       "path": "ExcelBinOutput/WeaponPromoteExcelConfigData.json",
-      "bytes": 1218434,
-      "sha256": "df0b58bebfdc3607f737b05a6cec9a2755062cfc049f6843ea8a7d4964a733f1"
+      "bytes": 1232554,
+      "sha256": "f54ae4bb7c7e4a4da7b8a2cb5612b3d22fba50d040d075acccef33349e44d049"
     },
     {
       "path": "ExcelBinOutput/EquipAffixExcelConfigData.json",
-      "bytes": 514999,
-      "sha256": "969e342b012607a40bcbe54131c36b850ede0cae3ec9b42db55fbec32d599965"
+      "bytes": 522019,
+      "sha256": "3a4341bc5432f2a947fcc3e1ea2c2e0619c193a077b46f9aca9aadb004db87a3"
     },
     {
       "path": "ExcelBinOutput/ReliquarySetExcelConfigData.json",
-      "bytes": 24188,
-      "sha256": "941370d9382ed0ab0acf08877b0ce336f2810440b4cfeaf1bede73200284f7a0"
+      "bytes": 24968,
+      "sha256": "580c561bb9bc5d408db486ad1f93a9641696b210de1175aca29e13bd38c9991d"
     },
     {
       "path": "ExcelBinOutput/ReliquaryCodexExcelConfigData.json",
-      "bytes": 24345,
-      "sha256": "853535ef811589fac48cc6ce6917cd43b4920701ad60f6958b39195e6b019eb9"
+      "bytes": 25125,
+      "sha256": "b25d41eb8344ae59c25df2216f758445f79eefda85744ef7360455294741084c"
     },
     {
       "path": "ExcelBinOutput/ReliquaryExcelConfigData.json",
-      "bytes": 2837490,
-      "sha256": "921f2da8d78bccc3f167c3d00adcef6ab8759acc69b5acefd1fbb9413e68d05b"
+      "bytes": 2874917,
+      "sha256": "d6e1f015be51a052e19e4aba7b049e2a2cff18b72c5d5bed92329efc36220df9"
     },
     {
       "path": "ExcelBinOutput/ReliquaryAffixExcelConfigData.json",
@@ -96,23 +96,23 @@
     },
     {
       "path": "TextMap/TextMapCHS.json",
-      "bytes": 51627416,
-      "sha256": "ce9f71ec9654432014e11b2dc009932290af29a1abc4f8b8ec07f37149c92418"
+      "bytes": 52660111,
+      "sha256": "ed5db1ac801d70ebeb171058d4294b8f3492a5e5fae336d43acd9fdbd176b668"
     },
     {
       "path": "TextMap/TextMap_MediumCHS.json",
-      "bytes": 19104964,
-      "sha256": "619f5d5ff5d042e6df55d819287f51fa3199c20d2009baa1ecd8727d09d4c301"
+      "bytes": 19405201,
+      "sha256": "1e49d59ae983294ce8e5be7f1f2b2e833bb281d574f227b0b0cde50efdc1b601"
     },
     {
       "path": "TextMap/TextMapEN.json",
-      "bytes": 57676996,
-      "sha256": "07aa43eaab2090144a82533b1e830454976650aca165d0229d997bb896e4a13d"
+      "bytes": 58875987,
+      "sha256": "7f521c5827ce9a868c58d2af8239b27840afd353b61b275d92bf09526c241458"
     },
     {
       "path": "TextMap/TextMap_MediumEN.json",
-      "bytes": 21026945,
-      "sha256": "b1fd520413309fa0c2e2e95fa12299f662af0b393b0e2b7326f5c1b130bc7f01"
+      "bytes": 21360863,
+      "sha256": "4da4ef5ed2b449768765783d386db72407da618000331aaf4ff021f89243e510"
     }
   ]
 }

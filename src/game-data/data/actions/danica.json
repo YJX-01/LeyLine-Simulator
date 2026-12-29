@@ -1,0 +1,660 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "danica.actions"
+  },
+  "character": {
+    "id": "danica"
+  },
+  "stances": [
+    {
+      "id": "anchor",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "danica.skill",
+        "danica.skill.protect",
+        "danica.skill.purge"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "danica.normal.1",
+      "skillId": "danica.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.normal.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 1
+    },
+    {
+      "id": "danica.normal.2",
+      "skillId": "danica.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.normal.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 2
+    },
+    {
+      "id": "danica.normal.3",
+      "skillId": "danica.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.normal.param3",
+          "offsetsMs": [
+            null,
+            null
+          ]
+        }
+      ],
+      "comboStep": 3
+    },
+    {
+      "id": "danica.normal.4",
+      "skillId": "danica.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.normal.param4",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 4
+    },
+    {
+      "id": "danica.anchor.normal.1",
+      "skillId": "danica.skill",
+      "kind": "normal",
+      "variant": "anchor-a1",
+      "stance": "anchor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.skill.param7",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 1
+    },
+    {
+      "id": "danica.anchor.normal.2",
+      "skillId": "danica.skill",
+      "kind": "normal",
+      "variant": "anchor-a2",
+      "stance": "anchor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.skill.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 2
+    },
+    {
+      "id": "danica.anchor.normal.3",
+      "skillId": "danica.skill",
+      "kind": "normal",
+      "variant": "anchor-a3",
+      "stance": "anchor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.skill.param9",
+          "offsetsMs": [
+            null,
+            null
+          ]
+        }
+      ],
+      "comboStep": 3
+    },
+    {
+      "id": "danica.anchor.normal.4",
+      "skillId": "danica.skill",
+      "kind": "normal",
+      "variant": "anchor-a4",
+      "stance": "anchor",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.skill.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "comboStep": 4
+    },
+    {
+      "id": "danica.charged",
+      "skillId": "danica.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "danica.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica.plunge",
+      "skillId": "danica.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "danica.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "danica.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "danica.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "danica.skill",
+      "skillId": "danica.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "danica.skill.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ],
+      "summonCadence": {
+        "id": "danica.storm-anchor",
+        "spawnOffsetMs": null,
+        "firstTickOffsetMs": null,
+        "intervalMs": 1500,
+        "durationMs": 25000,
+        "hitId": "danica.skill.param4",
+        "replayPolicy": "replace",
+        "deployable": true
+      }
+    },
+    {
+      "id": "danica.skill.protect",
+      "skillId": "danica.skill",
+      "kind": "skill",
+      "variant": "protect",
+      "layer": "L3",
+      "slotOrder": 1,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.skill.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ]
+    },
+    {
+      "id": "danica.skill.purge",
+      "skillId": "danica.skill",
+      "kind": "skill",
+      "variant": "purge",
+      "layer": "L3",
+      "slotOrder": 2,
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "danica.skill.param3",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica.burst",
+      "skillId": "danica.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "energyDrainOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "danica.burst.param1",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "danica.burst.param2",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "danica.burst.param3",
+          "offsetsMs": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "hitId": "danica.burst.param4",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "danica.burst.param5",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "danica.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "danica.anchorActive",
+              "label": "准雷定锚",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "danica.shieldActive",
+              "label": "御卫护盾",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "danica.form",
+              "label": "侍者形态",
+              "type": {
+                "kind": "enum",
+                "values": [
+                  "none",
+                  "guard",
+                  "cleaner"
+                ]
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "enum",
+                "value": "none"
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "danica.burstActive",
+              "label": "净世卫仪强化",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            },
+            {
+              "key": "danica.purgeStacks",
+              "label": "荡除攻速层数",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest"
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-anchor",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "danica.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "danica.anchorActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-guard",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "danica.skill.protect"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "danica.anchorActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "danica.shieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "danica.form",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "enum",
+                      "value": "guard"
+                    }
+                  }
+                },
+                {
+                  "state": "danica.purgeStacks",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-cleaner",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "danica.skill.purge"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "danica.anchorActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "danica.form",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "enum",
+                      "value": "cleaner"
+                    }
+                  }
+                },
+                {
+                  "state": "danica.purgeStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "danica.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "danica.burstActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "danica.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "danica.timing-unmeasured",
+      "area": "timing"
+    }
+  ]
+}

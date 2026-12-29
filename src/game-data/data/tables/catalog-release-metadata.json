@@ -744,11 +744,23 @@
       "gameId": 10000143,
       "rarity": 5
     },
+    "danica": {
+      "name": "达妮卡",
+      "version": "7.3",
+      "gameId": 10000147,
+      "rarity": 5
+    },
     "alyosha": {
       "name": "阿罗夏",
       "version": "7.0",
       "gameId": 10000148,
       "rarity": 4
+    },
+    "anastasya": {
+      "name": "安娜丝塔夏",
+      "version": "7.3",
+      "gameId": 10000149,
+      "rarity": 5
     },
     "odette": {
       "name": "奥黛塔",
@@ -1334,6 +1346,12 @@
       "gameId": 12436,
       "rarity": 4
     },
+    "blazinglionfang": {
+      "name": "炎烈狮牙",
+      "version": "7.3",
+      "gameId": 12438,
+      "rarity": 4
+    },
     "skywardpride": {
       "name": "天空之傲",
       "version": "1.0",
@@ -1398,6 +1416,12 @@
       "name": "超越之匙",
       "version": "6.7",
       "gameId": 12516,
+      "rarity": 5
+    },
+    "torrentsofspring": {
+      "name": "春潮",
+      "version": "7.3",
+      "gameId": 12517,
       "rarity": 5
     },
     "beginnersprotector": {
@@ -2293,6 +2317,12 @@
       "version": "6.5",
       "gameId": 15516,
       "rarity": 5
+    },
+    "silverdawn": {
+      "name": "银昼",
+      "version": "7.3",
+      "gameId": 15517,
+      "rarity": 5
     }
   },
   "artifacts": {
@@ -2610,6 +2640,16 @@
       "name": "炉火融炼之心",
       "version": "7.0",
       "gameId": 15048
+    },
+    "epochaladvent": {
+      "name": "肇史之遗",
+      "version": "7.3",
+      "gameId": 15049
+    },
+    "empyreansojourn": {
+      "name": "遥天奉翠华引",
+      "version": "7.3",
+      "gameId": 15050
     }
   }
 }

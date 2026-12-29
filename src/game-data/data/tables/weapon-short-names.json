@@ -116,6 +116,10 @@
       "name": "救赎之斩",
       "shortName": "救赎"
     },
+    "blazinglionfang": {
+      "name": "炎烈狮牙",
+      "shortName": "狮牙"
+    },
     "bloodsoakedruins": {
       "name": "血染荒城",
       "shortName": "血染"
@@ -744,6 +748,10 @@
       "name": "神射手之誓",
       "shortName": "神射手"
     },
+    "silverdawn": {
+      "name": "银昼",
+      "shortName": "银昼"
+    },
     "silverlight": {
       "name": "银釭",
       "shortName": "银釭"
@@ -931,6 +939,10 @@
     "tomeoftheeternalflow": {
       "name": "万世流涌大典",
       "shortName": "万世"
+    },
+    "torrentsofspring": {
+      "name": "春潮",
+      "shortName": "春潮"
     },
     "toukaboushigure": {
       "name": "东花坊时雨",

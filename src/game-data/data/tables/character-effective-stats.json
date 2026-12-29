@@ -689,6 +689,20 @@
       "attack",
       "energyRecharge"
     ],
+    "达妮卡": [
+      "attack",
+      "critRate",
+      "critDamage",
+      "elementalMastery",
+      "energyRecharge"
+    ],
+    "安娜丝塔夏": [
+      "attack",
+      "critRate",
+      "critDamage",
+      "elementalMastery",
+      "energyRecharge"
+    ],
     "空（风）": [
       "attack",
       "critRate",

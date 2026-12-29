@@ -1,0 +1,395 @@
+{
+  "kind": "weapon-definition",
+  "id": "torrentsofspring",
+  "name": "春潮",
+  "weaponType": "WEAPON_CLAYMORE",
+  "rarity": 5,
+  "maxRefinement": 5,
+  "baseAttack": 49.1377,
+  "baseStat": 0.036,
+  "stat": "attackPercent",
+  "attackCurve": [
+    0,
+    1,
+    1.097,
+    1.194,
+    1.292,
+    1.391,
+    1.49,
+    1.591,
+    1.692,
+    1.793,
+    1.895,
+    1.998,
+    2.102,
+    2.206,
+    2.31,
+    2.415,
+    2.521,
+    2.627,
+    2.734,
+    2.841,
+    2.949,
+    3.057,
+    3.165,
+    3.274,
+    3.384,
+    3.493,
+    3.604,
+    3.714,
+    3.825,
+    3.937,
+    4.049,
+    4.161,
+    4.273,
+    4.386,
+    4.499,
+    4.613,
+    4.727,
+    4.841,
+    4.956,
+    5.071,
+    5.186,
+    5.301,
+    5.417,
+    5.533,
+    5.65,
+    5.767,
+    5.884,
+    6.001,
+    6.118,
+    6.236,
+    6.354,
+    6.473,
+    6.592,
+    6.71,
+    6.83,
+    6.949,
+    7.069,
+    7.189,
+    7.309,
+    7.429,
+    7.55,
+    7.671,
+    7.792,
+    7.913,
+    8.035,
+    8.157,
+    8.279,
+    8.401,
+    8.524,
+    8.646,
+    8.769,
+    8.893,
+    9.016,
+    9.14,
+    9.263,
+    9.387,
+    9.512,
+    9.636,
+    9.761,
+    9.886,
+    10.011,
+    10.136,
+    10.261,
+    10.387,
+    10.513,
+    10.639,
+    10.765,
+    10.892,
+    11.018,
+    11.145,
+    11.272,
+    11.399,
+    11.527,
+    11.654,
+    11.782,
+    11.91,
+    12.038,
+    12.166,
+    12.295,
+    12.424,
+    12.552
+  ],
+  "statCurve": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1.162,
+    1.162,
+    1.162,
+    1.162,
+    1.162,
+    1.363,
+    1.363,
+    1.363,
+    1.363,
+    1.363,
+    1.565,
+    1.565,
+    1.565,
+    1.565,
+    1.565,
+    1.767,
+    1.767,
+    1.767,
+    1.767,
+    1.767,
+    1.969,
+    1.969,
+    1.969,
+    1.969,
+    1.969,
+    2.171,
+    2.171,
+    2.171,
+    2.171,
+    2.171,
+    2.373,
+    2.373,
+    2.373,
+    2.373,
+    2.373,
+    2.575,
+    2.575,
+    2.575,
+    2.575,
+    2.575,
+    2.777,
+    2.777,
+    2.777,
+    2.777,
+    2.777,
+    2.979,
+    2.979,
+    2.979,
+    2.979,
+    2.979,
+    3.181,
+    3.181,
+    3.181,
+    3.181,
+    3.181,
+    3.383,
+    3.383,
+    3.383,
+    3.383,
+    3.383,
+    3.585,
+    3.585,
+    3.585,
+    3.585,
+    3.585,
+    3.786,
+    3.786,
+    3.786,
+    3.786,
+    3.786,
+    3.988,
+    3.988,
+    3.988,
+    3.988,
+    3.988,
+    4.19,
+    4.19,
+    4.19,
+    4.19,
+    4.19,
+    4.392,
+    4.392,
+    4.392,
+    4.392,
+    4.392,
+    4.594,
+    4.594,
+    4.594,
+    4.594,
+    4.594,
+    4.796,
+    4.796,
+    4.796,
+    4.796,
+    4.796,
+    4.998
+  ],
+  "promotion": [
+    0,
+    31.1,
+    62.2,
+    93.4,
+    124.5,
+    155.6,
+    186.7
+  ],
+  "facts": {
+    "torrentsofspring.measure": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "「侍者的律准」生效中（雷元素攻击命中后15秒）"
+    },
+    "torrentsofspring.enhanced": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "「侍者的律准」已强化（期间触发或造成星超导）"
+    }
+  },
+  "buffs": [
+    {
+      "id": "torrentsofspring.attackPercent",
+      "modifiers": [
+        {
+          "target": "attribute.attackPercent",
+          "value": {
+            "refinement": [
+              0.16,
+              0.2,
+              0.24,
+              0.28,
+              0.32
+            ],
+            "unit": "scalar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "torrentsofspring.measure",
+      "recipient": "team",
+      "appliesTo": {
+        "families": [
+          "stellar-conduct"
+        ]
+      },
+      "condition": {
+        "call": "condition.all",
+        "inputs": {
+          "term0": {
+            "fact": "onField",
+            "of": "recipient"
+          },
+          "term1": {
+            "fact": "torrentsofspring.measure"
+          }
+        },
+        "output": "active"
+      },
+      "modifiers": [
+        {
+          "target": "attribute.reaction.stellar-conduct.damageBonus",
+          "value": {
+            "refinement": [
+              0.2,
+              0.25,
+              0.3,
+              0.35,
+              0.4
+            ],
+            "unit": "scalar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "torrentsofspring.enhanced-attack",
+      "condition": {
+        "call": "condition.all",
+        "inputs": {
+          "term0": {
+            "fact": "torrentsofspring.measure"
+          },
+          "term1": {
+            "fact": "torrentsofspring.enhanced"
+          }
+        },
+        "output": "active"
+      },
+      "modifiers": [
+        {
+          "target": "attribute.attackPercent",
+          "value": {
+            "refinement": [
+              0.16,
+              0.2,
+              0.24,
+              0.28,
+              0.32
+            ],
+            "unit": "scalar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "torrentsofspring.enhanced-conduct",
+      "recipient": "team",
+      "appliesTo": {
+        "families": [
+          "stellar-conduct"
+        ]
+      },
+      "condition": {
+        "call": "condition.all",
+        "inputs": {
+          "term0": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "onField",
+                "of": "recipient"
+              },
+              "term1": {
+                "fact": "torrentsofspring.measure"
+              }
+            },
+            "output": "active"
+          },
+          "term1": {
+            "fact": "torrentsofspring.enhanced"
+          }
+        },
+        "output": "active"
+      },
+      "modifiers": [
+        {
+          "target": "attribute.reaction.stellar-conduct.damageBonus",
+          "value": {
+            "refinement": [
+              0.2,
+              0.25,
+              0.3,
+              0.35,
+              0.4
+            ],
+            "unit": "scalar"
+          }
+        }
+      ]
+    }
+  ],
+  "calculator": {
+    "buffs": {
+      "torrentsofspring.attackPercent": {
+        "alias": "春潮常驻加攻",
+        "note": "装备者攻击力提升<b>16(精1)~32(精5)%</b>"
+      },
+      "torrentsofspring.measure": {
+        "alias": "春潮律准星超导",
+        "note": "雷元素攻击命中后获得<b>侍者的律准</b>（<b>15秒</b>，后台可触发），前台角色<b>星超导</b>反应伤害提升<b>20(精1)~40(精5)%</b>"
+      },
+      "torrentsofspring.enhanced-attack": {
+        "alias": "春潮强化加攻",
+        "note": "<b>侍者的律准</b>期间触发或造成<b>星超导</b>后，装备者攻击力进一步提升<b>16(精1)~32(精5)%</b>（后台可触发）"
+      },
+      "torrentsofspring.enhanced-conduct": {
+        "alias": "春潮强化星超导",
+        "note": "<b>侍者的律准</b>期间触发或造成<b>星超导</b>后，前台角色<b>星超导</b>反应伤害进一步提升<b>20(精1)~40(精5)%</b>（后台可触发）"
+      }
+    }
+  }
+}

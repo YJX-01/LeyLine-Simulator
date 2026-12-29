@@ -92,6 +92,7 @@ export function createContentLinker<TLibrary = CalculationBundle>({
       roots.push(...(character.calculation.gleam?.ruleIds ?? []));
       for (const id of [
         'attribute.reaction.transformative.damageBonus',
+        'attribute.reaction.stellar-swirl.coefficientBonus',
         'attribute.reaction.stellar-swirl.damageBonus',
         'attribute.reaction.stellar-conduct.coefficient',
         'attribute.reaction.lunar.damageBonus',

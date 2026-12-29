@@ -1,0 +1,2480 @@
+{
+  "kind": "character-definition",
+  "id": "danica",
+  "identity": {
+    "name": "达妮卡",
+    "title": "冬宫侍影",
+    "description": "至冬宫的宫廷女仆长，行事严谨、战力强悍。",
+    "element": "electro",
+    "weaponType": "WEAPON_CLAYMORE",
+    "rarity": 5,
+    "gameId": 10000147,
+    "region": "至冬"
+  },
+  "attributes": {
+    "base": {
+      "hp": 1015.2858,
+      "attack": 26.2542,
+      "defense": 60.4283,
+      "critRate": 0.05,
+      "critDamage": 0.5
+    },
+    "specialized": "attackPercent"
+  },
+  "progression": {
+    "curveIds": {
+      "hp": "GROW_CURVE_HP_S5",
+      "attack": "GROW_CURVE_ATTACK_S5",
+      "defense": "GROW_CURVE_HP_S5"
+    },
+    "promotion": [
+      {
+        "maxLevel": 20,
+        "hp": 0,
+        "attack": 0,
+        "defense": 0,
+        "specialized": 0
+      },
+      {
+        "maxLevel": 40,
+        "hp": 870.51575,
+        "attack": 22.508959,
+        "defense": 51.813,
+        "specialized": 0
+      },
+      {
+        "maxLevel": 50,
+        "hp": 1489.0402,
+        "attack": 38.502167,
+        "defense": 88.6275,
+        "specialized": 0.072
+      },
+      {
+        "maxLevel": 60,
+        "hp": 2313.7393,
+        "attack": 59.826443,
+        "defense": 137.7135,
+        "specialized": 0.144
+      },
+      {
+        "maxLevel": 70,
+        "hp": 2932.2637,
+        "attack": 75.81965,
+        "defense": 174.528,
+        "specialized": 0.144
+      },
+      {
+        "maxLevel": 80,
+        "hp": 3550.788,
+        "attack": 91.81286,
+        "defense": 211.3425,
+        "specialized": 0.216
+      },
+      {
+        "maxLevel": 90,
+        "hp": 4169.3125,
+        "attack": 107.80606,
+        "defense": 248.157,
+        "specialized": 0.288
+      }
+    ]
+  },
+  "talents": [
+    {
+      "id": "danica.normal",
+      "name": "至洁典律",
+      "description": "<color=#FFD780FF>普通攻击</color>\n进行至多四段的连续挥砍。\n\n<color=#FFD780FF>重击</color>\n持续消耗体力，快速进行连续的斩击。\n重击结束时，会进行一次格外有力的挥砍。\n\n<color=#FFD780FF>下落攻击</color>\n从空中下坠冲击地面，攻击下落路径上的敌人，并在落地时造成范围伤害。",
+      "category": "normal",
+      "element": "physical",
+      "details": [
+        {
+          "label": "一段伤害",
+          "template": "{param1:F1P}"
+        },
+        {
+          "label": "二段伤害",
+          "template": "{param2:F1P}"
+        },
+        {
+          "label": "三段伤害",
+          "template": "{param3:F1P}*2"
+        },
+        {
+          "label": "四段伤害",
+          "template": "{param4:F1P}"
+        },
+        {
+          "label": "重击循环伤害",
+          "template": "{param5:F1P}"
+        },
+        {
+          "label": "重击终结伤害",
+          "template": "{param6:P}"
+        },
+        {
+          "label": "重击体力消耗",
+          "template": "每秒{param7:F1}点"
+        },
+        {
+          "label": "最大持续时间",
+          "template": "{param8:F1}秒"
+        },
+        {
+          "label": "下坠期间伤害",
+          "template": "{param9:F1P}"
+        },
+        {
+          "label": "低空/高空坠地冲击伤害",
+          "template": "{param10:P}/{param11:P}"
+        }
+      ],
+      "parameters": [
+        {
+          "id": "param1",
+          "unit": "ratio",
+          "values": [
+            0.635007,
+            0.686693,
+            0.73838,
+            0.812218,
+            0.863905,
+            0.922975,
+            1.004197,
+            1.085419,
+            1.16664,
+            1.255246,
+            1.343852,
+            1.432457,
+            1.521063,
+            1.609668,
+            1.698274
+          ]
+        },
+        {
+          "id": "param2",
+          "unit": "ratio",
+          "values": [
+            0.580896,
+            0.628178,
+            0.67546,
+            0.743006,
+            0.790288,
+            0.844325,
+            0.918626,
+            0.992926,
+            1.067227,
+            1.148282,
+            1.229337,
+            1.310392,
+            1.391448,
+            1.472503,
+            1.553558
+          ]
+        },
+        {
+          "id": "param3",
+          "unit": "ratio",
+          "values": [
+            0.378817,
+            0.409651,
+            0.440485,
+            0.484534,
+            0.515367,
+            0.550606,
+            0.59906,
+            0.647513,
+            0.695966,
+            0.748825,
+            0.801683,
+            0.854541,
+            0.907399,
+            0.960257,
+            1.013116
+          ]
+        },
+        {
+          "id": "param4",
+          "unit": "ratio",
+          "values": [
+            0.928293,
+            1.003851,
+            1.07941,
+            1.187351,
+            1.26291,
+            1.349263,
+            1.467998,
+            1.586733,
+            1.705468,
+            1.834997,
+            1.964526,
+            2.094055,
+            2.223585,
+            2.353114,
+            2.482643
+          ]
+        },
+        {
+          "id": "param5",
+          "unit": "ratio",
+          "values": [
+            0.62522,
+            0.67611,
+            0.727,
+            0.7997,
+            0.85059,
+            0.90875,
+            0.98872,
+            1.06869,
+            1.14866,
+            1.2359,
+            1.32314,
+            1.41038,
+            1.49762,
+            1.58486,
+            1.6721
+          ]
+        },
+        {
+          "id": "param6",
+          "unit": "ratio",
+          "values": [
+            1.1309,
+            1.22295,
+            1.315,
+            1.4465,
+            1.53855,
+            1.64375,
+            1.7884,
+            1.93305,
+            2.0777,
+            2.2355,
+            2.3933,
+            2.5511,
+            2.7089,
+            2.8667,
+            3.0245
+          ]
+        },
+        {
+          "id": "param7",
+          "unit": "stamina",
+          "values": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ]
+        },
+        {
+          "id": "param8",
+          "unit": "seconds",
+          "values": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "param9",
+          "unit": "ratio",
+          "values": [
+            0.745878,
+            0.806589,
+            0.8673,
+            0.95403,
+            1.014741,
+            1.084125,
+            1.179528,
+            1.274931,
+            1.370334,
+            1.47441,
+            1.578486,
+            1.682562,
+            1.786638,
+            1.890714,
+            1.99479
+          ]
+        },
+        {
+          "id": "param10",
+          "unit": "ratio",
+          "values": [
+            1.49144,
+            1.612836,
+            1.734233,
+            1.907656,
+            2.029052,
+            2.167791,
+            2.358556,
+            2.549322,
+            2.740087,
+            2.948195,
+            3.156303,
+            3.364411,
+            3.572519,
+            3.780627,
+            3.988735
+          ]
+        },
+        {
+          "id": "param11",
+          "unit": "ratio",
+          "values": [
+            1.862889,
+            2.01452,
+            2.16615,
+            2.382765,
+            2.534396,
+            2.707688,
+            2.945964,
+            3.184241,
+            3.422517,
+            3.682455,
+            3.942393,
+            4.202331,
+            4.462269,
+            4.722207,
+            4.982145
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "danica.normal.param1",
+          "name": "一段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param2",
+          "name": "二段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param3",
+          "name": "三段伤害",
+          "selection": {
+            "repetitions": 2
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param4",
+          "name": "四段伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param5",
+          "name": "重击循环伤害",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param6",
+          "name": "重击终结伤害",
+          "category": "charged",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param6"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param9",
+          "name": "下坠期间伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param10",
+          "name": "低空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ]
+        },
+        {
+          "id": "danica.normal.param11",
+          "name": "高空坠地冲击伤害",
+          "category": "plunge",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica.skill",
+      "name": "涤尘准锚",
+      "description": "挥动锁链与船锚，对周围的敌人造成<color=#FFACFFFF>雷元素范围伤害</color>，并召唤出作为女仆必备的<color=#FFD780FF>准雷定锚</color>。\n<color=#FFD780FF>准雷定锚</color>将跟随队伍中自己的角色，并会依据达妮卡是否处于场上，以不同的方式协助战斗。若达妮卡处于：\n·<color=#FFD780FF>后台</color>：队伍中当前场上角色的元素类型为<color=#FFACFFFF>雷元素</color>或<color=#99FFFFFF>冰元素</color>的攻击命中敌人时，<color=#FFD780FF>准雷定锚</color>将进行协同攻击，造成<color=#FFACFFFF>雷元素范围伤害</color>，该效果每1.5秒至多触发一次；\n·<color=#FFD780FF>场上</color>：达妮卡进行普通攻击时，将转为挥舞<color=#FFD780FF>准雷定锚</color>，造成无法被附魔覆盖的<color=#FFACFFFF>雷元素伤害</color>，无法进行重击与下落攻击。\n\n此外，<color=#FFD780FF>准雷定锚</color>存在期间，队伍中当前场上其他角色的元素类型为<color=#FFACFFFF>雷元素</color>或<color=#99FFFFFF>冰元素</color>的攻击命中敌人时，或达妮卡挥舞<color=#FFD780FF>准雷定锚</color>进行的普通攻击命中敌人时，还会为达妮卡积攒特殊的{LINK#N11470001}<color=#FFD780FF>涤尘的心意</color>{/LINK}。\n<color=#FFD780FF>涤尘的心意</color>积攒至上限时，依据达妮卡是否处于场上，可以消耗所有的<color=#FFD780FF>涤尘的心意</color>，施放对应的特殊元素战技。若达妮卡处于：\n·<color=#FFD780FF>后台</color>：将达妮卡切换至场上时，将施放特殊的元素战技{LINK#N11470002}<color=#FFD780FF>护持之志</color>{/LINK}，展开御卫护盾，并使达妮卡进入{LINK#N11470004}<color=#FFD780FF>女仆·御前护卫</color>{/LINK}形态；\n·<color=#FFD780FF>场上</color>：达妮卡可以施放特殊的元素战技{LINK#N11470003}<color=#FFD780FF>荡除之志</color>{/LINK}，并进入{LINK#N11470004}<color=#FFD780FF>女仆·清扫者</color>{/LINK}形态。\n\n<color=#FFD780FF>准雷定锚</color>存在期间，再次施放元素战技时，不会刷新已有的<color=#FFD780FF>准雷定锚</color>的持续时间。",
+      "category": "skill",
+      "element": "electro",
+      "cooldownParameter": "param13",
+      "details": [
+        {
+          "label": "技能伤害",
+          "template": "{param1:F1P}"
+        },
+        {
+          "label": "护持之志星超导伤害",
+          "template": "{param2:F1P}"
+        },
+        {
+          "label": "荡除之志星超导伤害",
+          "template": "{param3:F1P}"
+        },
+        {
+          "label": "准雷定锚协同攻击伤害",
+          "template": "{param4:F1P}"
+        },
+        {
+          "label": "护盾吸收量",
+          "template": "{param5:F1P}攻击力+{param6:F1}"
+        },
+        {
+          "label": "准雷定锚普通攻击一段雷元素伤害",
+          "template": "{param7:F1P}"
+        },
+        {
+          "label": "准雷定锚普通攻击二段雷元素伤害",
+          "template": "{param8:F1P}"
+        },
+        {
+          "label": "准雷定锚普通攻击三段雷元素伤害",
+          "template": "{param9:F1P}*2"
+        },
+        {
+          "label": "准雷定锚普通攻击四段雷元素伤害",
+          "template": "{param10:F1P}"
+        },
+        {
+          "label": "准雷定锚持续时间",
+          "template": "{param11:F1}秒"
+        },
+        {
+          "label": "护持之志冷却时间",
+          "template": "{param12:F1}秒"
+        },
+        {
+          "label": "技能冷却时间",
+          "template": "{param13:F1}秒"
+        }
+      ],
+      "parameters": [
+        {
+          "id": "param1",
+          "unit": "ratio",
+          "values": [
+            0.42752,
+            0.459584,
+            0.491648,
+            0.5344,
+            0.566464,
+            0.598528,
+            0.64128,
+            0.684032,
+            0.726784,
+            0.769536,
+            0.812288,
+            0.85504,
+            0.90848,
+            0.96192,
+            1.01536
+          ]
+        },
+        {
+          "id": "param2",
+          "unit": "ratio",
+          "values": [
+            0.6784,
+            0.72928,
+            0.78016,
+            0.848,
+            0.89888,
+            0.94976,
+            1.0176,
+            1.08544,
+            1.15328,
+            1.22112,
+            1.28896,
+            1.3568,
+            1.4416,
+            1.5264,
+            1.6112
+          ]
+        },
+        {
+          "id": "param3",
+          "unit": "ratio",
+          "values": [
+            0.79808,
+            0.857936,
+            0.917792,
+            0.9976,
+            1.057456,
+            1.117312,
+            1.19712,
+            1.276928,
+            1.356736,
+            1.436544,
+            1.516352,
+            1.59616,
+            1.69592,
+            1.79568,
+            1.89544
+          ]
+        },
+        {
+          "id": "param4",
+          "unit": "ratio",
+          "values": [
+            0.3808,
+            0.40936,
+            0.43792,
+            0.476,
+            0.50456,
+            0.53312,
+            0.5712,
+            0.60928,
+            0.64736,
+            0.68544,
+            0.72352,
+            0.7616,
+            0.8092,
+            0.8568,
+            0.9044
+          ]
+        },
+        {
+          "id": "param5",
+          "unit": "ratio",
+          "values": [
+            2.33472,
+            2.509824,
+            2.684928,
+            2.9184,
+            3.093504,
+            3.268608,
+            3.50208,
+            3.735552,
+            3.969024,
+            4.202496,
+            4.435968,
+            4.66944,
+            4.96128,
+            5.25312,
+            5.54496
+          ]
+        },
+        {
+          "id": "param6",
+          "unit": "hp",
+          "values": [
+            1463.7135,
+            1610.1051,
+            1768.6962,
+            1939.4865,
+            2122.476,
+            2317.665,
+            2525.0532,
+            2744.6406,
+            2976.4275,
+            3220.4138,
+            3476.599,
+            3744.984,
+            4025.568,
+            4318.3516,
+            4623.334
+          ]
+        },
+        {
+          "id": "param7",
+          "unit": "ratio",
+          "values": [
+            0.73672,
+            0.791974,
+            0.847228,
+            0.9209,
+            0.976154,
+            1.031408,
+            1.10508,
+            1.178752,
+            1.252424,
+            1.326096,
+            1.399768,
+            1.47344,
+            1.56553,
+            1.65762,
+            1.74971
+          ]
+        },
+        {
+          "id": "param8",
+          "unit": "ratio",
+          "values": [
+            0.673944,
+            0.72449,
+            0.775036,
+            0.84243,
+            0.892976,
+            0.943522,
+            1.010916,
+            1.07831,
+            1.145705,
+            1.213099,
+            1.280494,
+            1.347888,
+            1.432131,
+            1.516374,
+            1.600617
+          ]
+        },
+        {
+          "id": "param9",
+          "unit": "ratio",
+          "values": [
+            0.439492,
+            0.472454,
+            0.505416,
+            0.549365,
+            0.582327,
+            0.615289,
+            0.659238,
+            0.703187,
+            0.747136,
+            0.791086,
+            0.835035,
+            0.878984,
+            0.93392,
+            0.988857,
+            1.043794
+          ]
+        },
+        {
+          "id": "param10",
+          "unit": "ratio",
+          "values": [
+            1.076984,
+            1.157758,
+            1.238532,
+            1.34623,
+            1.427004,
+            1.507778,
+            1.615476,
+            1.723174,
+            1.830873,
+            1.938571,
+            2.04627,
+            2.153968,
+            2.288591,
+            2.423214,
+            2.557837
+          ]
+        },
+        {
+          "id": "param11",
+          "unit": "seconds",
+          "values": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        },
+        {
+          "id": "param12",
+          "unit": "seconds",
+          "values": [
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "id": "param13",
+          "unit": "seconds",
+          "values": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "danica.skill.param1",
+          "name": "技能伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "danica.skill.param2",
+          "name": "护持之志星超导伤害",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ]
+        },
+        {
+          "id": "danica.skill.param3",
+          "name": "荡除之志星超导伤害",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ]
+        },
+        {
+          "id": "danica.skill.param4",
+          "name": "准雷定锚协同攻击伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ]
+        },
+        {
+          "id": "danica.skill.param7",
+          "name": "准雷定锚普攻一段",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param7"
+            }
+          ]
+        },
+        {
+          "id": "danica.skill.param8",
+          "name": "准雷定锚普攻二段",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param8"
+            }
+          ]
+        },
+        {
+          "id": "danica.skill.param9",
+          "name": "准雷定锚普攻三段",
+          "category": "normal",
+          "selection": {
+            "repetitions": 2
+          },
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param9"
+            }
+          ]
+        },
+        {
+          "id": "danica.skill.param10",
+          "name": "准雷定锚普攻四段",
+          "category": "normal",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param10"
+            }
+          ]
+        }
+      ],
+      "buffs": [
+        {
+          "id": "danica.shield-absorption",
+          "recipient": "team",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "danica.shieldActive"
+              },
+              "term1": {
+                "fact": "onField",
+                "of": "recipient"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.shieldAbsorption",
+              "value": {
+                "call": "shield.attack-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  },
+                  "rate": {
+                    "parameter": "param5",
+                    "skill": "danica.skill"
+                  },
+                  "flat": {
+                    "parameter": "param6",
+                    "skill": "danica.skill",
+                    "unit": "hp"
+                  }
+                }
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.hp-scale",
+                "inputs": {
+                  "basis": {
+                    "call": "shield.attack-base",
+                    "inputs": {
+                      "basis": {
+                        "stat": "attack"
+                      },
+                      "rate": {
+                        "parameter": "param5",
+                        "skill": "danica.skill"
+                      },
+                      "flat": {
+                        "parameter": "param6",
+                        "skill": "danica.skill",
+                        "unit": "hp"
+                      }
+                    }
+                  },
+                  "rate": 2.5
+                }
+              },
+              "condition": {
+                "call": "danica.shield-electro",
+                "inputs": {
+                  "mode": {
+                    "fact": "incomingShieldElement"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.effectiveShieldAbsorption",
+              "value": {
+                "call": "shield.attack-base",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  },
+                  "rate": {
+                    "parameter": "param5",
+                    "skill": "danica.skill"
+                  },
+                  "flat": {
+                    "parameter": "param6",
+                    "skill": "danica.skill",
+                    "unit": "hp"
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "danica.shield-electro",
+                    "inputs": {
+                      "mode": {
+                        "fact": "incomingShieldElement"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica.burst",
+      "name": "净世卫仪",
+      "description": "以女皇近臣之仪统御战场，连续进行五段攻击，分别造成<color=#FFACFFFF>雷元素范围伤害</color>。\n\n<color=#FFD780FF>辉映·星超导</color>：\n·第一段与第五段攻击还会额外造成视为星超导反应伤害的<color=#FFACFFFF>雷元素范围伤害</color>；\n·施放元素爆发后的20秒内，若达妮卡处于{LINK#N11470004}<color=#FFD780FF>侍者形态</color>{/LINK}，还会分别获得对应的强化效果。若达妮卡处于：\n<color=#FFD780FF>女仆·御前护卫</color>形态：队伍中所有角色的攻击力提升，提升值基于达妮卡的攻击力；\n<color=#FFD780FF>女仆·清扫者</color>形态：使达妮卡的{LINK#N11470001}<color=#FFD780FF>涤尘的心意</color>{/LINK}积攒至上限，并使特殊元素战技{LINK#N11470003}<color=#FFD780FF>荡除之志</color>{/LINK}造成更高的伤害。\n退出<color=#FFD780FF>侍者形态</color>时，移除对应的强化效果。",
+      "category": "burst",
+      "element": "electro",
+      "energyCapacity": {
+        "parameter": "param11"
+      },
+      "cooldownParameter": "param10",
+      "details": [
+        {
+          "label": "一段雷元素伤害/星超导伤害",
+          "template": "{param1:F1P}/{param2:F1P}"
+        },
+        {
+          "label": "二段/三段/四段雷元素伤害",
+          "template": "{param3:F1P}"
+        },
+        {
+          "label": "五段雷元素伤害/星超导伤害",
+          "template": "{param4:F1P}/{param5:F1P}"
+        },
+        {
+          "label": "攻击力加成比例",
+          "template": "{param6:F1P}"
+        },
+        {
+          "label": "攻击力加成上限",
+          "template": "{param7:F1}点"
+        },
+        {
+          "label": "荡除之志伤害提升",
+          "template": "{param8:F1P}"
+        },
+        {
+          "label": "强化效果持续时间",
+          "template": "{param9:F1}秒"
+        },
+        {
+          "label": "冷却时间",
+          "template": "{param10:F1}秒"
+        },
+        {
+          "label": "元素能量",
+          "template": "{param11:I}"
+        }
+      ],
+      "parameters": [
+        {
+          "id": "param1",
+          "unit": "ratio",
+          "values": [
+            0.74784,
+            0.803928,
+            0.860016,
+            0.9348,
+            0.990888,
+            1.046976,
+            1.12176,
+            1.196544,
+            1.271328,
+            1.346112,
+            1.420896,
+            1.49568,
+            1.58916,
+            1.68264,
+            1.77612
+          ]
+        },
+        {
+          "id": "param2",
+          "unit": "ratio",
+          "values": [
+            0.44216,
+            0.475322,
+            0.508484,
+            0.5527,
+            0.585862,
+            0.619024,
+            0.66324,
+            0.707456,
+            0.751672,
+            0.795888,
+            0.840104,
+            0.88432,
+            0.93959,
+            0.99486,
+            1.05013
+          ]
+        },
+        {
+          "id": "param3",
+          "unit": "ratio",
+          "values": [
+            0.11808,
+            0.126936,
+            0.135792,
+            0.1476,
+            0.156456,
+            0.165312,
+            0.17712,
+            0.188928,
+            0.200736,
+            0.212544,
+            0.224352,
+            0.23616,
+            0.25092,
+            0.26568,
+            0.28044
+          ]
+        },
+        {
+          "id": "param4",
+          "unit": "ratio",
+          "values": [
+            0.86592,
+            0.930864,
+            0.995808,
+            1.0824,
+            1.147344,
+            1.212288,
+            1.29888,
+            1.385472,
+            1.472064,
+            1.558656,
+            1.645248,
+            1.73184,
+            1.84008,
+            1.94832,
+            2.05656
+          ]
+        },
+        {
+          "id": "param5",
+          "unit": "ratio",
+          "values": [
+            0.66296,
+            0.712682,
+            0.762404,
+            0.8287,
+            0.878422,
+            0.928144,
+            0.99444,
+            1.060736,
+            1.127032,
+            1.193328,
+            1.259624,
+            1.32592,
+            1.40879,
+            1.49166,
+            1.57453
+          ]
+        },
+        {
+          "id": "param6",
+          "unit": "ratio",
+          "values": [
+            0.055,
+            0.06,
+            0.065,
+            0.07,
+            0.075,
+            0.08,
+            0.085,
+            0.09,
+            0.095,
+            0.1,
+            0.106,
+            0.112,
+            0.118,
+            0.124,
+            0.13
+          ]
+        },
+        {
+          "id": "param7",
+          "unit": "attack",
+          "values": [
+            220,
+            240,
+            260,
+            280,
+            300,
+            320,
+            340,
+            360,
+            380,
+            400,
+            424,
+            448,
+            472,
+            496,
+            520
+          ]
+        },
+        {
+          "id": "param8",
+          "unit": "ratio",
+          "values": [
+            0.3904,
+            0.41968,
+            0.44896,
+            0.488,
+            0.51728,
+            0.54656,
+            0.5856,
+            0.62464,
+            0.66368,
+            0.70272,
+            0.74176,
+            0.7808,
+            0.8296,
+            0.8784,
+            0.9272
+          ]
+        },
+        {
+          "id": "param9",
+          "unit": "seconds",
+          "values": [
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20
+          ]
+        },
+        {
+          "id": "param10",
+          "unit": "seconds",
+          "values": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ]
+        },
+        {
+          "id": "param11",
+          "unit": "energy",
+          "values": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "id": "danica.burst.param1",
+          "name": "一段雷元素伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param1"
+            }
+          ]
+        },
+        {
+          "id": "danica.burst.param2",
+          "name": "一段星超导伤害",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param2"
+            }
+          ],
+          "when": [
+            {
+              "call": "danica.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        },
+        {
+          "id": "danica.burst.param3",
+          "name": "二/三/四段雷元素伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param3"
+            }
+          ]
+        },
+        {
+          "id": "danica.burst.param4",
+          "name": "五段雷元素伤害",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param4"
+            }
+          ]
+        },
+        {
+          "id": "danica.burst.param5",
+          "name": "五段星超导伤害",
+          "family": "stellar-conduct",
+          "base": [
+            {
+              "stat": "attack",
+              "parameter": "param5"
+            }
+          ],
+          "when": [
+            {
+              "call": "danica.radiance-conduct",
+              "inputs": {
+                "value": {
+                  "fact": "radiance"
+                }
+              },
+              "output": "active"
+            }
+          ]
+        }
+      ],
+      "buffs": [
+        {
+          "id": "danica.burst.guard-attack",
+          "recipient": "team",
+          "priority": 0,
+          "stacking": {
+            "group": "danica.burst.guard-attack",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "danica.radiance-conduct",
+                "inputs": {
+                  "value": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "danica.burstActive"
+                  },
+                  "term1": {
+                    "call": "danica.form-guard",
+                    "inputs": {
+                      "mode": {
+                        "fact": "danica.form"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.attack",
+              "extraAttack": true,
+              "value": {
+                "call": "capped.attack",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack",
+                    "excludeExtraAttack": true
+                  },
+                  "rate": {
+                    "skill": "danica.burst",
+                    "parameter": "param6"
+                  },
+                  "cap": {
+                    "skill": "danica.burst",
+                    "parameter": "param7",
+                    "unit": "attack"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.burst.cleaner-purge",
+          "priority": 0,
+          "stacking": {
+            "group": "danica.burst.cleaner-purge",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "danica.radiance-conduct",
+                "inputs": {
+                  "value": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "danica.burstActive"
+                  },
+                  "term1": {
+                    "call": "danica.form-cleaner",
+                    "inputs": {
+                      "mode": {
+                        "fact": "danica.form"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "appliesTo": {
+            "hitIds": [
+              "danica.skill.param3"
+            ],
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.baseMultiplier",
+              "value": {
+                "call": "danica.burst-purge-mult",
+                "inputs": {
+                  "input": {
+                    "skill": "danica.burst",
+                    "parameter": "param8"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "passives": [
+    {
+      "id": "danica.passive1",
+      "name": "古海浪的咏歌",
+      "description": "<color=#FFD780FF>准雷定锚</color>还会使附近敌人的<color=#FFACFFFF>雷元素抗性</color>降低15%。\n<color=#FFD780FF>辉映·星超导</color>：<color=#FFD780FF>准雷定锚</color>附近敌人的<color=#FFACFFFF>雷元素抗性</color>额外降低15%，<color=#99FFFFFF>冰元素抗性</color>降低30%。",
+      "unlockAscension": 1,
+      "buffs": [
+        {
+          "id": "danica.a1.electro-shred",
+          "recipient": "target",
+          "condition": {
+            "fact": "danica.anchorActive"
+          },
+          "modifiers": [
+            {
+              "target": "target.resistance.electro",
+              "value": {
+                "amount": -0.15,
+                "unit": "scalar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.a1.radiance-shred",
+          "recipient": "target",
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "danica.anchorActive"
+              },
+              "term1": {
+                "call": "danica.radiance-conduct",
+                "inputs": {
+                  "value": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "target.resistance.electro",
+              "value": {
+                "amount": -0.15,
+                "unit": "scalar"
+              }
+            },
+            {
+              "target": "target.resistance.cryo",
+              "value": {
+                "amount": -0.3,
+                "unit": "scalar"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica.passive2",
+      "name": "应是扫除之日",
+      "description": "施放{LINK#N11470003}<color=#FFD780FF>荡除之志</color>{/LINK}后，达妮卡的攻击速度提升20%，且挥舞<color=#FFD780FF>准雷定锚</color>进行普通攻击命中敌人时，还会额外获得25点{LINK#N11470001}<color=#FFD780FF>涤尘的心意</color>{/LINK}；上述效果至多叠加3层。\n施放{LINK#N11470002}<color=#FFD780FF>护持之志</color>{/LINK}后，达妮卡的攻击力提升20%。\n上述每种效果分别持续至对应的{LINK#N11470004}<color=#FFD780FF>侍者形态</color>{/LINK}结束。",
+      "unlockAscension": 4,
+      "buffs": [
+        {
+          "id": "danica.a4.cleaner-speed",
+          "condition": {
+            "call": "danica.form-cleaner",
+            "inputs": {
+              "mode": {
+                "fact": "danica.form"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.normalAttackSpeed",
+              "value": {
+                "call": "danica.purge-speed",
+                "inputs": {
+                  "input": {
+                    "fact": "danica.purgeStacks"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.a4.guard-attack",
+          "condition": {
+            "call": "danica.form-guard",
+            "inputs": {
+              "mode": {
+                "fact": "danica.form"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "amount": 0.2,
+                "unit": "scalar"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica.passive3",
+      "name": "星耀祝礼·纤毫不遗",
+      "description": "队伍中的角色触发超导反应时，将转为触发星超导反应，且基于达妮卡的攻击力，提升队伍中角色造成的星超导反应的基础伤害：每100点攻击力都将提升0.7%星超导反应的基础伤害，至多通过这种方式提升14%伤害。\n此外，处于{LINK#N11330003}<color=#FFD780FF>极星辉域</color>{/LINK}中时，达妮卡将会进入<color=#FFD780FF>辉映·星超导</color>状态。",
+      "unlockAscension": null,
+      "buffs": [
+        {
+          "id": "danica.reaction-blessing",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.baseBonus",
+              "value": {
+                "call": "blessing.attack",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica.passive4",
+      "name": "霜雪无犯之姿",
+      "description": "在严寒环境下，队伍中自己的角色获得迅行效果：移动速度提高10%；同时，体力消耗降低10%。该效果在秘境、征讨领域、深境螺旋中无效，迅行效果无法叠加。",
+      "unlockAscension": null
+    }
+  ],
+  "constellations": [
+    {
+      "rank": 1,
+      "name": "冰宫殿的奉侍",
+      "description": "施放特殊元素战技{LINK#N11470003}<color=#FFD780FF>荡除之志</color>{/LINK}或{LINK#N11470002}<color=#FFD780FF>护持之志</color>{/LINK}时，还会为达妮卡恢复20点元素能量，该效果每14秒至多触发一次。\n此外，施放元素爆发{LINK#S11475}<color=#FFD780FF>净世卫仪</color>{/LINK}后，{LINK#N11470004}<color=#FFD780FF>女仆·清扫者</color>{/LINK}形态对应的强化效果提升120%，{LINK#N11470004}<color=#FFD780FF>女仆·御前护卫</color>{/LINK}形态对应的强化效果提升100%。",
+      "buffs": [
+        {
+          "id": "danica.directEnergy.c1",
+          "application": "explicit",
+          "condition": {
+            "fact": "danica.directEnergy.c1"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.directEnergyRestored",
+              "value": {
+                "amount": 20,
+                "unit": "energy"
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.c1.guard-attack",
+          "recipient": "team",
+          "priority": 1,
+          "stacking": {
+            "group": "danica.burst.guard-attack",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "danica.radiance-conduct",
+                "inputs": {
+                  "value": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "danica.burstActive"
+                  },
+                  "term1": {
+                    "call": "danica.form-guard",
+                    "inputs": {
+                      "mode": {
+                        "fact": "danica.form"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.attack",
+              "extraAttack": true,
+              "value": {
+                "call": "capped.attack",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack",
+                    "excludeExtraAttack": true
+                  },
+                  "rate": {
+                    "call": "product.scalar",
+                    "inputs": {
+                      "basis": {
+                        "skill": "danica.burst",
+                        "parameter": "param6"
+                      },
+                      "rate": 2
+                    }
+                  },
+                  "cap": {
+                    "call": "danica.attack-scale",
+                    "inputs": {
+                      "basis": {
+                        "skill": "danica.burst",
+                        "parameter": "param7",
+                        "unit": "attack"
+                      },
+                      "rate": 2
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.c1.cleaner-purge",
+          "priority": 1,
+          "stacking": {
+            "group": "danica.burst.cleaner-purge",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "danica.radiance-conduct",
+                "inputs": {
+                  "value": {
+                    "fact": "radiance"
+                  }
+                },
+                "output": "active"
+              },
+              "term1": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "fact": "danica.burstActive"
+                  },
+                  "term1": {
+                    "call": "danica.form-cleaner",
+                    "inputs": {
+                      "mode": {
+                        "fact": "danica.form"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "appliesTo": {
+            "hitIds": [
+              "danica.skill.param3"
+            ],
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.baseMultiplier",
+              "value": {
+                "call": "danica.c1-purge-mult",
+                "inputs": {
+                  "input": {
+                    "skill": "danica.burst",
+                    "parameter": "param8"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "name": "炽流砂的静心",
+      "description": "每次进入战斗时，达妮卡可以立刻施放特殊元素战技{LINK#N11470002}<color=#FFD780FF>护持之志</color>{/LINK}。\n通过这种方式施放该特殊元素战技后的6秒内，达妮卡将获得「清扫御令」：期间，达妮卡可以长按普通攻击施放特殊元素战技{LINK#N11470003}<color=#FFD780FF>荡除之志</color>{/LINK}，造成原本150%的伤害，并切换至{LINK#N11470004}<color=#FFD780FF>女仆·清扫者</color>{/LINK}形态。达妮卡退场时，将移除「清扫御令」。\n上述效果在<color=#FFD780FF>准雷定锚</color>的持续期间内不会再次触发。\n\n召唤<color=#FFD780FF>准雷定锚</color>时，达妮卡还会为队伍中附近的所有角色赋予10层<color=#FFD780FF>祝歌</color>。\n持有该效果的角色造成星超导反应伤害时，将消耗一层<color=#FFD780FF>祝歌</color>，提升造成的伤害，提升值相当于达妮卡攻击力的80%。\n此外，达妮卡在{LINK#N11470004}<color=#FFD780FF>女仆·清扫者</color>{/LINK}形态下造成星超导反应伤害时，可以消耗至多2层<color=#FFD780FF>祝歌</color>，提升造成的伤害，提升值相当于达妮卡攻击力的500%。\n重置<color=#FFD780FF>准雷定锚</color>的持续时间或通过长按普通攻击施放特殊元素战技<color=#FFD780FF>荡除之志</color>时，将重置队伍中附近的所有角色拥有的<color=#FFD780FF>祝歌</color>层数。",
+      "buffs": [
+        {
+          "id": "danica.c2.edict-purge",
+          "condition": {
+            "fact": "danica.c2CleansingEdict"
+          },
+          "appliesTo": {
+            "hitIds": [
+              "danica.skill.param3"
+            ],
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.baseMultiplier",
+              "value": 1.5
+            }
+          ]
+        },
+        {
+          "id": "danica.c2.chorus-team",
+          "recipient": "team",
+          "excludeOwner": true,
+          "appliesTo": {
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "condition": {
+            "fact": "danica.c2ChorusActive"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.flatBaseBonus",
+              "value": {
+                "call": "attack-damage-base",
+                "inputs": {
+                  "attribute": {
+                    "stat": "attack"
+                  },
+                  "ratio": 0.8
+                },
+                "output": "base"
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.c2.chorus-self",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "danica.c2ChorusActive"
+              },
+              "term1": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "danica.form-cleaner",
+                    "inputs": {
+                      "mode": {
+                        "fact": "danica.form"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.flatBaseBonus",
+              "value": {
+                "call": "attack-damage-base",
+                "inputs": {
+                  "attribute": {
+                    "stat": "attack"
+                  },
+                  "ratio": 0.8
+                },
+                "output": "base"
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.c2.chorus-self-cleaner",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "danica.c2ChorusActive"
+              },
+              "term1": {
+                "call": "danica.form-cleaner",
+                "inputs": {
+                  "mode": {
+                    "fact": "danica.form"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.flatBaseBonus",
+              "value": {
+                "call": "attack-damage-base",
+                "inputs": {
+                  "attribute": {
+                    "stat": "attack"
+                  },
+                  "ratio": 5
+                },
+                "output": "base"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "name": "刃林锋的游影",
+      "description": "元素爆发{LINK#S11475}<color=#FFD780FF>净世卫仪</color>{/LINK}的技能等级提高3级。\n至多提升至15级。",
+      "talentBonuses": [
+        {
+          "category": "burst",
+          "levels": 3
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "name": "苦寒地的护持",
+      "description": "处于御卫护盾庇护下的当前场上角色对敌人造成星超导反应伤害时，还会为队伍中附近的其他角色恢复3点元素能量，该效果每3.5秒至多触发一次。\n此外，达妮卡进入{LINK#N11470004}<color=#FFD780FF>女仆·清扫者</color>{/LINK}形态时，也会展开御卫护盾，持续至达妮卡退出该形态或退场。",
+      "buffs": [
+        {
+          "id": "danica.directEnergy.c4",
+          "application": "explicit",
+          "recipient": "team",
+          "excludeOwner": true,
+          "condition": {
+            "fact": "danica.directEnergy.c4"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.directEnergyRestored",
+              "value": {
+                "amount": 3,
+                "unit": "energy"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "name": "纠葛场的斡旋",
+      "description": "元素战技{LINK#S11472}<color=#FFD780FF>涤尘准锚</color>{/LINK}的技能等级提高3级。\n至多提升至15级。",
+      "talentBonuses": [
+        {
+          "category": "skill",
+          "levels": 3
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "name": "醒于晨前之星",
+      "description": "<color=#FFD780FF>准雷定锚</color>存在期间，队伍中附近的角色造成的星超导反应伤害{LINK#N11190007}<color=#FFD780FF>擢升</color>{/LINK}15%。\n此外，达妮卡的{LINK#N11470004}<color=#FFD780FF>侍者形态</color>{/LINK}获得强化：\n<color=#FFD780FF>女仆·御前护卫</color>形态：基于达妮卡的攻击力，每1000点攻击力都会使队伍中当前场上角色造成的星超导反应伤害提升10%，至多提升40%；\n<color=#FFD780FF>女仆·清扫者</color>形态：基于达妮卡的攻击力，每500点攻击力都会使达妮卡的特殊元素战技{LINK#N11470003}<color=#FFD780FF>荡除之志</color>{/LINK}的暴击率提升2.5%，暴击伤害提升25%，至多通过这种方式使暴击率提升10%，暴击伤害提升100%。\n上述强化效果持续至达妮卡退出对应的<color=#FFD780FF>侍者形态</color>。",
+      "buffs": [
+        {
+          "id": "danica.c6.anchor-elevation",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "condition": {
+            "fact": "danica.anchorActive"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.elevation",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "id": "danica.c6.guard-conduct",
+          "recipient": "team",
+          "appliesTo": {
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "fact": "onField",
+                "of": "recipient"
+              },
+              "term1": {
+                "call": "danica.form-guard",
+                "inputs": {
+                  "mode": {
+                    "fact": "danica.form"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.reaction.stellar-conduct.damageBonus",
+              "value": {
+                "call": "danica.c6-guard-conduct",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  },
+                  "rate": 0.1,
+                  "cap": 0.4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "danica.c6.cleaner-purge-crit",
+          "appliesTo": {
+            "hitIds": [
+              "danica.skill.param3"
+            ],
+            "families": [
+              "stellar-conduct"
+            ]
+          },
+          "condition": {
+            "call": "danica.form-cleaner",
+            "inputs": {
+              "mode": {
+                "fact": "danica.form"
+              }
+            },
+            "output": "active"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critRate",
+              "value": {
+                "call": "danica.c6-cleaner-crit",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  },
+                  "rate": 0.025,
+                  "cap": 0.1
+                }
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "call": "danica.c6-cleaner-crit",
+                "inputs": {
+                  "basis": {
+                    "stat": "attack"
+                  },
+                  "rate": 0.25,
+                  "cap": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "danica.anchorActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "准雷定锚在场"
+    },
+    "danica.shieldActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "御卫护盾存在"
+    },
+    "danica.form": {
+      "scope": "owner",
+      "type": {
+        "kind": "enum",
+        "values": [
+          "none",
+          "guard",
+          "cleaner"
+        ]
+      },
+      "label": "侍者形态（无 / 御前护卫 / 清扫者）"
+    },
+    "danica.burstActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "净世卫仪强化持续中（20秒内）"
+    },
+    "danica.purgeStacks": {
+      "scope": "owner",
+      "type": {
+        "kind": "quantity",
+        "unit": "count"
+      },
+      "label": "荡除之志攻速层数（至多3层）"
+    },
+    "danica.directEnergy.c1": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "一命施放特殊战技可回能（14秒CD）"
+    },
+    "danica.c2CleansingEdict": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "二命清扫御令期间长按普攻施放荡除之志"
+    },
+    "danica.c2ChorusActive": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "二命持有祝歌层数（消耗1层/清扫者2层）"
+    },
+    "danica.directEnergy.c4": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "四命护盾下前台造成星超导为队友回能（3.5秒CD）"
+    }
+  },
+  "formulas": [
+    {
+      "id": "danica.radiance-conduct",
+      "template": {
+        "id": "enum-condition",
+        "input": "value",
+        "values": [
+          "none",
+          "stellar-conduct",
+          "stellar-swirl"
+        ],
+        "equals": "stellar-conduct"
+      }
+    },
+    {
+      "id": "danica.form-guard",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "none",
+          "guard",
+          "cleaner"
+        ],
+        "equals": "guard"
+      }
+    },
+    {
+      "id": "danica.form-cleaner",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "none",
+          "guard",
+          "cleaner"
+        ],
+        "equals": "cleaner"
+      }
+    },
+    {
+      "id": "danica.shield-electro",
+      "template": {
+        "id": "enum-condition",
+        "input": "mode",
+        "values": [
+          "physical",
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ],
+        "equals": "electro"
+      }
+    },
+    {
+      "id": "danica.burst-purge-mult",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "scalar",
+        "outputUnit": "scalar",
+        "rate": 1,
+        "offset": 1,
+        "threshold": 0,
+        "output": "value"
+      }
+    },
+    {
+      "id": "danica.c1-purge-mult",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "scalar",
+        "outputUnit": "scalar",
+        "rate": 2.2,
+        "offset": 1,
+        "threshold": 0,
+        "output": "value"
+      }
+    },
+    {
+      "id": "danica.attack-scale",
+      "template": {
+        "id": "stat-product",
+        "unit": "attack"
+      }
+    },
+    {
+      "id": "danica.purge-speed",
+      "template": {
+        "id": "linear-bonus",
+        "input": "input",
+        "inputUnit": "count",
+        "outputUnit": "scalar",
+        "rate": 0.2,
+        "offset": 0,
+        "threshold": 0,
+        "maxInput": 3,
+        "output": "value"
+      }
+    },
+    {
+      "id": "danica.c6-guard-conduct",
+      "template": {
+        "id": "capped-conversion",
+        "from": "attack",
+        "to": "scalar",
+        "per": 1000
+      }
+    },
+    {
+      "id": "danica.c6-cleaner-crit",
+      "template": {
+        "id": "capped-conversion",
+        "from": "attack",
+        "to": "scalar",
+        "per": 500
+      }
+    }
+  ],
+  "calculator": {
+    "groups": [
+      {
+        "type": "skill",
+        "expanded": true
+      },
+      {
+        "type": "burst",
+        "expanded": true
+      },
+      {
+        "type": "normal",
+        "expanded": false
+      }
+    ],
+    "pinnedHits": [
+      "danica.skill.param3",
+      "danica.skill.param2",
+      "danica.skill.param4",
+      "danica.burst.param5",
+      "danica.burst.param2",
+      "danica.skill.param10"
+    ],
+    "hits": {
+      "danica.skill.param1": {
+        "code": "e1",
+        "alias": "E初始雷伤",
+        "note": "施放<b>战技</b>召唤<b>准雷定锚</b>造成的初始范围<b>雷伤</b>"
+      },
+      "danica.skill.param2": {
+        "code": "e2",
+        "alias": "特E护持之志",
+        "note": "后台攒满心意切上场施放的特殊<b>战技</b>，造成<b>星超导</b>雷伤并展开护盾与<b>御前护卫</b>形态"
+      },
+      "danica.skill.param3": {
+        "code": "e3",
+        "alias": "特E荡除之志",
+        "note": "站场攒满心意施放的特殊<b>战技</b>，造成<b>星超导</b>雷伤并进入<b>清扫者</b>形态（可吃Q星烁大权与六命双暴）"
+      },
+      "danica.skill.param4": {
+        "code": "e4",
+        "alias": "后台锚协同",
+        "note": "达妮卡在后台时，前台冰/雷攻击触发<b>准雷定锚</b>协同范围<b>雷伤</b>（1.5秒CD）"
+      },
+      "danica.skill.param7": {
+        "code": "特a1",
+        "alias": "定锚普攻1段",
+        "note": "<b>准雷定锚</b>在场时前台普攻第1段，不可覆盖<b>雷伤</b>"
+      },
+      "danica.skill.param8": {
+        "code": "特a2",
+        "alias": "定锚普攻2段",
+        "note": "<b>准雷定锚</b>在场时前台普攻第2段，不可覆盖<b>雷伤</b>"
+      },
+      "danica.skill.param9": {
+        "code": "特a3",
+        "alias": "定锚普攻3段",
+        "note": "<b>准雷定锚</b>在场时前台普攻第3段（2连击单段），不可覆盖<b>雷伤</b>"
+      },
+      "danica.skill.param10": {
+        "code": "特a4",
+        "alias": "定锚普攻4段",
+        "note": "<b>准雷定锚</b>在场时前台普攻第4段，不可覆盖<b>雷伤</b>"
+      },
+      "danica.burst.param1": {
+        "code": "q1",
+        "alias": "Q1段雷伤",
+        "note": "<b>元素爆发</b>第1段常规范围<b>雷伤</b>"
+      },
+      "danica.burst.param2": {
+        "code": "q1星",
+        "alias": "Q1段星超导",
+        "note": "<b>辉映星超导</b>下，<b>元素爆发</b>第1段额外造成的<b>星超导</b>雷伤"
+      },
+      "danica.burst.param3": {
+        "code": "q2",
+        "alias": "Q2~4段雷伤",
+        "note": "<b>元素爆发</b>第2/3/4段单段常规范围<b>雷伤</b>"
+      },
+      "danica.burst.param4": {
+        "code": "q5",
+        "alias": "Q5段雷伤",
+        "note": "<b>元素爆发</b>第5段常规范围<b>雷伤</b>"
+      },
+      "danica.burst.param5": {
+        "code": "q5星",
+        "alias": "Q5段星超导",
+        "note": "<b>辉映星超导</b>下，<b>元素爆发</b>第5段额外造成的<b>星超导</b>雷伤"
+      }
+    },
+    "buffs": {
+      "danica.shield-absorption": {
+        "alias": "御卫护盾吸收量",
+        "note": "施放<b>护持之志</b>（或<b>四命</b>进入清扫者）展开基于攻击力的护盾，对雷伤<b>250%</b>吸收"
+      },
+      "danica.burst.guard-attack": {
+        "alias": "Q御前全队加攻",
+        "note": "<b>辉映星超导</b>且<b>御前护卫</b>下，Q后20秒按达妮卡攻击力提升全队攻击力（10级<b>10%</b>上限<b>400</b>，不参与自身二次转化）"
+      },
+      "danica.burst.cleaner-purge": {
+        "alias": "Q清扫荡除大权",
+        "note": "<b>辉映星超导</b>且<b>清扫者</b>下，Q后20秒大幅提升<b>荡除之志</b>基础倍率（星烁大权区，10级<b>+70.3%</b>）"
+      },
+      "danica.a1.electro-shred": {
+        "alias": "定锚常驻减雷抗",
+        "note": "<b>准雷定锚</b>在场使附近敌人<b>雷元素抗性</b>降低<b>15%</b>"
+      },
+      "danica.a1.radiance-shred": {
+        "alias": "辉映定锚冰雷减抗",
+        "note": "<b>辉映星超导</b>下，<b>准雷定锚</b>附近敌人<b>雷抗</b>额外降<b>15%</b>（共30%）、<b>冰抗</b>降<b>30%</b>"
+      },
+      "danica.a4.cleaner-speed": {
+        "alias": "清扫普攻攻速",
+        "note": "<b>清扫者</b>形态每次施放<b>荡除之志</b>普攻攻速提升<b>20%</b>，至多<b>3层</b>（60%）"
+      },
+      "danica.a4.guard-attack": {
+        "alias": "御前自身加攻",
+        "note": "施放<b>护持之志</b>进入<b>御前护卫</b>形态期间，达妮卡自身攻击力提升<b>20%</b>"
+      },
+      "danica.reaction-blessing": {
+        "alias": "达妮卡星耀祝礼",
+        "note": "每<b>100</b>点攻击力提升队伍<b>0.7%星超导基础伤害</b>，2000攻吃满<b>14%</b>"
+      },
+      "danica.directEnergy.c1": {
+        "alias": "一命特E回能",
+        "note": "<b>一命</b>，施放<b>荡除之志</b>或<b>护持之志</b>恢复<b>20</b>点能量（14秒CD）"
+      },
+      "danica.c1.guard-attack": {
+        "alias": "一命Q御前加攻翻倍",
+        "note": "<b>一命</b>，Q对<b>御前护卫</b>的攻击力加成与上限翻倍（10级<b>20%</b>上限<b>800</b>）"
+      },
+      "danica.c1.cleaner-purge": {
+        "alias": "一命Q清扫大权强化",
+        "note": "<b>一命</b>，Q对<b>荡除之志</b>的星烁大权区强化提升120%（10级为原本<b>254.6%</b>）"
+      },
+      "danica.c2.edict-purge": {
+        "alias": "二命御令荡除大权",
+        "note": "<b>二命</b>，开场<b>护持之志</b>后6秒内长按普攻施放<b>荡除之志</b>造成原本<b>150%</b>伤害"
+      },
+      "danica.c2.chorus-team": {
+        "alias": "二命祝歌队友加值",
+        "note": "<b>二命</b>，队友消耗1层<b>祝歌</b>使<b>星超导</b>伤害附加达妮卡<b>80%</b>攻击力（星烁羽毛区）"
+      },
+      "danica.c2.chorus-self": {
+        "alias": "二命祝歌自身加值",
+        "note": "<b>二命</b>，非清扫者形态下自身消耗1层<b>祝歌</b>使<b>星超导</b>伤害附加<b>80%</b>攻击力"
+      },
+      "danica.c2.chorus-self-cleaner": {
+        "alias": "二命清扫祝歌加值",
+        "note": "<b>二命</b>，<b>清扫者</b>形态消耗2层<b>祝歌</b>使<b>星超导</b>伤害附加达妮卡<b>500%</b>攻击力"
+      },
+      "danica.directEnergy.c4": {
+        "alias": "四命护盾队友回能",
+        "note": "<b>四命</b>，护盾下前台造成<b>星超导</b>时为达妮卡外其他队友恢复<b>3</b>点能量（3.5秒CD）"
+      },
+      "danica.c6.anchor-elevation": {
+        "alias": "六命定锚星超导擢升",
+        "note": "<b>六命</b>，<b>准雷定锚</b>存在期间全队<b>星超导</b>反应伤害<b>擢升15%</b>"
+      },
+      "danica.c6.guard-conduct": {
+        "alias": "六命御前前台星超导",
+        "note": "<b>六命</b>，<b>御前护卫</b>下每1000点攻击力提升前台角色<b>10%星超导</b>增伤，4000攻满<b>40%</b>"
+      },
+      "danica.c6.cleaner-purge-crit": {
+        "alias": "六命清扫荡除双暴",
+        "note": "<b>六命</b>，<b>清扫者</b>下每500点攻击力提升<b>荡除之志</b><b>2.5%</b>暴击与<b>25%</b>暴伤，2000攻满<b>10%/100%</b>"
+      }
+    }
+  }
+}

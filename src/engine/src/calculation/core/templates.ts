@@ -518,6 +518,7 @@ function coefficientReactionHit(recipe: FormulaDefinition, mastery: DefinitionRe
   const b = new TemplateBuilder(recipe);
   b.input(baseInput, q('damage'), {'required':true,'min':0});
   b.input('reactionCoefficient', q('scalar'), {'required':true,'min':0});
+  b.input('reactionCoefficientBonus', q('scalar'), { required: false, default: { kind: 'quantity', unit: 'scalar', value: 0 } });
   b.input('reactionBaseBonus', q('scalar'), {'required':true});
   b.input('em', q('elementalMastery'), {'required':true,'min':0});
   b.input('reactionBonus', q('scalar'), {'required':true});
@@ -530,10 +531,12 @@ function coefficientReactionHit(recipe: FormulaDefinition, mastery: DefinitionRe
   })) : baseInput;
   b.quantity('one', 'scalar', 1);
   b.call('emBonus', mastery, { em: 'em' }, 'value');
+  b.add('coefficientFactor', 'one', 'reactionCoefficientBonus');
+  b.multiply('effectiveCoefficient', 'reactionCoefficient', 'coefficientFactor');
   b.add('baseFactor', 'one', 'reactionBaseBonus');
   b.add('combinedReactionBonus', 'emBonus', 'reactionBonus');
   b.add('reactionFactor', 'one', 'combinedReactionBonus');
-  b.multiply('reactionBase', scaledBase, 'reactionCoefficient');
+  b.multiply('reactionBase', scaledBase, 'effectiveCoefficient');
   b.multiply('afterBaseBonus', 'reactionBase', 'baseFactor');
   b.multiply('afterReactionBonus', 'afterBaseBonus', 'reactionFactor');
   b.add('withFlat', 'afterReactionBonus', 'flatBaseBonus');

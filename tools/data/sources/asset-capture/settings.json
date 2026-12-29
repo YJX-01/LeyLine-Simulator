@@ -29,12 +29,14 @@
       "extraCombatPassives": [
         "aino-passive3",
         "alyosha-passive3",
+        "anastasya-passive3",
         "arlecchino-passive3",
         "chasca-passive3",
         "chasca-passive4",
         "citlali-passive3",
         "citlali-passive4",
         "columbina-passive3",
+        "danica-passive3",
         "emilie-passive3",
         "flins-passive3",
         "iansan-passive3",
@@ -523,6 +525,14 @@
     {
       "kind": "skills",
       "key": "valeriy-passive4"
+    },
+    {
+      "kind": "skills",
+      "key": "danica-passive4"
+    },
+    {
+      "kind": "skills",
+      "key": "anastasya-passive4"
     }
   ]
 }
