@@ -2493,7 +2493,7 @@
       padding: var(--space-5);
     }
 
-    & :is(.title, .value) {
+    & :is(.title, .value-text) {
       -webkit-line-clamp: 1;
       line-clamp: 1;
     }
@@ -2529,14 +2529,16 @@
       opacity: 1;
     }
 
-    & .selection-tile {
-      & strong {
+    & .selection-tile:where(:not(.damage-slot)) {
+      & > strong,
+      & > :where(:not(.choice-card)) > strong {
         display: block;
         overflow-wrap: anywhere;
         font-size: var(--font-control);
       }
 
-      & small {
+      & > small,
+      & > :where(:not(.choice-card)) > small {
         font-size: var(--font-body);
         color: var(--muted);
         font-weight: 400;
@@ -2918,8 +2920,8 @@
     }
   }
 
-  /* Shared buff tier & fact field controls across calculator, readonly, and reverse buff picker modes. */
-  .buff-entry {
+  /* Shared buff & state tier/field controls across calculator, reverse, and timeline inspector cards. */
+  :is(.buff-entry, .choice-card-controls) {
     & :is(.buff-tiers, .buff-auto-readouts) {
       display: flex;
       flex-wrap: wrap;
@@ -2973,7 +2975,7 @@
     }
   }
 
-  :is(.buff-entry, .record-inspector) .buff-check-input {
+  .buff-check-input {
     appearance: none;
     -webkit-appearance: none;
     flex: none;
@@ -3029,6 +3031,7 @@
       flex: 1 0 auto;
       display: grid;
       align-items: start;
+      gap: 0;
       padding: var(--space-5);
     }
 
@@ -3041,9 +3044,17 @@
         cursor: default;
       }
 
-      & :is(.buff-check-input, .buff-lock-icon, .buff-tier-btn):disabled {
+      & :is(.buff-check-input, .buff-lock-icon, .buff-tier-btn, input, select, button):disabled {
         opacity: 1;
         cursor: default;
+      }
+
+      & .buff-tier-btn[aria-pressed='true']:disabled {
+        opacity: 1;
+      }
+
+      & .buff-tier-btn:not([aria-pressed='true']):disabled {
+        opacity: 0.62;
       }
     }
 
@@ -3440,6 +3451,7 @@
       overflow: hidden;
 
       & strong {
+        display: inline;
         font-size: var(--font-control);
         font-weight: 700;
         color: var(--ink);
@@ -3525,6 +3537,7 @@
       overflow: hidden;
 
       & strong {
+        display: inline;
         font-size: inherit;
         font-weight: 700;
         color: var(--ink);
@@ -3536,11 +3549,7 @@
     }
 
     & .value {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      overflow: hidden;
+      display: block;
       padding: var(--space-2) var(--space-4);
       border-radius: var(--control-radius);
       background: var(--surface-subtle);
@@ -3549,6 +3558,14 @@
       font-weight: 700;
       line-height: 1.35;
       font-variant-numeric: tabular-nums;
+
+      & .value-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+      }
 
       &[data-category] {
         background: var(--tone-surface-soft);
@@ -3637,8 +3654,56 @@
     }
 
     & .buff-entry {
-      padding: var(--space-4) 10px;
-      gap: var(--space-3);
+      padding: 0;
+      gap: 0;
+      overflow: hidden;
+
+      & .card-action-trigger {
+        padding: var(--space-4) 10px;
+      }
+
+      & .buff-controls {
+        padding: var(--space-4) 10px 10px;
+        gap: var(--space-3);
+        border-radius: 0;
+      }
+
+      & .buff-tier-btn {
+        height: var(--control-height-sm);
+        min-height: var(--control-height-sm);
+        padding: 0 9px;
+        font-size: var(--font-timeline-compact);
+      }
+
+      & .buff-fields {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+        gap: var(--space-3);
+
+        & .buff-field {
+          font-size: var(--font-timeline-compact);
+
+          & > label {
+            font-size: var(--font-timeline-compact);
+          }
+        }
+
+        & :is(input, select) {
+          height: var(--control-height-sm);
+          min-height: var(--control-height-sm);
+          font-size: var(--font-timeline-compact);
+        }
+
+        & .number-stepper {
+          --control-height: var(--control-height-sm);
+          --control-font-size: var(--font-timeline-compact);
+        }
+      }
+
+      & .buff-auto-readout {
+        min-height: var(--control-height-sm);
+        padding: var(--space-1) var(--space-4);
+        font-size: var(--font-timeline-compact);
+      }
     }
 
     & .choice-card {
@@ -3665,7 +3730,7 @@
       line-height: 1.35;
     }
 
-    & :is(.note, .value) {
+    & :is(.note, .value-text) {
       display: block;
       -webkit-line-clamp: unset;
       line-clamp: unset;
