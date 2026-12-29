@@ -727,20 +727,37 @@
           },
           "states": [
             {
-              "key": "anastasya.blessing",
-              "label": "极星圣裁加护",
+              "key": "anastasya.loveBlessing",
+              "label": "慈爱加护",
               "type": {
-                "kind": "enum",
-                "values": [
-                  "none",
-                  "慈爱",
-                  "荣耀"
-                ]
+                "kind": "boolean"
               },
               "kind": "value",
               "inactiveValue": {
-                "kind": "enum",
-                "value": "none"
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            },
+            {
+              "key": "anastasya.honorBlessing",
+              "label": "荣耀加护",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
               },
               "capacity": null,
               "overflow": "retain-latest",
@@ -771,15 +788,19 @@
               "priority": 1,
               "updates": [
                 {
-                  "state": "anastasya.blessing",
+                  "state": "anastasya.loveBlessing",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
                     "value": {
-                      "kind": "enum",
-                      "value": "慈爱"
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
+                },
+                {
+                  "state": "anastasya.honorBlessing",
+                  "operation": "clear"
                 }
               ]
             },
@@ -799,15 +820,19 @@
               "priority": 2,
               "updates": [
                 {
-                  "state": "anastasya.blessing",
+                  "state": "anastasya.honorBlessing",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
                     "value": {
-                      "kind": "enum",
-                      "value": "荣耀"
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
+                },
+                {
+                  "state": "anastasya.loveBlessing",
+                  "operation": "clear"
                 }
               ]
             }

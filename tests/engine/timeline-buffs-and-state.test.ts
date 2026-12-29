@@ -304,14 +304,16 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     ]);
     expect(aloyEval.points.find(p => p.id === aloyIceId)?.value).toBeGreaterThan(0);
 
-    // Cross-actor mixed input: Bennett's action must not cause Anastasya's untouched default machine to emit 'none'.
+    // Cross-actor mixed input: Bennett's action must not cause Anastasya's untouched default machine to emit default segments.
     const crossProj = createTimelineProject('state-mixed-cross-actor');
     addTimelineActor(crossProj, bennettC1, 'bennett');
     addTimelineActor(crossProj, anastasya, 'anastasya');
     await attachOfficialActionState(crossProj, 'anastasya');
     addTimelineAction(crossProj, 'bennett', 'bennett.burst', 0);
     const crossHitId = addTimelineHit(crossProj, 'anastasya', 'anastasya.burst.param14', 2000);
-    putHitFact(crossProj.timeline.find(entry => entry.id === crossHitId)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '荣耀' }, 'preset');
+    const crossFacts = crossProj.timeline.find(entry => entry.id === crossHitId)!.damage!.facts ??= [];
+    putHitFact(crossFacts, { kind: 'actor', id: 'anastasya' }, 'anastasya.honorBlessing', { kind: 'boolean', value: true }, 'preset');
+    putHitFact(crossFacts, { kind: 'actor', id: 'anastasya' }, 'anastasya.loveBlessing', { kind: 'boolean', value: false }, 'preset');
     const crossEval = evaluateTimeline(crossProj);
     expect(crossEval.status).toBe('complete');
     expect(crossEval.points.find(p => p.id === crossHitId)?.value).toBeGreaterThan(0);
@@ -322,17 +324,36 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     addTimelineActor(sameProj, anastasya, 'anastasya');
     await attachOfficialActionState(sameProj, 'anastasya');
     const h0 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param14', 0);
-    putHitFact(sameProj.timeline.find(entry => entry.id === h0)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '荣耀' }, 'preset');
+    const h0Facts = sameProj.timeline.find(entry => entry.id === h0)!.damage!.facts ??= [];
+    putHitFact(h0Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.honorBlessing', { kind: 'boolean', value: true }, 'preset');
+    putHitFact(h0Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.loveBlessing', { kind: 'boolean', value: false }, 'preset');
     addTimelineAction(sameProj, 'anastasya', 'anastasya.skill', 5000, { actionId: 'anastasya.skill.tap' });
     const h6 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param5', 6000);
-    putHitFact(sameProj.timeline.find(entry => entry.id === h6)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '慈爱' }, 'preset');
+    const h6Facts = sameProj.timeline.find(entry => entry.id === h6)!.damage!.facts ??= [];
+    putHitFact(h6Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.loveBlessing', { kind: 'boolean', value: true }, 'preset');
+    putHitFact(h6Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.honorBlessing', { kind: 'boolean', value: false }, 'preset');
     const h7 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param14', 7000);
-    putHitFact(sameProj.timeline.find(entry => entry.id === h7)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '荣耀' }, 'preset');
+    const h7Facts = sameProj.timeline.find(entry => entry.id === h7)!.damage!.facts ??= [];
+    putHitFact(h7Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.honorBlessing', { kind: 'boolean', value: true }, 'preset');
+    putHitFact(h7Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.loveBlessing', { kind: 'boolean', value: false }, 'preset');
     const sameEval = evaluateTimeline(sameProj);
     expect(sameEval.status).toBe('complete');
     expect(sameEval.points.find(p => p.id === h0)?.value).toBeGreaterThan(0);
     expect(sameEval.points.find(p => p.id === h6)?.value).toBeGreaterThan(0);
     expect(sameEval.points.find(p => p.id === h7)?.value).toBe(0);
+
+    // 1-to-1 mutual exclusion: tap E sets loveBlessing; hold E clears loveBlessing and sets honorBlessing.
+    const switchProj = createTimelineProject('state-anastasya-switch');
+    addTimelineActor(switchProj, anastasya, 'anastasya');
+    await attachOfficialActionState(switchProj, 'anastasya');
+    addTimelineAction(switchProj, 'anastasya', 'anastasya.skill', 1000, { actionId: 'anastasya.skill.tap' });
+    addTimelineAction(switchProj, 'anastasya', 'anastasya.skill', 4000, { actionId: 'anastasya.skill.hold' });
+    const switchEval = evaluateTimeline(switchProj);
+    expect(switchEval.status).toBe('complete');
+    expect(switchEval.actionStateRuns?.find(r => r.actorId === 'anastasya')?.segments).toEqual([
+      { stateKey: 'anastasya.loveBlessing', startMs: 1000, endMs: 4000, value: { kind: 'boolean', value: true }, source: 'derived' },
+      { stateKey: 'anastasya.honorBlessing', startMs: 4000, endMs: 24000, value: { kind: 'boolean', value: true }, source: 'derived' },
+    ]);
   });
 
   it('keeps combat baseline presence consistent and evaluates shell-less native loadout comparisons', async () => {

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import {
@@ -8,7 +10,7 @@ import {
   spawnActionChildren,
   spawnBuffsForRecords,
 } from '@leyline/engine';
-import { getReactionCalculationBundle } from '@leyline/game-data';
+import { getCharacterActions, getReactionCalculationBundle } from '@leyline/game-data';
 import {
   DEFAULT_PRACTICAL_DELAYS_MS,
   DEFAULT_PROJECT_TIMING,
@@ -22,11 +24,13 @@ import {
 import {
   buildTimelineBuffChoices,
   buildTimelineBuffInspection,
+  buildTimelineStateCardView,
   collectActiveBuffSnapshotsAt,
   copyTimelineRecords,
   createProjectFromTeam,
   deleteTimelineRecords,
   editTimelineRecord,
+  listActorStateVariables,
   moveTimelineRecord,
   pasteTimelineRecords,
   projectTimelineBuffBars,
@@ -445,6 +449,108 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
       applySelection: () => {},
     }, 300);
     expect(lockedCheck).toMatchObject({ status: 'applied', count: 1 });
+  });
+
+  it('builds compact state cards with unlocked deduplicated linked buffs and removes all enum action states', async () => {
+    const inspectStateCard = async (characterId: string, weaponId: string, stateKey: string, constellation = 0) => {
+      const [build, actions] = await Promise.all([
+        loadTestBuild(characterId, weaponId, { constellation }),
+        getCharacterActions({ namespace: 'builtin', id: characterId }),
+      ]);
+      const project = createEmptyProject(`state-card-${characterId}-${constellation}`);
+      const actorId = addActorFromBuild(project, build);
+      if (actions) project.actionStates = [{ actorId, actions, startMs: 0, initial: {} }];
+      const variable = listActorStateVariables(project, undefined, actorId).find(v => v.key === stateKey)!;
+      expect(variable, `missing state variable ${characterId}:${stateKey}`).toBeDefined();
+      return buildTimelineStateCardView(project, actorId, variable);
+    };
+
+    // Anastasya C0 / C1 / C4 / C6: loveBlessing and honorBlessing stay isolated, deduplicated, and free of locked constellations or numbers.
+    const anaExpected: Record<number, { love: string; honor: string }> = {
+      0: {
+        love: '关联增益：致新世界全队星烁、荣勋',
+        honor: '关联增益：荣勋',
+      },
+      1: {
+        love: '关联增益：致新世界全队星烁、一命荣勋',
+        honor: '关联增益：一命荣勋',
+      },
+      4: {
+        love: '关联增益：致新世界全队星烁、二命慈爱星烁暴伤、四命荣勋',
+        honor: '关联增益：二命荣耀130%大权、四命荣勋',
+      },
+      6: {
+        love: '关联增益：致新世界全队星烁、二命慈爱星烁暴伤、四命荣勋、六命慈爱全队擢升',
+        honor: '关联增益：二命荣耀130%大权、四命荣勋、六命荣耀自身擢升',
+      },
+    };
+    for (const c of [0, 1, 4, 6]) {
+      const love = await inspectStateCard('anastasya', 'favoniuswarbow', 'anastasya.loveBlessing', c);
+      const honor = await inspectStateCard('anastasya', 'favoniuswarbow', 'anastasya.honorBlessing', c);
+      expect(love.valueText).toContain('影响');
+      expect(honor.valueText).toContain('影响');
+      expect(love.note).toBe(anaExpected[c].love);
+      expect(honor.note).toBe(anaExpected[c].honor);
+      expect(love.note).not.toContain('荣耀');
+      expect(honor.note).not.toContain('慈爱');
+      expect(love.note).not.toMatch(/[+\-×]\d/);
+      expect(honor.note).not.toMatch(/[+\-×]\d/);
+    }
+
+    // Danica C0 / C2 / C6: falls back to factLabel, deduplicates priority buffs, and skips negated branches (e.g. C2 二命祝歌自身加值).
+    const danicaExpected: Record<number, { guard: string; cleaner: string }> = {
+      0: {
+        guard: '关联增益：Q御前全队加攻、御前自身加攻',
+        cleaner: '关联增益：Q清扫荡除大权、清扫普攻攻速',
+      },
+      2: {
+        guard: '关联增益：御前自身加攻、一命Q御前加攻翻倍',
+        cleaner: '关联增益：清扫普攻攻速、一命Q清扫大权强化、二命清扫祝歌加值',
+      },
+      6: {
+        guard: '关联增益：御前自身加攻、一命Q御前加攻翻倍、六命御前前台星超导',
+        cleaner: '关联增益：清扫普攻攻速、一命Q清扫大权强化、二命清扫祝歌加值、六命清扫荡除双暴',
+      },
+    };
+    for (const c of [0, 2, 6]) {
+      const guard = await inspectStateCard('danica', 'favoniusgreatsword', 'danica.guardForm', c);
+      const cleaner = await inspectStateCard('danica', 'favoniusgreatsword', 'danica.cleanerForm', c);
+      expect(guard.valueText).toBe('处于侍者形态「御前护卫」');
+      expect(cleaner.valueText).toBe('处于侍者形态「清扫者」');
+      expect(guard.note).toBe(danicaExpected[c].guard);
+      expect(cleaner.note).toBe(danicaExpected[c].cleaner);
+      expect(cleaner.note).not.toContain('二命祝歌自身加值');
+    }
+
+    // Arataki Itto oniKingActive: highlights Geo infusion and links burst without flattening 8 resistance rows.
+    const ittoCard = await inspectStateCard('aratakiitto', 'wastergreatsword', 'aratakiitto.oniKingActive', 0);
+    expect(ittoCard.valueText).toContain('岩元素伤害');
+    expect(ittoCard.note).toBe('关联增益：Q防御转攻击');
+    expect(ittoCard.note).not.toContain('抗性');
+
+    // Diona tap/hold shield booleans each link only to their matching shield buff.
+    const dionaTap = await inspectStateCard('diona', 'favoniuswarbow', 'diona.icyPawsTapShield', 0);
+    const dionaHold = await inspectStateCard('diona', 'favoniuswarbow', 'diona.icyPawsHoldShield', 0);
+    expect(dionaTap.note).toBe('关联增益：点按E护盾');
+    expect(dionaHold.note).toBe('关联增益：长按E护盾');
+
+    // Regression guard: no character action state machine in src/game-data/data/actions defines an enum state variable.
+    const actionsDir = join(process.cwd(), 'src/game-data/data/actions');
+    const actionFiles = readdirSync(actionsDir).filter(name => name.endsWith('.json'));
+    expect(actionFiles.length).toBeGreaterThan(0);
+    const enumStates: string[] = [];
+    for (const file of actionFiles) {
+      const actions = JSON.parse(readFileSync(join(actionsDir, file), 'utf8')) as {
+        character?: { id: string };
+        calculation?: { bundle?: { stateMachines?: { states?: { key: string; type?: { kind?: string } }[] }[] } };
+      };
+      for (const sm of actions.calculation?.bundle?.stateMachines ?? []) {
+        for (const state of sm.states ?? []) {
+          if (state.type?.kind === 'enum') enumStates.push(`${actions.character?.id ?? file}:${state.key}`);
+        }
+      }
+    }
+    expect(enumStates).toEqual([]);
   });
 });
 

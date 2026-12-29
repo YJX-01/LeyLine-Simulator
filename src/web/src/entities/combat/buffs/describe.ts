@@ -76,6 +76,8 @@ function evalTeamCountPredicate(
   return undefined;
 }
 
+const ALL_RESISTANCE_ELEMENTS = ['anemo', 'geo', 'electro', 'hydro', 'pyro', 'cryo', 'dendro', 'physical'] as const;
+const hasAllResistances = (els: readonly string[]) => ALL_RESISTANCE_ELEMENTS.every(el => els.includes(el));
 const PANEL_AUTO_SCALE_KEYS = new Set<BuffAutoScale['statKey']>([
   'attack', 'whiteAttack', 'hp', 'whiteHp', 'defense', 'whiteDefense', 'elementalMastery', 'energyRecharge',
 ]);
@@ -263,6 +265,10 @@ function buildScaledEffectPart(opts: {
 }): BuffEffectPart {
   const { rawTarget, target, label, scope, basisBinding, fallbackUnit, kind, offset, threshold, per, rate, cap, outputUnit, isMultiplier, entity } = opts;
   const { statKey, factUnit, customLabel } = resolveBasisMeta(basisBinding, fallbackUnit, entity);
+  if (!statKey && factUnit === 'scalar' && !customLabel) {
+    const inputs = basisBinding ? [...new Set(bindingInputs(basisBinding, entity))] : [];
+    return { target: rawTarget, scope, kind: 'other', text: inputs.length ? `${label}（按${inputs.join('、')}计算）` : label };
+  }
   const summary = formatScaledUnit(factUnit, per, rate, outputUnit, threshold, cap, isMultiplier, customLabel);
   if (!statKey) {
     const text = isMultiplier && offset === 1 && cap !== undefined
@@ -321,6 +327,71 @@ function resolvedLinearCap(
   return cap;
 }
 
+function describeNestedLinearInput(
+  inputBinding: CalculationBinding,
+  tpl: Extract<FormulaTemplate, { id: 'linear-bonus' }>,
+  rawTarget: string,
+  target: string,
+  label: string,
+  scope: BuffRecipientScope,
+  formulas: ReadonlyMap<string, FormulaTemplate>,
+  build: Build,
+  entity: BuffEntity,
+  rank: RankReader,
+): BuffEffectPart {
+  const fallback = (): BuffEffectPart => {
+    const inputs = [...new Set(bindingInputs(inputBinding, entity))];
+    return { target: rawTarget, scope, kind: 'other', text: inputs.length ? `${label}（按${inputs.join('、')}计算）` : label };
+  };
+  if (inputBinding.kind !== 'formula' || tpl.threshold !== 0 || tpl.cap !== undefined || tpl.capInput !== undefined) {
+    return fallback();
+  }
+  const innerTpl = formulas.get(definitionKey(inputBinding.formula));
+  if (innerTpl?.id !== 'stat-product') return fallback();
+  const basisVal = magnitude(inputBinding.inputs.basis, build, entity, rank);
+  const rateVal = magnitude(inputBinding.inputs.rate, build, entity, rank);
+  const basisIsScalar = basisVal?.unit === 'scalar' || basisVal?.unit === 'ratio';
+  const rateIsScalar = rateVal?.unit === 'scalar' || rateVal?.unit === 'ratio';
+  if (basisIsScalar === rateIsScalar) return fallback();
+
+  const factor = basisIsScalar ? basisVal! : rateVal!;
+  const variable = basisIsScalar ? inputBinding.inputs.rate : inputBinding.inputs.basis;
+  const cleanLabel = (b: CalculationBinding) => bindingInputs(b, entity)[0]?.replace(/（[^）]*）/g, '').trim();
+  let varLabel: string | undefined;
+  let effectiveRate = tpl.rate * factor.value;
+  let capText = '';
+
+  if (variable?.kind === 'attribute' || variable?.kind === 'fact') {
+    varLabel = cleanLabel(variable);
+  } else if (variable?.kind === 'formula') {
+    const capTpl = formulas.get(definitionKey(variable.formula));
+    const innerVar = capTpl?.id === 'linear-bonus' && capTpl.offset === 0 && capTpl.threshold === 0
+      ? variable.inputs[capTpl.input]
+      : undefined;
+    if (capTpl?.id === 'linear-bonus' && (innerVar?.kind === 'attribute' || innerVar?.kind === 'fact')) {
+      varLabel = cleanLabel(innerVar);
+      effectiveRate *= capTpl.rate;
+      const capBinding = capTpl.capInput ? variable.inputs[capTpl.capInput] : undefined;
+      const capLabel = capBinding ? cleanLabel(capBinding) : undefined;
+      if (capLabel) {
+        capText = `（上限按${capLabel}计算）`;
+      } else if (capTpl.cap !== undefined && effectiveRate > 0) {
+        const capVal = tpl.offset + effectiveRate * capTpl.cap;
+        capText = `（上限 ${fmtCapValue(capVal, tpl.outputUnit === 'scalar', isMultiplierTarget(target))}）`;
+      }
+    }
+  }
+  if (!varLabel) return fallback();
+
+  const rateText = `${effectiveRate >= 0 ? '+' : '-'}${tpl.outputUnit === 'scalar' ? fmtPct(effectiveRate) : fmtNum(Math.abs(effectiveRate), 3)}`;
+  return {
+    target: rawTarget,
+    scope,
+    kind: 'other',
+    text: `每点${varLabel} ${label} ${rateText}${capText}`,
+  };
+}
+
 function describeLinearBonus(
   tpl: Extract<FormulaTemplate, { id: 'linear-bonus' }>,
   binding: FormulaBinding,
@@ -329,6 +400,7 @@ function describeLinearBonus(
   label: string,
   scope: BuffRecipientScope,
   isMultiplier: boolean,
+  formulas: ReadonlyMap<string, FormulaTemplate>,
   build: Build,
   entity: BuffEntity,
   rank: RankReader,
@@ -383,6 +455,9 @@ function describeLinearBonus(
       capValue: cap,
       text: `${stepPrefix} ${label} ${rate >= 0 ? '+' : '-'}${pct ? fmtPct(rate) : fmtNum(Math.abs(rate))}${capStr}`,
     };
+  }
+  if (inputBinding?.kind === 'formula') {
+    return describeNestedLinearInput(inputBinding, tpl, rawTarget, target, label, scope, formulas, build, entity, rank);
   }
   const { statKey } = resolveBasisMeta(inputBinding, tpl.inputUnit, entity);
   if (inputBinding?.kind === 'talent-parameter' && !statKey && tpl.cap === undefined && tpl.capInput === undefined) {
@@ -514,7 +589,7 @@ function describeFormulaTemplate(
     return { target: rawTarget, scope, kind: 'other', text: `${displayLabel}${rangeText}` };
   }
   if (tpl.id === 'linear-bonus') {
-    return describeLinearBonus(tpl, binding, rawTarget, target, label, scope, isMultiplier, build, entity, rank, teamContext);
+    return describeLinearBonus(tpl, binding, rawTarget, target, label, scope, isMultiplier, formulas, build, entity, rank, teamContext);
   }
   if (tpl.id === 'capped-conversion') {
     const rate = magnitude(binding.inputs.rate, build, entity, rank);
@@ -581,12 +656,13 @@ export function describeBuffEffectPart(
       return { target: rawTarget, scope, kind: 'constant', unit: amount.unit, numericValue: -amount.value, text: `敌人受伤害提升 +${fmtPct(-amount.value)}` };
     }
     const elementMatch = /^target\.resistance\.([a-z]+)$/.exec(target);
+    const selfResMatch = /^resistance\.([a-z]+)$/.exec(target);
     const bonusMatch = /^(anemo|geo|electro|hydro|pyro|cryo|dendro|physical)Bonus$/.exec(target);
-    const element = elementMatch?.[1] ?? bonusMatch?.[1];
+    const element = elementMatch?.[1] ?? selfResMatch?.[1] ?? bonusMatch?.[1];
     return {
       target: rawTarget,
       scope,
-      kind: elementMatch ? 'resistance' : bonusMatch ? 'elementBonus' : 'constant',
+      kind: elementMatch ? 'resistance' : selfResMatch ? 'selfResistance' : bonusMatch ? 'elementBonus' : 'constant',
       ...(element ? { element } : {}),
       unit: amount.unit,
       numericValue: amount.value,
@@ -601,8 +677,10 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
   if (!parts.length) return '';
   const { sumAdditive = false } = options;
   const resistanceGroups = new Map<number, string[]>();
+  const selfResistanceGroups = new Map<number, string[]>();
   const elementBonusGroups = new Map<number, string[]>();
   const resistanceByEl = new Map<string, number>();
+  const selfResistanceByEl = new Map<string, number>();
   const elementBonusByEl = new Map<string, number>();
   const statProducts = new Map<string, { target: string; basisKey: string; rate: number }>();
   const additiveGroups = new Map<string, { target: string; unit: string; sum: number; count: number; firstText: string }>();
@@ -617,6 +695,9 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
     if (part.kind === 'resistance' && part.element && part.numericValue !== undefined) {
       if (sumAdditive) resistanceByEl.set(part.element, (resistanceByEl.get(part.element) ?? 0) + part.numericValue);
       else pushEl(resistanceGroups, part.numericValue, part.element);
+    } else if (part.kind === 'selfResistance' && part.element && part.numericValue !== undefined) {
+      if (sumAdditive) selfResistanceByEl.set(part.element, (selfResistanceByEl.get(part.element) ?? 0) + part.numericValue);
+      else pushEl(selfResistanceGroups, part.numericValue, part.element);
     } else if (part.kind === 'elementBonus' && part.element && part.numericValue !== undefined) {
       if (sumAdditive) elementBonusByEl.set(part.element, (elementBonusByEl.get(part.element) ?? 0) + part.numericValue);
       else pushEl(elementBonusGroups, part.numericValue, part.element);
@@ -649,6 +730,7 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
   }
   if (sumAdditive) {
     for (const [el, val] of resistanceByEl) pushEl(resistanceGroups, val, el);
+    for (const [el, val] of selfResistanceByEl) pushEl(selfResistanceGroups, val, el);
     for (const [el, val] of elementBonusByEl) pushEl(elementBonusGroups, val, el);
   }
   const others = orderedOthers.map(entry => {
@@ -661,6 +743,8 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
       `${buffStatLabel(target)}${rate >= 0 ? ' +' : ' -'}${buffTargetLabel(basisKey)} × ${fmtPct(rate, 4)}`),
     ...[...elementBonusGroups].map(([val, els]) =>
       `${els.map(realElementLabel).join('、')}元素伤害加成${val >= 0 ? ' +' : ' -'}${fmtPct(val)}`),
+    ...[...selfResistanceGroups].map(([val, els]) =>
+      `${hasAllResistances(els) ? '自身全元素与物理抗性' : `自身${els.map(realElementLabel).join('、')}抗性`}${val >= 0 ? ' +' : ' -'}${fmtPct(val)}`),
     ...[...resistanceGroups].map(([val, els]) =>
       `${els.map(realElementLabel).join('、')}抗性${val >= 0 ? ' +' : ' -'}${fmtPct(val)}`),
   ];

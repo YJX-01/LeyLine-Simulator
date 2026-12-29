@@ -1048,10 +1048,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -1070,10 +1073,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -1101,10 +1107,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -1132,10 +1141,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1157,10 +1169,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1179,10 +1194,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1204,10 +1222,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1229,10 +1250,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1252,10 +1276,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1284,10 +1311,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1316,10 +1346,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1348,10 +1381,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1380,10 +1416,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1412,10 +1451,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1444,10 +1486,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1476,10 +1521,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1508,10 +1556,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -1540,10 +1591,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2038,10 +2092,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -2061,10 +2118,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -2099,10 +2159,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -2131,10 +2194,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -2169,10 +2235,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -2200,10 +2269,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2237,10 +2309,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2271,10 +2346,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2294,10 +2372,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2332,10 +2413,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2364,10 +2448,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2402,10 +2489,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2434,10 +2524,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2472,10 +2565,13 @@
           ],
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -2507,13 +2603,7 @@
             ]
           },
           "condition": {
-            "call": "anastasya.blessing-love",
-            "inputs": {
-              "mode": {
-                "fact": "anastasya.blessing"
-              }
-            },
-            "output": "active"
+            "fact": "anastasya.loveBlessing"
           },
           "modifiers": [
             {
@@ -2581,13 +2671,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -2625,13 +2709,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.blessing-honor",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.blessing"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "anastasya.honorBlessing"
                   },
                   "term1": {
                     "fact": "anastasya.sealed"
@@ -2683,13 +2761,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-honor",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.honorBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -2714,13 +2786,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -2766,13 +2832,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -2818,13 +2878,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3008,13 +3062,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.blessing-honor",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.blessing"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "anastasya.honorBlessing"
                   },
                   "term1": {
                     "fact": "anastasya.sealed"
@@ -3043,13 +3091,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.blessing-honor",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.blessing"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "anastasya.honorBlessing"
                   },
                   "term1": {
                     "fact": "anastasya.sealed"
@@ -3078,13 +3120,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.blessing-honor",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.blessing"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "anastasya.honorBlessing"
                   },
                   "term1": {
                     "fact": "anastasya.sealed"
@@ -3171,13 +3207,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3223,13 +3253,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3275,13 +3299,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3327,13 +3345,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3379,13 +3391,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3431,13 +3437,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3527,13 +3527,7 @@
             ]
           },
           "condition": {
-            "call": "anastasya.blessing-love",
-            "inputs": {
-              "mode": {
-                "fact": "anastasya.blessing"
-              }
-            },
-            "output": "active"
+            "fact": "anastasya.loveBlessing"
           },
           "modifiers": [
             {
@@ -3566,13 +3560,7 @@
             "phase": "after"
           },
           "condition": {
-            "call": "anastasya.blessing-honor",
-            "inputs": {
-              "mode": {
-                "fact": "anastasya.blessing"
-              }
-            },
-            "output": "active"
+            "fact": "anastasya.honorBlessing"
           },
           "modifiers": [
             {
@@ -3728,13 +3716,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.blessing-honor",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.blessing"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "anastasya.honorBlessing"
                   },
                   "term1": {
                     "fact": "anastasya.sealed"
@@ -3763,13 +3745,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.blessing-honor",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.blessing"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "anastasya.honorBlessing"
                   },
                   "term1": {
                     "fact": "anastasya.sealed"
@@ -3798,13 +3774,7 @@
                 "call": "condition.all",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.blessing-honor",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.blessing"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "anastasya.honorBlessing"
                   },
                   "term1": {
                     "fact": "anastasya.sealed"
@@ -3891,13 +3861,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3943,13 +3907,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -3995,13 +3953,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -4047,13 +3999,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -4099,13 +4045,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -4151,13 +4091,7 @@
                     "call": "condition.all",
                     "inputs": {
                       "term0": {
-                        "call": "anastasya.blessing-love",
-                        "inputs": {
-                          "mode": {
-                            "fact": "anastasya.blessing"
-                          }
-                        },
-                        "output": "active"
+                        "fact": "anastasya.loveBlessing"
                       },
                       "term1": {
                         "fact": "anastasya.sealed"
@@ -4238,10 +4172,13 @@
           },
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -4291,10 +4228,13 @@
           },
           "when": [
             {
-              "call": "anastasya.blessing-love",
+              "fact": "anastasya.loveBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.honorBlessing"
                 }
               },
               "output": "active"
@@ -4338,10 +4278,13 @@
           },
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -4391,10 +4334,13 @@
           },
           "when": [
             {
-              "call": "anastasya.blessing-honor",
+              "fact": "anastasya.honorBlessing"
+            },
+            {
+              "call": "condition.not",
               "inputs": {
-                "mode": {
-                  "fact": "anastasya.blessing"
+                "term0": {
+                  "fact": "anastasya.loveBlessing"
                 }
               },
               "output": "active"
@@ -4440,13 +4386,7 @@
             ]
           },
           "condition": {
-            "call": "anastasya.blessing-love",
-            "inputs": {
-              "mode": {
-                "fact": "anastasya.blessing"
-              }
-            },
-            "output": "active"
+            "fact": "anastasya.loveBlessing"
           },
           "modifiers": [
             {
@@ -4486,13 +4426,7 @@
             ]
           },
           "condition": {
-            "call": "anastasya.blessing-honor",
-            "inputs": {
-              "mode": {
-                "fact": "anastasya.blessing"
-              }
-            },
-            "output": "active"
+            "fact": "anastasya.honorBlessing"
           },
           "modifiers": [
             {
@@ -4509,17 +4443,19 @@
     }
   ],
   "facts": {
-    "anastasya.blessing": {
+    "anastasya.loveBlessing": {
       "scope": "owner",
       "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "慈爱",
-          "荣耀"
-        ]
+        "kind": "boolean"
       },
-      "label": "极星圣裁加护形态（无 / 慈爱 / 荣耀）"
+      "label": "极星圣裁「慈爱」加护"
+    },
+    "anastasya.honorBlessing": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "极星圣裁「荣耀」加护"
     },
     "anastasya.sealed": {
       "scope": "owner",
@@ -4530,32 +4466,6 @@
     }
   },
   "formulas": [
-    {
-      "id": "anastasya.blessing-love",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "慈爱",
-          "荣耀"
-        ],
-        "equals": "慈爱"
-      }
-    },
-    {
-      "id": "anastasya.blessing-honor",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "慈爱",
-          "荣耀"
-        ],
-        "equals": "荣耀"
-      }
-    },
     {
       "id": "anastasya.radiance-conduct",
       "template": {

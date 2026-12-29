@@ -490,20 +490,37 @@
               }
             },
             {
-              "key": "danica.form",
-              "label": "侍者形态",
+              "key": "danica.guardForm",
+              "label": "御前护卫",
               "type": {
-                "kind": "enum",
-                "values": [
-                  "none",
-                  "御前护卫",
-                  "清扫者"
-                ]
+                "kind": "boolean"
               },
               "kind": "value",
               "inactiveValue": {
-                "kind": "enum",
-                "value": "none"
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "danica.cleanerForm",
+              "label": "清扫者",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
               },
               "capacity": null,
               "overflow": "retain-latest",
@@ -558,7 +575,7 @@
               "priority": 1,
               "updates": [
                 {
-                  "state": "danica.shieldActive",
+                  "state": "danica.guardForm",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
@@ -569,13 +586,17 @@
                   }
                 },
                 {
-                  "state": "danica.form",
+                  "state": "danica.cleanerForm",
+                  "operation": "clear"
+                },
+                {
+                  "state": "danica.shieldActive",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
                     "value": {
-                      "kind": "enum",
-                      "value": "御前护卫"
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
                 },
@@ -601,15 +622,19 @@
               "priority": 2,
               "updates": [
                 {
-                  "state": "danica.form",
+                  "state": "danica.cleanerForm",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
                     "value": {
-                      "kind": "enum",
-                      "value": "清扫者"
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
+                },
+                {
+                  "state": "danica.guardForm",
+                  "operation": "clear"
                 },
                 {
                   "state": "danica.purgeStacks",

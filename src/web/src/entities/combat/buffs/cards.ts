@@ -255,7 +255,7 @@ function buildCountTier(item: CalculatorBuff, count: number, unitWord: string, s
   return { id: `${item.id}:tier:${count}`, label, summary, activeItems: [item], inactiveItems: [], facts: [{ key, subject, value }] };
 }
 
-function buildSingleCardTiers(item: CalculatorBuff, current: DamageRequest, checked: boolean) {
+function buildSingleCardTiers(item: CalculatorBuff, current: DamageRequest, checked: boolean, allChoices: readonly CalculatorBuff[]) {
   const specs = item.modifierSpecs;
   if (!specs || specs.length < 2) return undefined;
   const optReqs = item.controls.optionalRequirements;
@@ -294,17 +294,22 @@ function buildSingleCardTiers(item: CalculatorBuff, current: DamageRequest, chec
 
   const isSpecialOptKey = (key: string) => ['onField', 'shielded', 'hpRatio', 'radiance'].includes(key);
   const normReqSig = (r: CalculatorFactSetting) => JSON.stringify([subjectKey(r.subject, item.ownerId), r.key, r.value]);
+  const reqKeySig = (key: string, subject: FactSubject | undefined, ownerId: string) =>
+    JSON.stringify([subjectKey(subject, ownerId), key]);
+  const boolOptReqs = optReqs?.filter(r => r.value.kind === 'boolean') ?? [];
+  const findOptField = (r: CalculatorFactSetting) =>
+    item.controls.fields.find(f => f.key === r.key && subjectKey(f.subject, item.ownerId) === subjectKey(r.subject, item.ownerId));
   if (
     optReqs?.length
-    && optReqs.some(r => r.value.kind === 'boolean')
+    && boolOptReqs.length > 0
     && optReqs.every(r =>
       (r.value.kind === 'boolean' || r.value.kind === 'enum')
       && !(r.subject?.kind === 'team' && derivedTeamFactKeys.has(r.key))
       && !isSpecialOptKey(r.key),
     )
-    && optReqs
-      .filter(r => r.value.kind === 'boolean')
-      .every(r => item.controls.fields.some(f => !f.fromTrigger && f.key === r.key && subjectKey(f.subject, item.ownerId) === subjectKey(r.subject, item.ownerId)))
+    // Hit-premise booleans may be stripped from controls.fields; require at least one editable boolean to drive tier toggles.
+    && boolOptReqs.every(r => !findOptField(r)?.fromTrigger)
+    && boolOptReqs.some(r => Boolean(findOptField(r)))
   ) {
     const commonNormSigs = new Set(item.controls.requirements.map(normReqSig));
     const optNormSigs = new Set(optReqs.map(normReqSig));
@@ -317,13 +322,32 @@ function buildSingleCardTiers(item: CalculatorBuff, current: DamageRequest, chec
       if (baseSummary && fullSummary && baseSummary !== fullSummary) {
         const sameTarget = new Set(specs.map(s => s.target)).size === 1;
         const enumReq = optReqs.find(r => r.value.kind === 'enum');
-        const boolReq = optReqs.find(r => r.value.kind === 'boolean')!;
-        const boolRaw = buffFactNames[boolReq.key] ?? item.controls.fields.find(f => f.key === boolReq.key)?.label ?? '';
-        const boolShort = boolRaw.replace(/（[^）]*）/g, '').trim();
+        const boolShortLabels = boolOptReqs.map(r => {
+          const raw = buffFactNames[r.key] ?? findOptField(r)?.label ?? '';
+          return raw.replace(/（[^）]*）/g, '').trim();
+        });
+        const combinedBoolLabel = boolShortLabels.every(s => s.length >= 1 && s.length <= 4)
+          ? boolShortLabels.join('')
+          : '';
         const enumLabel = enumReq ? buffEnumLabel(String(enumReq.value.value)) : '';
         const fullLabel = enumLabel
-          ? (boolShort.length >= 1 && boolShort.length <= 4 ? `${enumLabel}${boolShort}` : `${enumLabel}强化`)
-          : (boolShort.length >= 1 && boolShort.length <= 4 ? boolShort : '强化');
+          ? (combinedBoolLabel ? `${enumLabel}${combinedBoolLabel}` : `${enumLabel}强化`)
+          : (combinedBoolLabel && combinedBoolLabel.length <= 6 ? combinedBoolLabel : '强化');
+        const isSharedByOtherChoice = (r: CalculatorFactSetting) => {
+          const targetSig = reqKeySig(r.key, r.subject, item.ownerId);
+          return allChoices.some(other =>
+            other.id !== item.id
+            && !other.disabled
+            && (
+              (other.controls.toggleFact && reqKeySig(other.controls.toggleFact, other.controls.toggleSubject, other.ownerId) === targetSig)
+              || other.controls.requirements.some(req => reqKeySig(req.key, req.subject, other.ownerId) === targetSig)
+              || Boolean(other.controls.anyRequirements?.some(g => g.some(b => b.some(req => reqKeySig(req.key, req.subject, other.ownerId) === targetSig))))
+            ),
+          );
+        };
+        const editableBoolReqs = boolOptReqs.filter(r => Boolean(findOptField(r)));
+        const unsharedBoolReqs = editableBoolReqs.filter(r => !isSharedByOtherChoice(r));
+        const baseDisableReqs = unsharedBoolReqs.length > 0 ? unsharedBoolReqs : [editableBoolReqs.at(-1)!];
         const compactBase = compactTierValue(baseSummary);
         const compactFull = compactTierValue(fullSummary);
         const baseTier: BuffCardTier = {
@@ -332,9 +356,7 @@ function buildSingleCardTiers(item: CalculatorBuff, current: DamageRequest, chec
           summary: baseSummary,
           activeItems: [item],
           inactiveItems: [],
-          facts: optReqs
-            .filter(r => r.value.kind === 'boolean')
-            .map(r => ({ key: r.key, subject: r.subject ?? { kind: 'actor' as const, id: item.ownerId }, value: { kind: 'boolean' as const, value: !r.value.value } })),
+          facts: baseDisableReqs.map(r => ({ key: r.key, subject: r.subject ?? { kind: 'actor' as const, id: item.ownerId }, value: { kind: 'boolean' as const, value: !r.value.value } })),
         };
         const fullTier: BuffCardTier = {
           id: `${item.id}:tier:full`,
@@ -541,7 +563,7 @@ export function buildCalculatorBuffCards(options: {
       if (group?.some(o => o.id !== item.id && (o.exclusive?.priority ?? 0) > item.exclusive!.priority && (isChecked(o) || condSig(o) === sig))) continue;
     }
     const checked = isChecked(item);
-    const singleTiers = buildSingleCardTiers(item, current, checked);
+    const singleTiers = buildSingleCardTiers(item, current, checked, choices);
     const cardFields = checked ? resolveCardFields([item], fieldLookup, item.ownerId, actorNames.get(item.ownerId) ?? item.source, singleTiers?.excludedFieldIds) : [];
     const auto = resolveAutoValue(item, realResult, actorPanels?.get(item.ownerId), current);
     cards.push(createCard({

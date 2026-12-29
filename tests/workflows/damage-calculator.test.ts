@@ -39,6 +39,7 @@ import {
 import {
   OPTIMAL_ACTION_DELAYS_MS,
   characterHitRef,
+  createTalentRankReader,
   findBuildHit,
   projectSchema,
   putHitFact,
@@ -72,6 +73,8 @@ import {
   calculatorRequest,
   calculatorWorkerRequest,
   createDamageCalculation,
+  describeBuffEffectPart,
+  formatMergedEffectParts,
   parseDamageCalculator,
 } from '../../src/web/src/entities/combat';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
@@ -780,10 +783,43 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       'anastasya.c6.love-elevation',
       'anastasya.reaction-blessing',
     ]);
-    expect(danicaCards.find(c => c.primary.effect.id === 'anastasya.c4.accolades-team')!.tiers?.map(t => [t.label, t.summary])).toEqual([
+    const danicaC4Team = danicaCards.find(c => c.primary.effect.id === 'anastasya.c4.accolades-team')!;
+    expect(danicaC4Team.tiers?.map(t => [t.label, t.summary])).toEqual([
       ['常规', '暴击伤害 +15.6%；元素精通 +78'],
       ['慈爱封存', '暴击伤害 +31.2%；元素精通 +78；攻击力 +19.5%'],
     ]);
+    // Switching teammate Accolades back to the regular tier clears only anastasya.sealed without turning off anastasya.loveBlessing.
+    const teamBaseTier = danicaC4Team.tiers![0];
+    expect(teamBaseTier.facts).toEqual([
+      { key: 'anastasya.sealed', subject: { kind: 'actor', id: t6.anaId }, value: { kind: 'boolean', value: false } },
+    ]);
+    const teamDamage: DamageRequest = { hit: characterHitRef(danica.character, 'danica.skill.param3'), crit: 'expected', reaction: 'none' };
+    const teamChoices = calculatorBuffChoices(t6.project, t6.danicaId, teamDamage, 0);
+    const teamDraft = structuredClone(teamDamage);
+    const teamChanges = new Map<string, boolean>();
+    const teamCtx = {
+      draft: teamDraft,
+      current: teamDraft,
+      intervals: calculatorIntervals(t6.project, t6.danicaId, 0),
+      actorId: t6.danicaId,
+      choices: teamChoices,
+      changes: teamChanges,
+      initialCheckedIds: new Set<string>(),
+      hitFacts: [],
+    };
+    applyBuffCardTier(danicaC4Team, danicaC4Team.tiers![1], teamCtx);
+    const nwChoice = teamChoices.find(c => c.effect.id === 'anastasya.burst.new-world-stellar')!;
+    const c2LoveChoice = teamChoices.find(c => c.effect.id === 'anastasya.c2.love-crit')!;
+    enableCalculatorBuff(nwChoice, teamDraft, teamCtx.intervals, t6.danicaId);
+    enableCalculatorBuff(c2LoveChoice, teamDraft, teamCtx.intervals, t6.danicaId);
+    teamChanges.set(nwChoice.id, true);
+    teamChanges.set(c2LoveChoice.id, true);
+    applyBuffCardTier(danicaC4Team, teamBaseTier, teamCtx);
+    expect(subjectFacts(teamDraft.facts, { kind: 'actor', id: t6.anaId })?.['anastasya.sealed']?.value).toEqual({ kind: 'boolean', value: false });
+    expect(subjectFacts(teamDraft.facts, { kind: 'actor', id: t6.anaId })?.['anastasya.loveBlessing']?.value).not.toEqual({ kind: 'boolean', value: false });
+    const teamCardsAfterBase = buildCardsFor(t6.project, t6.anaId, t6.danicaId, teamDraft, undefined, teamChanges).cards;
+    expect(teamCardsAfterBase.find(c => c.primary.effect.id === 'anastasya.burst.new-world-stellar')?.checked).toBe(true);
+    expect(teamCardsAfterBase.find(c => c.primary.effect.id === 'anastasya.c2.love-crit')?.checked).toBe(true);
 
     const kaeyaCards = buildCardsFor(
       t6.project,
@@ -806,6 +842,12 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     expect(danicaC0Cards.find(c => c.primary.effect.id === 'anastasya.a1.accolades-team')!.tiers?.map(t => [t.label, t.summary])).toEqual([
       ['常规 +12%', '暴击伤害 +12%'],
       ['慈爱封存 +16%', '暴击伤害 +16%'],
+    ]);
+    const c0HonorSelfCard = buildCardsFor(t0.project, t0.anaId, t0.anaId, honorDamage).cards
+      .find(c => c.primary.effect.id === 'anastasya.a1.accolades-self')!;
+    expect(c0HonorSelfCard.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规 +12%', '暴击伤害 +12%'],
+      ['荣耀封存 +48%', '暴击伤害 +48%'],
     ]);
 
     // 5. Standalone stellar-swirl reaction: A4 stellar-swirl coefficient buff is present, relevant, and expands in formula tree.
@@ -869,10 +911,11 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     expect(gildedText).toContain('异元素队友');
   });
 
-  it('keeps Anastasya and Danica action state machines minimal and spawns priority-deduplicated timed buffs', async () => {
-    const [anaActions, danicaActions, ifaActions, anaC0, anaC1, anaC6, danicaC0, danicaC6, ifaC2] = await Promise.all([
+  it('keeps Anastasya, Danica, and Diona action state machines minimal with mutually exclusive booleans and spawns priority-deduplicated timed buffs', async () => {
+    const [anaActions, danicaActions, dionaActions, ifaActions, anaC0, anaC1, anaC6, danicaC0, danicaC6, ifaC2] = await Promise.all([
       getCharacterActions({ namespace: 'builtin', id: 'anastasya' }),
       getCharacterActions({ namespace: 'builtin', id: 'danica' }),
+      getCharacterActions({ namespace: 'builtin', id: 'diona' }),
       getCharacterActions({ namespace: 'builtin', id: 'ifa' }),
       cachedBuild('anastasya', 'favoniuswarbow', { constellation: 0 }),
       cachedBuild('anastasya', 'favoniuswarbow', { constellation: 1 }),
@@ -884,15 +927,44 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
 
     const anaSm = anaActions?.calculation.bundle.stateMachines[0];
     const danicaSm = danicaActions?.calculation.bundle.stateMachines[0];
-    expect(anaSm?.states.map(s => s.key)).toEqual(['anastasya.blessing']);
+    const dionaSm = dionaActions?.calculation.bundle.stateMachines[0];
+    expect(anaSm?.states.map(s => s.key)).toEqual(['anastasya.loveBlessing', 'anastasya.honorBlessing']);
     expect(anaSm?.transitions.map(t => t.id)).toEqual(['enter-love', 'enter-honor']);
-    expect(anaSm?.transitions.find(t => t.id === 'enter-honor')?.updates.map(u => u.state)).toEqual(['anastasya.blessing']);
-    expect(danicaSm?.states.map(s => s.key)).toEqual(['danica.shieldActive', 'danica.form', 'danica.purgeStacks']);
+    expect(anaSm?.transitions.find(t => t.id === 'enter-love')?.updates.map(u => [u.state, u.operation])).toEqual([
+      ['anastasya.loveBlessing', 'set'],
+      ['anastasya.honorBlessing', 'clear'],
+    ]);
+    expect(anaSm?.transitions.find(t => t.id === 'enter-honor')?.updates.map(u => [u.state, u.operation])).toEqual([
+      ['anastasya.honorBlessing', 'set'],
+      ['anastasya.loveBlessing', 'clear'],
+    ]);
+    expect(danicaSm?.states.map(s => s.key)).toEqual(['danica.shieldActive', 'danica.guardForm', 'danica.cleanerForm', 'danica.purgeStacks']);
     expect(danicaSm?.transitions.map(t => t.id)).toEqual(['enter-guard', 'enter-cleaner', 'enter-cleaner-shield-c4']);
-    expect(danicaSm?.transitions.find(t => t.id === 'enter-guard')?.updates.map(u => u.state)).toEqual([
-      'danica.shieldActive',
-      'danica.form',
-      'danica.purgeStacks',
+    expect(danicaSm?.transitions.find(t => t.id === 'enter-guard')?.updates.map(u => [u.state, u.operation])).toEqual([
+      ['danica.guardForm', 'set'],
+      ['danica.cleanerForm', 'clear'],
+      ['danica.shieldActive', 'set'],
+      ['danica.purgeStacks', 'clear'],
+    ]);
+    expect(danicaSm?.transitions.find(t => t.id === 'enter-cleaner')?.updates.map(u => [u.state, u.operation])).toEqual([
+      ['danica.cleanerForm', 'set'],
+      ['danica.guardForm', 'clear'],
+      ['danica.purgeStacks', 'add'],
+    ]);
+    expect(dionaSm?.states.map(s => s.key)).toEqual(expect.arrayContaining([
+      'diona.icyPawsShield',
+      'diona.icyPawsTapShield',
+      'diona.icyPawsHoldShield',
+    ]));
+    expect(dionaSm?.transitions.find(t => t.id === 'enter-icyPaws-tap')?.updates.map(u => [u.state, u.operation])).toEqual([
+      ['diona.icyPawsShield', 'set'],
+      ['diona.icyPawsTapShield', 'set'],
+      ['diona.icyPawsHoldShield', 'clear'],
+    ]);
+    expect(dionaSm?.transitions.find(t => t.id === 'enter-icyPaws-hold')?.updates.map(u => [u.state, u.operation])).toEqual([
+      ['diona.icyPawsShield', 'set'],
+      ['diona.icyPawsHoldShield', 'set'],
+      ['diona.icyPawsTapShield', 'clear'],
     ]);
 
     const spawnIds = (build: Build, actions: NonNullable<typeof anaActions>, actionId: string) => {
@@ -962,6 +1034,32 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     ]);
   });
 
+  it('merges self resistances and avoids leaking raw scalar units in buff descriptions', async () => {
+    const [itto, lohen] = await Promise.all([
+      cachedBuild('aratakiitto', 'wastergreatsword'),
+      cachedBuild('lohen', 'dullblade', { constellation: 4 }),
+    ]);
+    const rankReader = createTalentRankReader([]);
+    const describeBuff = (build: Build, buffId: string) => {
+      const effects = build.character.calculation.bundle.effects.filter(e => (e.buff?.id ?? e.identity.id) === buffId);
+      expect(effects.length).toBeGreaterThan(0);
+      return formatMergedEffectParts(effects.map(e => describeBuffEffectPart(e, build, build.character, rankReader)));
+    };
+
+    const ittoText = describeBuff(itto, 'aratakiitto.t2.oni-king');
+    expect(ittoText).toContain('自身全元素与物理抗性 -20%');
+    expect(ittoText).not.toContain('resistance.');
+
+    const lohenSkillText = describeBuff(lohen, 'lohen.skill.will-factor');
+    expect(lohenSkillText).toContain('每点消耗的争胜点数 大权区倍率 +');
+    expect(lohenSkillText).toContain('上限按争胜上限计算');
+    expect(lohenSkillText).not.toContain('scalar');
+
+    const lohenC4Text = describeBuff(lohen, 'lohen.c4.burst-will-cap');
+    expect(lohenC4Text).toContain('每点争胜上限 大权区倍率 +');
+    expect(lohenC4Text).not.toContain('scalar');
+  });
+
   it('resets transient hit state on team actor switches and never zeroes damage from inactive default actionStates', async () => {
     const [anaC6, danicaC0] = await Promise.all([
       cachedBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
@@ -982,8 +1080,13 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     addSelectedHit(teamProj, danicaId, danicaHitRef, 0);
     const reconciled = reconcileCalculatorHitState(teamProj, anaId, teamProj.timeline[0].damage!, 0, anaRecId);
     expect(reconciled.project.actionStates?.length).toBe(defaultActionStateCount);
-    expect(subjectFacts(reconciled.project.timeline[0].damage?.facts, { kind: 'actor', id: anaId })?.['anastasya.blessing']).toMatchObject({
-      value: { kind: 'enum', value: '荣耀' },
+    const anaFacts = subjectFacts(reconciled.project.timeline[0].damage?.facts, { kind: 'actor', id: anaId });
+    expect(anaFacts?.['anastasya.honorBlessing']).toMatchObject({
+      value: { kind: 'boolean', value: true },
+      provenance: 'preset',
+    });
+    expect(anaFacts?.['anastasya.loveBlessing']).toMatchObject({
+      value: { kind: 'boolean', value: false },
       provenance: 'preset',
     });
     const directEval = evaluateSingleHit({ project: reconciled.project, actorId: anaId, recordId: anaRecId });

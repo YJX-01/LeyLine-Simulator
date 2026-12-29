@@ -621,13 +621,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "diona.icyPawsShieldMode.tap",
-                "inputs": {
-                  "mode": {
-                    "fact": "diona.icyPawsShieldMode"
-                  }
-                },
-                "output": "active"
+                "fact": "diona.icyPawsTapShield"
               },
               "term1": {
                 "fact": "onField",
@@ -790,13 +784,7 @@
             "call": "condition.all",
             "inputs": {
               "term0": {
-                "call": "diona.icyPawsShieldMode.hold",
-                "inputs": {
-                  "mode": {
-                    "fact": "diona.icyPawsShieldMode"
-                  }
-                },
-                "output": "active"
+                "fact": "diona.icyPawsHoldShield"
               },
               "term1": {
                 "fact": "onField",
@@ -1553,17 +1541,19 @@
       },
       "label": "敌人进入Q领域后15秒内"
     },
-    "diona.icyPawsShieldMode": {
+    "diona.icyPawsTapShield": {
       "scope": "owner",
       "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "点按",
-          "长按"
-        ]
+        "kind": "boolean"
       },
-      "label": "当前E护盾方式"
+      "label": "猫爪冻冻点按护盾"
+    },
+    "diona.icyPawsHoldShield": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "猫爪冻冻长按护盾"
     },
     "diona.directEnergy.c1": {
       "scope": "owner",
@@ -1591,32 +1581,6 @@
         "value": 1.15,
         "otherwise": 1,
         "output": "value"
-      }
-    },
-    {
-      "id": "diona.icyPawsShieldMode.tap",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "点按",
-          "长按"
-        ],
-        "equals": "点按"
-      }
-    },
-    {
-      "id": "diona.icyPawsShieldMode.hold",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "点按",
-          "长按"
-        ],
-        "equals": "长按"
       }
     },
     {

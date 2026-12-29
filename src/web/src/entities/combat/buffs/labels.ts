@@ -169,11 +169,13 @@ export const buffFactNames: Record<string, string> = {
   'mitya.excessBeacon': '超出上限的信标',
   'mitya.beacons': '引爆的递变信标',
   'danica.shieldActive': '御卫护盾存在',
-  'danica.form': '侍者形态',
+  'danica.guardForm': '御前护卫',
+  'danica.cleanerForm': '清扫者',
   'danica.purgeStacks': '荡除之志攻速层数',
   'danica.c2CleansingEdict': '清扫御令期间施放荡除之志',
   'danica.c2ChorusActive': '持有祝歌层数',
-  'anastasya.blessing': '极星圣裁加护形态',
+  'anastasya.loveBlessing': '慈爱',
+  'anastasya.honorBlessing': '荣耀',
   'anastasya.sealed': '封存',
   'silverdawn.whiteCrownBequest': '银昼 / 白冕的遗礼',
   'torrentsofspring.measure': '春潮 / 侍者的律准',
@@ -194,6 +196,8 @@ export const buffFactNames: Record<string, string> = {
   'beyondthechrysalis.betrayalWind': '蝶变 / 叛弃之风（10秒内）',
   'scarletproof.stellarWindow': '血红之证四件效果（10秒内）',
   'diona.signatureMixArea': '处于最烈特调的领域',
+  'diona.icyPawsTapShield': '点按护盾',
+  'diona.icyPawsHoldShield': '长按护盾',
   'tighnari.vijnanaSuffusionShot': '这发花筥箭属于最近一次战技后的前三发',
   'ganyu.c6FirstFrostflakeArrow': '这发霜华矢是最近一次山泽麟迹后的第一发',
   'kujousara.crowfeatherCoverShot': '这发满蓄力瞄准射击将消耗乌羽护持',
@@ -226,6 +230,7 @@ const reactionStats: Record<string, string> = {
 export function buffTargetLabel(id: string) {
   const target = id.replace(/^attribute\./, '');
   if (target.startsWith('target.resistance.')) return realElementLabel(target.split('.')[2]) + '抗性';
+  if (target.startsWith('resistance.')) return '自身' + realElementLabel(target.split('.')[1]) + '抗性';
   const [group, family, stat] = target.split('.');
   if (group === 'auraDurationReduction') return realElementLabel(family) + '元素附着时间缩短';
   if (group === 'staminaCostReduction' && staminaActions[family]) return staminaActions[family] + '体力消耗降低';
@@ -272,7 +277,7 @@ export interface BuffEffectPart {
   target: string;
   scope: BuffRecipientScope;
   text: string;
-  kind?: 'resistance' | 'elementBonus' | 'statProduct' | 'linearCount' | 'constant' | 'other';
+  kind?: 'resistance' | 'selfResistance' | 'elementBonus' | 'statProduct' | 'linearCount' | 'constant' | 'other';
   element?: string;
   unit?: string;
   numericValue?: number;

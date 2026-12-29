@@ -1380,13 +1380,7 @@
                 "output": "active"
               },
               "term1": {
-                "call": "danica.form-guard",
-                "inputs": {
-                  "mode": {
-                    "fact": "danica.form"
-                  }
-                },
-                "output": "active"
+                "fact": "danica.guardForm"
               }
             },
             "output": "active"
@@ -1440,13 +1434,7 @@
                 "output": "active"
               },
               "term1": {
-                "call": "danica.form-cleaner",
-                "inputs": {
-                  "mode": {
-                    "fact": "danica.form"
-                  }
-                },
-                "output": "active"
+                "fact": "danica.cleanerForm"
               }
             },
             "output": "active"
@@ -1549,13 +1537,7 @@
         {
           "id": "danica.a4.cleaner-speed",
           "condition": {
-            "call": "danica.form-cleaner",
-            "inputs": {
-              "mode": {
-                "fact": "danica.form"
-              }
-            },
-            "output": "active"
+            "fact": "danica.cleanerForm"
           },
           "modifiers": [
             {
@@ -1574,13 +1556,7 @@
         {
           "id": "danica.a4.guard-attack",
           "condition": {
-            "call": "danica.form-guard",
-            "inputs": {
-              "mode": {
-                "fact": "danica.form"
-              }
-            },
-            "output": "active"
+            "fact": "danica.guardForm"
           },
           "modifiers": [
             {
@@ -1680,13 +1656,7 @@
                 "output": "active"
               },
               "term1": {
-                "call": "danica.form-guard",
-                "inputs": {
-                  "mode": {
-                    "fact": "danica.form"
-                  }
-                },
-                "output": "active"
+                "fact": "danica.guardForm"
               }
             },
             "output": "active"
@@ -1754,13 +1724,7 @@
                 "output": "active"
               },
               "term1": {
-                "call": "danica.form-cleaner",
-                "inputs": {
-                  "mode": {
-                    "fact": "danica.form"
-                  }
-                },
-                "output": "active"
+                "fact": "danica.cleanerForm"
               }
             },
             "output": "active"
@@ -1860,13 +1824,7 @@
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "call": "danica.form-cleaner",
-                    "inputs": {
-                      "mode": {
-                        "fact": "danica.form"
-                      }
-                    },
-                    "output": "active"
+                    "fact": "danica.cleanerForm"
                   }
                 },
                 "output": "active"
@@ -1904,13 +1862,7 @@
                 "fact": "danica.c2ChorusActive"
               },
               "term1": {
-                "call": "danica.form-cleaner",
-                "inputs": {
-                  "mode": {
-                    "fact": "danica.form"
-                  }
-                },
-                "output": "active"
+                "fact": "danica.cleanerForm"
               }
             },
             "output": "active"
@@ -2022,13 +1974,7 @@
                 "of": "recipient"
               },
               "term1": {
-                "call": "danica.form-guard",
-                "inputs": {
-                  "mode": {
-                    "fact": "danica.form"
-                  }
-                },
-                "output": "active"
+                "fact": "danica.guardForm"
               }
             },
             "output": "active"
@@ -2060,13 +2006,7 @@
             ]
           },
           "condition": {
-            "call": "danica.form-cleaner",
-            "inputs": {
-              "mode": {
-                "fact": "danica.form"
-              }
-            },
-            "output": "active"
+            "fact": "danica.cleanerForm"
           },
           "modifiers": [
             {
@@ -2108,17 +2048,19 @@
       },
       "label": "御卫护盾存在"
     },
-    "danica.form": {
+    "danica.guardForm": {
       "scope": "owner",
       "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "御前护卫",
-          "清扫者"
-        ]
+        "kind": "boolean"
       },
-      "label": "侍者形态（无 / 御前护卫 / 清扫者）"
+      "label": "处于侍者形态「御前护卫」"
+    },
+    "danica.cleanerForm": {
+      "scope": "owner",
+      "type": {
+        "kind": "boolean"
+      },
+      "label": "处于侍者形态「清扫者」"
     },
     "danica.purgeStacks": {
       "scope": "owner",
@@ -2169,32 +2111,6 @@
           "stellar-swirl"
         ],
         "equals": "stellar-conduct"
-      }
-    },
-    {
-      "id": "danica.form-guard",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "御前护卫",
-          "清扫者"
-        ],
-        "equals": "御前护卫"
-      }
-    },
-    {
-      "id": "danica.form-cleaner",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "御前护卫",
-          "清扫者"
-        ],
-        "equals": "清扫者"
       }
     },
     {

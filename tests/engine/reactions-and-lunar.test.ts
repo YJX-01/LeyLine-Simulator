@@ -730,7 +730,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       onField: fact({ kind: 'boolean', value: true }),
       radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
       'danica.shieldActive': fact({ kind: 'boolean', value: false }),
-      'danica.form': fact({ kind: 'enum', value: 'none' }),
+      'danica.guardForm': fact({ kind: 'boolean', value: false }),
+      'danica.cleanerForm': fact({ kind: 'boolean', value: false }),
       'danica.purgeStacks': fact(quantity('count', 0)),
       'danica.directEnergy.c1': fact({ kind: 'boolean', value: false }),
       'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
@@ -816,7 +817,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const c0Transfer = Math.min(paramAt(burst, 'param7', 10), guardPreAtk * paramAt(burst, 'param6', 10));
     const c1Transfer = Math.min(2 * paramAt(burst, 'param7', 10), guardPreAtk * 2 * paramAt(burst, 'param6', 10));
     const guardOverrides: Record<string, Value> = {
-      'danica.form': { kind: 'enum', value: '御前护卫' },
+      'danica.guardForm': { kind: 'boolean', value: true },
+      'danica.cleanerForm': { kind: 'boolean', value: false },
     };
     const guardBuffs = ['danica.burst.guard-attack', 'danica.c1.guard-attack'];
     expect(evalAttr(teamC0, 'danica', 'attack', guardOverrides, {}, guardBuffs)).toBeCloseTo(guardPreAtk + c0Transfer, 6);
@@ -888,7 +890,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const purgeCoeffL10 = paramAt(skill, 'param3', 10);
     const qBoostL10 = paramAt(burst, 'param8', 10);
     const cleanerOn: Record<string, Value> = {
-      'danica.form': { kind: 'enum', value: '清扫者' },
+      'danica.guardForm': { kind: 'boolean', value: false },
+      'danica.cleanerForm': { kind: 'boolean', value: true },
     };
     const cleanerBuffs = ['danica.burst.cleaner-purge', 'danica.c1.cleaner-purge'];
     const expectedC0Purge = cleanerAtk * purgeCoeffL10 * (1 + qBoostL10) * (1 + blessingBonus) * 0.9;
@@ -971,7 +974,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
               subject: { kind: 'actor' as const, id: partnerId },
               values: {
                 radiance: fact({ kind: 'enum', value: 'none' }),
-                'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
+                'anastasya.loveBlessing': fact({ kind: 'boolean', value: false }),
+                'anastasya.honorBlessing': fact({ kind: 'boolean', value: false }),
                 'anastasya.sealed': fact({ kind: 'boolean', value: false }),
               },
             }] : []),
@@ -1020,7 +1024,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const anaFacts = (overrides: Record<string, Value> = {}) => ({
       onField: fact({ kind: 'boolean', value: true }),
       radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
-      'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
+      'anastasya.loveBlessing': fact({ kind: 'boolean', value: false }),
+      'anastasya.honorBlessing': fact({ kind: 'boolean', value: false }),
       'anastasya.sealed': fact({ kind: 'boolean', value: false }),
       ...Object.fromEntries(Object.entries(overrides).map(([key, value]) => [key, fact(value)])),
     });
@@ -1093,11 +1098,13 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       'anastasya.c4.accolades-team',
     ];
     const loveSealed: Record<string, Value> = {
-      'anastasya.blessing': { kind: 'enum', value: '慈爱' },
+      'anastasya.loveBlessing': { kind: 'boolean', value: true },
+      'anastasya.honorBlessing': { kind: 'boolean', value: false },
       'anastasya.sealed': { kind: 'boolean', value: true },
     };
     const honorSealed: Record<string, Value> = {
-      'anastasya.blessing': { kind: 'enum', value: '荣耀' },
+      'anastasya.loveBlessing': { kind: 'boolean', value: false },
+      'anastasya.honorBlessing': { kind: 'boolean', value: true },
       'anastasya.sealed': { kind: 'boolean', value: true },
     };
 
@@ -1154,7 +1161,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
             startMs: 0,
             endMs: 5000,
             facts: {
-              'danica.form': fact({ kind: 'enum', value: 'none' }),
+              'danica.guardForm': fact({ kind: 'boolean', value: false }),
+              'danica.cleanerForm': fact({ kind: 'boolean', value: false }),
               'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
               'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
             },
@@ -1186,7 +1194,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     };
 
     const honorState: Record<string, Value> = {
-      'anastasya.blessing': { kind: 'enum', value: '荣耀' },
+      'anastasya.loveBlessing': { kind: 'boolean', value: false },
+      'anastasya.honorBlessing': { kind: 'boolean', value: true },
     };
     const honorBuffs = ['anastasya.c2.honor-multiplier', 'anastasya.c6.honor-elevation'];
     const doomC0 = evalAnaHit(teamC0, 'anastasya.burst.param14', honorState, honorBuffs);
@@ -1208,7 +1217,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const teamA1 = makeAnaTeam(0, 1, 40, 1);
     const swirlHonorState: Record<string, Value> = {
       radiance: { kind: 'enum', value: 'stellar-swirl' },
-      'anastasya.blessing': { kind: 'enum', value: '荣耀' },
+      'anastasya.loveBlessing': { kind: 'boolean', value: false },
+      'anastasya.honorBlessing': { kind: 'boolean', value: true },
     };
     const anaWhiteA1 = anaChar.attributes.base.attack * anaChar.progression.curves.attack[40]
       + anaChar.progression.promotion[1].attack
@@ -1266,7 +1276,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
             values: {
               onField: fact({ kind: 'boolean', value: true }),
               radiance: fact({ kind: 'enum', value: radiance }),
-              'anastasya.blessing': fact({ kind: 'enum', value: '荣耀' }),
+              'anastasya.loveBlessing': fact({ kind: 'boolean', value: false }),
+              'anastasya.honorBlessing': fact({ kind: 'boolean', value: true }),
               'anastasya.sealed': fact({ kind: 'boolean', value: false }),
             },
           }],
@@ -1389,7 +1400,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
           facts: {
             onField: fact({ kind: 'boolean', value: true }),
             radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
-            'anastasya.blessing': fact({ kind: 'enum', value: '荣耀' }),
+            'anastasya.loveBlessing': fact({ kind: 'boolean', value: false }),
+            'anastasya.honorBlessing': fact({ kind: 'boolean', value: true }),
             'anastasya.sealed': fact({ kind: 'boolean', value: false }),
             'silverdawn.whiteCrownBequest': fact({ kind: 'boolean', value: true }),
             'silverdawn.energyReady': fact({ kind: 'boolean', value: false }),
@@ -1456,7 +1468,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
           facts: {
             onField: fact({ kind: 'boolean', value: true }),
             radiance: fact({ kind: 'enum', value: 'none' }),
-            'danica.form': fact({ kind: 'enum', value: 'none' }),
+            'danica.guardForm': fact({ kind: 'boolean', value: false }),
+            'danica.cleanerForm': fact({ kind: 'boolean', value: false }),
             'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
             'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
             'torrentsofspring.measure': fact({ kind: 'boolean', value: measure }),
@@ -1539,7 +1552,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
           facts: {
             onField: fact({ kind: 'boolean', value: true }),
             radiance: fact({ kind: 'enum', value: 'none' }),
-            'danica.form': fact({ kind: 'enum', value: 'none' }),
+            'danica.guardForm': fact({ kind: 'boolean', value: false }),
+            'danica.cleanerForm': fact({ kind: 'boolean', value: false }),
             'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
             'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
             'blazinglionfang.spark': fact({ kind: 'boolean', value: true }),

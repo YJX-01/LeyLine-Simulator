@@ -757,20 +757,37 @@
               }
             },
             {
-              "key": "diona.icyPawsShieldMode",
-              "label": "猫爪护盾模式",
+              "key": "diona.icyPawsTapShield",
+              "label": "猫爪点按护盾",
               "type": {
-                "kind": "enum",
-                "values": [
-                  "none",
-                  "点按",
-                  "长按"
-                ]
+                "kind": "boolean"
               },
               "kind": "value",
               "inactiveValue": {
-                "kind": "enum",
-                "value": "none"
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "diona.icyPawsHoldShield",
+              "label": "猫爪长按护盾",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
               },
               "capacity": null,
               "overflow": "retain-latest",
@@ -856,15 +873,19 @@
                   }
                 },
                 {
-                  "state": "diona.icyPawsShieldMode",
+                  "state": "diona.icyPawsTapShield",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
                     "value": {
-                      "kind": "enum",
-                      "value": "点按"
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
+                },
+                {
+                  "state": "diona.icyPawsHoldShield",
+                  "operation": "clear"
                 }
               ]
             },
@@ -895,15 +916,19 @@
                   }
                 },
                 {
-                  "state": "diona.icyPawsShieldMode",
+                  "state": "diona.icyPawsHoldShield",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
                     "value": {
-                      "kind": "enum",
-                      "value": "长按"
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
+                },
+                {
+                  "state": "diona.icyPawsTapShield",
+                  "operation": "clear"
                 }
               ]
             },
