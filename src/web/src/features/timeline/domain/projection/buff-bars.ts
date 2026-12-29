@@ -3,7 +3,6 @@ import {
   projectActorBuffSpans,
   projectGlobalBuffSpans,
   type ProjectedBuffSpan,
-  type ProjectedGlobalBuffKind,
 } from '@leyline/engine';
 import {
   definitionKey,
@@ -11,14 +10,19 @@ import {
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
-import { buffScopeInfo, type CardTone } from '../../../../entities/combat';
-import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
+import {
+  buffOriginTone,
+  buffScopeInfo,
+  resolveBuiltinEffectMeta,
+  resolveGlobalBuffLabel,
+  resolveGrantMeta,
+  type CardTone,
+} from '../../../../entities/combat';
 import {
   clampTimeMs,
   formatTimelineRange,
   formatTimelineTime,
   recordLayerOf,
-  resolveGlobalBuffLabel,
   resolveTimelineBuff,
   stripSeparatorDot,
   type TimeUnit,
@@ -33,13 +37,6 @@ export interface ProjectedBuffBar extends Omit<ProjectedBuffSpan, 'matchedGrant'
     recipientName?: string;
   };
 }
-
-const GLOBAL_KIND_OWNER_LABELS: Record<ProjectedGlobalBuffKind, string> = {
-  resonance: '元素共鸣',
-  gleam: '月兆满辉',
-  field: '星超导',
-  scene: '场景效果',
-};
 
 function findActorName(project: Project, id: string | undefined): string | undefined {
   if (!id) return undefined;
@@ -58,43 +55,42 @@ function resolveSpanDisplay(
 
   if (span.globalKind) {
     const buffMeta = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
-    if (buffMeta?.globalLabel) {
-      const isSuperconduct = span.meta.effectRef?.id === 'reaction.superconduct.physical-resistance';
+    if (span.matchedGrant && owner?.build) {
+      const meta = resolveGrantMeta(
+        { ...span.matchedGrant, build: owner.build },
+        { ownerName, includeGleamOwner: span.globalKind === 'gleam', globalKind: span.globalKind },
+      );
       return {
-        label: stripSeparatorDot(buffMeta.globalLabel),
-        ownerName: span.globalKind === 'field' && isSuperconduct ? '超导' : GLOBAL_KIND_OWNER_LABELS[span.globalKind],
-      };
-    }
-    if (instance?.globalKind === 'field') {
-      const isSuperconduct = instance.effect === 'reaction.superconduct.physical-resistance';
-      return {
-        label: stripSeparatorDot(instance.globalLabel || '极星辉域'),
-        ownerName: isSuperconduct ? '超导' : GLOBAL_KIND_OWNER_LABELS.field,
-      };
-    }
-    if (instance?.globalKind) {
-      return {
-        label: stripSeparatorDot(instance.globalLabel || instance.effect),
-        ownerName: GLOBAL_KIND_OWNER_LABELS[instance.globalKind],
+        label: stripSeparatorDot(buffMeta?.globalLabel ?? meta.name),
+        ownerName: meta.originLabel,
       };
     }
     const entityId = instance?.content?.entity;
     const scene = project.sceneEffects?.find(
       entry => entry.definition.id === entityId || entry.definition.id === instance?.definition,
     );
-    if (scene) {
-      return { label: stripSeparatorDot(scene.definition.name), ownerName: GLOBAL_KIND_OWNER_LABELS.scene };
-    }
     const fallbackId = span.meta.effectRef?.id ?? buffEntry?.buff.id ?? instance?.effect ?? span.id;
-    return {
-      label: stripSeparatorDot(resolveGlobalBuffLabel(fallbackId, fallbackId, ownerName, span.globalKind)),
-      ownerName: GLOBAL_KIND_OWNER_LABELS[span.globalKind],
-    };
+    const builtin = resolveBuiltinEffectMeta(fallbackId);
+    const fallbackOwner = builtin?.source ?? (
+      span.globalKind === 'resonance' ? '元素共鸣'
+        : span.globalKind === 'gleam' ? '月兆满辉'
+          : span.globalKind === 'field' ? '星超导'
+            : '场景效果'
+    );
+    if (buffMeta?.globalLabel) {
+      return { label: stripSeparatorDot(buffMeta.globalLabel), ownerName: fallbackOwner };
+    }
+    if (scene) {
+      return { label: stripSeparatorDot(scene.definition.name), ownerName: '场景效果' };
+    }
+    const fallbackLabel = instance?.globalLabel
+      || resolveGlobalBuffLabel(fallbackId, instance?.effect ?? fallbackId, ownerName, span.globalKind);
+    return { label: stripSeparatorDot(fallbackLabel), ownerName: fallbackOwner };
   }
 
-  if (span.matchedGrant) {
-    const info = resolveBuildBuffDisplayName(span.matchedGrant, ownerName);
-    return { label: stripSeparatorDot(info.label), ownerName };
+  if (span.matchedGrant && owner?.build) {
+    const meta = resolveGrantMeta({ ...span.matchedGrant, build: owner.build }, { ownerName });
+    return { label: stripSeparatorDot(meta.alias ?? meta.name), ownerName };
   }
   const entityId = instance?.content?.entity;
   if (owner?.build && entityId) {
@@ -106,7 +102,7 @@ function resolveSpanDisplay(
   const scene = project.sceneEffects?.find(
     entry => entry.definition.id === entityId || entry.definition.id === instance?.definition,
   );
-  if (scene) return { label: stripSeparatorDot(scene.definition.name), ownerName: GLOBAL_KIND_OWNER_LABELS.scene };
+  if (scene) return { label: stripSeparatorDot(scene.definition.name), ownerName: '场景效果' };
   return {
     label: stripSeparatorDot(buffEntry?.buff.id ?? instance?.effect ?? span.meta.effectRef?.id ?? span.id),
     ownerName,
@@ -244,13 +240,15 @@ export function isBuffBarPending(bar: ProjectedBuffBar): boolean {
   return !bar.disabled && !bar.meta.permanent && Boolean(bar.meta.unconfirmed || (!bar.meta.isConfirmedRecord && bar.meta.requiresApplication));
 }
 
+const GLOBAL_SCOPE_LABELS = { field: '领域', resonance: '共鸣', gleam: '满辉', scene: '场景' } as const;
+
 export function buffBarScopeBadge(bar: ProjectedBuffBar): { label: string; tone: CardTone } | null {
   if (bar.globalKind) {
-    if (bar.globalKind === 'field') return { label: '领域', tone: 'cryo' };
-    if (bar.scope === 'target') return { label: '怪物', tone: 'pyro' };
-    if (bar.globalKind === 'resonance') return { label: '共鸣', tone: 'anemo' };
-    if (bar.globalKind === 'gleam') return { label: '满辉', tone: 'hydro' };
-    return { label: '场景', tone: 'electro' };
+    if (bar.globalKind !== 'field' && bar.scope === 'target') return buffScopeInfo('target') ?? null;
+    return {
+      label: GLOBAL_SCOPE_LABELS[bar.globalKind],
+      tone: buffOriginTone({ category: bar.globalKind }),
+    };
   }
   if (bar.scope === 'owner') return null;
   return buffScopeInfo(bar.scope) ?? null;

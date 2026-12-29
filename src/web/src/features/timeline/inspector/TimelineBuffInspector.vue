@@ -14,12 +14,17 @@ import {
   type TimelineProjectBuffEdit,
   type TimeUnit,
 } from '../../../entities/project/timeline';
+import { buffEnumLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
 import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
 import GameIcon from '../../../shared/game/GameIcon.vue';
+import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UiField from '../../../shared/ui/UiField.vue';
 import UiPanel from '../../../shared/ui/UiPanel.vue';
+
+type TimelineBuffTierSpec = NonNullable<TimelineBuffInspection['tierSpec']>;
+type TimelineBuffFactSpec = NonNullable<TimelineBuffInspection['factSpecs']>[number];
 
 const props = withDefaults(defineProps<{
   inspection: TimelineBuffInspection;
@@ -102,18 +107,78 @@ function updateBuffDuration(event: Event) {
   });
 }
 
-function updateBuffStack(key: string, max: number, event: Event) {
+function commitBuffStack(key: string, max: number, raw: number) {
   if (props.locked) return;
   const bar = props.inspection.bar;
-  const val = parseInputNumber(event);
-  if (!bar.meta.isConfirmedRecord || !bar.recordId || !Number.isFinite(val)) return;
-  const clamped = Math.max(0, Math.min(max, Math.round(val)));
+  if (!bar.meta.isConfirmedRecord || !bar.recordId || !Number.isFinite(raw)) return;
+  const clamped = Math.max(0, Math.min(max, Math.round(raw)));
   emit('buff-edit', {
     kind: 'set-fact',
     id: bar.recordId,
     key,
     value: { kind: 'quantity', unit: 'count', value: clamped },
   });
+}
+
+function selectTier(tier: TimelineBuffTierSpec['tiers'][number]) {
+  if (props.locked) return;
+  const bar = props.inspection.bar;
+  if (!bar.meta.isConfirmedRecord || !bar.recordId) return;
+  emit('buff-edit', { kind: 'set-facts', id: bar.recordId, facts: tier.facts });
+}
+
+function setFactBoolean(key: string, next: boolean) {
+  if (props.locked) return;
+  const bar = props.inspection.bar;
+  if (!bar.meta.isConfirmedRecord || !bar.recordId) return;
+  emit('buff-edit', { kind: 'set-fact', id: bar.recordId, key, value: { kind: 'boolean', value: next } });
+}
+
+function setFactEnum(key: string, next: string) {
+  if (props.locked) return;
+  const bar = props.inspection.bar;
+  if (!bar.meta.isConfirmedRecord || !bar.recordId) return;
+  emit('buff-edit', { kind: 'set-fact', id: bar.recordId, key, value: { kind: 'enum', value: next } });
+}
+
+function factNumericDisplayValue(spec: TimelineBuffFactSpec): number {
+  if (spec.value.kind !== 'quantity') return 0;
+  return spec.isRatio ? Number((spec.value.value * 100).toFixed(2)) : Number(spec.value.value.toFixed(4));
+}
+
+function factNumericMin(spec: TimelineBuffFactSpec): number {
+  const min = spec.min ?? 0;
+  return spec.isRatio ? Number((min * 100).toFixed(2)) : min;
+}
+
+function factNumericMax(spec: TimelineBuffFactSpec): number | undefined {
+  if (spec.max === undefined) return undefined;
+  return spec.isRatio ? Number((spec.max * 100).toFixed(2)) : spec.max;
+}
+
+function factNumericStep(spec: TimelineBuffFactSpec): number {
+  if (spec.isRatio) return 5;
+  return spec.max !== undefined && spec.max >= 100 ? 10 : 1;
+}
+
+function commitFactQuantity(spec: TimelineBuffFactSpec, rawDisplay: number) {
+  if (props.locked || spec.type.kind !== 'quantity' || !Number.isFinite(rawDisplay)) return;
+  const bar = props.inspection.bar;
+  if (!bar.meta.isConfirmedRecord || !bar.recordId) return;
+  let value = spec.isRatio ? rawDisplay / 100 : rawDisplay;
+  if (spec.type.unit === 'count' || spec.type.integer) value = Math.round(value);
+  value = Math.max(spec.min ?? 0, value);
+  if (spec.max !== undefined) value = Math.min(spec.max, value);
+  emit('buff-edit', {
+    kind: 'set-fact',
+    id: bar.recordId,
+    key: spec.key,
+    value: { kind: 'quantity', unit: spec.type.unit, value },
+  });
+}
+
+function factFieldId(key: string) {
+  return `${idPrefix}-fact-${key}`;
 }
 
 const idPrefix = useId();
@@ -126,8 +191,22 @@ const activeRecipientSpec = computed(() => props.inspection.recipientSpec);
 
 const isConfirmedEditable = computed(() => Boolean(props.inspection.bar.meta.isConfirmedRecord && props.inspection.bar.recordId));
 
+const hasCardControls = computed(() => Boolean(
+  isConfirmedEditable.value
+  && !props.inspection.bar.disabled
+  && (
+    props.inspection.tierSpec
+    || props.inspection.stackSpec
+    || props.inspection.factSpecs?.length
+  ),
+));
+
+const hasCardFields = computed(() => Boolean(
+  props.inspection.stackSpec || props.inspection.factSpecs?.length,
+));
+
 const hasSecondaryControls = computed(() => Boolean(
-  (isConfirmedEditable.value && (props.inspection.stackSpec || activeRecipientSpec.value))
+  (isConfirmedEditable.value && activeRecipientSpec.value)
   || props.inspection.revisionSpec,
 ));
 
@@ -258,6 +337,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
             :source="inspection.card.source"
             :scope-tag="inspection.card.scopeTag"
             :scope-tone="inspection.card.scopeTone"
+            :meta-tag="inspection.card.metaTag"
             :note="inspection.card.note"
             :note-tone="inspection.card.valueTone"
             :value="inspection.card.valueText"
@@ -289,6 +369,101 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
               >
             </template>
           </CalculatorChoiceCard>
+
+          <div v-if="hasCardControls" class="choice-card-controls">
+            <div v-if="inspection.tierSpec" class="buff-tiers" role="group" aria-label="生效档位">
+              <UiButton
+                v-for="tier in inspection.tierSpec.tiers"
+                :key="tier.id"
+                size="sm"
+                :variant="inspection.tierSpec.activeTierId === tier.id ? 'solid' : 'outline'"
+                :tone="inspection.tierSpec.activeTierId === tier.id ? 'info' : 'neutral'"
+                class="buff-tier-btn ui-tabular"
+                :disabled="locked"
+                :pressed="inspection.tierSpec.activeTierId === tier.id"
+                :title="tier.summary"
+                @click="selectTier(tier)"
+              >{{ tier.label }}</UiButton>
+            </div>
+
+            <div v-if="hasCardFields" class="buff-fields">
+              <UiField
+                v-if="inspection.stackSpec"
+                :for-id="factFieldId(inspection.stackSpec.key)"
+                :label="inspection.stackSpec.label"
+                :label-title="inspection.stackSpec.tooltip"
+                class="buff-field"
+              >
+                <UiNumberStepper
+                  :input-id="factFieldId(inspection.stackSpec.key)"
+                  :label="inspection.stackSpec.label"
+                  :model-value="inspection.stackSpec.value"
+                  :minimum="0"
+                  :maximum="inspection.stackSpec.max"
+                  :step="1"
+                  :disabled="locked"
+                  @update:model-value="commitBuffStack(inspection.stackSpec.key, inspection.stackSpec.max, $event)"
+                />
+              </UiField>
+
+              <template v-for="spec in inspection.factSpecs ?? []" :key="spec.key">
+                <UiField
+                  v-if="spec.type.kind === 'boolean'"
+                  :for-id="factFieldId(spec.key)"
+                  :label="spec.label"
+                  :label-title="spec.tooltip"
+                  class="buff-field"
+                >
+                  <select
+                    :id="factFieldId(spec.key)"
+                    :disabled="locked"
+                    :value="spec.value.kind === 'boolean' && spec.value.value ? 'true' : 'false'"
+                    @change="setFactBoolean(spec.key, ($event.target as HTMLSelectElement).value === 'true')"
+                  >
+                    <option value="true">是</option>
+                    <option value="false">否</option>
+                  </select>
+                </UiField>
+
+                <UiField
+                  v-else-if="spec.type.kind === 'enum'"
+                  :for-id="factFieldId(spec.key)"
+                  :label="spec.label"
+                  :label-title="spec.tooltip"
+                  class="buff-field"
+                >
+                  <select
+                    :id="factFieldId(spec.key)"
+                    :disabled="locked"
+                    :value="spec.value.kind === 'enum' ? spec.value.value : ''"
+                    @change="setFactEnum(spec.key, ($event.target as HTMLSelectElement).value)"
+                  >
+                    <option v-for="option in spec.type.values" :key="option" :value="option">{{ buffEnumLabel(option) }}</option>
+                  </select>
+                </UiField>
+
+                <UiField
+                  v-else-if="spec.type.kind === 'quantity'"
+                  :for-id="factFieldId(spec.key)"
+                  :label="spec.label"
+                  :label-title="spec.tooltip"
+                  class="buff-field"
+                >
+                  <UiNumberStepper
+                    :input-id="factFieldId(spec.key)"
+                    :label="spec.label"
+                    :model-value="factNumericDisplayValue(spec)"
+                    :minimum="factNumericMin(spec)"
+                    :maximum="factNumericMax(spec)"
+                    :step="factNumericStep(spec)"
+                    :allow-decimal="spec.isRatio || (!spec.type.integer && spec.type.unit !== 'count')"
+                    :disabled="locked"
+                    @update:model-value="commitFactQuantity(spec, $event)"
+                  />
+                </UiField>
+              </template>
+            </div>
+          </div>
         </div>
 
         <div v-if="metaItems.length" class="inspector-meta-grid">
@@ -358,24 +533,6 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           </div>
 
           <div v-if="hasSecondaryControls" class="buff-params-grid">
-            <UiField
-              v-if="isConfirmedEditable && inspection.stackSpec"
-              :for-id="`${idPrefix}-stack`"
-              :label="`${inspection.stackSpec.label}（0 ~ ${inspection.stackSpec.max}）`"
-            >
-              <input
-                :id="`${idPrefix}-stack`"
-                class="axis-compact-input"
-                type="number"
-                min="0"
-                :max="inspection.stackSpec.max"
-                step="1"
-                aria-label="增益层数"
-                :value="inspection.stackSpec.value"
-                @change="updateBuffStack(inspection.stackSpec.key, inspection.stackSpec.max, $event)"
-              >
-            </UiField>
-
             <UiField
               v-if="isConfirmedEditable && activeRecipientSpec"
               :for-id="`${idPrefix}-recipient`"

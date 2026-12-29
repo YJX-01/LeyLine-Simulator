@@ -2,7 +2,7 @@ import { inferActionKind, listActionCandidateHits } from '@leyline/engine';
 import { findBuildHit, type EvaluationResult, type Project } from '@leyline/schema';
 import { damageNumber } from '../../../../shared/lib/formula-tree';
 import { actorLabel, definitionLabel, formatRecordLabel, realElementLabel } from '../../../../shared/lib/workbench-labels';
-import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
+import { resolveGrantMeta } from '../../../../entities/combat';
 import {
   resolveTimelineBuff,
   stripSeparatorDot,
@@ -76,8 +76,12 @@ export function buildActionGroupInspection(
       const resolved = resolveTimelineBuff(project, buff);
       const buffOwner = project.candidate.actors.find(entry => entry.id === buff.actorId);
       const ownerName = buffOwner?.name ?? buffOwner?.build?.character.identity.name ?? actorLabel(project, buff.actorId);
-      const label = resolved?.grants[0]
-        ? stripSeparatorDot(resolveBuildBuffDisplayName(resolved.grants[0], ownerName).label)
+      const primaryGrant = resolved?.grants[0];
+      const meta = primaryGrant && buffOwner?.build
+        ? resolveGrantMeta({ ...primaryGrant, build: buffOwner.build }, { ownerName, globalKind: resolved.globalKind })
+        : undefined;
+      const label = meta
+        ? stripSeparatorDot(meta.alias ?? meta.name)
         : stripSeparatorDot(definitionLabel(buff.buff.id));
       return {
         id: buff.id,

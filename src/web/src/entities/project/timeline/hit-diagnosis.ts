@@ -33,25 +33,21 @@ import {
 } from '@leyline/schema';
 import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
 import {
-  buffDisplayName,
-  buffFactNames,
-  buffOriginTone,
+  buildBuffIconSummaries,
   buildCalculatorFactFields,
   buildDamageFormulaTree,
   calculatorBuffChoices,
-  calculatorBuffReadouts,
+  formatCompactFactLabel,
   inputNames,
   reactionNames,
   type CalculatorBuff,
 } from '../../combat';
 import type { FormulaNode } from '../../../shared/lib/formula-tree';
-import { stripRichText } from '../../../shared/lib/rich-text';
 import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../../../shared/lib/workbench-labels';
 import { stripSeparatorDot } from './layers';
 import {
   buildBlockingErrors,
   syntheticDamageForReaction,
-  type InspectorBuffIconSummary,
   type InspectorCaptureSpec,
   type InspectorTalentInputEntry,
   type TimelineDamageDiagnosis,
@@ -70,27 +66,6 @@ function resolveDamageFormulaInputs(project: Project, record: TimelineRecord) {
     : [];
   const guaranteedCrit = Boolean(!record.reactionEvent && selected?.hit.critical === 'always');
   return { primaryActorId, actor, build, damageReq, selected, intervals, buffChoices, guaranteedCrit };
-}
-
-function buildActiveBuffIcons(
-  point: DamagePoint | undefined,
-  buffChoices: readonly CalculatorBuff[],
-): InspectorBuffIconSummary[] {
-  const calculatorReadoutMap = calculatorBuffReadouts(point?.real, buffChoices);
-  return buffChoices
-    .filter(buff => buff.checked)
-    .map(buff => {
-      const detailText = buff.intro || buff.autoNote || buff.description;
-      return {
-        id: buff.id,
-        icon: buff.icon,
-        tone: buffOriginTone(buff),
-        label: stripSeparatorDot(
-          [buffDisplayName(buff), buff.source, detailText ? stripRichText(detailText) : ''].filter(Boolean).join(' '),
-        ),
-        rows: calculatorReadoutMap.get(buff.id) ?? [],
-      };
-    });
 }
 
 function buildActorDiagnosticContext(
@@ -164,9 +139,11 @@ function buildDamageControlSpecs(
       const raw = eventFacts?.[input.id]?.value;
       talentInputs.push({
         id: input.id,
-        label: stripSeparatorDot(
-          inputNames[input.id] ?? selected.entity.metadata.facts?.[input.id]?.label ?? buffFactNames[input.id] ?? input.id,
-        ),
+        label: formatCompactFactLabel({
+          key: input.id,
+          preferredLabel: inputNames[input.id],
+          metaLabel: selected.entity.metadata.facts?.[input.id]?.label,
+        }).label,
         min: input.min,
         max: talentInputMaximum(input, constellation),
         integer: Boolean(input.integer || input.type.unit === 'count'),
@@ -241,9 +218,10 @@ function buildDamageControlSpecs(
   const extraEventFields = record.damage && selected
     ? calculatorMainPageEventFields(selected, record.actor, constellation).map(field => ({
       ...field,
-      label: stripSeparatorDot(
-        field.label ?? selected.entity.metadata.facts?.[field.key]?.label ?? buffFactNames[field.key] ?? field.key,
-      ),
+      label: formatCompactFactLabel({
+        key: field.key,
+        metaLabel: field.label ?? selected.entity.metadata.facts?.[field.key]?.label,
+      }).label,
       value: eventFacts?.[field.key]?.value,
     }))
     : [];
@@ -303,7 +281,7 @@ export function buildTimelineDamageDiagnosis(
       actors: project.candidate.actors,
     })
     : null;
-  const activeBuffIcons = buildActiveBuffIcons(point, buffChoices);
+  const activeBuffIcons = buildBuffIconSummaries(point?.real, buffChoices, { stripDot: true, labelMode: 'compact' });
   const { actorNames, actorPanels, buildsByActorId } = buildActorDiagnosticContext(project, primaryActorId, point);
 
   const constellation = build?.constellation ?? 0;

@@ -92,7 +92,11 @@ function formatRemaining(ms: number | undefined): string {
 
 function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
   const parts: string[] = [];
-  if (entry.bar.meta.stacks !== undefined) parts.push(`${entry.bar.meta.stacks}层`);
+  if (entry.inspection.activeTierLabel) parts.push(entry.inspection.activeTierLabel);
+  if (entry.bar.meta.stacks !== undefined) {
+    const stackLabel = `${entry.bar.meta.stacks}层`;
+    if (!parts.includes(stackLabel)) parts.push(stackLabel);
+  }
   if (entry.bar.scope !== 'owner') parts.push(`→ ${entry.inspection.recipientSummary}`);
   return parts.length ? parts.join(' ') : undefined;
 }
@@ -109,6 +113,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
           type="button"
           class="buff-card-shell chosen"
           :class="{ 'is-secondary': !entry.affectsSelectedActor }"
+          data-card-action="select"
           role="listitem"
           @click="emit('select-buff', entry.bar)"
         >
@@ -119,7 +124,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
             :origin-tag="entry.inspection.card.originTag"
             :origin-tone="entry.inspection.card.originTone"
             :portrait-tone="entry.inspection.card.originTone"
-            :source="entry.inspection.sourceLabel"
+            :source="entry.inspection.card.source"
             :scope-tag="entry.inspection.card.scopeTag"
             :scope-tone="entry.inspection.card.scopeTone"
             :meta-tag="buffMetaTag(entry)"
@@ -173,6 +178,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
             type="button"
             class="buff-card-shell chosen"
             :class="{ 'is-secondary': !entry.affectsSelectedActor }"
+            data-card-action="select"
             role="listitem"
             @click="emit('select-buff', entry.bar)"
           >
@@ -183,7 +189,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
               :origin-tag="entry.inspection.card.originTag"
               :origin-tone="entry.inspection.card.originTone"
               :portrait-tone="entry.inspection.card.originTone"
-              :source="entry.inspection.sourceLabel"
+              :source="entry.inspection.card.source"
               :scope-tag="entry.inspection.card.scopeTag"
               :scope-tone="entry.inspection.card.scopeTone"
               :meta-tag="buffMetaTag(entry)"

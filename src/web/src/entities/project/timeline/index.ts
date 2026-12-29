@@ -87,7 +87,6 @@ export {
   nextTimelineBuffId,
   removeTimelineBuff,
   removeTimelineBuffsForActor,
-  resolveGlobalBuffLabel,
   resolveTimelineBuff,
   type TimelineProjectBuffEdit,
 } from './buff-edit';

@@ -1,35 +1,37 @@
 import {
   buildRecipientIdentity,
+  buildStaticTeamFacts,
   calculatorEffectControls,
-  classifyEffectRecipientScope,
   effectRecipientMatches,
 } from '@leyline/engine';
 import {
   createTalentRankReader,
   definitionKey,
+  resolveStateOverrideSpans,
   type EvaluationResult,
   type Project,
   type QuantityUnit,
+  type TimelineBuff,
+  type Value,
+  type ValueType,
 } from '@leyline/schema';
 import {
-  buffFactNames,
   buffOriginTone,
   buffScopeInfo,
-  buffTargetLabel,
   buffValueTone,
+  collectBuffEffectReadouts,
   describeBuffEffectPart,
   entityFactLabel,
-  formatEffectValue,
-  formatMergedEffectParts,
+  formatCompactFactLabel,
+  isRatioBuffFact,
+  resolveGrantDisplayNote,
+  resolveGrantMeta,
+  summarizeBuffGrantsForTimeline,
   type CalculatorBuff,
   type CardTone,
+  type GrantWithBuild,
 } from '../../../../entities/combat';
 import { actorLabel, formatRecordLabel } from '../../../../shared/lib/workbench-labels';
-import {
-  describeTimelineGrantNote,
-  resolveBuildBuffDisplayName,
-  resolveTimelineGrantIcon,
-} from '../actions/timeline-quick-options';
 import {
   collectActorTimelineGrants,
   collectPointEffectValues,
@@ -47,10 +49,32 @@ interface TimelineBuffCardView {
   originTone: CardTone;
   scopeTag?: string;
   scopeTone?: CardTone;
+  metaTag?: string;
   note?: string;
   valueText?: string;
   valueTone: CardTone;
   icon: CalculatorBuff['icon'];
+}
+
+export interface TimelineBuffTierSpec {
+  activeTierId?: string;
+  tiers: {
+    id: string;
+    label: string;
+    summary: string;
+    facts: { key: string; value: Value }[];
+  }[];
+}
+
+export interface TimelineBuffFactSpec {
+  key: string;
+  label: string;
+  tooltip?: string;
+  type: ValueType;
+  value: Value;
+  min?: number;
+  max?: number;
+  isRatio: boolean;
 }
 
 export interface TimelineBuffInspection {
@@ -58,11 +82,14 @@ export interface TimelineBuffInspection {
   sourceLabel: string;
   recipientSummary: string;
   maxDurationMs?: number;
+  activeTierLabel?: string;
   card: TimelineBuffCardView;
   canToggleDisable: boolean;
   parentRecordLabel?: string;
   triggerRecordId?: string;
-  stackSpec?: { key: string; label: string; max: number; value: number };
+  tierSpec?: TimelineBuffTierSpec;
+  stackSpec?: { key: string; label: string; tooltip?: string; max: number; value: number };
+  factSpecs?: TimelineBuffFactSpec[];
   recipientSpec?: {
     recipientId: string;
     label: string;
@@ -72,92 +99,141 @@ export interface TimelineBuffInspection {
   revisionSpec?: { instanceId: string; unit: QuantityUnit; currentValue: number | undefined };
 }
 
-const CATEGORY_ORIGIN_TAGS: Record<string, string> = {
-  weapon: '武器', artifact: '圣遗物', resonance: '共鸣', gleam: '满辉', scene: '场景',
-};
+function fallbackOriginTagForBar(bar: ProjectedBuffBar): string {
+  if (bar.globalKind === 'field') return '领域';
+  if (bar.globalKind === 'resonance') return '共鸣';
+  if (bar.globalKind === 'gleam') return '满辉';
+  if (bar.globalKind === 'scene') return '场景';
+  if (bar.category === 'weapon') return '武器';
+  if (bar.category === 'artifact') return '圣遗物';
+  return '角色';
+}
 
-function resolveGrantCardMeta(
-  bar: ProjectedBuffBar,
+function resolveFactLabel(
+  project: Project,
   owner: Project['candidate']['actors'][number] | undefined,
-  ownerName: string,
-  matchedGrants: readonly ReturnType<typeof collectActorTimelineGrants>[number]['grant'][],
-  rank: ReturnType<typeof createTalentRankReader>,
-  isMixedOwnerAndTeammates: boolean,
+  key: string,
+  options: {
+    stripPrefixes: readonly (string | undefined)[];
+    fallback?: string;
+    isRatio?: boolean;
+  },
 ) {
-  let originTag = bar.globalKind === 'field' ? '领域' : CATEGORY_ORIGIN_TAGS[bar.category] ?? '角色';
-  let sourceLabel = bar.globalKind ? bar.meta.ownerName : ownerName;
-  let ruleDescription = '';
-  let maxDurationMs: number | undefined;
-  let name = bar.label;
-  let alias: string | undefined;
-  let code: string | undefined;
-  let note: string | undefined;
-  let source = ownerName;
-  let originTone: CardTone = buffOriginTone({ category: bar.category, originTag });
-  let valueTone: CardTone = 'anemo';
-  let scope = buffScopeInfo(bar.scope);
-  let icon: CalculatorBuff['icon'] = { kind: 'characters', id: owner?.build?.character.derivedFrom?.id ?? owner?.build?.character.id ?? 'elementalMastery' };
-
-  const primary = matchedGrants[0];
-  if (!primary || !owner?.build) {
-    return { originTag, sourceLabel, ruleDescription, maxDurationMs, name, alias, code, note, source, originTone, valueTone, scope, icon };
-  }
-
-  const build = owner.build;
-  const character = build.character;
-  const isGlobal = Boolean(bar.globalKind || primary.resonance || primary.field || primary.gleam);
-  const display = resolveBuildBuffDisplayName(primary, ownerName);
-  const ref = primary.effect.buff ?? primary.effect.identity;
-  const metaCard = isGlobal ? undefined : primary.entity.metadata.calculator?.buffs?.[ref.id];
-  const globalMeta = primary.field || bar.globalKind === 'field' ? ['领域', '星超导']
-    : primary.resonance || bar.globalKind === 'resonance' ? ['共鸣', '元素共鸣']
-    : primary.gleam || bar.globalKind === 'gleam' ? ['满辉', '月兆满辉']
-    : ['场景', '场景效果'];
-
-  originTag = isGlobal ? globalMeta[0] : display.originTag;
-  source = isGlobal ? globalMeta[1] : display.originLabel;
-  sourceLabel = isGlobal ? globalMeta[1] : (display.originLabel === ownerName ? `${ownerName} ${display.originTag}` : `${ownerName} ${display.originLabel}`);
-
-  const parts = matchedGrants.map(g => describeBuffEffectPart(g.effect, build, g.entity, rank));
-  ruleDescription = stripSeparatorDot(formatMergedEffectParts(parts));
-  const durations = matchedGrants.flatMap(g => g.effect.lifetime.kind === 'interval' ? [g.effect.lifetime.durationMs] : []);
-  if (durations.length) maxDurationMs = Math.max(...durations);
-
-  name = isGlobal
-    ? (primary.field ?? primary.resonance ?? primary.gleam ?? bar.label)
-    : (primary.passive?.name ?? primary.constellation?.name ?? primary.talent?.name ?? display.originLabel);
-  if (!isGlobal) {
-    if (metaCard?.alias && metaCard.alias !== name) alias = metaCard.alias;
-    else if (display.label !== name) alias = display.label;
-    code = metaCard?.code;
-  }
-
-  const controls = calculatorEffectControls(primary.effect, primary.entity.calculation.bundle, bar.ownerId, bar.ownerId, bar.ownerId, build.constellation);
-  note = describeTimelineGrantNote(primary, character, controls, {
-    isGlobal,
-    formulaHint: parts[0]?.autoScale?.formulaHint,
-    resonance: primary.resonance,
-    gleam: primary.gleam,
-    cardNote: metaCard?.note,
+  return formatCompactFactLabel({
+    key,
+    metaLabel: entityFactLabel(project.candidate.actors, key, owner),
+    fallback: options.fallback,
+    stripPrefixes: options.stripPrefixes,
+    isRatio: options.isRatio,
   });
-  icon = resolveTimelineGrantIcon(primary, character, { isGlobal, globalKind: bar.globalKind, refId: ref.id });
-  const resolvedScope = isGlobal
-    ? bar.scope
-    : isMixedOwnerAndTeammates
-      ? 'specific'
-      : classifyEffectRecipientScope(primary.effect, primary.entity.calculation.bundle);
-  scope = buffScopeInfo(resolvedScope);
-  const target = primary.effect.target.kind === 'attribute' ? primary.effect.target.attribute.id : primary.effect.target.port;
-  originTone = buffOriginTone({ category: bar.category, originTag, icon });
-  valueTone = buffValueTone({ target, modifiers: [], effectParts: parts }, !bar.disabled);
-  return { originTag, sourceLabel, ruleDescription, maxDurationMs, name, alias, code, note, source, originTone, valueTone, scope, icon };
+}
+
+function collectSampledHitContribution(
+  project: Project,
+  result: EvaluationResult | undefined,
+  bar: ProjectedBuffBar,
+  matchedGrants: readonly GrantWithBuild[],
+  effectInstancesById: ReadonlyMap<string, NonNullable<EvaluationResult['effectInstances']>[number]>,
+): { evaluatedText?: string; sampleMs: number } {
+  const targetInstanceIds = new Set(bar.instanceIds);
+  const modifierTargets = new Map<string, string>();
+  const targetByInstanceId = new Map<string, string>();
+
+  for (const grant of matchedGrants) {
+    const targetId = grant.effect.target.kind === 'attribute'
+      ? grant.effect.target.attribute.id
+      : grant.effect.target.port;
+    modifierTargets.set(grant.effect.identity.id, targetId);
+  }
+  for (const id of bar.instanceIds) {
+    const inst = effectInstancesById.get(id);
+    if (!inst) continue;
+    if (inst.attribute) targetByInstanceId.set(id, inst.attribute);
+    for (const mod of inst.modifiers ?? []) {
+      if (!modifierTargets.has(mod.definition)) {
+        modifierTargets.set(mod.definition, mod.attribute);
+      }
+    }
+  }
+
+  const timelineById = new Map(project.timeline.map(entry => [entry.id, entry]));
+  let chosenHit: { timeMs: number; entries: ReturnType<typeof collectPointEffectValues> } | undefined;
+
+  for (const point of result?.points ?? []) {
+    const hitRecord = timelineById.get(point.id);
+    if (!hitRecord || hitRecord.timeMs < bar.startMs || hitRecord.timeMs > bar.endMs) continue;
+    const entries = collectPointEffectValues(point).filter(
+      entry => targetInstanceIds.has(entry.instanceId) && entry.value != null && Number.isFinite(entry.value),
+    );
+    if (!entries.length) continue;
+    if (hitRecord.actor === bar.laneId) {
+      chosenHit = { timeMs: hitRecord.timeMs, entries };
+      break;
+    }
+    if (!chosenHit) {
+      chosenHit = { timeMs: hitRecord.timeMs, entries };
+    }
+  }
+
+  if (!chosenHit) {
+    return { sampleMs: bar.startMs };
+  }
+
+  const readouts = collectBuffEffectReadouts(chosenHit.entries, modifierTargets, {
+    labelMode: 'compact',
+    signed: true,
+    compactMultiplier: true,
+    targetByInstanceId,
+  });
+  return {
+    sampleMs: chosenHit.timeMs,
+    ...(readouts.length ? { evaluatedText: readouts.map(readout => readout.text).join('；') } : {}),
+  };
+}
+
+function collectActiveFacts(
+  project: Project,
+  result: EvaluationResult | undefined,
+  bar: ProjectedBuffBar,
+  buffEntry: TimelineBuff | undefined,
+  sampleMs: number,
+): Record<string, Value | undefined> {
+  const facts: Record<string, Value | undefined> = {};
+
+  // 1. Derived team composition facts shared directly with engine.
+  for (const [key, value] of Object.entries(buildStaticTeamFacts(project.candidate.actors))) {
+    facts[key] = { kind: 'boolean', value };
+  }
+
+  // 2. Owner action-state track segments and state overrides covering sampleMs.
+  const ownerRun = result?.actionStateRuns?.find(run => run.actorId === bar.ownerId);
+  for (const seg of ownerRun?.segments ?? []) {
+    if (seg.startMs <= sampleMs && (seg.endMs === null || sampleMs < seg.endMs) && seg.value !== null) {
+      facts[seg.stateKey] = seg.value;
+    }
+  }
+  const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === bar.ownerId);
+  for (const span of resolveStateOverrideSpans(actorOverrides, Math.max(sampleMs + 1, bar.endMs + 1, 600_000))) {
+    if (span.startMs <= sampleMs && sampleMs < span.endMs) {
+      facts[span.override.stateKey] = span.override.value;
+    }
+  }
+
+  // 3. Explicit per-buff facts have highest precedence (matches engine effect-resolution.ts).
+  if (buffEntry?.facts) {
+    for (const [key, value] of Object.entries(buffEntry.facts)) {
+      facts[key] = value;
+    }
+  }
+
+  return facts;
 }
 
 function resolveRecipientSummary(
   project: Project,
   bar: ProjectedBuffBar,
   ownerName: string,
-  matchedGrants: readonly ReturnType<typeof collectActorTimelineGrants>[number]['grant'][],
+  matchedGrants: readonly GrantWithBuild[],
   resolvedRecipientId: string | undefined,
   isMixedOwnerAndTeammates: boolean,
 ): string {
@@ -180,35 +256,6 @@ function resolveRecipientSummary(
   return `自身（${ownerName}）`;
 }
 
-function collectEvaluatedValueText(
-  project: Project,
-  result: EvaluationResult | undefined,
-  bar: ProjectedBuffBar,
-  matchedGrants: readonly ReturnType<typeof collectActorTimelineGrants>[number]['grant'][],
-  effectInstancesById: ReadonlyMap<string, NonNullable<EvaluationResult['effectInstances']>[number]>,
-  fallbackRuleDescription: string,
-): string | undefined {
-  const targetInstanceIds = new Set(bar.instanceIds);
-  const contributionMap = new Map<string, string>();
-  for (const point of result?.points ?? []) {
-    const hitRecord = project.timeline.find(entry => entry.id === point.id);
-    if (!hitRecord || hitRecord.timeMs < bar.startMs || hitRecord.timeMs > bar.endMs) continue;
-    for (const entry of collectPointEffectValues(point)) {
-      if (!targetInstanceIds.has(entry.instanceId) || entry.value == null || !Number.isFinite(entry.value)) continue;
-      const grant = matchedGrants.find(g => g.effect.identity.id === entry.modifierId);
-      const targetId = grant
-        ? (grant.effect.target.kind === 'attribute' ? grant.effect.target.attribute.id : grant.effect.target.port)
-        : effectInstancesById.get(entry.instanceId)?.modifiers?.find(m => m.definition === entry.modifierId)?.attribute
-          ?? effectInstancesById.get(entry.instanceId)?.attribute
-          ?? entry.modifierId;
-      if (!contributionMap.has(targetId)) {
-        contributionMap.set(targetId, `${buffTargetLabel(targetId)} ${formatEffectValue(targetId, entry.value, entry.unit, { signed: true })}`);
-      }
-    }
-  }
-  return contributionMap.size ? [...contributionMap.values()].join(' / ') : fallbackRuleDescription || undefined;
-}
-
 export function buildTimelineBuffInspection(
   project: Project,
   result: EvaluationResult | undefined,
@@ -221,7 +268,7 @@ export function buildTimelineBuffInspection(
   const sourceRecord = !buffEntry && bar.recordId ? project.timeline.find(entry => entry.id === bar.recordId) : undefined;
   const resolvedBuff = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
   const rank = createTalentRankReader(project.candidate.actors);
-  const matchedGrants = resolvedBuff?.grants ?? collectActorTimelineGrants(project, bar.ownerId)
+  const matchedRawGrants = resolvedBuff?.grants ?? collectActorTimelineGrants(project, bar.ownerId)
     .filter(({ grant }) => {
       const ref = grant.effect.buff ?? grant.effect.identity;
       const refKey = bar.meta.effectRef ? definitionKey(bar.meta.effectRef) : undefined;
@@ -229,36 +276,227 @@ export function buildTimelineBuffInspection(
         || bar.instanceIds.some(id => id.includes(JSON.stringify(ref.id)) || id.includes(JSON.stringify(grant.effect.identity.id)));
     })
     .map(entry => entry.grant);
-  const isMixedOwnerAndTeammates = matchedGrants.some(g => g.effect.recipient.role === 'owner')
-    && matchedGrants.some(g => g.effect.recipient.role === 'team' && Boolean(g.effect.recipient.excludeOwner));
-  const meta = resolveGrantCardMeta(bar, owner, ownerName, matchedGrants, rank, isMixedOwnerAndTeammates);
+  const grantsWithBuild: GrantWithBuild[] = owner?.build
+    ? matchedRawGrants.map(grant => ({ ...grant, build: owner.build! }))
+    : [];
+
+  const isMixedOwnerAndTeammates = grantsWithBuild.some(g => g.effect.recipient.role === 'owner')
+    && grantsWithBuild.some(g => g.effect.recipient.role === 'team' && Boolean(g.effect.recipient.excludeOwner));
   const effectInstancesById = new Map((result?.effectInstances ?? []).map(entry => [entry.id, entry]));
-  const evaluatedValueText = collectEvaluatedValueText(project, result, bar, matchedGrants, effectInstancesById, meta.ruleDescription);
+
+  // Single-hit contribution aggregation (same-lane preferred) + context fact sampling.
+  const sampled = collectSampledHitContribution(project, result, bar, grantsWithBuild, effectInstancesById);
+  const activeFacts = collectActiveFacts(project, result, bar, buffEntry, sampled.sampleMs);
+  const teamContext = { ownerId: bar.ownerId, members: project.candidate.actors };
+
+  const controlRecipientId = resolvedBuff?.recipientId ?? bar.ownerId;
+  const summary = grantsWithBuild.length
+    ? summarizeBuffGrantsForTimeline({
+      grants: grantsWithBuild,
+      rank,
+      teamContext,
+      ownerId: bar.ownerId,
+      recipientId: controlRecipientId,
+      activeFacts,
+      evaluatedText: sampled.evaluatedText,
+    })
+    : undefined;
+  const activeTierLabel = summary?.tierStatusLabel ? stripSeparatorDot(summary.tierStatusLabel) : undefined;
+
+  // Canonical metadata via entities/combat single source of truth.
+  const fallbackOriginTag = fallbackOriginTagForBar(bar);
+  let name = bar.label;
+  let alias: string | undefined;
+  let code: string | undefined;
+  let source = bar.globalKind ? bar.meta.ownerName : ownerName;
+  let sourceLabel = source;
+  let originTag = fallbackOriginTag;
+  let originTone: CardTone = buffOriginTone({ category: bar.category, originTag });
+  let scope = buffScopeInfo(bar.scope);
+  let note: string | undefined;
+  let valueTone: CardTone = 'anemo';
+  let icon: CalculatorBuff['icon'] = {
+    kind: 'characters',
+    id: owner?.build?.character.derivedFrom?.id ?? owner?.build?.character.id ?? 'elementalMastery',
+  };
+  let maxDurationMs: number | undefined;
+
+  const primary = grantsWithBuild[0];
+  if (primary && owner?.build) {
+    const build = owner.build;
+    const character = build.character;
+    const isGlobal = Boolean(bar.globalKind || primary.resonance || primary.field || primary.gleam);
+    const grantMeta = resolveGrantMeta(primary, { ownerName, globalKind: bar.globalKind });
+    const ref = primary.effect.buff ?? primary.effect.identity;
+    const metaCard = isGlobal ? undefined : primary.entity.metadata.calculator?.buffs?.[ref.id];
+
+    name = grantMeta.name;
+    alias = isGlobal ? undefined : grantMeta.alias;
+    code = isGlobal ? undefined : grantMeta.code;
+    source = grantMeta.source;
+    originTag = grantMeta.originTag;
+    originTone = grantMeta.originTone;
+    icon = grantMeta.icon;
+    sourceLabel = isGlobal
+      ? grantMeta.originLabel
+      : (grantMeta.originLabel === ownerName ? `${ownerName} ${grantMeta.originTag}` : `${ownerName} ${grantMeta.originLabel}`);
+
+    const resolvedScope = isGlobal
+      ? bar.scope
+      : isMixedOwnerAndTeammates
+        ? 'specific'
+        : grantMeta.scope;
+    scope = buffScopeInfo(resolvedScope);
+
+    const durations = grantsWithBuild.flatMap(g => g.effect.lifetime.kind === 'interval' ? [g.effect.lifetime.durationMs] : []);
+    if (durations.length) maxDurationMs = Math.max(...durations);
+
+    const controls = calculatorEffectControls(
+      primary.effect,
+      primary.entity.calculation.bundle,
+      bar.ownerId,
+      controlRecipientId,
+      bar.ownerId,
+      build.constellation,
+    );
+    note = resolveGrantDisplayNote(primary, character, controls, {
+      isGlobal,
+      formulaHints: summary?.formulaHints,
+      resonance: primary.resonance,
+      gleam: primary.gleam,
+      scene: primary.scene?.name,
+      cardNote: metaCard?.note,
+    });
+
+    const effectParts = grantsWithBuild.map(g => describeBuffEffectPart(g.effect, g.build, g.entity, rank, teamContext));
+    const modifiers = grantsWithBuild.map(g => ({
+      id: g.effect.identity.id,
+      target: g.effect.target.kind === 'attribute' ? g.effect.target.attribute.id : g.effect.target.port,
+    }));
+    const primaryTarget = primary.effect.target.kind === 'attribute'
+      ? primary.effect.target.attribute.id
+      : primary.effect.target.port;
+    valueTone = buffValueTone({ target: primaryTarget, modifiers, effectParts }, !bar.disabled);
+  }
+
+  const valueText = sampled.evaluatedText || (summary?.valueText ? stripSeparatorDot(summary.valueText) : undefined);
+
+  // Build unified card bottom controls: tier buttons -> stack stepper -> buff-specific facts.
+  const editableFactKeys = new Set([
+    ...(resolvedBuff?.factControls.map(f => f.key) ?? []),
+    ...(resolvedBuff?.stackControl ? [resolvedBuff.stackControl.key] : []),
+  ]);
+
+  let tierSpec: TimelineBuffTierSpec | undefined;
+  const suppressedTierFactKeys = new Set<string>();
+  if (buffEntry && summary?.tiers?.length) {
+    const tierFactKeys = new Set(summary.tiers.flatMap(t => t.facts.map(f => f.key)));
+    const touchesEditable = [...tierFactKeys].some(key => editableFactKeys.has(key));
+    const nonEditablePrereqsMet = summary.tiers.every(t =>
+      t.id.endsWith(':tier:base')
+      || t.facts
+        .filter(f => !editableFactKeys.has(f.key))
+        .every(f => activeFacts[f.key]?.value === f.value.value),
+    );
+    if (touchesEditable && nonEditablePrereqsMet) {
+      const tiers = summary.tiers.map(t => ({
+        id: t.id,
+        label: stripSeparatorDot(t.label),
+        summary: stripSeparatorDot(t.summary),
+        facts: t.facts
+          .filter(f => editableFactKeys.has(f.key))
+          .map(f => ({ key: f.key, value: f.value })),
+      }));
+      const distinctAssignments = new Set(
+        tiers.map(t => JSON.stringify(t.facts.map(f => [f.key, f.value.value]))),
+      );
+      if (tiers.every(t => t.facts.length > 0) && distinctAssignments.size === tiers.length) {
+        tierSpec = {
+          ...(summary.activeTierId ? { activeTierId: summary.activeTierId } : {}),
+          tiers,
+        };
+      }
+    } else if (touchesEditable && !nonEditablePrereqsMet) {
+      for (const key of tierFactKeys) {
+        if (editableFactKeys.has(key)) suppressedTierFactKeys.add(key);
+      }
+    }
+  }
+  const tierTakenKeys = new Set<string>([
+    ...(tierSpec ? tierSpec.tiers.flatMap(t => t.facts.map(f => f.key)) : []),
+    ...suppressedTierFactKeys,
+  ]);
+
+  const recipientActor = project.candidate.actors.find(actor => actor.id === controlRecipientId);
+  const factStripPrefixes = [
+    ownerName,
+    owner?.build?.character.identity.name,
+    recipientActor?.name,
+    recipientActor?.build?.character.identity.name,
+    '本击',
+    '队伍',
+  ];
 
   let stackSpec: TimelineBuffInspection['stackSpec'];
-  if (resolvedBuff?.stackControl && buffEntry) {
+  if (resolvedBuff?.stackControl && buffEntry && !tierTakenKeys.has(resolvedBuff.stackControl.key)) {
     const raw = buffEntry.facts?.[resolvedBuff.stackControl.key];
+    const formatted = resolveFactLabel(project, owner, resolvedBuff.stackControl.key, {
+      stripPrefixes: factStripPrefixes,
+      fallback: '层数',
+    });
     stackSpec = {
       key: resolvedBuff.stackControl.key,
-      label: stripSeparatorDot(
-        entityFactLabel(project.candidate.actors, resolvedBuff.stackControl.key, owner)
-        ?? buffFactNames[resolvedBuff.stackControl.key]
-        ?? '层数',
-      ),
+      label: formatted.label,
+      ...(formatted.tooltip ? { tooltip: formatted.tooltip } : {}),
       max: resolvedBuff.stackControl.max,
       value: raw?.kind === 'quantity' ? raw.value : (resolvedBuff.stackControl.defaultValue ?? resolvedBuff.stackControl.max),
     };
   }
 
+  let factSpecs: TimelineBuffFactSpec[] | undefined;
+  if (buffEntry && resolvedBuff?.factControls.length) {
+    const builtFacts: TimelineBuffFactSpec[] = [];
+    for (const control of resolvedBuff.factControls) {
+      if (tierTakenKeys.has(control.key)) continue;
+      const stored = buffEntry.facts?.[control.key];
+      const value: Value = stored && stored.kind === control.type.kind
+        ? stored
+        : control.defaultValue && control.defaultValue.kind === control.type.kind
+          ? control.defaultValue
+          : control.type.kind === 'boolean'
+            ? { kind: 'boolean', value: false }
+            : control.type.kind === 'enum'
+              ? { kind: 'enum', value: control.type.values[0] ?? 'none' }
+              : { kind: 'quantity', unit: control.type.unit, value: control.min ?? 0 };
+      const rawMeta = entityFactLabel(project.candidate.actors, control.key, owner);
+      const isRatio = isRatioBuffFact(control.key, control.type, rawMeta, control.max);
+      const formatted = resolveFactLabel(project, owner, control.key, {
+        stripPrefixes: factStripPrefixes,
+        isRatio,
+      });
+      builtFacts.push({
+        key: control.key,
+        label: formatted.label,
+        ...(formatted.tooltip ? { tooltip: formatted.tooltip } : {}),
+        type: control.type,
+        value,
+        ...(control.min !== undefined ? { min: control.min } : {}),
+        ...(control.max !== undefined ? { max: control.max } : {}),
+        isRatio,
+      });
+    }
+    if (builtFacts.length) factSpecs = builtFacts;
+  }
+
   let recipientSpec: TimelineBuffInspection['recipientSpec'];
   if (buffEntry && !isMixedOwnerAndTeammates && (resolvedBuff?.supportsRecipient || bar.scope === 'on-field' || bar.scope === 'specific')) {
-    const excludeOwner = Boolean(resolvedBuff?.isHandoff || matchedGrants.some(g => g.effect.recipient.role === 'team' && g.effect.recipient.excludeOwner));
+    const excludeOwner = Boolean(resolvedBuff?.isHandoff || grantsWithBuild.some(g => g.effect.recipient.role === 'team' && g.effect.recipient.excludeOwner));
     const filtered = project.candidate.actors.filter(actor =>
       !(excludeOwner && actor.id === bar.ownerId)
       && (
         bar.scope !== 'specific'
-        || !matchedGrants.length
-        || matchedGrants.some(g =>
+        || !grantsWithBuild.length
+        || grantsWithBuild.some(g =>
           effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false,
         )
       ),
@@ -287,27 +525,31 @@ export function buildTimelineBuffInspection(
 
   return {
     bar,
-    sourceLabel: meta.sourceLabel,
-    recipientSummary: resolveRecipientSummary(project, bar, ownerName, matchedGrants, resolvedBuff?.recipientId, isMixedOwnerAndTeammates),
-    maxDurationMs: resolvedBuff?.maxDurationMs ?? meta.maxDurationMs,
+    sourceLabel,
+    recipientSummary: resolveRecipientSummary(project, bar, ownerName, grantsWithBuild, resolvedBuff?.recipientId, isMixedOwnerAndTeammates),
+    maxDurationMs: resolvedBuff?.maxDurationMs ?? maxDurationMs,
+    ...(activeTierLabel ? { activeTierLabel } : {}),
     card: {
-      name: meta.name,
-      ...(meta.alias ? { alias: meta.alias } : {}),
-      ...(meta.code ? { code: meta.code } : {}),
-      source: meta.source,
-      originTag: meta.originTag,
-      originTone: bar.disabled ? 'neutral' : meta.originTone,
-      scopeTag: meta.scope?.label,
-      scopeTone: bar.disabled ? 'neutral' : meta.scope?.tone,
-      ...(meta.note ? { note: meta.note } : {}),
-      ...(evaluatedValueText ? { valueText: evaluatedValueText } : {}),
-      valueTone: bar.disabled ? 'neutral' : meta.valueTone,
-      icon: meta.icon,
+      name,
+      ...(alias ? { alias } : {}),
+      ...(code ? { code } : {}),
+      source,
+      originTag,
+      originTone: bar.disabled ? 'neutral' : originTone,
+      scopeTag: scope?.label,
+      scopeTone: bar.disabled ? 'neutral' : scope?.tone,
+      ...(activeTierLabel ? { metaTag: activeTierLabel } : {}),
+      ...(note ? { note } : {}),
+      ...(valueText ? { valueText } : {}),
+      valueTone: bar.disabled ? 'neutral' : valueTone,
+      icon,
     },
     canToggleDisable: Boolean(buffEntry || bar.instanceIds.some(id => effectInstancesById.has(id))),
     parentRecordLabel: parentRecord ? stripSeparatorDot(formatRecordLabel(project, parentRecord)) : undefined,
     triggerRecordId: (parentRecord ?? sourceRecord)?.id,
+    ...(tierSpec ? { tierSpec } : {}),
     stackSpec,
+    ...(factSpecs ? { factSpecs } : {}),
     recipientSpec,
     revisionSpec,
   };

@@ -2,7 +2,6 @@ export * from './actions/action-palette';
 export {
   buildTimelineBuffChoices,
   buildTimelineDamageChoices,
-  resolveBuildBuffDisplayName,
   type TimelineQuickDamageOption,
 } from './actions/timeline-quick-options';
 export * from './editing/record-edit';

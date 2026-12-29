@@ -25,8 +25,8 @@ import type {
   CalculatorRadianceSpec,
 } from '@leyline/engine';
 import type {
+  BuffIconSummary,
   CalculatorBuff,
-  CardTone,
   reactionNames,
 } from '../../combat';
 import type { FormulaNode } from '../../../shared/lib/formula-tree';
@@ -53,19 +53,11 @@ export type InspectorCaptureSpec = {
   candidates: { id: string; timeMs: number; label: string; kind: 'action' | 'capture' }[];
 };
 
-export type InspectorBuffIconSummary = {
-  id: string;
-  icon: CalculatorBuff['icon'];
-  tone?: CardTone;
-  label: string;
-  rows: readonly (readonly [string, string])[];
-};
-
 export interface TimelineDamageDiagnosis {
   criticalDamage: number | null;
   expectedDamage: number | null;
   formulaTree: FormulaNode | null;
-  activeBuffIcons: InspectorBuffIconSummary[];
+  activeBuffIcons: BuffIconSummary[];
   buffs: CalculatorBuff[];
   damageRequest: DamageRequest | null;
   blockingErrors: string[];

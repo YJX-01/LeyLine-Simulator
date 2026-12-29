@@ -16,23 +16,10 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
-import { resolveBuiltinEffectMeta } from '../../combat';
+import { resolveGlobalBuffLabel } from '../../combat';
 import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from './timeline-scale';
 
 export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
-
-export function resolveGlobalBuffLabel(
-  refId: string,
-  fallback: string,
-  ownerName?: string,
-  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field',
-): string {
-  const builtin = resolveBuiltinEffectMeta(refId);
-  if (builtin) return builtin.detailName ?? builtin.name;
-  const clean = fallback.replaceAll('·', '');
-  if (globalKind === 'gleam' && ownerName) return `${clean}（${ownerName}）`;
-  return clean;
-}
 
 function globalLabelForGrant(
   grant: TimelineBuildGrant,
@@ -65,6 +52,7 @@ export type TimelineProjectBuffEdit =
   | { kind: 'set-revision-value'; instanceId: string; value: { value: number; unit: QuantityUnit } | null }
   | { kind: 'set-range'; id: string; startMs?: number; endMs?: number; durationMs?: number }
   | { kind: 'set-fact'; id: string; key: string; value: Value | undefined }
+  | { kind: 'set-facts'; id: string; facts: readonly { key: string; value: Value | undefined }[] }
   | { kind: 'set-recipient'; id: string; recipientId: string | undefined }
   | { kind: 'move-recipient'; id: string; startMs: number; recipientId: string }
   | { kind: 'split'; id: string; splitMs: number; recipientId: string }
@@ -400,6 +388,20 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
     } else {
       (buff.facts ??= {})[edit.key] = edit.value;
     }
+    return;
+  }
+
+  if (edit.kind === 'set-facts') {
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
+    for (const { key, value } of edit.facts) {
+      if (value === undefined) {
+        if (buff.facts) delete buff.facts[key];
+      } else {
+        (buff.facts ??= {})[key] = value;
+      }
+    }
+    if (buff.facts && !Object.keys(buff.facts).length) delete buff.facts;
     return;
   }
 
