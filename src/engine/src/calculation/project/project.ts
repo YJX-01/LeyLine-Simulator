@@ -40,7 +40,7 @@ import {
 } from '../runtime/build-context';
 import { validateContextDefinitions } from '../runtime/context';
 import { resolveInvocationPredicateGate, type RuntimeReadFrame } from '../runtime/effect-resolution';
-import { calculationEffectInstanceId, collectEffectInstances, type RuntimeEffectInstance } from '../runtime/effects';
+import { calculationEffectInstanceId, collectEffectInstances, eventMatches, type RuntimeEffectInstance } from '../runtime/effects';
 import { compileCharacterActions, resolveRecordedAction, type CharacterActionEntry } from './actions';
 import {
   buildProjectFrame,
@@ -56,7 +56,7 @@ import {
   type ProjectRuntime,
 } from './project-eval';
 import { checkHitOutcome, compareTimelineRecords } from './project-primitives';
-import { evaluateStateMachinePrepared, hasDefaultActionState } from './state-machine';
+import { evaluateStateMachinePrepared, filterUntouchedStateFrames, hasDefaultActionState } from './state-machine';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'stateOverrides' | 'buffs' | 'enemy' | 'enemySegments' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
@@ -335,23 +335,30 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
 }
 
 export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullable<Project['actionStates']>): NonNullable<EvaluationResult['actionStateRuns']> {
-  const hasTimelineHistory = runtime.context.events.some(
-    event => event.kind === 'action' || event.kind === 'capture' || event.kind === 'state-change',
-  );
   const frames: NonNullable<CombatContext['stateFrames']> = [];
   const prepared = runtimePreparedContext(runtime);
   const runs = actionStates.map((entry, index) => {
     const { actorId, actions, startMs, initial } = entry;
-    // Without non-damage timeline history, untouched default machines must not emit derived frames that override hit premises.
-    if (!hasTimelineHistory && hasDefaultActionState(entry)) {
-      return {
-        actorId,
-        status: 'complete' as const,
-        diagnostics: [],
-        requiredInputs: [],
-        variables: [],
-        segments: [],
-      };
+    const isDefault = hasDefaultActionState(entry);
+    const machine = isDefault
+      ? runtime.data.stateMachines.get(definitionKey(actions.calculation.stateMachine))
+      : undefined;
+    // Skip untouched default machines unless an event matches a transition or requirement.
+    if (isDefault) {
+      const hasMatchingEvent = Boolean(machine && runtime.context.events.some(event =>
+        machine.transitions.some(transition => eventMatches(transition.selector, event, actorId, 'target') !== false)
+        || machine.requirements.some(requirement => eventMatches(requirement.selector, event, actorId, 'target') !== false),
+      ));
+      if (!hasMatchingEvent) {
+        return {
+          actorId,
+          status: 'complete' as const,
+          diagnostics: [],
+          requiredInputs: [],
+          variables: [],
+          segments: [],
+        };
+      }
     }
     const state = evaluateStateMachinePrepared(prepared, {
       id: 'project-state-' + index,
@@ -361,7 +368,7 @@ export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullabl
       startMs,
       initial,
     });
-    frames.push(...state.stateFrames);
+    frames.push(...(isDefault && machine ? filterUntouchedStateFrames(machine.states, state.stateFrames) : state.stateFrames));
     return {
       actorId,
       status: state.execution,
@@ -582,6 +589,7 @@ export function projectBuffContext(project: Project, includeInstances = false) {
     events,
     factIntervals,
     instances,
+    attributes: prepared.runtime.data.attributes,
     teamFacts: prepared.runtime.context.team.facts,
     stateFrames: prepared.runtime.context.stateFrames,
     sceneGrants: grantedSceneEffects(prepared.runtime.team),

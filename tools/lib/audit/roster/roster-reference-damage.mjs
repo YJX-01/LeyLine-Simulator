@@ -142,6 +142,9 @@ function reactionReferenceDamage(build, hit, setup, base, steadyCore, stats, res
   const coefficient = family === 'stellar-conduct'
     ? (polarFieldActive ? attachmentRates[valueOfFact('stellarAttachments')] : 1)
     : reactionConstants.find(entry => entry.formula === family + '-direct' && entry.node === 'reactionCoefficient')?.value;
+  const coefficientBonus = withBuffs && character.id === 'anastasya' && build.ascension >= 4 && family === 'stellar-swirl'
+    ? 0.1
+    : 0;
   const mastery = stats.elementalMastery;
   const blessing = blessings.get(character.id);
   const passive = withBuffs && blessing?.families.includes(family)
@@ -173,7 +176,7 @@ function reactionReferenceDamage(build, hit, setup, base, steadyCore, stats, res
   const lunarBonus = (withBuffs && character.id === 'zibai' && family === 'lunar-crystallize' && build.constellation >= 2 && valueOfFact('zibai.lunarPhase') ? 0.3 : 0)
     + (withBuffs && character.id === 'wriothesley' && family === 'stellar-conduct' && valueOfFact('radiance') === 'stellar-conduct' ? 0.3 : 0);
   const emTerm = 1 + (6 * mastery) / (2000 + mastery) + lunarBonus;
-  return (base * steadyCore + baseDamageBonus) * coefficient * (1 + passive) * emTerm * resistanceFactor * elevation * strideFactor;
+  return (base * steadyCore + baseDamageBonus) * coefficient * (1 + coefficientBonus) * (1 + passive) * emTerm * resistanceFactor * elevation * strideFactor;
 }
 
 export function referenceDamage(build, talent, hit, setup, request, party, withBuffs = true) {

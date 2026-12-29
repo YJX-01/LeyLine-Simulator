@@ -363,9 +363,7 @@ function resolveBuffQueryState(
     const t = builds.get(actorId)?.character.talents.find(e => e.id === binding.skillId);
     if (t?.category === 'skill' && t.parameters.some(p => p.id === binding.parameterId)) skillRankActors.add(actorId);
   };
-  const hasReactionAttribute = (id: string) => Boolean(
-    project.reactionRules?.attributes.some(attr => attr.identity.namespace === 'builtin' && attr.identity.id === id),
-  );
+  const hasReactionAttribute = (id: string) => context.attributes.has(definitionKey({ namespace: 'builtin', id }));
   const targets = collectHitTargets(hit, family, frame, reaction, damage.reaction, readTalentParameter, hasReactionAttribute);
   const disabled = new Set(project.effectRevisions?.filter(e => e.disabled).map(e => e.instanceId));
   const applications = new Map(damage.effectApplications?.map(e => [e.instanceId, e.active]));

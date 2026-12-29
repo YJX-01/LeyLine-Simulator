@@ -77,6 +77,8 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
   let fischl: Build;
   let saraC6: Build;
   let alhaitham: Build;
+  let aloy: Build;
+  let anastasya: Build;
   let arlecchino: Build;
   let raiden: Build;
   let furina: Build;
@@ -97,6 +99,8 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
       fischl,
       saraC6,
       alhaitham,
+      aloy,
+      anastasya,
       arlecchino,
       raiden,
       furina,
@@ -115,6 +119,8 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
       loadTestBuild('fischl', 'favoniuswarbow'),
       loadTestBuild('kujousara', 'favoniuswarbow', { constellation: 6 }),
       loadTestBuild('alhaitham', 'favoniussword'),
+      loadTestBuild('aloy', 'favoniuswarbow'),
+      loadTestBuild('anastasya', 'favoniuswarbow'),
       loadTestBuild('arlecchino', 'favoniuslance'),
       loadTestBuild('raidenshogun', 'favoniuslance'),
       loadTestBuild('furina', 'favoniussword'),
@@ -280,6 +286,53 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     rdnProj.stateOverrides[0].value = { kind: 'quantity', unit: 'scalar', value: 60 };
     const fullDmg = evaluateTimeline(rdnProj).points[0].value!;
     expect(fullDmg).toBeGreaterThan(zeroDmg * 1.4);
+
+    // Hit-only timeline still drives hit-triggered state machines (Aloy coilStacks) without clobbering untouched state premises.
+    const aloyProj = createTimelineProject('state-aloy-hit-only');
+    addTimelineActor(aloyProj, aloy, 'aloy');
+    await attachOfficialActionState(aloyProj, 'aloy');
+    addTimelineHit(aloyProj, 'aloy', 'aloy.skill.param1', 0);
+    addTimelineHit(aloyProj, 'aloy', 'aloy.skill.param2', 1000);
+    const aloyIceId = addTimelineHit(aloyProj, 'aloy', 'aloy.normal.ice-1', 2000);
+    const aloyIceHit = aloyProj.timeline.find(entry => entry.id === aloyIceId)!;
+    putHitFact(aloyIceHit.damage!.facts ??= [], { kind: 'actor', id: 'aloy' }, 'aloy.rushingIce', { kind: 'boolean', value: true }, 'preset');
+    const aloyEval = evaluateTimeline(aloyProj);
+    expect(aloyEval.status).toBe('complete');
+    expect(aloyEval.actionStateRuns?.find(r => r.actorId === 'aloy')?.segments).toEqual([
+      { stateKey: 'aloy.coilStacks', startMs: 0, endMs: 1000, value: { kind: 'quantity', unit: 'count', value: 1 }, source: 'derived' },
+      { stateKey: 'aloy.coilStacks', startMs: 1000, endMs: 31000, value: { kind: 'quantity', unit: 'count', value: 2 }, source: 'derived' },
+    ]);
+    expect(aloyEval.points.find(p => p.id === aloyIceId)?.value).toBeGreaterThan(0);
+
+    // Cross-actor mixed input: Bennett's action must not cause Anastasya's untouched default machine to emit 'none'.
+    const crossProj = createTimelineProject('state-mixed-cross-actor');
+    addTimelineActor(crossProj, bennettC1, 'bennett');
+    addTimelineActor(crossProj, anastasya, 'anastasya');
+    await attachOfficialActionState(crossProj, 'anastasya');
+    addTimelineAction(crossProj, 'bennett', 'bennett.burst', 0);
+    const crossHitId = addTimelineHit(crossProj, 'anastasya', 'anastasya.burst.param14', 2000);
+    putHitFact(crossProj.timeline.find(entry => entry.id === crossHitId)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '荣耀' }, 'preset');
+    const crossEval = evaluateTimeline(crossProj);
+    expect(crossEval.status).toBe('complete');
+    expect(crossEval.points.find(p => p.id === crossHitId)?.value).toBeGreaterThan(0);
+    expect(crossEval.actionStateRuns?.find(r => r.actorId === 'anastasya')?.segments).toEqual([]);
+
+    // Same-actor mixed input: untouched default premise applies before the first action transition, then derived state governs.
+    const sameProj = createTimelineProject('state-mixed-same-actor');
+    addTimelineActor(sameProj, anastasya, 'anastasya');
+    await attachOfficialActionState(sameProj, 'anastasya');
+    const h0 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param14', 0);
+    putHitFact(sameProj.timeline.find(entry => entry.id === h0)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '荣耀' }, 'preset');
+    addTimelineAction(sameProj, 'anastasya', 'anastasya.skill', 5000, { actionId: 'anastasya.skill.tap' });
+    const h6 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param5', 6000);
+    putHitFact(sameProj.timeline.find(entry => entry.id === h6)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '慈爱' }, 'preset');
+    const h7 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param14', 7000);
+    putHitFact(sameProj.timeline.find(entry => entry.id === h7)!.damage!.facts ??= [], { kind: 'actor', id: 'anastasya' }, 'anastasya.blessing', { kind: 'enum', value: '荣耀' }, 'preset');
+    const sameEval = evaluateTimeline(sameProj);
+    expect(sameEval.status).toBe('complete');
+    expect(sameEval.points.find(p => p.id === h0)?.value).toBeGreaterThan(0);
+    expect(sameEval.points.find(p => p.id === h6)?.value).toBeGreaterThan(0);
+    expect(sameEval.points.find(p => p.id === h7)?.value).toBe(0);
   });
 
   it('keeps combat baseline presence consistent and evaluates shell-less native loadout comparisons', async () => {

@@ -39,6 +39,29 @@ export function hasDefaultActionState({ actions, startMs, initial }: NonNullable
   });
 }
 
+/** Drop leading `inactiveValue` frames for untouched states so default hit-triggered machines do not clobber hit premises. */
+export function filterUntouchedStateFrames(
+  states: readonly StateVariable[],
+  stateFrames: readonly CalculationFactFrame[],
+): CalculationFactFrame[] {
+  const untouched = new Set(states.map(state => state.key));
+  const definitions = new Map(states.map(state => [state.key, state]));
+  const filtered: CalculationFactFrame[] = [];
+  for (const frame of stateFrames) {
+    const facts: CalculationFactFrame['facts'] = {};
+    for (const [key, entry] of Object.entries(frame.facts)) {
+      const definition = definitions.get(key);
+      if (definition && untouched.has(key)) {
+        if (entry.value !== null && equal(entry.value, definition.inactiveValue)) continue;
+        untouched.delete(key);
+      }
+      facts[key] = entry;
+    }
+    if (Object.keys(facts).length) filtered.push({ ...frame, facts });
+  }
+  return filtered;
+}
+
 /** Consume explicit events once against a pre-validated combat context. Timers, individual stack expiry and phase snapshots are owned by this run. */
 export function evaluateStateMachinePrepared(
   prepared: PreparedCombatContext,

@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getReactionCalculationBundle, getWeapon } from '@leyline/game-data';
+import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getCharacterActions, getReactionCalculationBundle, getWeapon } from '@leyline/game-data';
 import {
   damageRequestSchema,
+  definitionKey,
   elements,
   projectSchema,
   type AggregateRequest,
@@ -39,12 +40,14 @@ import {
   evaluateTimeline,
   prepareStructuredBuilds,
   selectCalculationValue,
+  spawnBuffsForRecords,
   evaluateFormula,
   type CompiledCalculation,
 } from '@leyline/engine';
 import { createLegalArtifact } from '../helpers/test-fixtures';
 import { buildPreNormalizedBaseBundle } from '../../tools/lib/catalog/calculation-library.mjs';
 import {
+  addTimelineAction,
   addTimelineActor,
   addTimelineHit,
   catalogBaseValue,
@@ -1286,6 +1289,59 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const directConductOn = evalDirectTimeline('anastasya.burst.param14', 'stellar-conduct', false);
     const directConductOff = evalDirectTimeline('anastasya.burst.param14', 'stellar-conduct', true);
     expect(directConductOn.value / directConductOff.value).toBeCloseTo(1.0, 7);
+
+    // 5. C0 Anastasya timeline Accolades via skill action + spawned buffs:
+    //    - unset `anastasya.sealed` defaults to false -> tap E grants self +12% CD; hold E grants teammate +12% CD.
+    //    - explicit `anastasya.sealed = true` -> tap E drops self (0%) and gives team +24%; hold E gives self +24% and drops team (0%).
+    const anaActions = await getCharacterActions(anaChar);
+    expect(anaActions).toBeDefined();
+    const anaSmKey = definitionKey(anaActions!.calculation.stateMachine);
+    const anaSm = anaActions!.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === anaSmKey)!;
+    const evalC0Accolades = (actionId: 'anastasya.skill.tap' | 'anastasya.skill.hold', sealed?: boolean) => {
+      const project = createTimelineProject(`ana-c0-${actionId}-${sealed ?? 'unset'}`);
+      project.enemy = structuredClone(enemy);
+      project.reactionRules = reactionRules;
+      const anaActorId = addTimelineActor(project, { ...anastasyaBase, ascension: 6, constellation: 0, talents: { normal: 10, skill: 10, burst: 10 } }, 'anastasya');
+      const kaeyaActorId = addTimelineActor(project, kaeyaBase, 'kaeya');
+      project.actionStates = [{
+        actorId: anaActorId,
+        startMs: 0,
+        actions: anaActions!,
+        initial: Object.fromEntries(anaSm.states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }])),
+      }];
+      const skillActId = addTimelineAction(project, anaActorId, 'anastasya.skill', 0, { actionId });
+      spawnBuffsForRecords(project, [skillActId]);
+      if (sealed !== undefined) {
+        project.stateOverrides = [{
+          id: 'ana-sealed',
+          actor: anaActorId,
+          stateKey: 'anastasya.sealed',
+          startMs: 0,
+          endMs: 10000,
+          value: { kind: 'boolean', value: sealed },
+        }];
+      }
+      const selfHitId = addTimelineHit(project, anaActorId, 'anastasya.normal.param1', 1000, { crit: 'critical', reaction: 'none' });
+      const mateHitId = addTimelineHit(project, kaeyaActorId, 'kaeya.skill.param1', 1000, { crit: 'critical', reaction: 'none' });
+      const res = evaluateTimeline(project);
+      expect(res.status).toBe('complete');
+      return {
+        selfCd: res.points.find(p => p.id === selfHitId)!.real!.panel.stats.critDamage!,
+        mateCd: res.points.find(p => p.id === mateHitId)!.real!.panel.stats.critDamage!,
+      };
+    };
+    const tapUnset = evalC0Accolades('anastasya.skill.tap');
+    expect(tapUnset.selfCd).toBeCloseTo(anaBaseCd + 0.12, 8);
+    expect(tapUnset.mateCd).toBeCloseTo(0.5 + 0.12, 8);
+    const holdUnset = evalC0Accolades('anastasya.skill.hold');
+    expect(holdUnset.selfCd).toBeCloseTo(anaBaseCd + 0.12, 8);
+    expect(holdUnset.mateCd).toBeCloseTo(0.5 + 0.12, 8);
+    const tapSealed = evalC0Accolades('anastasya.skill.tap', true);
+    expect(tapSealed.selfCd).toBeCloseTo(anaBaseCd, 8);
+    expect(tapSealed.mateCd).toBeCloseTo(0.5 + 0.24, 8);
+    const holdSealed = evalC0Accolades('anastasya.skill.hold', true);
+    expect(holdSealed.selfCd).toBeCloseTo(anaBaseCd + 0.24, 8);
+    expect(holdSealed.mateCd).toBeCloseTo(0.5, 8);
   });
 
   it('evaluates 7.3 weapons (silverdawn, torrentsofspring, blazinglionfang) and artifact sets (epochaladvent, empyreansojourn)', async () => {

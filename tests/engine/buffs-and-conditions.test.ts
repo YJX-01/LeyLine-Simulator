@@ -694,4 +694,42 @@ describe('buffs, condition grants, default resolution, and content rules', () =>
     expect(() => applyCalculatorBuffs(project, damage, [stale], new Map([[stale.id, true]]), 0, recId, new Map([[stale.id, [5000]]])))
       .toThrowError(CalculatorBuffApplyError);
   });
+
+  it('evaluates multi-tier interval buff enum controls via unified inactive fallback without unknown assumptions', async () => {
+    const [beidouC6, kaeya] = await Promise.all([
+      loadTestBuild('beidou', 'favoniusgreatsword', { constellation: 6 }),
+      loadTestBuild('kaeya', 'favoniussword'),
+    ]);
+    const baseProj = createTimelineProject('beidou-c6-shred-base');
+    baseProj.enemy = structuredClone(enemy);
+    addTimelineActor(baseProj, beidouC6, 'beidou');
+    addTimelineActor(baseProj, kaeya, 'kaeya');
+    const electroHit = addTimelineHit(baseProj, 'beidou', 'beidou.skill.param3', 1000, { crit: 'noncritical', reaction: 'none' });
+    const cryoHit = addTimelineHit(baseProj, 'kaeya', 'kaeya.skill.param1', 1000, { crit: 'noncritical', reaction: 'none' });
+    const baseEval = evaluateTimeline(baseProj);
+    expect(baseEval.status).toBe('complete');
+    const baseElectro = baseEval.points.find(p => p.id === electroHit)!.value!;
+    const baseCryo = baseEval.points.find(p => p.id === cryoHit)!.value!;
+
+    const buffProj = structuredClone(baseProj);
+    buffProj.buffs = [{
+      id: 'beidou-q-shred',
+      actorId: 'beidou',
+      buff: ref('beidou.stormbreaker-shred'),
+      startMs: 0,
+      endMs: 15000,
+    }];
+    const buffEval = evaluateTimeline(buffProj);
+    expect(buffEval.status).toBe('complete');
+    const electroPoint = buffEval.points.find(p => p.id === electroHit)!;
+    const cryoPoint = buffEval.points.find(p => p.id === cryoHit)!;
+    // Electro resistance drops 0.1 -> -0.05 (1.025 / 0.9); Cryo shred stays off with radiance unset.
+    expect(electroPoint.value! / baseElectro).toBeCloseTo(1.025 / 0.9, 7);
+    expect(cryoPoint.value!).toBeCloseTo(baseCryo, 7);
+    // Neither hit incurs a spurious unknown/buff-fallback assumption for the unset enum control `radiance`.
+    for (const point of [electroPoint, cryoPoint]) {
+      expect(point.real?.assumptions?.filter(a => a.category === 'buff-fallback' || a.key === 'radiance') ?? []).toEqual([]);
+      expect(point.real?.structured?.trace.filter(node => node.nodeId === 'radiance' && node.state === 'unknown') ?? []).toEqual([]);
+    }
+  });
 });

@@ -666,8 +666,13 @@ export function evaluateFactBinding(
     }
     fact = current ?? last ?? fact;
   }
-  if (!fact && frame.optionalActivation && frame.instance && scope && binding.at !== 'source-event') {
-    fact = resolveOptionalActivationFallback(frame.instance.definition, binding.key, binding.type, frame.recipientId, frame.optionalActivation, host.templateOf);
+  if (!fact && frame.instance && scope && binding.at !== 'source-event') {
+    if (frame.optionalActivation) {
+      fact = resolveOptionalActivationFallback(frame.instance.definition, binding.key, binding.type, frame.recipientId, frame.optionalActivation, host.templateOf);
+    } else if (interval && !frame.ignorePresets && frame.evaluatingStage === 'predicate') {
+      const inactive = inactiveBuffControl(binding.key, binding.type);
+      if (inactive) fact = { value: inactive, provenance: 'preset', sourceRefs: [] };
+    }
   }
   fact = applyMissingFactFallback(host.session, fact, {
     key: binding.key, type: binding.type, bounds, allowBuffFallback, allowHitFallback,

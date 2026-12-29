@@ -1190,6 +1190,48 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const untouchedFamily = await syncProjectBuiltinDefinitions(customFamilyProj);
     expect(untouchedFamily.updated).toBe(false);
     expect(untouchedFamily.project.reactionRules?.damageFamilies).toEqual(['custom-family']);
+
+    // Relevance check in buff-evaluate must align with compiled runtime attributes even when reactionRules omits coefficientBonus.
+    const anaA6 = await cachedBuild('anastasya', 'favoniuswarbow', { constellation: 0, level: 90, ascension: 6 });
+    const unsyncedProj = createEmptyProject('unsynced-reaction-rules');
+    unsyncedProj.reactionRules = {
+      ...structuredClone(reactionRules),
+      attributes: structuredClone(reactionRules.attributes).filter(attr => attr.identity.id !== coeffAttrId),
+    };
+    const anaUnsyncedId = addActorFromBuild(unsyncedProj, anaA6);
+    const rxUnsyncedId = addSingleContributorReaction(
+      unsyncedProj,
+      anaUnsyncedId,
+      'stellar-swirl',
+      'cryo',
+      0,
+      unsyncedProj.reactionRules,
+      undefined,
+      stellarSwirlCoefficients.initialAnemo,
+    );
+    const rxUnsyncedDamage: DamageRequest = {
+      hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId: '' },
+      crit: 'expected',
+      reaction: 'none',
+    };
+    const rxUnsyncedChoices = calculatorBuffChoices(unsyncedProj, anaUnsyncedId, rxUnsyncedDamage, 0, rxUnsyncedId);
+    expect(rxUnsyncedChoices.find(c => c.effect.id === 'anastasya.a4.stellar-swirl-coeff')?.relevant).toBe(true);
+    const rxUnsyncedEval = evaluateCalculatorSingleHit(unsyncedProj, anaUnsyncedId, rxUnsyncedId);
+    expect(rxUnsyncedEval.status).toBe('complete');
+    const effNode = rxUnsyncedEval.real.structured?.trace.find(node => node.nodeId === 'effectiveCoefficient');
+    expect(effNode?.state === 'known' && effNode.value?.kind === 'quantity' ? effNode.value.value : NaN)
+      .toBeCloseTo(stellarSwirlCoefficients.initialAnemo * 1.1, 7);
+
+    const directUnsyncedProj = createEmptyProject('unsynced-reaction-rules-direct');
+    directUnsyncedProj.reactionRules = structuredClone(unsyncedProj.reactionRules);
+    const directAnaId = addActorFromBuild(directUnsyncedProj, anaA6);
+    const directUnsyncedDamage: DamageRequest = {
+      hit: characterHitRef(anaA6.character, 'anastasya.burst.param15'),
+      crit: 'expected',
+      reaction: 'none',
+    };
+    const directUnsyncedChoices = calculatorBuffChoices(directUnsyncedProj, directAnaId, directUnsyncedDamage, 0);
+    expect(directUnsyncedChoices.find(c => c.effect.id === 'anastasya.a4.stellar-swirl-coeff')?.relevant).toBe(true);
   });
 });
 
