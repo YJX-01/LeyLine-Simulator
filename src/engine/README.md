@@ -10,7 +10,7 @@
 | calculation/snapshot（evaluateCalculatorBuffChoices / applyCalculatorBuffs / reconcileCalculatorHitState / prepareCalculatorEvaluationProject / evaluateCalculatorSingleHit） | 单人快照求值、条件与 Buff 控件归约、队友默认协调与捕获校验纯内核（零 UI 文案） |
 | calculation/project/project-primitives（clonePlain / createDefaultEnemy / nextTimelineRecordId / appendAttributeCapture / appendSingleContributorReaction / pruneObsoleteProjectFacts） | 共享纯项目构造、克隆与废弃事实清理原语 |
 | evaluateTimeline / evaluateNativeTimeline | 校验项目并统一走原生结构化求值（无壳 `definitions`；遇到退场的旧自定义公式/定义效果时返回显式 `unsupported` 诊断），并投影只读排程摘要与资源告警 |
-| spawnActionChildren / spawnBuffsForRecords / summarizeTimelineSchedule | 纯静态一次性生成新增动作的子命中、召唤节拍、产球与组合增益（原生模式不写壳定义）；纯只读汇总动作时长与取消点 |
+| spawnActionChildren / spawnBuffsForRecords / spawnStatesForRecords / upsertStateOverrideInterval / summarizeTimelineSchedule | 纯静态一次性生成新增动作的子命中、召唤节拍、产球、组合增益与机制状态条（`stateOverrides`，含重叠裁剪与拆段尾段解绑）；原生模式不写壳定义，纯只读汇总动作时长与取消点 |
 | resolveFallbackHits / listActionCandidateHits | 无动作帧表角色的确定性主命中降级与动作候选命中列表查询 |
 | compareTimelineLoadouts | 固定原轴动作、时刻与 `buffs`，替换候选队员完整 Build 独立重算并按新配装补生成解锁增益（兼容无壳 `definitions`） |
 | compileCalculation | 检查模板数据闭包、精确版本、单位、依赖循环与展开预算，返回不可变程序 |
@@ -21,7 +21,7 @@
 | selectCalculationValue | 按eventId+outputId或明确事件合计读取结果；缺失、删除或失效不自动改选 |
 | checkInventoryFeasibility | 独立检查明确账号中的库存重复占用，不修改数学输出或装备引用 |
 | compileStructuredCharacter | 校验v3角色的闭包、属性面板、命中输出、参数单位与全部绑定 |
-| compileCharacterActions / evaluateStateMachine | 校验精确角色动作闭包，按显式事件运行状态与独立时效，返回事件阶段快照 |
+| compileCharacterActions | 校验精确角色动作闭包（`calculation` 可选；省略时仍校验 `actions[]` 与角色天赋绑定），并检查可选状态声明的引用有效性 |
 | collectCalculationRoots | 从明确注册表收集精确依赖，输出独立JSON；工具与浏览器共用 |
 | prepareStructuredBuilds | 校验内容及配装，根据每名队员的快照汇总原始属性、命座与队伍天赋加级和条件效果 |
 | createStructuredCombatContext / evaluateStructuredHit | 用已准备配装及明确世界事实求值稳定命中/输出，检查相关覆盖缺口 |
@@ -48,7 +48,7 @@ calculation 中的纯公式编译不读取游戏目录或网络；调用者提�
 
 捕获按槽声明的技能、属性及阶段校验，来源事件必须满足所有者和时间约束。每项绑定独立选择捕获或动态读取，当前状态覆盖不会带到其他来源事件。属性和效果依赖循环返回cycle；规则可显式excludeCurrentEffect，运行时不自动消除循环。
 
-事件来源图检查循环与已知的未来引用。同刻同序的不同事件按事件 ID 确定顺序裁决。状态区间使用左闭右开语义，按对象/字段索引读取；显式null覆盖已知区间，重复覆盖和多位队员同时站场拒绝。项目从带 actionId 的明确事件生成状态快照。状态可执行性和伤害分别返回。
+事件来源图检查循环与已知的未来引用。同刻同序的不同事件按事件 ID 确定顺序裁决。状态区间使用左闭右开语义，按对象/字段索引读取；显式null覆盖已知区间，重复覆盖和多位队员同时站场拒绝。机制状态由编辑期一次性投影为显式 `stateOverrides` 区间，求值期直接读取轴上事实而不再运行运行时状态机。
 
 source-event属性和事实读取共用时间/阶段校验：未来来源拒绝，同刻同序且先后未知时保持partial；当前before不能读取自身after。hit与event中的公式输出共同核对已声明的队员、技能、命中、类别、目标和反应身份，无单一所有者的聚合保留原归属语义。
 
@@ -74,7 +74,7 @@ v3装配只读取所给快照，不调用旧静态修饰求值器。成长、突
 
 高层命中入口按 HitRef 定位本次配装的角色、武器或套装定义。引擎核对队员、装备和命座，依据该击的实际伤害族读取乘区。条件成立时返回求值结果，条件为假时返回零，缺少必要事实时保留已知小计和字段诊断。证据状态单列。计算器、时间轴、比较和 Worker 共用这条路径。
 
-时间轴按毫秒和事件顺序结算施放、换人、命中与拾取。动作通过纯静态 `spawnActionChildren` 在创建时一次性生成子命中、召唤节拍、派生微粒（挂 `derivedFrom`）并联动 `spawnBuffsForRecords` 依据角色动作元数据 `spawnsBuffs` 与施放者自身装备 `onActionKinds` 生成组合增益（挂 `parentId`），原生模式不制造壳 `definitions`，且不扫描队友、不调用 `prepareProjectRuntime`、不进行攻速回环、卡肉延展或求值期重展开对账；缺少动作帧表的角色按 `resolveFallbackHits` 确定性降级生成可计算主命中，并可通过 `listActionCandidateHits` 查询全部可选命中段。站场状态仅由三级显式优先级（单击覆写 → 显式 `fieldSwitch` → 默认首位队员）推导，角色专属形态与层数统一收敛于 `state-machine.ts` 单引擎并由 `stateOverrides` 提供手动区间/打点覆写。`evaluateTimeline` 经 `evaluateNativeTimeline` 直接求值当前 `timeline` 与 `buffs` 对象并附带只读 `summarizeTimelineSchedule` 动作摘要，绝不改写原记录或复活已删子项。统一增益对象（`buffs`）是事件型增益的单一真值，由引擎按 `[startMs, endMs)`（及关联父动作 `parentId` 的同刻先后顺序）直读，消费持有者、可选接力受益者、禁用标记及参数事实；已开启的显式 Buff 其生命值阈值条件自动按满足处理，用户无需手动填写 `hpRatio`。原已冻结的能量与冷却结算子系统（`combat-changes.ts`）与旧项目兼容壳（`definitions` / `preservedTimelineFields`）均已彻底移除。记录队员所受的元素附着时，输入减时前的剩余时间，引擎用该队员的祭冠和队伍共鸣计算结束时刻。
+时间轴按毫秒和事件顺序结算施放、换人、命中与拾取。动作通过纯静态 `spawnActionChildren` 在创建时一次性生成子命中、召唤节拍、派生微粒（挂 `derivedFrom`），并联动 `spawnBuffsForRecords` 依据角色动作元数据 `spawnsBuffs` 与施放者自身装备 `onActionKinds` 生成组合增益（挂 `parentId`）、联动 `spawnStatesForRecords` 读取 `actorActions` 中的声明式状态/转移定义投影显式 `stateOverrides` 状态条（挂 `parentId`，统一起点取 `record.timeMs`，按平面阶梯条刷新总时长，仅投影确定时长或开放关键帧而不猜测时长）；录入 `fieldSwitch` 时一次性把被切下场角色生效中的 `leftField` `clear` 状态条右边界截断到 `record.timeMs`，同 `(actor, stateKey)` 重叠区间统一经 `upsertStateOverrideInterval` 裁剪或拆分（被劈出的远端尾段清除 `parentId`）。原生模式不制造壳 `definitions`，且不扫描队友、不调用 `prepareProjectRuntime`、不进行攻速回环、卡肉延展或求值期重展开对账；缺少动作帧表的角色按 `resolveFallbackHits` 确定性降级生成可计算主命中，并可通过 `listActionCandidateHits` 查询全部可选命中段。站场状态仅由三级显式优先级（单击覆写 → 显式 `fieldSwitch` → 默认首位队员）推导。运行时状态机已彻底退役，`evaluateTimeline` 经 `evaluateNativeTimeline` 直接读取轴上显式 `timeline`、`buffs` 与 `stateOverrides` 进行纯事实求值，并附带只读 `summarizeTimelineSchedule` 动作摘要，绝不改写原记录或复活已删子项。统一增益对象（`buffs`）是事件型增益的单一真值，由引擎按 `[startMs, endMs)`（及关联父动作 `parentId` 的同刻先后顺序）直读，消费持有者、可选接力受益者、禁用标记及参数事实；已开启的显式 Buff 其生命值阈值条件自动按满足处理，用户无需手动填写 `hpRatio`。原已冻结的能量与冷却结算子系统（`combat-changes.ts`）与旧项目兼容壳（`definitions` / `preservedTimelineFields`）均已彻底移除。记录队员所受的元素附着时，输入减时前的剩余时间，引擎用该队员的祭冠和队伍共鸣计算结束时刻。
 
 四/五星圣遗物均按Build自身artifactMain[rarity][stat][level]读取；两条求值路径使用同一星级边界，检查套装rarities与slots。旧单表缺失会被严格契约拒绝；范围上限不声明已观测到强化过程。
 
@@ -96,13 +96,14 @@ CalculationBundle 的 schemaVersion 与 runtimeVersion 均使用根软件版本�
 
 ## 显式动作与状态
 
-compileCharacterActions接收动作、精确角色快照及可选的显式数据依赖；共同编译器核对动作引用的命中、参数单位、来源和状态规则。维护来源可引用公共库；生成和交换快照携带所需闭包，离线重开只需动作文件、所选角色及匹配运行时。动作文件不复制伤害参数或替换角色，删除/修订后的引用直接失效。
+compileCharacterActions接收动作、精确角色快照及可选的显式数据依赖；当动作文件省略 `calculation`（空壳动作文件）时仅校验 `actions[]` 与角色天赋、命中、召唤节拍及引导引用，保留 `calculation` 时一并核对依赖闭包、参数单位、来源与状态规则选择器引用。维护来源可引用公共库；生成和交换快照携带所需闭包，离线重开只需动作文件、所选角色及匹配运行时。动作文件不复制伤害参数或替换角色，删除/修订后的引用直接失效。
 
-evaluateStateMachine使用event-state-v1，算法固定在state-machine.ts。每次运行独立持有初始值、资源、定时状态及逐层过期记录；先过期、再检查守卫并按明确priority执行before/after转换。set/add/consume/clear/unknown是受控操作，资源不足拒绝，缺初始值、容量依据、消耗或过期记录时保留未知。同刻同序不以ID排序；所有公式读取和状态转换共享访问、深度和追踪预算。
+运行时状态机执行器与相关链路已彻底退役，机制状态改由 `timeline/state-spawner.ts` 在编辑期一次性投影为显式 `project.stateOverrides[]`：
 
-结果stateFrames按对象、事件和阶段保存。共同属性读取优先采用当前显式覆盖、该事件阶段快照、状态区间和静态事实；动作后的状态不泄漏到动作前或其他来源时刻。已有相同对象/事件/阶段/字段的快照拒绝覆盖。只有显式列出的事件参与本次运行；未知动作帧不补零，不自动扩展轮次、命中或风翎。
+- `spawnStatesForRecords` 按 `(timeMs, order)` 处理新增记录及其派生命中，对 `fieldSwitch` 一次性截断前一名站场角色生效中的 `leftField` `clear` 状态条；对 `action`/`hit` 读取 `actorActions` 中声明的状态/转移规则，按 `set`、`add` 与非清零 `consume` 写入带 `parentId` 的状态条（`unknown` 跳过不猜，未声明时长生成 `endMs: undefined` 开放关键帧，统一起点为 `record.timeMs`，`add` 与非清零 `consume` 按平面阶梯刷新总时长），对 `clear`（含联动清理 `expireUpdates` 目标）与归零 `consume` 则就地截断或移除既有状态条。
+- `upsertStateOverrideInterval` 维护同 `(actor, stateKey)` 无重叠区间：新条优先覆盖或裁剪既有区间，若带 `parentId` 的长条被劈成前后两段，前半段保留原 `id` 与 `parentId`，远端尾段分配新 `id` 并清除 `parentId`。
 
-薇斯纳的来源边界见[动作采用记录](../../tools/data/sources/calculation-hits/vesna-actions.json)，源条件检查在 `tests/engine/calculation-compiler.test.ts`；这些检查验证软件语义与明确条件，不表示已有玩家动作录制或完整可执行性。
+求值器直接读取显式 `timeline`、`buffs` 与 `stateOverrides`，不再存在单角色状态机拦截或隐式派生回退；未知动作帧不补零，不自动扩展轮次、命中或风翎。
 
 ## 伤害分析与圣遗物优化
 
