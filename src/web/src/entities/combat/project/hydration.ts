@@ -1,13 +1,21 @@
 import { clonePlain, collectBuildFactKeys, pruneObsoleteProjectFacts } from '@leyline/engine';
 import {
+  canonicalJson,
   damageCalculatorSchema,
   definitionKey,
   projectSchema,
   type Build,
+  type CalculationBundle,
   type DamageCalculatorDocument,
   type Project,
 } from '@leyline/schema';
-import { getArtifactSet, getCharacter, getCharacterActions, getWeapon } from '@leyline/game-data';
+import {
+  getArtifactSet,
+  getCharacter,
+  getCharacterActions,
+  getReactionCalculationBundle,
+  getWeapon,
+} from '@leyline/game-data';
 import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import { calculatorRequest, parseDamageCalculator } from '..';
 
@@ -16,6 +24,17 @@ type AccountGameData = Awaited<ReturnType<typeof loadAccountGameData>>;
 function isBuiltinEntity(entity: { origin?: string; namespace?: string } | null | undefined): boolean {
   if (!entity || entity.namespace !== 'builtin') return false;
   return entity.origin === undefined || entity.origin === 'builtin';
+}
+
+function isBuiltinReactionRules(rules: CalculationBundle, latest?: CalculationBundle): boolean {
+  const groups = [rules.tables, rules.attributes, rules.formulas, rules.effects, rules.aggregates, rules.stateMachines];
+  if (!groups.every(items => items.every(item => item.identity.namespace === 'builtin'))) return false;
+  if (!rules.sources.every(source => source.kind !== 'author')) return false;
+  if (latest) {
+    const knownFamilies = new Set(latest.damageFamilies ?? []);
+    if (!(rules.damageFamilies ?? []).every(family => knownFamilies.has(family))) return false;
+  }
+  return true;
 }
 
 /**
@@ -69,22 +88,38 @@ export async function syncProjectBuiltinDefinitions(
       || actor.build.sets.some(set => isBuiltinEntity(set))
     ),
   );
-  if (!hasAnyBuiltin) return { project: input, updated: false, prunedFacts: [] };
-  const data = await loadAccountGameData();
+  const hasBuiltinReactions = Boolean(input.reactionRules && isBuiltinReactionRules(input.reactionRules));
+  if (!hasAnyBuiltin && !hasBuiltinReactions) return { project: input, updated: false, prunedFacts: [] };
+  const [data, reactionRules] = await Promise.all([
+    hasAnyBuiltin ? loadAccountGameData() : Promise.resolve(undefined),
+    hasBuiltinReactions ? getReactionCalculationBundle() : Promise.resolve(undefined),
+  ]);
   const project: Project = clonePlain(input);
   let updated = false;
   const removedFactKeys = new Set<string>();
 
-  for (const actor of project.candidate.actors) {
-    if (!actor.build) continue;
-    const synced = await syncBuildBuiltinDefinitions(actor.build, data);
-    if (!synced.updated) continue;
-    updated = true;
-    actor.build = synced.build;
-    for (const key of synced.removedFactKeys) removedFactKeys.add(key);
+  if (data) {
+    for (const actor of project.candidate.actors) {
+      if (!actor.build) continue;
+      const synced = await syncBuildBuiltinDefinitions(actor.build, data);
+      if (!synced.updated) continue;
+      updated = true;
+      actor.build = synced.build;
+      for (const key of synced.removedFactKeys) removedFactKeys.add(key);
+    }
   }
 
-  const prunedFacts = pruneObsoleteProjectFacts(project, removedFactKeys);
+  if (
+    reactionRules
+    && project.reactionRules
+    && isBuiltinReactionRules(project.reactionRules, reactionRules)
+    && canonicalJson(project.reactionRules) !== canonicalJson(reactionRules)
+  ) {
+    project.reactionRules = clonePlain(reactionRules);
+    updated = true;
+  }
+
+  const prunedFacts = hasAnyBuiltin ? pruneObsoleteProjectFacts(project, removedFactKeys) : [];
   if (!updated && !prunedFacts.length) return { project: input, updated: false, prunedFacts: [] };
   return { project: projectSchema.parse(project), updated: true, prunedFacts };
 }

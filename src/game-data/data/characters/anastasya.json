@@ -2871,9 +2871,6 @@
           "id": "anastasya.a4.stellar-swirl-coeff",
           "recipient": "team",
           "appliesTo": {
-            "origins": [
-              "reaction"
-            ],
             "families": [
               "stellar-swirl"
             ]
@@ -4935,7 +4932,7 @@
       },
       "anastasya.a4.stellar-swirl-coeff": {
         "alias": "星扩散系数+10%",
-        "note": "安娜丝塔夏在队时，全队<b>星扩散</b>基础反应系数提升<b>10%</b>（并直接升至二级风旋，极星辉域增益同步提升）"
+        "note": "安娜丝塔夏在队时，全队<b>星扩散</b>（含直伤与反应）基础反应系数提升<b>10%</b>，且风旋创造时直接升至二级"
       },
       "anastasya.reaction-blessing": {
         "alias": "安娜丝塔夏星耀祝礼",

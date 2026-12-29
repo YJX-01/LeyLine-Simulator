@@ -177,6 +177,7 @@ function collectHitTargets(
   reaction: ProjectReaction | undefined,
   damageReaction: DamageRequest['reaction'] | undefined,
   readParam: (b: TalentParam) => void,
+  hasReactionAttribute: (id: string) => boolean,
 ): Set<string> {
   const targets = new Set<string>();
   for (const [key, output] of Object.entries(hit?.damage ?? {})) {
@@ -211,7 +212,8 @@ function collectHitTargets(
       targets.add('attribute.critDamage');
       targets.add(`attribute.reaction.${group}.baseBonus`);
       targets.add(`attribute.reaction.${group}.elevation`);
-      if (reaction.family === 'stellar-swirl') targets.add('attribute.reaction.stellar-swirl.coefficientBonus');
+      const coeffBonusAttr = `attribute.reaction.${group}.coefficientBonus`;
+      if (hasReactionAttribute(coeffBonusAttr)) targets.add(coeffBonusAttr);
     }
   }
   expandStatTargets(targets);
@@ -361,7 +363,10 @@ function resolveBuffQueryState(
     const t = builds.get(actorId)?.character.talents.find(e => e.id === binding.skillId);
     if (t?.category === 'skill' && t.parameters.some(p => p.id === binding.parameterId)) skillRankActors.add(actorId);
   };
-  const targets = collectHitTargets(hit, family, frame, reaction, damage.reaction, readTalentParameter);
+  const hasReactionAttribute = (id: string) => Boolean(
+    project.reactionRules?.attributes.some(attr => attr.identity.namespace === 'builtin' && attr.identity.id === id),
+  );
+  const targets = collectHitTargets(hit, family, frame, reaction, damage.reaction, readTalentParameter, hasReactionAttribute);
   const disabled = new Set(project.effectRevisions?.filter(e => e.disabled).map(e => e.instanceId));
   const applications = new Map(damage.effectApplications?.map(e => [e.instanceId, e.active]));
   const event = context.events.find(item => item.id === recordId && item.timeMs === timeMs);

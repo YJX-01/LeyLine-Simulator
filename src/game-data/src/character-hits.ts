@@ -174,6 +174,9 @@ export function assembleHit<THit extends HitAssemblyInput>(
             reactionCoefficient: special('coefficient'),
           }
           : {}),
+        ...(output.family === 'stellar-swirl'
+          ? { reactionCoefficientBonus: special('coefficientBonus') }
+          : {}),
         elevationFactor: formula('stellar-elevation-factor', { input: special('elevation') }),
       });
     } else {

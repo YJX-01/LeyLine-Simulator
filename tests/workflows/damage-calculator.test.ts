@@ -64,6 +64,7 @@ import {
 import {
   applyBuffCardTier,
   applyCalculatorBuffs,
+  buffValueTone,
   buildCalculatorBuffCards,
   buildDamageFormulaTree,
   calculatorBuffChoices,
@@ -78,6 +79,7 @@ import {
   hydrateProjectActionStates,
   openDamageCalculatorFile,
   syncCalculatorDocumentBuiltins,
+  syncProjectBuiltinDefinitions,
 } from '../../src/web/src/entities/combat/project/hydration';
 import { useCalculatorSources } from '../../src/web/src/entities/project/ui/use-calculator-sources';
 import type { AxisRequest } from '../../src/web/src/entities/project/timeline/timeline-task';
@@ -689,14 +691,60 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     expect(baseEval.value).toBeGreaterThan(0);
     expect(sealedEval.value).toBeGreaterThan(baseEval.value!);
 
-    // 2. C6 direct stellar-swirl talent hit (param15): A4 reaction-only coefficient buff is omitted.
-    const directSwirlCards = buildCardsFor(
-      t6.project,
-      t6.anaId,
-      t6.anaId,
-      { hit: characterHitRef(anaC6.character, 'anastasya.burst.param15'), crit: 'expected', reaction: 'none' },
-    ).cards;
-    expect(directSwirlCards.map(c => c.primary.effect.id)).not.toContain('anastasya.a4.stellar-swirl-coeff');
+    // 2. C6 direct stellar-swirl talent hit (param15): A4 coefficient buff IS present, checked, and base-zone toned ('anemo'), multiplying coeff by 1.1x.
+    const findFormulaNode = (
+      node: ReturnType<typeof buildDamageFormulaTree>,
+      idSuffix: string,
+    ): NonNullable<ReturnType<typeof buildDamageFormulaTree>> | undefined => {
+      if (!node) return undefined;
+      if (node.id.endsWith(idSuffix)) return node;
+      for (const child of node.children ?? []) {
+        const found = findFormulaNode(child, idSuffix);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    const directSwirlDamage: DamageRequest = {
+      hit: characterHitRef(anaC6.character, 'anastasya.burst.param15'),
+      crit: 'expected',
+      reaction: 'none',
+    };
+    const directSwirlCards = buildCardsFor(t6.project, t6.anaId, t6.anaId, directSwirlDamage).cards;
+    const directCoeffCard = directSwirlCards.find(c => c.primary.effect.id === 'anastasya.a4.stellar-swirl-coeff');
+    expect(directCoeffCard).toBeDefined();
+    expect(directCoeffCard?.relevant).toBe(true);
+    expect(directCoeffCard?.checked).toBe(true);
+    expect(buffValueTone(directCoeffCard!.primary, directCoeffCard!.relevant)).toBe('anemo');
+
+    const directProj = structuredClone(t6.project);
+    const directRecId = addSelectedHit(directProj, t6.anaId, directSwirlDamage.hit, 0);
+    const directEvalOn = evaluateCalculatorSingleHit(directProj, t6.anaId, directRecId);
+    const directProjNoA4 = structuredClone(directProj);
+    directProjNoA4.effectRevisions = [{ instanceId: directCoeffCard!.primary.id, disabled: true }];
+    const directEvalOff = evaluateCalculatorSingleHit(directProjNoA4, t6.anaId, directRecId);
+    expect(directEvalOn.status).toBe('complete');
+    expect(directEvalOff.status).toBe('complete');
+    expect(directEvalOn.value! / directEvalOff.value!).toBeCloseTo(1.1, 6);
+    const directHitReq = directProj.timeline.find(r => r.id === directRecId)!.damage!;
+    const directTree = buildDamageFormulaTree({
+      real: directEvalOn.real,
+      damage: directHitReq,
+      buffs: calculatorBuffChoices(directProj, t6.anaId, directHitReq, 0, directRecId),
+      build: anaC6,
+      actors: directProj.candidate.actors,
+    });
+    const directCoeffNode = findFormulaNode(directTree, ':coeff');
+    expect(directCoeffNode?.value).toBeCloseTo(1.1, 6);
+    expect(directCoeffNode?.children?.map(c => c.label)).toEqual(['基础系数', '系数加成']);
+    expect(findFormulaNode(directTree, ':coeff:base')?.value).toBe(1);
+    const directFactorNode = findFormulaNode(directTree, ':coeff:factor');
+    expect(directFactorNode?.value).toBeCloseTo(1.1, 6);
+    expect(directFactorNode?.children?.some(c => Math.abs((c.value ?? 0) - 0.1) < 1e-6)).toBe(true);
+
+    const anaA1 = await cachedBuild('anastasya', 'favoniuswarbow', { constellation: 6, level: 40, ascension: 1 });
+    const tA1 = makeTeam(anaA1);
+    const directSwirlA1Cards = buildCardsFor(tA1.project, tA1.anaId, tA1.anaId, directSwirlDamage).cards;
+    expect(directSwirlA1Cards.map(c => c.primary.effect.id)).not.toContain('anastasya.a4.stellar-swirl-coeff');
 
     // 3. C6 self Love hit (Triumph conduct): 6 cards, zero Honor cards, single-tier Accolades.
     const loveCards = buildCardsFor(
@@ -760,15 +808,29 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       ['慈爱封存 +16%', '暴击伤害 +16%'],
     ]);
 
-    // 5. Standalone stellar-swirl reaction: A4 stellar-swirl coefficient buff is present and relevant.
+    // 5. Standalone stellar-swirl reaction: A4 stellar-swirl coefficient buff is present, relevant, and expands in formula tree.
     const rxId = addSingleContributorReaction(t6.project, t6.anaId, 'stellar-swirl', 'cryo', 0, reactionRules, undefined, stellarSwirlCoefficients.initialAnemo);
     const rxDamage: DamageRequest = { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId: '' }, crit: 'expected', reaction: 'none' };
-    const { cards: rxCards } = buildCardsFor(t6.project, t6.anaId, t6.anaId, rxDamage, rxId);
+    const { choices: rxChoices, cards: rxCards } = buildCardsFor(t6.project, t6.anaId, t6.anaId, rxDamage, rxId);
     const coeffCard = rxCards.find(c => c.primary.effect.id === 'anastasya.a4.stellar-swirl-coeff');
     expect(coeffCard?.relevant).toBe(true);
     const rxEval = evaluateCalculatorSingleHit(t6.project, t6.anaId, rxId);
     expect(rxEval.status).toBe('complete');
     expect(rxEval.value).toBeGreaterThan(0);
+    const rxTree = buildDamageFormulaTree({
+      real: rxEval.real,
+      damage: rxDamage,
+      buffs: rxChoices,
+      build: anaC6,
+      actors: t6.project.candidate.actors,
+    });
+    const rxCoeffNode = findFormulaNode(rxTree, ':coeff');
+    expect(rxCoeffNode?.value).toBeCloseTo(stellarSwirlCoefficients.initialAnemo * 1.1, 6);
+    expect(rxCoeffNode?.children?.map(c => c.label)).toEqual(['基础系数', '系数加成']);
+    expect(findFormulaNode(rxTree, ':coeff:base')?.value).toBe(stellarSwirlCoefficients.initialAnemo);
+    const rxFactorNode = findFormulaNode(rxTree, ':coeff:factor');
+    expect(rxFactorNode?.value).toBeCloseTo(1.1, 6);
+    expect(rxFactorNode?.children?.some(c => Math.abs((c.value ?? 0) - 0.1) < 1e-6)).toBe(true);
 
     // 6. General boolean-tier & hit-premise behavior on other characters (zero character-specific glue).
     const [aetherCryo, aetherPyro, ventiC2] = await Promise.all([
@@ -1074,6 +1136,60 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     } finally {
       scope.stop();
     }
+  });
+
+  it('refreshes stale built-in reactionRules without overwriting custom reactionRules', async () => {
+    const coeffAttrId = 'attribute.reaction.stellar-swirl.coefficientBonus';
+    expect(reactionRules.attributes.some(attr => attr.identity.id === coeffAttrId)).toBe(true);
+
+    const staleProj = createEmptyProject('stale-reactions');
+    staleProj.reactionRules = {
+      ...structuredClone(reactionRules),
+      attributes: structuredClone(reactionRules.attributes).filter(attr => attr.identity.id !== coeffAttrId),
+    };
+    const refreshed = await syncProjectBuiltinDefinitions(staleProj);
+    expect(refreshed.updated).toBe(true);
+    expect(Object.isFrozen(refreshed.project.reactionRules)).toBe(false);
+    expect(refreshed.project.reactionRules?.attributes.some(attr => attr.identity.id === coeffAttrId)).toBe(true);
+
+    const customAttr = {
+      ...structuredClone(reactionRules.attributes[0]),
+      identity: { namespace: 'custom:test', id: 'attribute.custom.test' },
+    };
+    const customProj = createEmptyProject('custom-reactions');
+    customProj.reactionRules = {
+      ...structuredClone(reactionRules),
+      attributes: [
+        ...structuredClone(reactionRules.attributes).filter(attr => attr.identity.id !== coeffAttrId),
+        customAttr,
+      ],
+    };
+    const untouched = await syncProjectBuiltinDefinitions(customProj);
+    expect(untouched.updated).toBe(false);
+    expect(untouched.project.reactionRules?.attributes.some(attr => attr.identity.namespace === 'custom:test' && attr.identity.id === customAttr.identity.id)).toBe(true);
+    expect(untouched.project.reactionRules?.attributes.some(attr => attr.identity.id === coeffAttrId)).toBe(false);
+
+    const customTable = {
+      ...structuredClone(reactionRules.tables[0]),
+      identity: { namespace: 'custom:test', id: 'custom-table' },
+    };
+    const customTableProj = createEmptyProject('custom-table-reactions');
+    customTableProj.reactionRules = {
+      ...structuredClone(reactionRules),
+      tables: [...structuredClone(reactionRules.tables), customTable],
+    };
+    const untouchedTable = await syncProjectBuiltinDefinitions(customTableProj);
+    expect(untouchedTable.updated).toBe(false);
+    expect(untouchedTable.project.reactionRules?.tables.some(table => table.identity.namespace === 'custom:test' && table.identity.id === 'custom-table')).toBe(true);
+
+    const customFamilyProj = createEmptyProject('custom-family-reactions');
+    customFamilyProj.reactionRules = {
+      ...structuredClone(reactionRules),
+      damageFamilies: ['custom-family'],
+    };
+    const untouchedFamily = await syncProjectBuiltinDefinitions(customFamilyProj);
+    expect(untouchedFamily.updated).toBe(false);
+    expect(untouchedFamily.project.reactionRules?.damageFamilies).toEqual(['custom-family']);
   });
 });
 

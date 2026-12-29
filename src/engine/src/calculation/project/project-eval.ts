@@ -326,7 +326,8 @@ export function reactionOccurrence(eventId: string, reaction: ProjectReaction, f
         { subject: { kind: 'actor', id: owner.actorId }, facts: { ...frame.factOverrides.find(r => r.subject.kind === 'actor' && r.subject.id === owner.actorId)?.facts, ...owner.facts } }] } } };
   }
   const stellar = family === 'stellar-swirl';
-  const special = (key: string) => attr('reaction.' + (stellar ? 'stellar-swirl.' : 'lunar.') + key);
+  const group = stellar ? 'stellar-swirl' : 'lunar';
+  const special = (key: string) => attr('reaction.' + group + '.' + key);
   const expected = reaction.contributors.filter(contributor => contributor.crit === 'expected');
   const probability: BoundAggregateRequest['probability'] = reaction.jointCrit ? { kind: 'joint',
     states: reaction.jointCrit.map(state => ({ id: state.id, probability: state.probability, bindings: expected.map(({ actorId }) => ({
@@ -342,9 +343,9 @@ export function reactionOccurrence(eventId: string, reaction: ProjectReaction, f
       levelMultiplier: call('reaction-level-multiplier', { level: attr('level') }), em: attr('elementalMastery'), critFactor, resistanceFactor,
       reactionBaseBonus: special('baseBonus'), reactionBonus: special('damageBonus'), flatBaseBonus: special('flatBaseBonus'),
       elevationFactor: call((stellar ? 'stellar' : 'lunar') + '-elevation-factor', { input: special('elevation') }),
+      ...(hasAttribute('reaction.' + group + '.coefficientBonus') ? { reactionCoefficientBonus: special('coefficientBonus') } : {}),
       ...(stellar ? {
         reactionCoefficient: { kind: 'fact' as const, scope: 'query' as const, key: 'reactionCoefficient', type: { kind: 'quantity' as const, unit: 'scalar' as const } },
-        ...(hasAttribute('reaction.stellar-swirl.coefficientBonus') ? { reactionCoefficientBonus: special('coefficientBonus') } : {}),
       } : {}),
     } }, frame: { ...frame, contributorId: actorId,
       factOverrides: [...frame.factOverrides.filter(entry => entry.subject.kind !== 'actor' || entry.subject.id !== actorId),

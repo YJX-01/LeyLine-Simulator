@@ -26,6 +26,7 @@ import {
   type WeaponDefinition,
 } from '@leyline/schema';
 import {
+  calculationEffectInstanceId,
   compileCalculation,
   createStructuredCombatContext,
   describeCalculationTemplate,
@@ -931,10 +932,11 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       + bow.promotion[6];
     const anaBaseCd = anaChar.attributes.base.critDamage + anaChar.progression.promotion[6].specialized;
 
-    // 1. A4 +10% stellar-swirl base reaction coefficient through timeline evaluation (with vs without Anastasya).
+    // 1. A4 +10% stellar-swirl base reaction coefficient through timeline evaluation (with vs without Anastasya)
+    //    for standalone coefficients 0.75 / 2.0 / 3.0 AND direct stellar-swirl vs stellar-conduct talent hits.
     const reactionRules = await getReactionCalculationBundle();
-    const makeSwirlTimeline = (includeAnastasya: boolean) => {
-      const project = createTimelineProject(`swirl-a4-${includeAnastasya}`);
+    const makeSwirlTimeline = (includeAnastasya: boolean, coefficient = 0.75) => {
+      const project = createTimelineProject(`swirl-a4-${includeAnastasya}-${coefficient}`);
       project.enemy = structuredClone(enemy);
       project.reactionRules = reactionRules;
       const vesnaId = addTimelineActor(project, { ...vesnaBase, constellation: 0 }, 'vesna');
@@ -950,7 +952,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
         reactionEvent: {
           family: 'stellar-swirl',
           element: 'anemo',
-          coefficient: 0.75,
+          coefficient,
           contributors: [{ actorId: vesnaId, qualified: true, crit: 'noncritical' }],
           facts: [
             {
@@ -976,10 +978,12 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       const res = evaluateTimeline(project);
       expect(res.status).toBe('complete');
       expect(projectSchema.safeParse(structuredClone(project)).success).toBe(true);
-      return res.totalValue!;
+      const effNode = res.points[0].real?.structured?.trace.find(node => node.nodeId === 'effectiveCoefficient');
+      return {
+        value: res.totalValue!,
+        effectiveCoefficient: effNode?.state === 'known' && effNode.value?.kind === 'quantity' ? effNode.value.value : NaN,
+      };
     };
-    const swirlWithoutAna = makeSwirlTimeline(false);
-    const swirlWithAna = makeSwirlTimeline(true);
     const anaP3Bonus = Math.min(0.14, anaWhite * 0.00007);
     const vesnaChar = vesnaBase.character;
     const vesnaDull = vesnaBase.weapon!;
@@ -989,12 +993,18 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       + vesnaDull.promotion[6];
     const vesnaP3Bonus = Math.min(0.14, vesnaWhite * 0.00007);
     const expectedRatio = 1.1 * ((1 + vesnaP3Bonus + anaP3Bonus) / (1 + vesnaP3Bonus));
-    expect(swirlWithAna / swirlWithoutAna).toBeCloseTo(expectedRatio, 7);
+    for (const [coeff, expectedEffective] of [[0.75, 0.825], [2.0, 2.2], [3.0, 3.3]] as const) {
+      const swirlWithoutAna = makeSwirlTimeline(false, coeff);
+      const swirlWithAna = makeSwirlTimeline(true, coeff);
+      expect(swirlWithoutAna.effectiveCoefficient).toBeCloseTo(coeff, 7);
+      expect(swirlWithAna.effectiveCoefficient).toBeCloseTo(expectedEffective, 7);
+      expect(swirlWithAna.value / swirlWithoutAna.value).toBeCloseTo(expectedRatio, 7);
+    }
 
     // 2. P1 / C1 / C4 Accolades & Love/Honor sealing shares on a 4-member team (2 Cryo + 2 non-Cryo).
-    const makeAnaTeam = (constellation: number) => {
+    const makeAnaTeam = (constellation: number, ascension = 6, level = 90, talentLevel = 10) => {
       const prepared = prepareStructuredBuilds([
-        { id: 'anastasya', build: { ...anastasyaBase, constellation, talents: { normal: 10, skill: 10, burst: 10 } } },
+        { id: 'anastasya', build: { ...anastasyaBase, level, ascension, constellation, talents: { normal: talentLevel, skill: talentLevel, burst: talentLevel } } },
         { id: 'kaeya', build: kaeyaBase },
         { id: 'vesna', build: vesnaBase },
         { id: 'danica', build: danicaBase },
@@ -1188,6 +1198,94 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const p14L10 = burstTalent.parameters.find(p => p.id === 'param14')!.values[9];
     const p14L13 = burstTalent.parameters.find(p => p.id === 'param14')!.values[12];
     expect(doomC6Regular / doomC2).toBeCloseTo((p14L13 / p14L10) * (1.25 / 1.05), 7);
+
+    // 4. A4 +10% stellar-swirl base reaction coefficient also applies uniformly to direct stellar-swirl talent hits
+    //    (independently multiplying (1 + reactionBaseBonus)) while leaving direct stellar-conduct hits unaffected (1.0x).
+    const teamA6L1 = makeAnaTeam(0, 6, 90, 1);
+    const teamA1 = makeAnaTeam(0, 1, 40, 1);
+    const swirlHonorState: Record<string, Value> = {
+      radiance: { kind: 'enum', value: 'stellar-swirl' },
+      'anastasya.blessing': { kind: 'enum', value: '荣耀' },
+    };
+    const anaWhiteA1 = anaChar.attributes.base.attack * anaChar.progression.curves.attack[40]
+      + anaChar.progression.promotion[1].attack
+      + bow.baseAttack * bow.attackCurve[90]
+      + bow.promotion[6];
+    const anaP3A1 = Math.min(0.14, anaWhiteA1 * 0.00007);
+    const directSwirlA6 = evalAnaHit(teamA6L1, 'anastasya.burst.param15', swirlHonorState, []);
+    const directSwirlA1 = evalAnaHit(teamA1, 'anastasya.burst.param15', swirlHonorState, []);
+    expect(directSwirlA6 / directSwirlA1).toBeCloseTo(
+      (anaWhite / anaWhiteA1) * 1.1 * ((1 + vesnaP3Bonus + anaP3Bonus) / (1 + vesnaP3Bonus + anaP3A1)),
+      7,
+    );
+    const danicaChar = danicaBase.character;
+    const danicaWeapon = danicaBase.weapon!;
+    const danicaWhite = danicaChar.attributes.base.attack * danicaChar.progression.curves.attack[90]
+      + danicaChar.progression.promotion[6].attack
+      + danicaWeapon.baseAttack * danicaWeapon.attackCurve[90]
+      + danicaWeapon.promotion[6];
+    const danicaP3Bonus = Math.min(0.14, danicaWhite * (1 + danicaChar.progression.promotion[6].specialized) * 0.00007);
+    const directConductA6 = evalAnaHit(teamA6L1, 'anastasya.burst.param14', honorState, []);
+    const directConductA1 = evalAnaHit(teamA1, 'anastasya.burst.param14', honorState, []);
+    expect(directConductA6 / directConductA1).toBeCloseTo(
+      (anaWhite / anaWhiteA1) * ((1 + danicaP3Bonus + anaP3Bonus) / (1 + danicaP3Bonus + anaP3A1)),
+      7,
+    );
+
+    // Exact 1.1x vs 1.0x isolation at identical ascension (A6) by disabling only anastasya.a4.stellar-swirl-coeff.
+    const evalDirectTimeline = (
+      hitId: string,
+      radiance: 'stellar-swirl' | 'stellar-conduct',
+      disableA4: boolean,
+    ) => {
+      const project = createTimelineProject(`ana-direct-a4-${hitId}-${disableA4}`);
+      project.enemy = structuredClone(enemy);
+      project.reactionRules = reactionRules;
+      const anaActorId = addTimelineActor(project, { ...anastasyaBase, ascension: 6, constellation: 0, talents: { normal: 10, skill: 10, burst: 10 } }, 'anastasya');
+      if (disableA4) {
+        project.effectRevisions = [{
+          instanceId: calculationEffectInstanceId(anaActorId, ref('anastasya.a4.stellar-swirl-coeff'), null),
+          disabled: true,
+        }];
+      }
+      project.timeline.push({
+        id: 'direct-hit',
+        actor: anaActorId,
+        timeMs: 1000,
+        order: 0,
+        kind: 'damage',
+        damage: {
+          hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId },
+          crit: 'noncritical',
+          reaction: 'none',
+          facts: [{
+            subject: { kind: 'actor', id: anaActorId },
+            values: {
+              onField: fact({ kind: 'boolean', value: true }),
+              radiance: fact({ kind: 'enum', value: radiance }),
+              'anastasya.blessing': fact({ kind: 'enum', value: '荣耀' }),
+              'anastasya.sealed': fact({ kind: 'boolean', value: false }),
+            },
+          }],
+        },
+      });
+      const res = evaluateTimeline(project);
+      expect(res.status).toBe('complete');
+      const trace = res.points[0].real?.structured?.trace ?? [];
+      const effNode = trace.find(node => node.nodeId === 'effectiveCoefficient');
+      return {
+        value: res.totalValue!,
+        effectiveCoefficient: effNode?.state === 'known' && effNode.value?.kind === 'quantity' ? effNode.value.value : NaN,
+      };
+    };
+    const directSwirlOn = evalDirectTimeline('anastasya.burst.param15', 'stellar-swirl', false);
+    const directSwirlOff = evalDirectTimeline('anastasya.burst.param15', 'stellar-swirl', true);
+    expect(directSwirlOn.effectiveCoefficient).toBeCloseTo(1.1, 7);
+    expect(directSwirlOff.effectiveCoefficient).toBeCloseTo(1.0, 7);
+    expect(directSwirlOn.value / directSwirlOff.value).toBeCloseTo(1.1, 7);
+    const directConductOn = evalDirectTimeline('anastasya.burst.param14', 'stellar-conduct', false);
+    const directConductOff = evalDirectTimeline('anastasya.burst.param14', 'stellar-conduct', true);
+    expect(directConductOn.value / directConductOff.value).toBeCloseTo(1.0, 7);
   });
 
   it('evaluates 7.3 weapons (silverdawn, torrentsofspring, blazinglionfang) and artifact sets (epochaladvent, empyreansojourn)', async () => {

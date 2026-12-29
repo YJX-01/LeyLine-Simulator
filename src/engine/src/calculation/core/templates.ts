@@ -476,67 +476,44 @@ function ordinaryReaction(recipe: FormulaDefinition, element: Element, amplifyin
   return factories[element](recipe, amplifying!, additive!);
 }
 
-function fixedReactionHit(recipe: FormulaDefinition, mastery: DefinitionRef, baseInput: string, coefficient: number, baseMultiplier = false): FormulaGraph {
+function buildReactionHit(
+  recipe: FormulaDefinition,
+  mastery: DefinitionRef,
+  baseInput: string,
+  fixedCoefficient: number | undefined,
+  baseMultiplier = false,
+): FormulaGraph {
   const b = new TemplateBuilder(recipe);
-  b.input(baseInput, q('damage'), {'required':true,'min':0});
-  b.input('baseDamageBonus', q('damage'), { required: false, default: { kind: 'quantity', unit: 'damage', value: 0 } });
-  b.input('reactionBaseBonus', q('scalar'), {'required':true});
-  b.input('em', q('elementalMastery'), {'required':true,'min':0});
-  b.input('reactionBonus', q('scalar'), {'required':true});
-  b.input('flatBaseBonus', q('damage'), {'required':true});
-  b.input('critFactor', q('scalar'), {'required':true,'min':0});
-  b.input('resistanceFactor', q('scalar'), {'required':true,'min':0});
-  b.input('elevationFactor', q('scalar'), {'required':true,'min':0});
-  const scaledBase = baseMultiplier ? b.multiply('scaledSkillBase', baseInput, b.input('baseMultiplier', q('scalar'), { min: 0 })) : baseInput;
-  b.quantity('one', 'scalar', 1);
-  b.quantity('reactionCoefficient', 'scalar', coefficient);
-  b.call('emBonus', mastery, { em: 'em' }, 'value');
-  b.add('baseFactor', 'one', 'reactionBaseBonus');
-  b.add('combinedReactionBonus', 'emBonus', 'reactionBonus');
-  b.add('reactionFactor', 'one', 'combinedReactionBonus');
-  b.add('totalBase', scaledBase, 'baseDamageBonus');
-  b.multiply('reactionBase', 'totalBase', 'reactionCoefficient');
-  b.multiply('afterBaseBonus', 'reactionBase', 'baseFactor');
-  b.multiply('afterReactionBonus', 'afterBaseBonus', 'reactionFactor');
-  b.add('withFlat', 'afterReactionBonus', 'flatBaseBonus');
-  b.multiply('afterCrit', 'withFlat', 'critFactor');
-  b.multiply('afterResistance', 'afterCrit', 'resistanceFactor');
-  b.multiply('value', 'afterResistance', 'elevationFactor');
-  b.output('value', 'value', q('damage'));
-  b.stage('reaction-base', 'reactionBase', 'damage.reaction-base');
-  b.stage('reaction-base-factor', 'baseFactor', 'damage.reaction-base-factor');
-  b.stage('reaction-em', 'emBonus', 'damage.reaction-em');
-  b.stage('reaction-bonus', 'reactionFactor', 'damage.reaction-bonus');
-  b.stage('reaction-flat', 'flatBaseBonus', 'damage.reaction-flat');
-  b.stage('crit', 'critFactor', 'damage.crit');
-  b.stage('resistance', 'resistanceFactor', 'damage.resistance');
-  b.stage('elevation', 'elevationFactor', 'damage.elevation');
-  return b.finish();
-}
-
-function coefficientReactionHit(recipe: FormulaDefinition, mastery: DefinitionRef, baseInput: string, baseMultiplier = false): FormulaGraph {
-  const b = new TemplateBuilder(recipe);
-  b.input(baseInput, q('damage'), {'required':true,'min':0});
-  b.input('reactionCoefficient', q('scalar'), {'required':true,'min':0});
+  const fixed = fixedCoefficient !== undefined;
+  b.input(baseInput, q('damage'), { required: true, min: 0 });
+  if (fixed) {
+    b.input('baseDamageBonus', q('damage'), { required: false, default: { kind: 'quantity', unit: 'damage', value: 0 } });
+  } else {
+    b.input('reactionCoefficient', q('scalar'), { required: true, min: 0 });
+  }
   b.input('reactionCoefficientBonus', q('scalar'), { required: false, default: { kind: 'quantity', unit: 'scalar', value: 0 } });
-  b.input('reactionBaseBonus', q('scalar'), {'required':true});
-  b.input('em', q('elementalMastery'), {'required':true,'min':0});
-  b.input('reactionBonus', q('scalar'), {'required':true});
-  b.input('flatBaseBonus', q('damage'), {'required':true});
-  b.input('critFactor', q('scalar'), {'required':true,'min':0});
-  b.input('resistanceFactor', q('scalar'), {'required':true,'min':0});
-  b.input('elevationFactor', q('scalar'), {'required':true,'min':0});
-  const scaledBase = baseMultiplier ? b.multiply('scaledSkillBase', baseInput, b.input('baseMultiplier', q('scalar'), {
-    required: false, default: { kind: 'quantity', unit: 'scalar', value: 1 }, min: 0,
-  })) : baseInput;
+  b.input('reactionBaseBonus', q('scalar'), { required: true });
+  b.input('em', q('elementalMastery'), { required: true, min: 0 });
+  b.input('reactionBonus', q('scalar'), { required: true });
+  b.input('flatBaseBonus', q('damage'), { required: true });
+  b.input('critFactor', q('scalar'), { required: true, min: 0 });
+  b.input('resistanceFactor', q('scalar'), { required: true, min: 0 });
+  b.input('elevationFactor', q('scalar'), { required: true, min: 0 });
+  const scaledBase = baseMultiplier
+    ? b.multiply('scaledSkillBase', baseInput, b.input('baseMultiplier', q('scalar'), fixed
+      ? { min: 0 }
+      : { required: false, default: { kind: 'quantity', unit: 'scalar', value: 1 }, min: 0 }))
+    : baseInput;
   b.quantity('one', 'scalar', 1);
+  if (fixed) b.quantity('reactionCoefficient', 'scalar', fixedCoefficient);
   b.call('emBonus', mastery, { em: 'em' }, 'value');
   b.add('coefficientFactor', 'one', 'reactionCoefficientBonus');
   b.multiply('effectiveCoefficient', 'reactionCoefficient', 'coefficientFactor');
   b.add('baseFactor', 'one', 'reactionBaseBonus');
   b.add('combinedReactionBonus', 'emBonus', 'reactionBonus');
   b.add('reactionFactor', 'one', 'combinedReactionBonus');
-  b.multiply('reactionBase', scaledBase, 'effectiveCoefficient');
+  const totalBase = fixed ? b.add('totalBase', scaledBase, 'baseDamageBonus') : scaledBase;
+  b.multiply('reactionBase', totalBase, 'effectiveCoefficient');
   b.multiply('afterBaseBonus', 'reactionBase', 'baseFactor');
   b.multiply('afterReactionBonus', 'afterBaseBonus', 'reactionFactor');
   b.add('withFlat', 'afterReactionBonus', 'flatBaseBonus');
@@ -557,8 +534,10 @@ function coefficientReactionHit(recipe: FormulaDefinition, mastery: DefinitionRe
 
 function reactionHit(recipe: FormulaDefinition, family: 'lunar-bloom' | 'lunar-charged' | 'lunar-crystallize' | 'stellar-conduct' | 'stellar-swirl', origin: 'direct' | 'individual', mastery: DefinitionRef, baseMultiplier = false): FormulaGraph {
   const base = origin === 'direct' ? 'scaledBase' : 'levelMultiplier';
-  return family === 'stellar-conduct' || family === 'stellar-swirl' && origin === 'individual'
-    ? coefficientReactionHit(recipe, mastery, base, baseMultiplier) : fixedReactionHit(recipe, mastery, base, directCoefficients[family], baseMultiplier);
+  const fixedCoefficient = family === 'stellar-conduct' || (family === 'stellar-swirl' && origin === 'individual')
+    ? undefined
+    : directCoefficients[family];
+  return buildReactionHit(recipe, mastery, base, fixedCoefficient, baseMultiplier);
 }
 
 function scaledDamage(recipe: FormulaDefinition, selected: Extract<FormulaDefinition['template'], { id: 'scaled-damage' }>): FormulaGraph {

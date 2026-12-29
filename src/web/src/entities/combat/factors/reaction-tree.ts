@@ -11,6 +11,7 @@ import {
   formatPercent,
   type FormulaNode,
   type FormulaState,
+  type FormulaTone,
 } from '../../../shared/lib/formula-tree';
 import { damageFamilyLabel } from '../../../shared/lib/workbench-labels';
 import { traceNumeric } from '../panel';
@@ -52,29 +53,62 @@ function buildFlatFeatherNode(
   };
 }
 
-function buildLevelAndCoeffNodes(
+function buildLevelNode(
   prefixId: string,
-  coeffLabel: string,
   rootNodes: Map<string, CalculationTraceNode>,
   dependencies: TraceDependencies,
-): FormulaNode[] {
+): FormulaNode {
   const levelNode = rootNodes.get('levelMultiplier');
   const charLevelNode = levelNode
     ? dependencies(levelNode.id, true).find(n => n.kind === 'attribute' && n.nodeId === 'attribute.level')
     : undefined;
   const charLevel = traceNumeric(charLevelNode);
-  return [
-    leafNode(
-      `${prefixId}:level`,
-      '反应基础值',
-      traceNumeric(levelNode),
-      'number',
-      undefined,
-      undefined,
-      charLevel != null ? `${damageNumber(charLevel)} 级` : '角色等级',
-    ),
-    leafNode(`${prefixId}:coeff`, coeffLabel, traceNumeric(rootNodes.get('reactionCoefficient')), 'multiplier', '×'),
-  ];
+  return leafNode(
+    `${prefixId}:level`,
+    '反应基础值',
+    traceNumeric(levelNode),
+    'number',
+    undefined,
+    undefined,
+    charLevel != null ? `${damageNumber(charLevel)} 级` : '角色等级',
+  );
+}
+
+function buildReactionCoeffNode(
+  prefixId: string,
+  coeffLabel: string,
+  rootNodes: Map<string, CalculationTraceNode>,
+  traceById: ReadonlyMap<string, CalculationTraceNode>,
+  ctx: TreeContext,
+  actorBuild?: Build,
+  tone?: FormulaTone,
+): FormulaNode {
+  const baseCoeffVal = traceNumeric(rootNodes.get('reactionCoefficient'));
+  const coeffBonusNode = rootNodes.get('reactionCoefficientBonus');
+  const coeffBonusVal = traceNumeric(coeffBonusNode);
+  const effectiveCoeffVal = traceNumeric(rootNodes.get('effectiveCoefficient'));
+  if (coeffBonusVal != null && Math.abs(coeffBonusVal) > 1e-9 && effectiveCoeffVal != null) {
+    return {
+      id: `${prefixId}:coeff`,
+      label: coeffLabel,
+      kind: 'product',
+      value: effectiveCoeffVal,
+      format: 'multiplier',
+      operator: '×',
+      ...(tone ? { tone } : {}),
+      children: [
+        leafNode(`${prefixId}:coeff:base`, '基础系数', baseCoeffVal, 'multiplier'),
+        buildMultiplierSumNode(
+          `${prefixId}:coeff:factor`,
+          '系数加成',
+          traceNumeric(rootNodes.get('coefficientFactor')) ?? 1 + coeffBonusVal,
+          effectChildren(coeffBonusNode?.id, traceById, `${prefixId}:coeff:bonus`, 'percent', ctx, actorBuild),
+          'percent',
+        ),
+      ],
+    };
+  }
+  return leafNode(`${prefixId}:coeff`, coeffLabel, baseCoeffVal, 'multiplier', '×', tone);
 }
 
 function buildDirectReactionBaseChildren(
@@ -183,9 +217,9 @@ function buildDirectReactionBaseChildren(
     trunkChildren.push(...scalingNodes);
   }
 
-  const coeffNode = rootNodes.get('reactionCoefficient');
-  const coeffVal = traceNumeric(coeffNode);
   if (family === 'stellar-conduct') {
+    const coeffNode = rootNodes.get('reactionCoefficient');
+    const coeffVal = traceNumeric(coeffNode);
     const attachNode = dependencies(coeffNode?.id, false)
       .find(n => n.nodeId === 'stellarAttachments' || n.nodeId === 'count');
     const attachVal = traceNumeric(attachNode);
@@ -212,7 +246,9 @@ function buildDirectReactionBaseChildren(
       ...(coeffChildren ? { children: coeffChildren } : {}),
     });
   } else {
-    trunkChildren.push(leafNode(`${prefixId}:coeff`, `${title}基础系数`, coeffVal, 'multiplier', '×', 'mastery'));
+    trunkChildren.push(
+      buildReactionCoeffNode(prefixId, `${title}基础系数`, rootNodes, traceById, ctx, actorBuild, 'mastery'),
+    );
   }
   return trunkChildren;
 }
@@ -266,7 +302,10 @@ export function buildReactionHitL1Factors(options: {
       hasBaseDamageBonus,
       baseDamageBonusVal,
     )
-    : buildLevelAndCoeffNodes(prefixId, `${title}基础系数`, rootNodes, dependencies);
+    : [
+      buildLevelNode(prefixId, rootNodes, dependencies),
+      buildReactionCoeffNode(prefixId, `${title}基础系数`, rootNodes, traceById, ctx, actorBuild),
+    ];
 
   const baseBonusItems = effectChildren(
     rootNodes.get('reactionBaseBonus')?.id,
@@ -544,7 +583,8 @@ export function buildTransformativeTree(
     : undefined;
   const bonusItems = effectChildren(rootNodes.get('reactionBonus')?.id, traceById, 'trans:bonus', 'percent', ctx, actorBuild);
   const trunkChildren: FormulaNode[] = [
-    ...buildLevelAndCoeffNodes('trans', '剧变基础系数', rootNodes, dependencies),
+    buildLevelNode('trans', rootNodes, dependencies),
+    leafNode('trans:coeff', '剧变基础系数', traceNumeric(rootNodes.get('reactionCoefficient')), 'multiplier', '×'),
     {
       id: 'trans:factor',
       label: '剧变增伤倍率',

@@ -96,7 +96,7 @@ const geoCritTargets = new Set([
   'attribute.reaction.transformative.critDamage',
 ]);
 const anemoBaseTargets = new Set(['attribute.baseDamageBonus', 'base-flat', 'attribute.baseMultiplier']);
-const reactionBasePattern = /^attribute\.reaction\.[^.]+\.(baseBonus|baseDamageBonus|baseMultiplier|flatBaseBonus)$/;
+const reactionBasePattern = /^attribute\.reaction\.[^.]+\.(baseBonus|baseDamageBonus|baseMultiplier|coefficientBonus|flatBaseBonus)$/;
 const electroReactionTargets = new Set([
   'attribute.amplifyingReactionBonus',
   'attribute.additiveReactionBonus',
