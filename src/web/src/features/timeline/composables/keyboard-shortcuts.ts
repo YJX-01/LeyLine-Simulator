@@ -324,7 +324,7 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
           run(() => {
             const actorId = axis.actorId || axis.project.candidate.actors[0]?.id;
             if (!actorId) return;
-            const opt = listActorStateVariables(axis.project, axis.projectionResult, actorId)[slotIndex];
+            const opt = listActorStateVariables(axis.project, actorId)[slotIndex];
             if (opt) inserts.quickStateChoice(opt, { actorId });
           });
           return;

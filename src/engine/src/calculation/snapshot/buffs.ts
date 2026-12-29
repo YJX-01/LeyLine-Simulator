@@ -671,7 +671,7 @@ export function effectInstanceInRuntime(instance: RuntimeEffectInstance, context
         || event.derivedStates?.before[subject.id]?.[window]
         || event.derivedStates?.after[subject.id]?.[window],
     );
-    const observedInIntervals = [...context.factIntervals, ...(context.stateFrames ?? [])].some(
+    const observedInIntervals = context.factIntervals.some(
       entry => entry.subject.kind === 'actor' && entry.subject.id === subject.id && entry.facts[window],
     );
     const observed = instance.owner.facts[window] || observedInEvents || observedInIntervals;

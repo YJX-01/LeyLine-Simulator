@@ -26,7 +26,7 @@ function cachedHeavyCanonical(obj: object): string {
 
 /**
  * Exact byte-for-byte `canonicalJson(project)` using a WeakMap cache for immutable heavy subtrees
- * (`actor.build`, `actionStates[].actions`, `reactionRules`).
+ * (`actor.build`, `actorActions[].actions`, `reactionRules`).
  */
 export function fastProjectSignature(input: Project): string {
   const raw = toRaw(input);
@@ -45,10 +45,10 @@ export function fastProjectSignature(input: Project): string {
         return a.build ? { ...a, build: stash(a.build) } : a;
       }),
     },
-    ...(raw.actionStates ? {
-      actionStates: raw.actionStates.map(state => {
-        const s = toRaw(state);
-        return { ...s, actions: stash(s.actions) };
+    ...(raw.actorActions ? {
+      actorActions: raw.actorActions.map(entry => {
+        const e = toRaw(entry);
+        return { ...e, actions: stash(e.actions) };
       }),
     } : {}),
     ...(raw.reactionRules ? { reactionRules: stash(raw.reactionRules) } : {}),
@@ -64,9 +64,9 @@ export function markHeavySubtreesRaw<T extends Project>(input: T): T {
   for (const actor of input.candidate.actors) {
     if (actor.build && typeof actor.build === 'object') markRaw(toRaw(actor.build));
   }
-  if (input.actionStates) {
-    for (const state of input.actionStates) {
-      if (state.actions && typeof state.actions === 'object') markRaw(toRaw(state.actions));
+  if (input.actorActions) {
+    for (const entry of input.actorActions) {
+      if (entry.actions && typeof entry.actions === 'object') markRaw(toRaw(entry.actions));
     }
   }
   if (input.reactionRules && typeof input.reactionRules === 'object') markRaw(toRaw(input.reactionRules));
@@ -81,7 +81,7 @@ function clonePlainLight<T>(value: T): T {
 
 /**
  * Clones all lightweight mutable fields of a Project while sharing immutable heavy subtree
- * references (`actor.build`, `actionStates[].actions`, `reactionRules`, `combatBaseline`).
+ * references (`actor.build`, `actorActions[].actions`, `reactionRules`, `combatBaseline`).
  */
 export function cloneProjectShallowHeavy(source: Project): Project {
   const raw = toRaw(source);
@@ -107,14 +107,12 @@ export function cloneProjectShallowHeavy(source: Project): Project {
     ...(raw.stateOverrides !== undefined ? { stateOverrides: clonePlainLight(raw.stateOverrides) } : {}),
     ...(raw.buffs !== undefined ? { buffs: clonePlainLight(raw.buffs) } : {}),
     ...(raw.reactionRules !== undefined ? { reactionRules: markRaw(toRaw(raw.reactionRules)) } : {}),
-    ...(raw.actionStates !== undefined ? {
-      actionStates: raw.actionStates.map(state => {
-        const s = toRaw(state);
+    ...(raw.actorActions !== undefined ? {
+      actorActions: raw.actorActions.map(entry => {
+        const e = toRaw(entry);
         return {
-          actorId: s.actorId,
-          startMs: s.startMs,
-          initial: clonePlainLight(s.initial),
-          actions: markRaw(toRaw(s.actions)),
+          actorId: e.actorId,
+          actions: markRaw(toRaw(e.actions)),
         };
       }),
     } : {}),

@@ -64,16 +64,21 @@ function createClipboardHandlers(ctx: Parameters<typeof createTimelineEditorReco
   const { statusHint } = feedback;
 
   function deleteActiveSelection(): boolean {
-    if (ctx.deleteSelectedStateOverride()) return true;
     const outcome = runBatchDeleteSelection(ctx.batchContext());
-    if (outcome.status === 'applied') editor.clearBuffBarSelection();
+    if (outcome.status === 'applied') {
+      editor.clearBuffBarSelection();
+      editor.clearStateItemSelection();
+    }
     applyOutcomeFeedback(ctx, outcome);
     return outcome.status === 'applied';
   }
 
   function cutActiveSelection(): boolean {
     const outcome = runBatchDeleteSelection(ctx.batchContext(), 'cut');
-    if (outcome.status === 'applied') editor.clearBuffBarSelection();
+    if (outcome.status === 'applied') {
+      editor.clearBuffBarSelection();
+      editor.clearStateItemSelection();
+    }
     applyOutcomeFeedback(ctx, outcome);
     if (!('clipboard' in outcome) || !outcome.clipboard) return false;
     editor.clipboard = outcome.clipboard;
@@ -85,7 +90,8 @@ function createClipboardHandlers(ctx: Parameters<typeof createTimelineEditorReco
     const copied = copyTimelineRecords(axis.project, new Set(activeIds));
     if (!copied) return false;
     editor.clipboard = copied;
-    statusHint.value = `已复制 ${copied.records.length + (copied.buffs?.length ?? 0)} 条记录`;
+    const totalCount = copied.records.length + (copied.buffs?.length ?? 0) + (copied.stateOverrides?.length ?? 0);
+    statusHint.value = `已复制 ${totalCount} 条记录`;
     return true;
   }
 
@@ -118,7 +124,7 @@ function createActionSubmissionHandlers(ctx: Parameters<typeof createTimelineEdi
       editor.setActorStance(previousOnFieldId, null);
     }
     if (kind === 'switch') return;
-    const stances = axis.project.actionStates?.find(s => s.actorId === actorId)?.actions.stances ?? [];
+    const stances = axis.project.actorActions?.find(s => s.actorId === actorId)?.actions.stances ?? [];
     const transition = resolveNextActorStance(stances, editor.actorStances[actorId] ?? null, resolvedActionId);
     if (transition.changed) {
       editor.setActorStance(actorId, transition.nextStanceId);
@@ -194,7 +200,6 @@ export function createTimelineEditorRecordActions(ctx: {
     hitIndex: Ref<number>;
   };
   batchContext: () => TimelineBatchContext;
-  deleteSelectedStateOverride: () => boolean;
 }) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
@@ -331,7 +336,7 @@ export function createTimelineEditorRecordActions(ctx: {
       axis.command(draft => {
         if (startMs !== existing.timeMs) moveTimelineRecord(draft, { recordId: actionId, nextTimeMs: startMs });
         editTimelineRecord(draft, actionId, { field: 'durationOverrideMs', value: durationMs });
-      }, { alreadyExpanded: true, skipSpawn: true, skipBuffSpawn: true });
+      }, { alreadyExpanded: true, skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
       error.value = '';
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : '动作时长调整失败。';

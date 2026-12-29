@@ -104,10 +104,11 @@ function isExcludedTimelineBuffFactKey(key: string): boolean {
 
 function collectActorStateKeys(project: Project, actorId: string): Set<string> {
   const keys = new Set<string>();
-  for (const state of project.actionStates ?? []) {
-    if (state.actorId !== actorId || !state.actions.calculation) continue;
-    const smKey = definitionKey(state.actions.calculation.stateMachine);
-    const sm = state.actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
+  for (const entry of project.actorActions ?? []) {
+    const calc = entry.actions.calculation;
+    if (entry.actorId !== actorId || !calc?.bundle || !calc?.stateMachine) continue;
+    const smKey = definitionKey(calc.stateMachine);
+    const sm = calc.bundle.stateMachines.find(item => definitionKey(item.identity) === smKey);
     for (const item of sm?.states ?? []) {
       keys.add(item.key);
     }
@@ -938,11 +939,12 @@ export function projectActorBuffSpans(
     actorIds.has(ownerId) ? ownerId === laneActorId : Boolean(firstActorId && laneActorId === firstActorId);
 
   const stateKeysByActor = new Map<string, Set<string>>();
-  for (const state of project.actionStates ?? []) {
-    if (!state.actions.calculation) continue;
-    const smKey = definitionKey(state.actions.calculation.stateMachine);
-    const sm = state.actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
-    stateKeysByActor.set(state.actorId, new Set((sm?.states ?? []).map(item => item.key)));
+  for (const entry of project.actorActions ?? []) {
+    const calc = entry.actions.calculation;
+    if (!calc?.bundle || !calc?.stateMachine) continue;
+    const smKey = definitionKey(calc.stateMachine);
+    const sm = calc.bundle.stateMachines.find(item => definitionKey(item.identity) === smKey);
+    stateKeysByActor.set(entry.actorId, new Set((sm?.states ?? []).map(item => item.key)));
   }
 
   const relevant: {

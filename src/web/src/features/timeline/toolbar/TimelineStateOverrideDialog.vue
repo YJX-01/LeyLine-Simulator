@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import type { EvaluationResult, Project, Value } from '@leyline/schema';
+import type { Project, Value } from '@leyline/schema';
 import {
   buildTimelineStateCardView,
   defaultOverrideValueForVariable,
@@ -19,7 +19,6 @@ import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
-  result?: EvaluationResult;
   activeActorId: string;
   cursorMs: number;
 }>(), {
@@ -84,7 +83,7 @@ const allGroups = computed(() => {
   });
   const groups = [];
   for (const actor of ordered) {
-    const vars = listActorStateVariables(props.project, props.result, actor.id);
+    const vars = listActorStateVariables(props.project, actor.id);
     if (!vars.length) continue;
     const actorName = actorLabel(props.project, actor.id);
     const items = vars.map(option => {

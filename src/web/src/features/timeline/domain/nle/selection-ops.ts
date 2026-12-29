@@ -1,5 +1,5 @@
-import { clonePlain, spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
-import type { Project } from '@leyline/schema';
+import { clonePlain, spawnActionChildren, spawnBuffsForRecords, spawnStatesForRecords } from '@leyline/engine';
+import type { Project, StateOverride } from '@leyline/schema';
 import { removeTimelineRecord } from '../../../../entities/combat/project/mutations';
 import {
   addQuickAction,
@@ -18,6 +18,7 @@ import {
   type TimelineBatchContext,
   type TimelineClipboard,
 } from '../../../../entities/project/timeline';
+import { removeStateOverride } from '../editing/state-override';
 import { copyTimelineRecords } from './clipboard';
 import {
   applyTimelineSnapshot,
@@ -27,7 +28,9 @@ import {
   planDeleteRecordsImpact,
   planMoveOrShiftImpact,
   shiftBuffByDelta,
+  shiftStateOverrideByDelta,
   stripInvalidatedParentCaptures,
+  upsertStateOverrideBatch,
 } from './grouping';
 
 function shiftDerivedParticle(record: Project['timeline'][number], deltaMs: number): void {
@@ -41,15 +44,18 @@ function shiftDerivedParticle(record: Project['timeline'][number], deltaMs: numb
 function clampSelectionDelta(
   targets: readonly Project['timeline'][number][],
   buffTargets: readonly NonNullable<Project['buffs']>[number][],
+  stateTargets: readonly StateOverride[],
   deltaMs: number,
 ): number {
   const minTime = Math.min(
     ...targets.map(entry => entry.timeMs),
     ...buffTargets.map(entry => entry.startMs),
+    ...stateTargets.map(entry => entry.startMs),
   );
   const maxTime = Math.max(
     ...targets.map(entry => entry.timeMs),
     ...buffTargets.map(entry => entry.endMs),
+    ...stateTargets.map(entry => entry.endMs ?? entry.startMs),
   );
   return Math.max(-minTime, Math.min(TIMELINE_MAX_MS - maxTime, Math.round(deltaMs)));
 }
@@ -94,6 +100,13 @@ export function moveTimelineRecord(project: Project, params: { recordId: string;
   if (project.buffs?.some(entry => entry.id === params.recordId)) {
     return moveTimelineBuff(project, params.recordId, params.nextTimeMs);
   }
+  const stateTarget = project.stateOverrides?.find(entry => entry.id === params.recordId);
+  if (stateTarget) {
+    const shifted = shiftStateOverrideByDelta(stateTarget, params.nextTimeMs - stateTarget.startMs);
+    if (shifted.startMs === stateTarget.startMs && shifted.endMs === stateTarget.endMs) return false;
+    upsertStateOverrideBatch(project, [shifted], new Set([stateTarget.id]));
+    return true;
+  }
   const target = project.timeline.find(entry => entry.id === params.recordId);
   if (!target) return false;
   const clampedNext = clampTimeMs(params.nextTimeMs);
@@ -123,6 +136,17 @@ export function moveTimelineRecord(project: Project, params: { recordId: string;
     }
   }
 
+  const movingStates = (project.stateOverrides ?? []).filter(
+    entry => entry.parentId !== undefined && groupRecordIds.has(entry.parentId),
+  );
+  if (movingStates.length) {
+    upsertStateOverrideBatch(
+      project,
+      movingStates.map(entry => shiftStateOverrideByDelta(entry, deltaMs)),
+      new Set(movingStates.map(entry => entry.id)),
+    );
+  }
+
   if (target.provenance === 'derived' && target.derivedFrom) {
     const parent = project.timeline.find(entry => entry.id === target.derivedFrom!.actionRecordId);
     if (parent && clampedNext < parent.timeMs) {
@@ -143,14 +167,18 @@ export function shiftSelectionRecords(
   if (!recordIds.size || deltaMs === 0) return false;
   const targets = project.timeline.filter(entry => recordIds.has(entry.id));
   const directBuffTargets = (project.buffs ?? []).filter(entry => recordIds.has(entry.id));
-  if (!targets.length && !directBuffTargets.length) return false;
-  const clampedDelta = clampSelectionDelta(targets, directBuffTargets, deltaMs);
-  if (clampedDelta === 0) return false;
+  const directStateTargets = (project.stateOverrides ?? []).filter(entry => recordIds.has(entry.id));
+  if (!targets.length && !directBuffTargets.length && !directStateTargets.length) return false;
 
   const movedRecordIds = collectDerivedDescendantRecordIds(
     project.timeline,
     new Set(targets.map(entry => entry.id)),
   );
+  const movingStates = (project.stateOverrides ?? []).filter(
+    entry => recordIds.has(entry.id) || (entry.parentId !== undefined && movedRecordIds.has(entry.parentId)),
+  );
+  const clampedDelta = clampSelectionDelta(targets, directBuffTargets, movingStates, deltaMs);
+  if (clampedDelta === 0) return false;
   const touchedParentIds = new Set<string>();
 
   for (const entry of project.timeline) {
@@ -180,6 +208,14 @@ export function shiftSelectionRecords(
     }
   }
 
+  if (movingStates.length) {
+    upsertStateOverrideBatch(
+      project,
+      movingStates.map(entry => shiftStateOverrideByDelta(entry, clampedDelta)),
+      new Set(movingStates.map(entry => entry.id)),
+    );
+  }
+
   for (const parentId of touchedParentIds) {
     const parent = project.timeline.find(entry => entry.id === parentId);
     if (parent) stripInvalidatedParentCaptures(project, parentId, parent.timeMs);
@@ -192,13 +228,18 @@ export function shiftSelectionRecords(
 export function deleteTimelineRecords(project: Project, params: { recordIds: ReadonlySet<string> }): number {
   const beforeTimeline = project.timeline.length;
   const beforeBuffs = project.buffs?.length ?? 0;
-  if (!params.recordIds.size || (beforeTimeline === 0 && beforeBuffs === 0)) return 0;
+  const beforeStates = project.stateOverrides?.length ?? 0;
+  if (!params.recordIds.size || (beforeTimeline === 0 && beforeBuffs === 0 && beforeStates === 0)) return 0;
   for (const id of params.recordIds) {
-    if (!removeTimelineBuff(project, id)) {
+    if (!removeTimelineBuff(project, id) && !removeStateOverride(project, id)) {
       removeTimelineRecord(project, id);
     }
   }
-  return (beforeTimeline - project.timeline.length) + (beforeBuffs - (project.buffs?.length ?? 0));
+  return (
+    (beforeTimeline - project.timeline.length)
+    + (beforeBuffs - (project.buffs?.length ?? 0))
+    + (beforeStates - (project.stateOverrides?.length ?? 0))
+  );
 }
 
 export function runMoveRecord(
@@ -213,7 +254,17 @@ export function runMoveRecord(
     if (clampedStart === buffTarget.startMs) return moveResult('noop');
     ctx.command(draft => {
       moveTimelineBuff(draft, recordId, clampedStart);
-    }, { skipSpawn: true, skipBuffSpawn: true });
+    }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+    return moveResult('applied', 1);
+  }
+  const stateTarget = ctx.project.stateOverrides?.find(entry => entry.id === recordId);
+  if (stateTarget) {
+    if (ctx.lockedLayers.state) return lockedMoveResult(['state'], false);
+    const shifted = shiftStateOverrideByDelta(stateTarget, nextTimeMs - stateTarget.startMs);
+    if (shifted.startMs === stateTarget.startMs && shifted.endMs === stateTarget.endMs) return moveResult('noop');
+    ctx.command(draft => {
+      moveTimelineRecord(draft, { recordId, nextTimeMs });
+    }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
     return moveResult('applied', 1);
   }
   const target = ctx.project.timeline.find(entry => entry.id === recordId);
@@ -228,7 +279,7 @@ export function runMoveRecord(
   if (!impact.movedIds.size) return moveResult('noop');
   ctx.command(draft => {
     moveTimelineRecord(draft, { recordId, nextTimeMs: clampedNext });
-  }, { skipSpawn: true, skipBuffSpawn: true });
+  }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
   const cascadedCount = Math.max(0, impact.movedIds.size - (impact.movedIds.has(recordId) ? 1 : 0));
   const message = cascadedCount > 0
     ? `已移动 ${impact.movedIds.size} 条记录（含 ${cascadedCount} 条联动依赖记录）`
@@ -249,20 +300,38 @@ export function runBatchShiftSelection(
   if (!unlockedIds.size) return lockedMoveResult(lockedSelectionLayers, false);
   const targets = ctx.project.timeline.filter(entry => unlockedIds.has(entry.id));
   const buffTargets = (ctx.project.buffs ?? []).filter(entry => unlockedIds.has(entry.id));
-  if ((!targets.length && !buffTargets.length) || deltaMs === 0) return moveResult('noop');
-  const clampedDelta = clampSelectionDelta(targets, buffTargets, deltaMs);
+  const stateTargets = (ctx.project.stateOverrides ?? []).filter(entry => unlockedIds.has(entry.id));
+  if ((!targets.length && !buffTargets.length && !stateTargets.length) || deltaMs === 0) return moveResult('noop');
+  const movedRecordIds = collectDerivedDescendantRecordIds(
+    ctx.project.timeline,
+    new Set(targets.map(entry => entry.id)),
+  );
+  const allStateTargets = (ctx.project.stateOverrides ?? []).filter(
+    entry => unlockedIds.has(entry.id) || (entry.parentId !== undefined && movedRecordIds.has(entry.parentId)),
+  );
+  const clampedDelta = clampSelectionDelta(targets, buffTargets, allStateTargets, deltaMs);
   if (clampedDelta === 0) return moveResult('noop');
   const directTimeById = new Map<string, number>();
   for (const entry of targets) {
     directTimeById.set(entry.id, clampTimeMs(entry.timeMs + clampedDelta));
   }
+  for (const state of stateTargets) {
+    const shifted = shiftStateOverrideByDelta(state, clampedDelta);
+    directTimeById.set(state.id, shifted.startMs);
+  }
   const impact = planMoveOrShiftImpact(ctx.project, directTimeById, ctx.lockedLayers);
   for (const buff of buffTargets) impact.movedIds.add(buff.id);
+  for (const state of stateTargets) {
+    const shifted = shiftStateOverrideByDelta(state, clampedDelta);
+    if (shifted.startMs !== state.startMs || shifted.endMs !== state.endMs) {
+      impact.movedIds.add(state.id);
+    }
+  }
   if (impact.blockedIds.size > 0) return lockedMoveResult(impact.blockedLayers, true);
   if (!impact.movedIds.size) return moveResult('noop');
   ctx.command(draft => {
     shiftSelectionRecords(draft, unlockedIds, clampedDelta);
-  }, { skipSpawn: true, skipBuffSpawn: true });
+  }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
   let directMovedCount = 0;
   for (const id of unlockedIds) {
     if (impact.movedIds.has(id)) directMovedCount++;
@@ -305,7 +374,7 @@ export function runBatchDeleteSelection(
   ctx.command(draft => {
     deleteTimelineRecords(draft, { recordIds: impact.deletedIds });
     nextSelectedId = draft.timeline[0]?.id ?? '';
-  }, { skipSpawn: true, skipBuffSpawn: true });
+  }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
   ctx.applySelection([], nextSelectedId);
   const directDeletedCount = [...unlockedIds].filter(id => impact.deletedIds.has(id)).length;
   const cascadedCount = Math.max(0, actualDeleted - directDeletedCount);
@@ -341,12 +410,21 @@ export function runQuickAddAction(
   const createdRecord = scratch.timeline.find(entry => entry.id === result.recordId);
   const spawnDisabled = (effectiveTiming ?? scratch.timing)?.autoExpand === false;
   if (createdRecord?.kind === 'action' && !spawnDisabled) {
+    if (result.switchRecordId) {
+      spawnStatesForRecords(scratch, [result.switchRecordId]);
+    }
     spawnActionChildren(scratch, [result.recordId], {
       ...(effectiveTiming ? { timing: effectiveTiming } : {}),
       spawnBuffs: Array.isArray(scratch.buffs),
     });
-  } else if (createdRecord?.kind === 'action' && Array.isArray(scratch.buffs)) {
-    spawnBuffsForRecords(scratch, [result.recordId]);
+  } else if (createdRecord?.kind === 'action') {
+    if (Array.isArray(scratch.buffs)) {
+      spawnBuffsForRecords(scratch, [result.recordId]);
+    }
+    const addedIds = result.switchRecordId ? [result.switchRecordId, result.recordId] : [result.recordId];
+    spawnStatesForRecords(scratch, addedIds);
+  } else if (result.switchRecordId) {
+    spawnStatesForRecords(scratch, [result.switchRecordId]);
   }
   const impact = emptyImpact();
   collectTimelineDiffAgainstLocks(ctx.project, scratch, ctx.lockedLayers, impact, 'expanded');
@@ -357,7 +435,11 @@ export function runQuickAddAction(
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
-  ctx.command(draft => applyTimelineSnapshot(draft, scratch), { skipSpawn: true, skipBuffSpawn: true });
+  ctx.command(draft => applyTimelineSnapshot(draft, scratch), {
+    skipSpawn: true,
+    skipBuffSpawn: true,
+    skipStateSpawn: true,
+  });
   return {
     status: 'applied',
     result,

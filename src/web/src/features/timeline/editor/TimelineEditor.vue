@@ -105,7 +105,7 @@ const buffChoicesBundle = computed(() =>
   buildTimelineBuffChoices(teamChoicesProject.value, axis.actorId, { preferGlobal: editor.focusGlobalBuffs }),
 );
 const activeActorStates = computed(() =>
-  listActorStateVariables(axis.project, axis.projectionResult, axis.actorId),
+  listActorStateVariables(axis.project, axis.actorId),
 );
 
 watch(() => axis.project.id, id => {
@@ -118,11 +118,14 @@ watch(() => axis.selectedId, id => {
     return;
   }
   const isTimelineBuff = Boolean(axis.project.buffs?.some(entry => entry.id === id));
+  const isTimelineStateOverride = Boolean(axis.project.stateOverrides?.some(entry => entry.id === id));
   const preserveBuffBar = Boolean(isTimelineBuff && editor.selectedBuffBarId);
+  const preserveStateItem = Boolean(isTimelineStateOverride && editor.selectedStateItemId);
   if (!editor.selectedIds.includes(id)) {
-    editor.setSelection([id], { preserveBuffBar });
-  } else if (!preserveBuffBar && editor.selectedBuffBarId) {
-    editor.clearBuffBarSelection();
+    editor.setSelection([id], { preserveBuffBar, preserveStateItem });
+  } else {
+    if (!preserveBuffBar && editor.selectedBuffBarId) editor.clearBuffBarSelection();
+    if (!preserveStateItem && editor.selectedStateItemId) editor.clearStateItemSelection();
   }
 }, { immediate: true });
 
@@ -227,7 +230,6 @@ const recordActions = createTimelineEditorRecordActions({
   session,
   selection: { onFieldActorId, selectedSkillId, hitIndex },
   batchContext,
-  deleteSelectedStateOverride: stateBuffActions.deleteSelectedStateOverride,
 });
 const {
   selectActorSmart, handleQuickAction, handleSelectPaletteAction, handleToggleStance,
@@ -237,7 +239,7 @@ const {
 } = recordActions;
 const {
   handleRecordBuffChoice, handleUpdateEnemy, openMonsterEditor, handleParticlePickup, handleEnergyReading,
-  handleSelectBuffBar, handleSelectStateItem, handleQuickStateChoice, handleMoveStateOverride,
+  handleSelectBuffBar, handleSelectStateItem, handleQuickStateChoice,
   handleMoveBuffToActor, handleResizeInterval, handleResizeBuff, handleSaveProjectTiming,
   handleSaveDefaultTiming, handleResetDefaultTiming, loadSavedTeam,
 } = stateBuffActions;
@@ -403,7 +405,6 @@ onBeforeUnmount(() => {
       @select-many="handleSelectMany"
       @clear-selection="handleClearSelection"
       @move-record="handleMoveRecord"
-      @move-state-override="handleMoveStateOverride"
       @move-buff-to-actor="handleMoveBuffToActor"
       @shift-selection="handleShiftSelection"
       @resize-action="handleResizeAction"
@@ -496,7 +497,6 @@ onBeforeUnmount(() => {
     <TimelineStateOverrideDialog
       v-if="editor.stateOverrideDialogOpen"
       :project="axis.project"
-      :result="axis.projectionResult"
       :active-actor-id="editor.stateOverrideDialogActorId ?? axis.actorId"
       :cursor-ms="editor.stateOverrideDialogStartMs ?? editor.cursorMs"
       @select="(option, insertOptions) => handleQuickStateChoice(option, insertOptions)"
@@ -505,7 +505,7 @@ onBeforeUnmount(() => {
 
     <TimelineTeamPickerDialog
       v-if="editor.teamPickerOpen"
-      :has-existing-timeline="axis.project.timeline.length > 0 || (axis.project.buffs?.length ?? 0) > 0 || axis.project.candidate.actors.length > 0"
+      :has-existing-timeline="axis.project.timeline.length > 0 || (axis.project.buffs?.length ?? 0) > 0 || (axis.project.stateOverrides?.length ?? 0) > 0 || axis.project.candidate.actors.length > 0"
       @load="loadSavedTeam"
       @navigate-team="emit('navigate-team')"
       @close="editor.teamPickerOpen = false"

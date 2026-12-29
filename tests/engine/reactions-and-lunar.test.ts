@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getCharacterActions, getReactionCalculationBundle, getWeapon } from '@leyline/game-data';
 import {
   damageRequestSchema,
-  definitionKey,
   elements,
   projectSchema,
   type AggregateRequest,
@@ -41,6 +40,7 @@ import {
   prepareStructuredBuilds,
   selectCalculationValue,
   spawnBuffsForRecords,
+  spawnStatesForRecords,
   evaluateFormula,
   type CompiledCalculation,
 } from '@leyline/engine';
@@ -1301,38 +1301,36 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const directConductOff = evalDirectTimeline('anastasya.burst.param14', 'stellar-conduct', true);
     expect(directConductOn.value / directConductOff.value).toBeCloseTo(1.0, 7);
 
-    // 5. C0 Anastasya timeline Accolades via skill action + spawned buffs:
+    // 5. C0 Anastasya timeline Accolades via skill action + spawned buffs & states:
     //    - unset `anastasya.sealed` defaults to false -> tap E grants self +12% CD; hold E grants teammate +12% CD.
     //    - explicit `anastasya.sealed = true` -> tap E drops self (0%) and gives team +24%; hold E gives self +24% and drops team (0%).
     const anaActions = await getCharacterActions(anaChar);
     expect(anaActions).toBeDefined();
-    const anaCalc = anaActions?.calculation;
-    if (!anaCalc) throw new Error('Missing Anastasya calculation');
-    const anaSmKey = definitionKey(anaCalc.stateMachine);
-    const anaSm = anaCalc.bundle.stateMachines.find(entry => definitionKey(entry.identity) === anaSmKey)!;
     const evalC0Accolades = (actionId: 'anastasya.skill.tap' | 'anastasya.skill.hold', sealed?: boolean) => {
       const project = createTimelineProject(`ana-c0-${actionId}-${sealed ?? 'unset'}`);
       project.enemy = structuredClone(enemy);
       project.reactionRules = reactionRules;
       const anaActorId = addTimelineActor(project, { ...anastasyaBase, ascension: 6, constellation: 0, talents: { normal: 10, skill: 10, burst: 10 } }, 'anastasya');
       const kaeyaActorId = addTimelineActor(project, kaeyaBase, 'kaeya');
-      project.actionStates = [{
-        actorId: anaActorId,
-        startMs: 0,
-        actions: anaActions!,
-        initial: Object.fromEntries(anaSm.states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }])),
-      }];
+      project.actorActions = [{ actorId: anaActorId, actions: anaActions! }];
       const skillActId = addTimelineAction(project, anaActorId, 'anastasya.skill', 0, { actionId });
       spawnBuffsForRecords(project, [skillActId]);
+      const spawnedStates = spawnStatesForRecords(project, [skillActId]);
+      expect(spawnedStates.map(entry => entry.stateKey)).toEqual([
+        actionId === 'anastasya.skill.tap' ? 'anastasya.loveBlessing' : 'anastasya.honorBlessing',
+      ]);
       if (sealed !== undefined) {
-        project.stateOverrides = [{
-          id: 'ana-sealed',
-          actor: anaActorId,
-          stateKey: 'anastasya.sealed',
-          startMs: 0,
-          endMs: 10000,
-          value: { kind: 'boolean', value: sealed },
-        }];
+        project.stateOverrides = [
+          ...(project.stateOverrides ?? []),
+          {
+            id: 'ana-sealed',
+            actor: anaActorId,
+            stateKey: 'anastasya.sealed',
+            startMs: 0,
+            endMs: 10000,
+            value: { kind: 'boolean', value: sealed },
+          },
+        ];
       }
       const selfHitId = addTimelineHit(project, anaActorId, 'anastasya.normal.param1', 1000, { crit: 'critical', reaction: 'none' });
       const mateHitId = addTimelineHit(project, kaeyaActorId, 'kaeya.skill.param1', 1000, { crit: 'critical', reaction: 'none' });

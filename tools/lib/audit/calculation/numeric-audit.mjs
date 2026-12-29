@@ -413,37 +413,6 @@ function checkStellarAndActions(ctx, sources, adopted) {
       `scarletproof/${key}`,
     );
   }
-  const vesnaActions = read('src/game-data/data/actions/vesna.json').calculation.bundle.stateMachines[0];
-  const state = key => vesnaActions.states.find(entry => entry.key === 'vesna.' + key);
-  const transition = id => vesnaActions.transitions.find(entry => entry.id === id);
-  const actionFormula = id => formulaDefinition('vesna.actions.' + id).template;
-  const entryLayers = stripMarkup(vesna.talents[1].description).includes('获得两层') ? 2 : NaN;
-  const burstLayers = stripMarkup(vesna.talents[2].description).includes('获得一层') ? 1 : NaN;
-  const research = read('tools/data/sources/calculation-hits/vesna-actions.json').resourceResearch;
-  const quantumDenominator = 6;
-  const actionChecks = [
-    [state('disciplineStacks').capacity, discipline[1], 'discipline-capacity'],
-    [state('disciplineStacks').duration.value.value, discipline[0] * 1000, 'discipline-duration'],
-    [state('c6Window').duration.value.value, c6Ratios[0] * 1000, 'c6-window'],
-    [state('specialStage').capacity, stripMarkup(vesna.talents[1].description).includes('至多提升至三阶') ? 3 : NaN, 'stage-capacity'],
-    [state('highestCasts').capacity, stripMarkup(vesna.constellations[0].description).includes('四次最高境界') ? 4 : NaN, 'highest-capacity'],
-    [state('swordQiSixths').knownCapacityFloor, entryLayers * quantumDenominator, 'capacity-floor'],
-    [transition('enter-sword-qi').updates[0].value.value.value, entryLayers * quantumDenominator, 'entry-grant'],
-    [transition('burst-sword-qi').updates[0].value.value.value, burstLayers * quantumDenominator, 'burst-grant'],
-    [transition('pinion-sword-qi').updates[0].value.value.value, research.perEmission, 'pinion-grant'],
-    [transition('c2-discipline').updates[0].value.value.value, discipline[1], 'c2-stacks'],
-    [
-      transition('enter').updates.find(update => update.state === 'vesna.specialStage').value.value.value,
-      stripMarkup(vesna.talents[1].description).includes('初始境界为一阶') ? 1 : NaN,
-      'initial-stage',
-    ],
-    [actionFormula('first-highest').threshold, stripMarkup(vesna.constellations[0].description).includes('首次施放') ? 0 : NaN, 'first-highest'],
-    [actionFormula('third-highest').threshold, stripMarkup(vesna.talents[1].description).includes('三次最高境界') ? 3 : NaN, 'c0-exit-count'],
-    [actionFormula('fourth-highest').threshold, stripMarkup(vesna.constellations[0].description).includes('四次最高境界') ? 4 : NaN, 'c1-exit-count'],
-  ];
-  for (const [actual, expected, key] of actionChecks) {
-    check('stellar-action-state', actual, expected, 'vesna/actions/' + key);
-  }
   const vesnaUnitCases = [
     ['skill', 'param12', 'seconds'],
     ['skill', 'param14', 'seconds'],

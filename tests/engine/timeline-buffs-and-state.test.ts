@@ -21,7 +21,9 @@ import {
   resolveTimelineBuffCore,
   spawnActionChildren,
   spawnBuffsForRecords,
+  spawnStatesForRecords,
   summarizeTimelineDamageCore,
+  upsertStateOverrideInterval,
 } from '@leyline/engine';
 import { evaluateNativeTimeline } from '../../src/engine/src/timeline/evaluate';
 import { prepareProjectRuntime } from '../../src/engine/src/calculation/project/project';
@@ -29,7 +31,6 @@ import { runtimeEffectViews } from '../../src/engine/src/calculation/project/pro
 import { getArtifactSet, getCharacterActions, getWeapon } from '@leyline/game-data';
 import {
   DEFAULT_COMBAT_BASELINE,
-  definitionKey,
   projectSchema,
   putHitFact,
   type ArtifactSetDefinition,
@@ -55,16 +56,11 @@ function hitValue(project: Project, hitId: string): number {
   return point!.value!;
 }
 
-async function attachOfficialActionState(project: Project, actorId: string) {
+async function attachOfficialActions(project: Project, actorId: string) {
   const actor = project.candidate.actors.find(entry => entry.id === actorId)!;
   const actions = await getCharacterActions(actor.build!.character);
   if (!actions) throw new Error(`Missing actions for ${actorId}`);
-  const calculation = actions.calculation;
-  if (!calculation) throw new Error(`Missing calculation for ${actorId}`);
-  const smKey = definitionKey(calculation.stateMachine);
-  const sm = calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey)!;
-  const initial = Object.fromEntries(sm.states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]));
-  project.actionStates = [...(project.actionStates ?? []), { actorId, startMs: 0, actions, initial }];
+  project.actorActions = [...(project.actorActions ?? []), { actorId, actions }];
 }
 
 describe('timeline buff intervals, mechanism state track, cursor panel, baseline, and native evaluation', () => {
@@ -84,6 +80,10 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
   let arlecchino: Build;
   let raiden: Build;
   let furina: Build;
+  let mitya: Build;
+  let danica: Build;
+  let hutao: Build;
+  let vesnaC2: Build;
   let vv: ArtifactSetDefinition;
   let noblesse: ArtifactSetDefinition;
   let aquila: WeaponDefinition;
@@ -106,6 +106,10 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
       arlecchino,
       raiden,
       furina,
+      mitya,
+      danica,
+      hutao,
+      vesnaC2,
       vv,
       noblesse,
       aquila,
@@ -126,6 +130,10 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
       loadTestBuild('arlecchino', 'favoniuslance'),
       loadTestBuild('raidenshogun', 'favoniuslance'),
       loadTestBuild('furina', 'favoniussword'),
+      loadTestBuild('mitya', 'favoniuscodex'),
+      loadTestBuild('danica', 'favoniusgreatsword'),
+      loadTestBuild('hutao', 'favoniuslance'),
+      loadTestBuild('vesna', 'favoniussword', { ascension: 6, constellation: 2 }),
       getArtifactSet('viridescentvenerer'),
       getArtifactSet('noblesseoblige'),
       getWeapon('aquilafavonia'),
@@ -254,64 +262,143 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     expect(sBoost.stats.critDamage).toBeCloseTo(sBase.stats.critDamage!, 6);
   });
 
-  it('derives Alhaitham infusion, Arlecchino Bond of Life overrides, and Raiden Resolve overrides', async () => {
+  it('projects declarative states into explicit stateOverrides with clipping, one-shot leftField trims, and idempotency', async () => {
+    // 1. Alhaitham infusion projected by spawnActionChildren + one-shot fieldSwitch leftField trim.
     const alProj = createTimelineProject('state-alhaitham');
     addTimelineActor(alProj, alhaitham, 'alhaitham');
     addTimelineActor(alProj, kaeya, 'kaeya');
-    await attachOfficialActionState(alProj, 'alhaitham');
-    addTimelineAction(alProj, 'alhaitham', 'alhaitham.skill', 1000, { actionId: 'alhaitham.skill' });
-    addTimelineAction(alProj, 'alhaitham', 'alhaitham.normal', 4000, { actionId: 'alhaitham.charged' });
-    addTimelineHit(alProj, 'alhaitham', 'alhaitham.normal.param1', 5000);
-    addTimelineFieldSwitch(alProj, 'kaeya', 9000);
-    const alEval = evaluateTimeline(alProj);
-    expect(alEval.actionStateRuns?.find(r => r.actorId === 'alhaitham')?.segments).toEqual([
-      { stateKey: 'alhaitham.chiselLightMirror', startMs: 1000, endMs: 9000, value: { kind: 'boolean', value: true }, source: 'derived' },
+    await attachOfficialActions(alProj, 'alhaitham');
+    const alSkill = addTimelineAction(alProj, 'alhaitham', 'alhaitham.skill', 1000, { actionId: 'alhaitham.skill' });
+    spawnActionChildren(alProj, [alSkill]);
+    expect(alProj.stateOverrides).toEqual([
+      expect.objectContaining({
+        actor: 'alhaitham',
+        stateKey: 'alhaitham.chiselLightMirror',
+        startMs: 1000,
+        endMs: 12650,
+        parentId: alSkill,
+        value: { kind: 'boolean', value: true },
+      }),
     ]);
+    const swId = addTimelineFieldSwitch(alProj, 'kaeya', 9000);
+    spawnStatesForRecords(alProj, [swId]);
+    expect(alProj.stateOverrides).toEqual([
+      expect.objectContaining({
+        actor: 'alhaitham',
+        stateKey: 'alhaitham.chiselLightMirror',
+        startMs: 1000,
+        endMs: 9000,
+        parentId: alSkill,
+        value: { kind: 'boolean', value: true },
+      }),
+    ]);
+    // Moving or deleting fieldSwitch afterwards must NOT retroactively alter the trimmed stateOverride.
+    alProj.timeline.find(entry => entry.id === swId)!.timeMs = 5000;
+    expect(alProj.stateOverrides![0].endMs).toBe(9000);
+    alProj.timeline = alProj.timeline.filter(entry => entry.id !== swId);
+    expect(alProj.stateOverrides![0].endMs).toBe(9000);
+    expect(readStateTrackBooleanAt(alProj, 'alhaitham', 'alhaitham.chiselLightMirror', 8999)).toBe(true);
+    expect(readStateTrackBooleanAt(alProj, 'alhaitham', 'alhaitham.chiselLightMirror', 9000)).toBeUndefined();
 
+    // 2. Arlecchino and Raiden Shogun open-ended keyframes (endMs === undefined, not guessed).
     const arlProj = createTimelineProject('state-arlecchino');
     addTimelineActor(arlProj, arlecchino, 'arlecchino');
-    await attachOfficialActionState(arlProj, 'arlecchino');
-    addTimelineAction(arlProj, 'arlecchino', 'arlecchino.skill', 500, { actionId: 'arlecchino.skill' });
-    addTimelineAction(arlProj, 'arlecchino', 'arlecchino.normal', 5000, { actionId: 'arlecchino.charged' });
+    await attachOfficialActions(arlProj, 'arlecchino');
+    const arlCa = addTimelineAction(arlProj, 'arlecchino', 'arlecchino.normal', 5000, { actionId: 'arlecchino.charged' });
     addTimelineHit(arlProj, 'arlecchino', 'arlecchino.normal.param1', 6000);
     const arlBase = evaluateTimeline(arlProj).points[0].value!;
-    arlProj.stateOverrides = [{ id: 'ovr-bol', actor: 'arlecchino', stateKey: 'arlecchino.bondOfLifeRatio', startMs: 5500, endMs: 8000, value: { kind: 'quantity', unit: 'scalar', value: 1.8 } }];
-    expect(evaluateTimeline(arlProj).points[0].value!).toBeGreaterThan(arlBase);
+    const arlStates = spawnStatesForRecords(arlProj, [arlCa]);
+    expect(arlStates.find(entry => entry.stateKey === 'arlecchino.masqueRedDeath')).toMatchObject({
+      startMs: 5000,
+      parentId: arlCa,
+      value: { kind: 'boolean', value: true },
+    });
+    expect(arlStates.find(entry => entry.stateKey === 'arlecchino.masqueRedDeath')?.endMs).toBeUndefined();
+    const arlBol = arlStates.find(entry => entry.stateKey === 'arlecchino.bondOfLifeRatio');
+    expect(arlBol).toMatchObject({
+      startMs: 5000,
+      parentId: arlCa,
+      value: { kind: 'quantity', unit: 'scalar', value: 1.3 },
+    });
+    expect(arlBol?.endMs).toBeUndefined();
+    const arlWithMasque = evaluateTimeline(arlProj).points[0].value!;
+    expect(arlWithMasque).toBeGreaterThan(arlBase);
+    upsertStateOverrideInterval(arlProj, {
+      id: 'ovr-bol',
+      actor: 'arlecchino',
+      stateKey: 'arlecchino.bondOfLifeRatio',
+      startMs: 5500,
+      value: { kind: 'quantity', unit: 'scalar', value: 1.8 },
+    });
+    expect(evaluateTimeline(arlProj).points[0].value!).toBeGreaterThan(arlWithMasque);
 
     const rdnProj = createTimelineProject('state-raiden');
     addTimelineActor(rdnProj, raiden, 'raiden');
-    await attachOfficialActionState(rdnProj, 'raiden');
+    await attachOfficialActions(rdnProj, 'raiden');
     addTimelineAction(rdnProj, 'raiden', 'raidenshogun.burst', 10000, { actionId: 'raidenshogun.burst' });
     addTimelineHit(rdnProj, 'raiden', 'raidenshogun.burst.param1', 11000);
-    rdnProj.stateOverrides = [{ id: 'res-0', actor: 'raiden', stateKey: 'resolve', startMs: 8000, endMs: 18000, value: { kind: 'quantity', unit: 'scalar', value: 0 } }];
+    rdnProj.stateOverrides = [{ id: 'res-open', actor: 'raiden', stateKey: 'resolve', startMs: 8000, value: { kind: 'quantity', unit: 'scalar', value: 0 } }];
+    expect(rdnProj.stateOverrides[0].endMs).toBeUndefined();
     const zeroDmg = evaluateTimeline(rdnProj).points[0].value!;
-    rdnProj.stateOverrides[0].value = { kind: 'quantity', unit: 'scalar', value: 60 };
+    upsertStateOverrideInterval(rdnProj, {
+      id: 'res-open',
+      actor: 'raiden',
+      stateKey: 'resolve',
+      startMs: 8000,
+      value: { kind: 'quantity', unit: 'scalar', value: 60 },
+    });
+    expect(rdnProj.stateOverrides[0].endMs).toBeUndefined();
     const fullDmg = evaluateTimeline(rdnProj).points[0].value!;
     expect(fullDmg).toBeGreaterThan(zeroDmg * 1.4);
 
-    // Hit-only timeline still drives hit-triggered state machines (Aloy coilStacks) without clobbering untouched state premises.
+    // 3. Aloy hit-triggered coilStacks start strictly at record.timeMs (no +1ms offset).
     const aloyProj = createTimelineProject('state-aloy-hit-only');
     addTimelineActor(aloyProj, aloy, 'aloy');
-    await attachOfficialActionState(aloyProj, 'aloy');
-    addTimelineHit(aloyProj, 'aloy', 'aloy.skill.param1', 0);
-    addTimelineHit(aloyProj, 'aloy', 'aloy.skill.param2', 1000);
+    await attachOfficialActions(aloyProj, 'aloy');
+    const aloyHit1 = addTimelineHit(aloyProj, 'aloy', 'aloy.skill.param1', 0);
+    const aloyHit2 = addTimelineHit(aloyProj, 'aloy', 'aloy.skill.param2', 1000);
     const aloyIceId = addTimelineHit(aloyProj, 'aloy', 'aloy.normal.ice-1', 2000);
     const aloyIceHit = aloyProj.timeline.find(entry => entry.id === aloyIceId)!;
     putHitFact(aloyIceHit.damage!.facts ??= [], { kind: 'actor', id: 'aloy' }, 'aloy.rushingIce', { kind: 'boolean', value: true }, 'preset');
+    spawnStatesForRecords(aloyProj, [aloyHit1, aloyHit2]);
+    expect(aloyProj.stateOverrides).toEqual([
+      expect.objectContaining({ actor: 'aloy', stateKey: 'aloy.coilStacks', startMs: 0, endMs: 1000, parentId: aloyHit1, value: { kind: 'quantity', unit: 'count', value: 1 } }),
+      expect.objectContaining({ actor: 'aloy', stateKey: 'aloy.coilStacks', startMs: 1000, endMs: 31000, parentId: aloyHit2, value: { kind: 'quantity', unit: 'count', value: 2 } }),
+    ]);
     const aloyEval = evaluateTimeline(aloyProj);
     expect(aloyEval.status).toBe('complete');
-    expect(aloyEval.actionStateRuns?.find(r => r.actorId === 'aloy')?.segments).toEqual([
-      { stateKey: 'aloy.coilStacks', startMs: 0, endMs: 1000, value: { kind: 'quantity', unit: 'count', value: 1 }, source: 'derived' },
-      { stateKey: 'aloy.coilStacks', startMs: 1000, endMs: 31000, value: { kind: 'quantity', unit: 'count', value: 2 }, source: 'derived' },
-    ]);
     expect(aloyEval.points.find(p => p.id === aloyIceId)?.value).toBeGreaterThan(0);
 
-    // Cross-actor mixed input: Bennett's action must not cause Anastasya's untouched default machine to emit default segments.
+    // 4. Mitya (stacked) and Danica flat stepped stacking refresh total duration with 1:1 parentId.
+    const mityaProj = createTimelineProject('state-mitya-stacked');
+    addTimelineActor(mityaProj, mitya, 'mitya');
+    await attachOfficialActions(mityaProj, 'mitya');
+    const mQ1 = addTimelineAction(mityaProj, 'mitya', 'mitya.burst', 0, { actionId: 'mitya.burst' });
+    const mQ2 = addTimelineAction(mityaProj, 'mitya', 'mitya.burst', 2000, { actionId: 'mitya.burst' });
+    spawnStatesForRecords(mityaProj, [mQ1, mQ2]);
+    expect(mityaProj.stateOverrides).toEqual([
+      expect.objectContaining({ stateKey: 'mitya.createdBeaconStacks', startMs: 0, endMs: 2000, parentId: mQ1, value: { kind: 'quantity', unit: 'count', value: 3 } }),
+      expect.objectContaining({ stateKey: 'mitya.createdBeaconStacks', startMs: 2000, endMs: 17000, parentId: mQ2, value: { kind: 'quantity', unit: 'count', value: 4 } }),
+    ]);
+
+    const danicaProj = createTimelineProject('state-danica-stacked');
+    addTimelineActor(danicaProj, danica, 'danica');
+    await attachOfficialActions(danicaProj, 'danica');
+    const dP1 = addTimelineAction(danicaProj, 'danica', 'danica.skill', 0, { actionId: 'danica.skill.purge' });
+    const dP2 = addTimelineAction(danicaProj, 'danica', 'danica.skill', 3000, { actionId: 'danica.skill.purge' });
+    spawnStatesForRecords(danicaProj, [dP1, dP2]);
+    expect(danicaProj.stateOverrides?.filter(entry => entry.stateKey === 'danica.purgeStacks')).toEqual([
+      expect.objectContaining({ startMs: 0, endMs: 3000, parentId: dP1, value: { kind: 'quantity', unit: 'count', value: 1 } }),
+      expect.objectContaining({ startMs: 3000, endMs: 28000, parentId: dP2, value: { kind: 'quantity', unit: 'count', value: 2 } }),
+    ]);
+
+    // 5. Cross-actor & same-actor mixed inputs read stateOverrides cleanly without guessing `anastasya.sealed`.
     const crossProj = createTimelineProject('state-mixed-cross-actor');
     addTimelineActor(crossProj, bennettC1, 'bennett');
     addTimelineActor(crossProj, anastasya, 'anastasya');
-    await attachOfficialActionState(crossProj, 'anastasya');
-    addTimelineAction(crossProj, 'bennett', 'bennett.burst', 0);
+    await attachOfficialActions(crossProj, 'anastasya');
+    const benQ = addTimelineAction(crossProj, 'bennett', 'bennett.burst', 0);
+    spawnStatesForRecords(crossProj, [benQ]);
     const crossHitId = addTimelineHit(crossProj, 'anastasya', 'anastasya.burst.param14', 2000);
     const crossFacts = crossProj.timeline.find(entry => entry.id === crossHitId)!.damage!.facts ??= [];
     putHitFact(crossFacts, { kind: 'actor', id: 'anastasya' }, 'anastasya.honorBlessing', { kind: 'boolean', value: true }, 'preset');
@@ -319,17 +406,21 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     const crossEval = evaluateTimeline(crossProj);
     expect(crossEval.status).toBe('complete');
     expect(crossEval.points.find(p => p.id === crossHitId)?.value).toBeGreaterThan(0);
-    expect(crossEval.actionStateRuns?.find(r => r.actorId === 'anastasya')?.segments).toEqual([]);
+    expect(crossProj.stateOverrides ?? []).toEqual([]);
 
-    // Same-actor mixed input: untouched default premise applies before the first action transition, then derived state governs.
     const sameProj = createTimelineProject('state-mixed-same-actor');
     addTimelineActor(sameProj, anastasya, 'anastasya');
-    await attachOfficialActionState(sameProj, 'anastasya');
+    await attachOfficialActions(sameProj, 'anastasya');
     const h0 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param14', 0);
     const h0Facts = sameProj.timeline.find(entry => entry.id === h0)!.damage!.facts ??= [];
     putHitFact(h0Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.honorBlessing', { kind: 'boolean', value: true }, 'preset');
     putHitFact(h0Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.loveBlessing', { kind: 'boolean', value: false }, 'preset');
-    addTimelineAction(sameProj, 'anastasya', 'anastasya.skill', 5000, { actionId: 'anastasya.skill.tap' });
+    const anaTap = addTimelineAction(sameProj, 'anastasya', 'anastasya.skill', 5000, { actionId: 'anastasya.skill.tap' });
+    spawnStatesForRecords(sameProj, [anaTap]);
+    expect(sameProj.stateOverrides?.some(entry => entry.stateKey === 'anastasya.sealed')).toBe(false);
+    expect(sameProj.stateOverrides).toEqual([
+      expect.objectContaining({ actor: 'anastasya', stateKey: 'anastasya.loveBlessing', startMs: 5000, endMs: 25000, parentId: anaTap, value: { kind: 'boolean', value: true } }),
+    ]);
     const h6 = addTimelineHit(sameProj, 'anastasya', 'anastasya.burst.param5', 6000);
     const h6Facts = sameProj.timeline.find(entry => entry.id === h6)!.damage!.facts ??= [];
     putHitFact(h6Facts, { kind: 'actor', id: 'anastasya' }, 'anastasya.loveBlessing', { kind: 'boolean', value: true }, 'preset');
@@ -347,15 +438,81 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     // 1-to-1 mutual exclusion: tap E sets loveBlessing; hold E clears loveBlessing and sets honorBlessing.
     const switchProj = createTimelineProject('state-anastasya-switch');
     addTimelineActor(switchProj, anastasya, 'anastasya');
-    await attachOfficialActionState(switchProj, 'anastasya');
-    addTimelineAction(switchProj, 'anastasya', 'anastasya.skill', 1000, { actionId: 'anastasya.skill.tap' });
-    addTimelineAction(switchProj, 'anastasya', 'anastasya.skill', 4000, { actionId: 'anastasya.skill.hold' });
-    const switchEval = evaluateTimeline(switchProj);
-    expect(switchEval.status).toBe('complete');
-    expect(switchEval.actionStateRuns?.find(r => r.actorId === 'anastasya')?.segments).toEqual([
-      { stateKey: 'anastasya.loveBlessing', startMs: 1000, endMs: 4000, value: { kind: 'boolean', value: true }, source: 'derived' },
-      { stateKey: 'anastasya.honorBlessing', startMs: 4000, endMs: 24000, value: { kind: 'boolean', value: true }, source: 'derived' },
+    await attachOfficialActions(switchProj, 'anastasya');
+    const tapId = addTimelineAction(switchProj, 'anastasya', 'anastasya.skill', 1000, { actionId: 'anastasya.skill.tap' });
+    const holdId = addTimelineAction(switchProj, 'anastasya', 'anastasya.skill', 4000, { actionId: 'anastasya.skill.hold' });
+    spawnStatesForRecords(switchProj, [tapId, holdId]);
+    expect(switchProj.stateOverrides).toEqual([
+      expect.objectContaining({ stateKey: 'anastasya.loveBlessing', startMs: 1000, endMs: 4000, parentId: tapId, value: { kind: 'boolean', value: true } }),
+      expect.objectContaining({ stateKey: 'anastasya.honorBlessing', startMs: 4000, endMs: 24000, parentId: holdId, value: { kind: 'boolean', value: true } }),
     ]);
+
+    // 6. Re-casting E clips overlapping intervals; splitting a parent-linked bar keeps front parentId and clears tail parentId.
+    const splitProj = createTimelineProject('state-overlap-split');
+    addTimelineActor(splitProj, alhaitham, 'alhaitham');
+    await attachOfficialActions(splitProj, 'alhaitham');
+    const longAct = addTimelineAction(splitProj, 'alhaitham', 'alhaitham.skill', 0, { actionId: 'alhaitham.skill' });
+    const recastAct = addTimelineAction(splitProj, 'alhaitham', 'alhaitham.skill', 5000, { actionId: 'alhaitham.skill' });
+    spawnStatesForRecords(splitProj, [longAct, recastAct]);
+    expect(splitProj.stateOverrides).toEqual([
+      expect.objectContaining({ startMs: 0, endMs: 5000, parentId: longAct, value: { kind: 'boolean', value: true } }),
+      expect.objectContaining({ startMs: 5000, endMs: 16650, parentId: recastAct, value: { kind: 'boolean', value: true } }),
+    ]);
+    const orig = splitProj.stateOverrides![0];
+    upsertStateOverrideInterval(splitProj, {
+      id: 'mid-cut',
+      actor: 'alhaitham',
+      stateKey: 'alhaitham.chiselLightMirror',
+      startMs: 1000,
+      endMs: 3000,
+      value: { kind: 'boolean', value: false },
+    });
+    const splitBars = splitProj.stateOverrides!.filter(entry => entry.startMs < 5000);
+    expect(splitBars).toHaveLength(3);
+    expect(splitBars[0]).toMatchObject({ id: orig.id, startMs: 0, endMs: 1000, parentId: longAct, value: { kind: 'boolean', value: true } });
+    expect(splitBars[1]).toMatchObject({ id: 'mid-cut', startMs: 1000, endMs: 3000, value: { kind: 'boolean', value: false } });
+    expect(splitBars[1].parentId).toBeUndefined();
+    expect(splitBars[2]).toMatchObject({ startMs: 3000, endMs: 5000, value: { kind: 'boolean', value: true } });
+    expect(splitBars[2].id).not.toBe(orig.id);
+    expect(splitBars[2].parentId).toBeUndefined();
+
+    // 7. Hu Tao leftField with operation: 'set' is NOT triggered on fieldSwitch (only operation: 'clear' trims).
+    const htProj = createTimelineProject('state-hutao-leftfield');
+    addTimelineActor(htProj, { ...hutao, ascension: 6 }, 'hutao');
+    addTimelineActor(htProj, kaeya, 'kaeya');
+    await attachOfficialActions(htProj, 'hutao');
+    const htE = addTimelineAction(htProj, 'hutao', 'hutao.skill', 0, { actionId: 'hutao.skill' });
+    spawnStatesForRecords(htProj, [htE]);
+    const htSw = addTimelineFieldSwitch(htProj, 'kaeya', 4000);
+    spawnStatesForRecords(htProj, [htSw]);
+    expect(htProj.stateOverrides).toEqual([
+      expect.objectContaining({ actor: 'hutao', stateKey: 'hutao.paramitaPapilio', startMs: 0, endMs: 4000, parentId: htE, value: { kind: 'boolean', value: true } }),
+    ]);
+    expect(htProj.stateOverrides?.some(entry => entry.stateKey === 'hutao.butterflyRetirement')).toBe(false);
+
+    // 8. Vesna casting vesna.special.1 without prior stance is NOT marked invalid, and C2+ idempotency preserves disciplineStacks = 6.
+    const vesnaNoStance = createTimelineProject('state-vesna-no-stance');
+    addTimelineActor(vesnaNoStance, vesnaC2, 'vesna');
+    await attachOfficialActions(vesnaNoStance, 'vesna');
+    const sp1 = addTimelineAction(vesnaNoStance, 'vesna', 'vesna.skill', 0, { actionId: 'vesna.special.1' });
+    spawnActionChildren(vesnaNoStance, [sp1]);
+    const sp1Eval = evaluateTimeline(vesnaNoStance);
+    expect(sp1Eval.status).toBe('complete');
+
+    const vesnaIdem = createTimelineProject('state-vesna-idempotent');
+    addTimelineActor(vesnaIdem, vesnaC2, 'vesna');
+    await attachOfficialActions(vesnaIdem, 'vesna');
+    const enterId = addTimelineAction(vesnaIdem, 'vesna', 'vesna.skill', 0, { actionId: 'vesna.skill-enter' });
+    spawnStatesForRecords(vesnaIdem, [enterId]);
+    const firstDiscipline = vesnaIdem.stateOverrides?.find(entry => entry.stateKey === 'vesna.disciplineStacks');
+    expect(firstDiscipline).toMatchObject({ parentId: enterId, startMs: 0, endMs: 20000, value: { kind: 'quantity', unit: 'count', value: 6 } });
+    spawnStatesForRecords(vesnaIdem, [enterId]);
+    const afterSecond = vesnaIdem.stateOverrides?.filter(entry => entry.stateKey === 'vesna.disciplineStacks');
+    expect(afterSecond).toEqual([firstDiscipline]);
+
+    // 9. Legacy actionStates field is destructively rejected by projectSchema.
+    const legacy = { ...createTimelineProject('legacy-action-states'), actionStates: [] };
+    expect(projectSchema.safeParse(legacy).success).toBe(false);
   });
 
   it('keeps combat baseline presence consistent and evaluates shell-less native loadout comparisons', async () => {
@@ -449,7 +606,7 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     expect(resolvedBuff.instanceIds.length).toBeGreaterThan(0);
     expect(isPermanentConditionalGrant(resolvedBuff.grants[0], 'bennett')).toBe(false);
     native.stateOverrides = [{ id: 'st-ov', actor: 'bennett', stateKey: 'testFlag', startMs: 0, endMs: 1000, value: { kind: 'boolean', value: true } }];
-    expect(readStateTrackBooleanAt(native, full, 'bennett', 'testFlag', 500)).toBe(true);
+    expect(readStateTrackBooleanAt(native, 'bennett', 'testFlag', 500)).toBe(true);
     const dmgIds = native.timeline.filter(r => r.kind === 'damage').map(r => r.id);
     expect(resolveSelectedDamageRecordIds(native, [dmgIds[0]])).toEqual([dmgIds[0]]);
     expect(resolveDamageRecordIdsInRange(native, { startMs: 2200, endMs: 2600 })).toEqual([dmgIds[1]]);

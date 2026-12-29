@@ -502,9 +502,6 @@ function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { resul
         valueSource(state.duration, { kind: 'quantity', unit: 'milliseconds' }, `/stateMachines/${index}/states/${stateIndex}/duration`);
       }
     }
-    for (const [requirementIndex, requirement] of machine.requirements.entries()) {
-      valueSource({ kind: 'formula', invocation: requirement.predicate }, { kind: 'boolean' }, `/stateMachines/${index}/requirements/${requirementIndex}/predicate`);
-    }
     for (const [transitionIndex, transition] of machine.transitions.entries()) {
       const pointer = `/stateMachines/${index}/transitions/${transitionIndex}`;
       if (transition.predicate) valueSource({ kind: 'formula', invocation: transition.predicate }, { kind: 'boolean' }, pointer + '/predicate');

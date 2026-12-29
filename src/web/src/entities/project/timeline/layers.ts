@@ -26,7 +26,7 @@ export interface TimelineBatchContext {
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>;
   customDurations?: Readonly<Record<string, number>>;
   timing?: ProjectTimingSettings;
-  command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) => void;
+  command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean }) => void;
   applySelection: (ids: string[], activeId?: string) => void;
 }
 
@@ -76,6 +76,7 @@ export function collectBlockedLayers(
   ids: ReadonlySet<string>,
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>,
   buffIds?: ReadonlySet<string>,
+  stateIds?: ReadonlySet<string>,
 ): { blockedIds: Set<string>; blockedLayers: EditableLayerId[] } {
   const blockedIds = new Set<string>();
   const layerSet = new Set<EditableLayerId>();
@@ -92,6 +93,14 @@ export function collectBlockedLayers(
       if (buffIds.has(id)) {
         blockedIds.add(id);
         layerSet.add('buffs');
+      }
+    }
+  }
+  if (lockedLayers.state && stateIds?.size) {
+    for (const id of ids) {
+      if (stateIds.has(id)) {
+        blockedIds.add(id);
+        layerSet.add('state');
       }
     }
   }
@@ -146,6 +155,14 @@ export function resolveUnlockedSelectionIds(
       lockedLayerSet.add('buffs');
     } else {
       unlockedIds.add(buff.id);
+    }
+  }
+  for (const entry of project.stateOverrides ?? []) {
+    if (!activeIds.has(entry.id)) continue;
+    if (lockedLayers.state) {
+      lockedLayerSet.add('state');
+    } else {
+      unlockedIds.add(entry.id);
     }
   }
   return {
@@ -211,14 +228,38 @@ export function collectTimelineDiffAgainstLocks(
     changedBuffIds.add(addedId);
   }
 
+  const changedStateIds = new Set<string>();
+  const allStateIds = new Set<string>();
+  const nextStatesById = new Map((after.stateOverrides ?? []).map(entry => [entry.id, entry]));
+  for (const entry of before.stateOverrides ?? []) {
+    allStateIds.add(entry.id);
+    const next = nextStatesById.get(entry.id);
+    nextStatesById.delete(entry.id);
+    if (!next) {
+      impact.deletedIds.add(entry.id);
+      changedStateIds.add(entry.id);
+    } else if (entry.startMs !== next.startMs || entry.endMs !== next.endMs) {
+      impact.movedIds.add(entry.id);
+      changedStateIds.add(entry.id);
+    } else if (canonicalJson(entry) !== canonicalJson(next)) {
+      impact.rewrittenIds.add(entry.id);
+      changedStateIds.add(entry.id);
+    }
+  }
+  for (const addedId of nextStatesById.keys()) {
+    allStateIds.add(addedId);
+    changedStateIds.add(addedId);
+  }
+
   const changed = new Set([
     ...impact.deletedIds,
     ...impact.movedIds,
     ...impact.rewrittenIds,
     ...nextById.keys(),
     ...changedBuffIds,
+    ...changedStateIds,
   ]);
-  Object.assign(impact, collectBlockedLayers([...before.timeline, ...nextById.values()], changed, lockedLayers, allBuffIds));
+  Object.assign(impact, collectBlockedLayers([...before.timeline, ...nextById.values()], changed, lockedLayers, allBuffIds, allStateIds));
 }
 
 export function assertTimelineLayersUnlocked(

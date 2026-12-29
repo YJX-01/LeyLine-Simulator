@@ -1,5 +1,5 @@
 import { clonePlain } from '@leyline/engine';
-import type { Project, TimelineBuff } from '@leyline/schema';
+import type { Project, StateOverride, TimelineBuff } from '@leyline/schema';
 import {
   clampFps,
   clampTimeMs,
@@ -14,6 +14,7 @@ export interface TimelineClipboard {
   originMs: number;
   records: Project['timeline'][number][];
   buffs?: TimelineBuff[];
+  stateOverrides?: StateOverride[];
   /** Source damage IDs counted toward the objective at copy time. */
   objectiveSelectedIds?: string[];
 }

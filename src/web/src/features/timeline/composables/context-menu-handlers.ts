@@ -2,9 +2,7 @@ import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@
 import type { Ref } from 'vue';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
-  defaultOverrideValueForVariable,
   editTimelineRecord,
-  listActorStateVariables,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineRecordEdit,
@@ -172,15 +170,24 @@ function buildStateContextMenu(
   onSelect: (actionId: string) => void,
 ): ActiveContextMenu {
   const { item, locked } = state;
-  const options: ContextMenuOption[] = [{ id: 'align', label: '对齐至播放头', disabled: locked }];
-  if (item.overrideId) options.push({ id: 'delete-override', label: '删除状态', danger: true, disabled: locked });
+  const options: ContextMenuOption[] = [
+    { id: 'copy', label: '复制' },
+    { id: 'align', label: '对齐至播放头', disabled: locked },
+  ];
+  if (item.parentId) {
+    options.push(
+      { id: 'jump-parent', label: '定位父动作' },
+      { id: 'ungroup', label: '解除组合', disabled: locked },
+    );
+  }
+  options.push({ id: 'delete', label: '删除', danger: true, disabled: locked });
   return {
     x: pos.x,
     y: pos.y,
     label: item.variable.label,
     options,
     onSelect: actionId => {
-      if (!locked) onSelect(actionId);
+      if (actionId === 'copy' || actionId === 'jump-parent' || !locked) onSelect(actionId);
     },
   };
 }
@@ -305,27 +312,18 @@ function splitBuffToActor(ctx: Parameters<typeof createTimelineContextMenuHandle
 
 function alignStateItemToCursor(ctx: Parameters<typeof createTimelineContextMenuHandlers>[0], item: ProjectedStateItem): void {
   const { axis, editor, feedback } = ctx.session;
+  const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
+  if (!existing) return;
   const nextStart = Math.max(0, Math.round(editor.cursorMs));
-  const durationMs = Math.max(10, item.endMs - item.startMs);
+  const nextEnd = existing.endMs === undefined
+    ? undefined
+    : nextStart + Math.max(10, existing.endMs - existing.startMs);
   try {
-    if (item.overrideId) {
-      applyTimelineStateOverrideEdit(axis, editor, {
-        kind: 'update',
-        id: item.overrideId,
-        patch: { startMs: nextStart, endMs: nextStart + durationMs },
-      }, { checkLocked: false });
-    } else {
-      const info = listActorStateVariables(axis.project, axis.projectionResult, item.actorId).find(v => v.key === item.variable.key);
-      const val = item.value ?? (info ? defaultOverrideValueForVariable(info) : { kind: 'boolean' as const, value: true });
-      applyTimelineStateOverrideEdit(axis, editor, {
-        kind: 'create',
-        actor: item.actorId,
-        stateKey: item.variable.key,
-        startMs: nextStart,
-        endMs: nextStart + durationMs,
-        value: val,
-      }, { selectActor: false, checkLocked: false });
-    }
+    applyTimelineStateOverrideEdit(axis, editor, {
+      kind: 'update',
+      id: existing.id,
+      patch: { startMs: nextStart, endMs: nextEnd },
+    }, { checkLocked: false });
     feedback.error.value = '';
   } catch (cause) {
     feedback.error.value = cause instanceof Error ? cause.message : '对齐状态失败。';
@@ -551,22 +549,33 @@ export function createTimelineContextMenuHandlers(ctx: {
   }
 
   function openStateContextMenu(event: MouseEvent, item: ProjectedStateItem) {
-    axis.actorId = item.actorId;
-    axis.selectedId = '';
-    editor.selectStateItem(item.id);
+    const stateId = item.overrideId;
+    if (!editor.selectedIds.includes(stateId)) {
+      axis.actorId = item.actorId;
+      axis.selectedId = stateId;
+      editor.selectStateItem(stateId, [stateId]);
+    }
     contextMenu.value = buildStateContextMenu(
       { x: event.clientX, y: event.clientY },
       { item, locked: editor.lockedLayers.state },
       actionId => {
-        if (actionId === 'align') {
+        if (actionId === 'copy') {
+          clipboard.copySelection();
+        } else if (actionId === 'align') {
           alignStateItemToCursor(ctx, item);
-        } else if (actionId === 'delete-override' && item.overrideId) {
-          applyTimelineStateOverrideEdit(axis, editor, { kind: 'delete', id: item.overrideId }, {
-            clearSelection: 'if-selected',
-            deletedMessage: '已删除状态',
+        } else if (actionId === 'jump-parent' && item.parentId) {
+          const parentRecord = axis.project.timeline.find(entry => entry.id === item.parentId);
+          locateRecord(item.parentId, parentRecord?.actor ?? item.actorId);
+        } else if (actionId === 'ungroup') {
+          const outcome = applyTimelineStateOverrideEdit(axis, editor, { kind: 'ungroup', id: stateId }, {
             checkLocked: false,
           });
-          error.value = '';
+          if (outcome.status === 'applied') {
+            statusHint.value = '已解除状态与父动作的联动';
+            error.value = '';
+          }
+        } else if (actionId === 'delete') {
+          clipboard.deleteSelection();
         }
       },
     );

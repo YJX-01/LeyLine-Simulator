@@ -303,7 +303,7 @@ export function evaluateCombatBindings(
 }
 
 /** Evaluate a bound formula against a prepared combat context without Zod or structure re-checks. */
-export function evaluatePreparedBoundFormula(
+function evaluatePreparedBoundFormula(
   prepared: PreparedCombatContext,
   invocation: BoundFormula,
   frame: CombatFrame,

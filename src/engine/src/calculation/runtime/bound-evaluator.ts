@@ -35,7 +35,6 @@ import {
   readTargetInputAt,
   recipientBucketKey,
   resolveSourceTime,
-  stateFrameKey,
   subjectKey,
   type ContributionHost,
   type FactLookupStore,
@@ -345,12 +344,6 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
         overrides.set(subjectKey(override.subject, field), fact);
       }
     }
-    const stateFrames = new Map<string, CalculationFact>();
-    for (const entry of context.stateFrames ?? []) {
-      for (const [field, fact] of Object.entries(entry.facts)) {
-        stateFrames.set(stateFrameKey(entry.subject, field, entry.eventId, entry.phase), fact);
-      }
-    }
     this.instances = collectEffectInstances(data, context, initialFrame.targetId, () => !session.enter(undefined, 'effect-instance', 1));
     for (let i = 0; i < this.instances.length; i++) {
       const instance = this.instances[i];
@@ -368,7 +361,6 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
       events: this.events,
       intervals,
       overrides,
-      stateFrames,
       initialEventId: initialFrame.eventId,
       subjects: { team: context.team, actors: this.actors, targets: this.targets },
     };

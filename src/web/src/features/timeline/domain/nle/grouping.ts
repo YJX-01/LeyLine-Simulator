@@ -1,11 +1,12 @@
-import { clonePlain, createDefaultEnemy } from '@leyline/engine';
+import { clonePlain, createDefaultEnemy, upsertStateOverrideInterval } from '@leyline/engine';
 import {
   DEFAULT_COMBAT_BASELINE,
   type Project,
   type ProjectTimingSettings,
+  type StateOverride,
   type TimelineBuff,
 } from '@leyline/schema';
-import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../../../entities/combat/project/hydration';
+import { hydrateProjectActorActions, syncProjectBuiltinDefinitions } from '../../../../entities/combat/project/hydration';
 import { collectCascadeDeletedRecordIds } from '../../../../entities/combat/project/mutations';
 import {
   clampBuffWindow,
@@ -17,8 +18,8 @@ import {
 } from '../../../../entities/project/timeline';
 
 /**
- * Clones mutable timeline, objective, buffs, and timing fields for NLE dry-runs while sharing
- * immutable heavy subtrees (`candidate`, `actionStates`, `reactionRules`, etc.) by reference.
+ * Clones mutable timeline, objective, buffs, stateOverrides, and timing fields for NLE dry-runs
+ * while sharing immutable heavy subtrees (`candidate`, `actorActions`, `reactionRules`, etc.) by reference.
  */
 export function cloneTimelineMutableProject(project: Project): Project {
   return {
@@ -26,6 +27,7 @@ export function cloneTimelineMutableProject(project: Project): Project {
     timeline: clonePlain(project.timeline),
     objective: clonePlain(project.objective),
     ...(project.buffs !== undefined ? { buffs: clonePlain(project.buffs) } : {}),
+    ...(project.stateOverrides !== undefined ? { stateOverrides: clonePlain(project.stateOverrides) } : {}),
     ...(project.timing !== undefined ? { timing: clonePlain(project.timing) } : {}),
   };
 }
@@ -55,7 +57,7 @@ export async function prepareProjectFromTeam(
 ): Promise<Project> {
   const next = createProjectFromTeam(teamName, teamProject, defaultTiming);
   const { project: synced } = await syncProjectBuiltinDefinitions(next);
-  return hydrateProjectActionStates(synced);
+  return hydrateProjectActorActions(synced);
 }
 
 function simulateDependentOrder(
@@ -144,6 +146,65 @@ export function shiftBuffByDelta(buff: TimelineBuff, deltaMs: number): boolean {
   return true;
 }
 
+export function shiftStateOverrideByDelta(entry: StateOverride, deltaMs: number): StateOverride {
+  if (entry.endMs !== undefined) {
+    const next = clampBuffWindow(entry.startMs + deltaMs, entry.endMs - entry.startMs);
+    return { ...entry, startMs: next.startMs, endMs: next.endMs };
+  }
+  const { endMs: _omitted, ...rest } = entry;
+  return { ...rest, startMs: clampTimeMs(entry.startMs + deltaMs) };
+}
+
+/**
+ * Optionally removes `removeIds` first, then inserts `entries` through `upsertStateOverrideInterval`
+ * in deterministic order so moving/pasting bars clip stationary bars without corrupting each other
+ * or colliding with split-tail IDs assigned to still-pending entries.
+ */
+export function upsertStateOverrideBatch(
+  project: Project,
+  entries: readonly StateOverride[],
+  removeIds?: ReadonlySet<string>,
+): void {
+  if (removeIds?.size) {
+    const remaining = (project.stateOverrides ?? []).filter(item => !removeIds.has(item.id));
+    project.stateOverrides = remaining.length ? remaining : undefined;
+  }
+  if (!entries.length) return;
+  const sorted = [...entries].sort(
+    (a, b) =>
+      a.startMs - b.startMs
+      || (a.endMs ?? Number.POSITIVE_INFINITY) - (b.endMs ?? Number.POSITIVE_INFINITY)
+      || a.actor.localeCompare(b.actor)
+      || a.stateKey.localeCompare(b.stateKey)
+      || a.id.localeCompare(b.id),
+  );
+  const usedIds = new Set<string>([
+    ...project.timeline.map(item => item.id),
+    ...(project.buffs ?? []).map(item => item.id),
+    ...(project.stateOverrides ?? []).map(item => item.id),
+    ...sorted.map(item => item.id),
+  ]);
+  const pendingIds = new Set(sorted.map(item => item.id));
+  const allocFreshId = (): string => {
+    let idx = usedIds.size + 1;
+    while (usedIds.has(`state-ovr-${idx}`)) idx++;
+    const id = `state-ovr-${idx}`;
+    usedIds.add(id);
+    return id;
+  };
+  for (const entry of sorted) {
+    pendingIds.delete(entry.id);
+    upsertStateOverrideInterval(project, entry);
+    if (!pendingIds.size || !project.stateOverrides) continue;
+    for (const current of project.stateOverrides) usedIds.add(current.id);
+    for (const item of project.stateOverrides) {
+      if (item.id !== entry.id && pendingIds.has(item.id)) {
+        item.id = allocFreshId();
+      }
+    }
+  }
+}
+
 export function stripInvalidatedParentCaptures(project: Project, parentActionId: string, parentTimeMs: number): void {
   for (const child of project.timeline) {
     if (child.timeMs >= parentTimeMs) continue;
@@ -172,6 +233,11 @@ export function planDeleteRecordsImpact(
       deletedIds.add(buff.id);
     }
   }
+  for (const state of project.stateOverrides ?? []) {
+    if (initialIds.has(state.id) || (state.parentId !== undefined && deletedIds.has(state.parentId))) {
+      deletedIds.add(state.id);
+    }
+  }
   const rewrittenIds = new Set<string>();
   for (const record of project.timeline) {
     if (deletedIds.has(record.id)) continue;
@@ -181,7 +247,8 @@ export function planDeleteRecordsImpact(
   }
   const affectedIds = new Set<string>([...deletedIds, ...rewrittenIds]);
   const buffIds = new Set((project.buffs ?? []).map(buff => buff.id));
-  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, affectedIds, lockedLayers, buffIds);
+  const stateIds = new Set((project.stateOverrides ?? []).map(state => state.id));
+  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, affectedIds, lockedLayers, buffIds, stateIds);
   return {
     deletedIds,
     movedIds: new Set(),
@@ -243,9 +310,28 @@ export function planMoveOrShiftImpact(
       }
     }
   }
+  for (const state of project.stateOverrides ?? []) {
+    const directMs = directTimeById.get(state.id);
+    if (directMs !== undefined) {
+      const shifted = shiftStateOverrideByDelta(state, directMs - state.startMs);
+      if (shifted.startMs !== state.startMs || shifted.endMs !== state.endMs) {
+        movedIds.add(state.id);
+      }
+      continue;
+    }
+    if (state.parentId === undefined) continue;
+    const parentDelta = deltaByRecordId.get(state.parentId);
+    if (parentDelta !== undefined && parentDelta !== 0) {
+      const shifted = shiftStateOverrideByDelta(state, parentDelta);
+      if (shifted.startMs !== state.startMs || shifted.endMs !== state.endMs) {
+        movedIds.add(state.id);
+      }
+    }
+  }
   const checkIds = new Set<string>([...movedIds, ...directTimeById.keys()]);
   const buffIds = new Set((project.buffs ?? []).map(buff => buff.id));
-  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, checkIds, lockedLayers, buffIds);
+  const stateIds = new Set((project.stateOverrides ?? []).map(state => state.id));
+  const { blockedIds, blockedLayers } = collectBlockedLayers(project.timeline, checkIds, lockedLayers, buffIds, stateIds);
   return {
     deletedIds: new Set(),
     movedIds,
@@ -262,4 +348,9 @@ export function applyTimelineSnapshot(project: Project, validated: Project): voi
   project.objective = validated.objective;
   if (validated.buffs !== undefined) project.buffs = validated.buffs;
   else delete project.buffs;
+  if (validated.stateOverrides !== undefined && validated.stateOverrides.length > 0) {
+    project.stateOverrides = validated.stateOverrides;
+  } else {
+    delete project.stateOverrides;
+  }
 }

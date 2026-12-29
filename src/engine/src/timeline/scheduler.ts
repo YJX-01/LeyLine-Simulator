@@ -7,6 +7,7 @@ import {
   type DerivedRecordSource,
   type Project,
   type ProjectTimingSettings,
+  type StateOverride,
   type TimelineBuff,
   type TimelineTimingGap,
   type TimingSource,
@@ -19,6 +20,7 @@ import {
 } from '../calculation/project/actions';
 import { compareTimelineRecords } from '../calculation/project/project-primitives';
 import { spawnBuffsForRecords } from './buff-spawner';
+import { spawnStatesForRecords } from './state-spawner';
 import { ClockBand, createJumpingClock, type JumpingClock } from './jumping-clock';
 import {
   clampMs,
@@ -48,11 +50,14 @@ interface SpawnActionChildrenOptions {
   timing?: ProjectTimingSettings;
   /** Whether to also spawn triggered TimelineBuff entries via spawnBuffsForRecords (defaults true). */
   spawnBuffs?: boolean;
+  /** Whether to also spawn triggered StateOverride entries via spawnStatesForRecords (defaults true). */
+  spawnStates?: boolean;
 }
 
 interface SpawnActionChildrenResult {
   spawnedRecords: Project['timeline'][number][];
   spawnedBuffs: TimelineBuff[];
+  spawnedStates: StateOverride[];
   gaps: TimelineTimingGap[];
 }
 
@@ -725,15 +730,15 @@ export function spawnActionChildren(
   options: SpawnActionChildrenOptions = {},
 ): SpawnActionChildrenResult {
   const targetIds = new Set(actionRecordIds);
-  if (!targetIds.size) return { spawnedRecords: [], spawnedBuffs: [], gaps: [] };
+  if (!targetIds.size) return { spawnedRecords: [], spawnedBuffs: [], spawnedStates: [], gaps: [] };
 
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-  const actionStatesByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state.actions.actions]));
+  const actorActionsByActor = new Map((project.actorActions ?? []).map(entry => [entry.actorId, entry.actions.actions]));
   const batchItems = project.timeline
     .filter(record => record.kind === 'action' && record.provenance !== 'derived' && targetIds.has(record.id))
     .sort(compareTimelineRecords)
-    .map(record => resolveActionItem(record, actorsById.get(record.actor), actionStatesByActor.get(record.actor)));
-  if (!batchItems.length) return { spawnedRecords: [], spawnedBuffs: [], gaps: [] };
+    .map(record => resolveActionItem(record, actorsById.get(record.actor), actorActionsByActor.get(record.actor)));
+  if (!batchItems.length) return { spawnedRecords: [], spawnedBuffs: [], spawnedStates: [], gaps: [] };
 
   const book = createDerivedRecordBook(project.timeline);
   const gaps: TimelineTimingGap[] = [];
@@ -793,9 +798,13 @@ export function spawnActionChildren(
   const spawnedRecords = book.finalizeOrder();
   project.timeline.push(...spawnedRecords);
 
+  const parentRecordIds = batchItems.map(i => i.record.id);
   const spawnedBuffs = options.spawnBuffs !== false
-    ? spawnBuffsForRecords(project, batchItems.map(i => i.record.id))
+    ? spawnBuffsForRecords(project, parentRecordIds)
+    : [];
+  const spawnedStates = options.spawnStates !== false
+    ? spawnStatesForRecords(project, parentRecordIds)
     : [];
 
-  return { spawnedRecords, spawnedBuffs, gaps };
+  return { spawnedRecords, spawnedBuffs, spawnedStates, gaps };
 }

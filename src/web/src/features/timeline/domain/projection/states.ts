@@ -1,9 +1,7 @@
 import {
   definitionKey,
   resolveStateOverrideSpans,
-  type ActionStateSegment,
   type ActionStateVariableInfo,
-  type EvaluationResult,
   type Project,
   type Value,
   type ValueType,
@@ -22,7 +20,8 @@ export interface ActorStateVariableOption {
 
 export interface ProjectedStateItem {
   id: string;
-  kind: 'derived' | 'override';
+  overrideId: string;
+  parentId?: string;
   actorId: string;
   variable: ActorStateVariableOption;
   label: string;
@@ -32,7 +31,6 @@ export interface ProjectedStateItem {
   endMs: number;
   openEnded?: boolean;
   row: number;
-  overrideId?: string;
 }
 
 function isBoilerplateActiveKey(key: string, label: string | undefined): boolean {
@@ -161,20 +159,17 @@ export function stateValuesEqual(a: Value | null | undefined, b: Value | null | 
 /** Collect all meaningful mechanism state variables declared for an actor. */
 export function listActorStateVariables(
   project: Project,
-  result: EvaluationResult | undefined,
   actorId: string,
 ): ActorStateVariableOption[] {
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   const charFacts = actor?.build?.character.metadata.facts ?? {};
-  const actionState = project.actionStates?.find(entry => entry.actorId === actorId);
-  const run = result?.actionStateRuns?.find(entry => entry.actorId === actorId);
+  const actorActions = project.actorActions?.find(entry => entry.actorId === actorId);
 
   const rawVariables: ActionStateVariableInfo[] = [];
-  if (run?.variables?.length) {
-    rawVariables.push(...run.variables);
-  } else if (actionState?.actions.calculation) {
-    const smKey = definitionKey(actionState.actions.calculation.stateMachine);
-    const sm = actionState.actions.calculation.bundle.stateMachines.find(
+  const calc = actorActions?.actions.calculation;
+  if (calc?.bundle && calc.stateMachine) {
+    const smKey = definitionKey(calc.stateMachine);
+    const sm = calc.bundle.stateMachines.find(
       entry => definitionKey(entry.identity) === smKey,
     );
     for (const state of sm?.states ?? []) {
@@ -236,119 +231,33 @@ export function listActorStateVariables(
   return options;
 }
 
-/** Subtract override spans `[s, e)` from a derived segment `[startMs, endMs)` so they never visually stack. */
-function clipDerivedRange(
-  startMs: number,
-  endMs: number,
-  cuts: readonly { startMs: number; endMs: number }[],
-): { startMs: number; endMs: number }[] {
-  let pieces = [{ startMs, endMs }];
-  for (const cut of cuts) {
-    const next: { startMs: number; endMs: number }[] = [];
-    for (const piece of pieces) {
-      if (cut.endMs <= piece.startMs || cut.startMs >= piece.endMs) {
-        next.push(piece);
-        continue;
-      }
-      if (cut.startMs > piece.startMs) next.push({ startMs: piece.startMs, endMs: cut.startMs });
-      if (cut.endMs < piece.endMs) next.push({ startMs: cut.endMs, endMs: piece.endMs });
-    }
-    pieces = next;
-    if (!pieces.length) break;
-  }
-  return pieces.filter(piece => piece.endMs > piece.startMs);
-}
-
 /**
- * Project an actor's mechanism state machine segments + manual state overrides into multi-row track items.
+ * Project an actor's explicit state overrides into multi-row track items.
  * Each state variable stays on its own consistent row so stepped stack changes align cleanly.
  */
 export function projectActorStates(
   project: Project,
-  result: EvaluationResult,
   actorId: string,
   durationMs: number,
 ): { items: ProjectedStateItem[]; rowCount: number } {
-  const variables = listActorStateVariables(project, result, actorId);
+  const variables = listActorStateVariables(project, actorId);
   const variableByKey = new Map(variables.map(entry => [entry.key, entry]));
-  const run = result.actionStateRuns?.find(entry => entry.actorId === actorId);
 
   const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === actorId);
   const resolvedOverrides = resolveStateOverrideSpans(actorOverrides, durationMs);
-  const cutsByKey = new Map<string, { startMs: number; endMs: number }[]>();
-  for (const span of resolvedOverrides) {
-    const list = cutsByKey.get(span.override.stateKey) ?? [];
-    list.push({ startMs: span.startMs, endMs: span.endMs });
-    cutsByKey.set(span.override.stateKey, list);
-  }
-
-  const derivedByKey = new Map<string, ActionStateSegment[]>();
-  for (const segment of run?.segments ?? []) {
-    const info = variableByKey.get(segment.stateKey);
-    if (!info && isBoilerplateActiveKey(segment.stateKey, undefined)) continue;
-    const list = derivedByKey.get(segment.stateKey) ?? [];
-    list.push(segment);
-    derivedByKey.set(segment.stateKey, list);
-  }
+  const activeKeys = new Set(resolvedOverrides.map(span => span.override.stateKey));
 
   // Row order follows declared variable order, keeping only keys that actually have visible items.
   const activeKeyOrder: string[] = [];
   for (const variable of variables) {
-    if ((derivedByKey.get(variable.key)?.length ?? 0) > 0 || (cutsByKey.get(variable.key)?.length ?? 0) > 0) {
-      activeKeyOrder.push(variable.key);
-    }
+    if (activeKeys.has(variable.key)) activeKeyOrder.push(variable.key);
   }
-  for (const key of derivedByKey.keys()) {
-    if (!activeKeyOrder.includes(key)) activeKeyOrder.push(key);
-  }
-  for (const key of cutsByKey.keys()) {
+  for (const key of activeKeys) {
     if (!activeKeyOrder.includes(key)) activeKeyOrder.push(key);
   }
 
   const rowByKey = new Map(activeKeyOrder.map((key, index) => [key, index]));
   const items: ProjectedStateItem[] = [];
-
-  for (const [stateKey, segments] of derivedByKey.entries()) {
-    const info = variableByKey.get(stateKey);
-    const valueType: ValueType = info?.type ?? { kind: 'boolean' };
-    const variable: ActorStateVariableOption = info ?? {
-      key: stateKey,
-      label: fallbackStateLabel(stateKey),
-      kind: 'value',
-      type: valueType,
-      capacity: null,
-      isRatio: isRatioStateKey(stateKey, valueType),
-    };
-    const row = rowByKey.get(stateKey) ?? 0;
-    const cuts = cutsByKey.get(stateKey) ?? [];
-
-    segments.forEach((seg, segIndex) => {
-      if (seg.value === null) return;
-      const openEnded = seg.endMs === null;
-      const rawStart = clampTimeMs(seg.startMs);
-      const rawEnd = clampTimeMs(seg.endMs ?? Math.max(durationMs, rawStart + 1000));
-      if (rawEnd <= rawStart) return;
-      const pieces = cuts.length ? clipDerivedRange(rawStart, rawEnd, cuts) : [{ startMs: rawStart, endMs: rawEnd }];
-      const valueText = formatStateValueText(seg.value, variable.type, variable.capacity, variable.isRatio);
-      const label = stateBarLabel(variable.label, seg.value, valueText);
-
-      pieces.forEach((piece, pieceIndex) => {
-        items.push({
-          id: `state-derived:${actorId}:${stateKey}:${segIndex}:${pieceIndex}`,
-          kind: 'derived',
-          actorId,
-          variable,
-          label,
-          valueText,
-          value: seg.value,
-          startMs: piece.startMs,
-          endMs: piece.endMs,
-          openEnded: openEnded && piece.endMs === rawEnd,
-          row,
-        });
-      });
-    });
-  }
 
   for (const span of resolvedOverrides) {
     const { override } = span;
@@ -375,8 +284,9 @@ export function projectActorStates(
     const endMs = clampTimeMs(Math.max(startMs + 1, span.endMs));
 
     items.push({
-      id: `state-override:${override.id}`,
-      kind: 'override',
+      id: override.id,
+      overrideId: override.id,
+      ...(override.parentId !== undefined ? { parentId: override.parentId } : {}),
       actorId,
       variable,
       label,
@@ -386,10 +296,9 @@ export function projectActorStates(
       endMs,
       openEnded: span.openEnded,
       row,
-      overrideId: override.id,
     });
   }
 
-  items.sort((a, b) => a.row - b.row || a.startMs - b.startMs || (a.kind === 'override' ? 1 : 0) - (b.kind === 'override' ? 1 : 0));
+  items.sort((a, b) => a.row - b.row || a.startMs - b.startMs || a.id.localeCompare(b.id));
   return { items, rowCount: Math.max(1, activeKeyOrder.length) };
 }

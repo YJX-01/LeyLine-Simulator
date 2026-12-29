@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, useId, watch } from 'vue';
 import type { ActionGroupInspection } from '../domain';
-import { formatSignedTimelineDelta, formatTimelineRange, type TimeUnit } from '../../../entities/project/timeline';
+import { formatSignedTimelineDelta, formatTimelineRange, formatTimelineTime, type TimeUnit } from '../../../entities/project/timeline';
 import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
 import UiStatusBadge from '../../../shared/ui/UiStatusBadge.vue';
 import UiBadge from '../../../shared/ui/UiBadge.vue';
@@ -24,6 +24,7 @@ const emit = defineEmits<{
   'jump-record': [id: string];
   ungroup: [id: string];
   'ungroup-buff': [id: string];
+  'ungroup-state': [id: string];
   remove: [id: string];
 }>();
 
@@ -74,6 +75,13 @@ function formatBuffSpan(startMs: number, endMs: number): string {
   return formatTimelineRange(startMs, endMs, props.timeUnit, props.fps);
 }
 
+function formatStateSpan(state: ActionGroupInspection['childStates'][number]): string {
+  if (state.openEnded || state.endMs === undefined) {
+    return `${formatTimelineTime(state.startMs, props.timeUnit, props.fps)} 起`;
+  }
+  return formatTimelineRange(state.startMs, state.endMs, props.timeUnit, props.fps);
+}
+
 function handleReplaceDerivedHit(hitRecordId: string, event: Event) {
   const hitId = (event.target as HTMLSelectElement).value;
   if (props.locked || !hitId) return;
@@ -98,7 +106,7 @@ function handleAppendDerivedHit() {
         @toggle="groupExpanded = !groupExpanded"
       />
       <UiBadge tone="primary" variant="outline" size="sm">
-        {{ actionGroup.derivedHits.length + actionGroup.derivedParticles.length + actionGroup.childBuffs.length }} 项
+        {{ actionGroup.derivedHits.length + actionGroup.derivedParticles.length + actionGroup.childBuffs.length + actionGroup.childStates.length }} 项
       </UiBadge>
     </template>
 
@@ -293,8 +301,64 @@ function handleAppendDerivedHit() {
         </div>
       </div>
 
+      <div v-if="actionGroup.childStates.length" class="ui-stack" data-gap="xs">
+        <div class="ui-cluster" data-gap="sm">
+          <span class="group-subtitle">子状态</span>
+          <span class="group-subcount ui-tabular">{{ actionGroup.childStates.length }}</span>
+        </div>
+        <div class="ui-stack" data-gap="sm">
+          <div v-for="state in actionGroup.childStates" :key="state.id" class="group-child-row">
+            <div class="group-child-info">
+              <span class="group-time ui-tabular">{{ formatStateSpan(state) }}</span>
+              <strong>{{ state.label }}</strong>
+              <UiBadge
+                v-if="!state.disabled && state.valueText"
+                tone="neutral"
+                variant="outline"
+                size="sm"
+                class="ui-tabular"
+              >
+                {{ state.valueText }}
+              </UiBadge>
+              <UiStatusBadge v-if="state.disabled" label="已禁用" state="missing" description="该状态已禁用" accessible-name="已禁用" />
+            </div>
+            <div class="ui-cluster group-row-actions" data-gap="xs">
+              <UiButton
+                variant="soft"
+                tone="primary"
+                size="sm"
+                :aria-label="`定位子状态 ${state.label}`"
+                @click="emit('jump-record', state.id)"
+              >
+                定位
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="info"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`解除子状态 ${state.label} 组合`"
+                @click="emit('ungroup-state', state.id)"
+              >
+                移出组
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="danger"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`删除子状态 ${state.label}`"
+                @click="emit('remove', state.id)"
+              >
+                删除
+              </UiButton>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <span
-        v-if="!actionGroup.derivedHits.length && !actionGroup.derivedParticles.length && !actionGroup.childBuffs.length && !actionGroup.candidateHits.length"
+        v-if="!actionGroup.derivedHits.length && !actionGroup.derivedParticles.length && !actionGroup.childBuffs.length && !actionGroup.childStates.length && !actionGroup.candidateHits.length"
         class="axis-muted group-empty"
       >
         当前无组合子项

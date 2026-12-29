@@ -1,5 +1,5 @@
 import { canonicalJson as fileSignature, projectSchema, type Project } from '@leyline/schema';
-import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../combat/project/hydration';
+import { hydrateProjectActorActions, syncProjectBuiltinDefinitions } from '../../combat/project/hydration';
 import { parseValidatedProject } from '../model/account-bundle';
 import type { AccountWorkDrafts, StoredTimelineEntry } from '../model/account-record';
 import { packDocument, readWorkbenchDocument } from '../../../shared/lib/content-document';
@@ -22,6 +22,7 @@ const store = createIndexedSnapshotStore<SavedTimelineSummary>('saved-timeline',
 export function hasTimelineContent(project: Project): boolean {
   return project.timeline.length > 0
     || (project.buffs?.length ?? 0) > 0
+    || (project.stateOverrides?.length ?? 0) > 0
     || project.candidate.actors.length > 0
     || Boolean(project.name);
 }
@@ -94,7 +95,7 @@ export async function loadSavedTimeline(id: string): Promise<Project> {
     throw new Error('这条已保存的时间轴缓存已失效，已自动清理。');
   }
   const { project: synced } = await syncProjectBuiltinDefinitions(parsed);
-  return hydrateProjectActionStates(synced);
+  return hydrateProjectActorActions(synced);
 }
 
 export async function deleteSavedTimeline(id: string): Promise<void> {

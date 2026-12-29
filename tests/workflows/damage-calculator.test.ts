@@ -82,7 +82,7 @@ import {
 } from '../../src/web/src/entities/combat';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import {
-  hydrateProjectActionStates,
+  hydrateProjectActorActions,
   openDamageCalculatorFile,
   syncCalculatorDocumentBuiltins,
   syncProjectBuiltinDefinitions,
@@ -196,25 +196,23 @@ beforeEach(() => {
 });
 
 describe('calculator workflow, conditions, and pinned baseline', () => {
-  it.each(['e9', 'e10'])('keeps Vesna %s active with default action states from team editing', async code => {
+  it.each(['e9', 'e10'])('keeps Vesna %s active with default actorActions from team editing', async code => {
     const build = await cachedBuild('vesna', 'beyondthechrysalis', { constellation: 2, setId: 'scarletproof' });
     const choice = calculatorHitChoices(build.character, build).find(entry => entry.code === code)!;
     const doc = createDamageCalculation(build, { hit: choice.ref, crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     const { project, actorId, recordId } = doc;
     const expected = evaluateCalculatorSingleHit(project, actorId, recordId!, 'critical').value;
     expect(expected).toBeGreaterThan(0);
-    await hydrateProjectActionStates(project);
-    const state = project.actionStates![0];
-    expect(state.initial['vesna.stance'].value).toEqual({ kind: 'boolean', value: false });
+    await hydrateProjectActorActions(project);
+    const actorAction = project.actorActions![0];
+    expect(actorAction.actorId).toBe(actorId);
     const result = evaluateCalculatorSingleHit(project, actorId, recordId!, 'critical', true);
     expect(result.value).toBe(expected);
-    expect(project.actionStates?.[0]).toBe(state);
-    expect(state.initial['vesna.stance'].value).toEqual({ kind: 'boolean', value: false });
+    expect(project.actorActions?.[0]).toBe(actorAction);
 
     putHitFact(project.timeline[0].damage!.facts ??= [], { kind: 'actor', id: actorId }, 'vesna.stance', { kind: 'boolean', value: false });
     expect(evaluateCalculatorSingleHit(project, actorId, recordId!, 'critical').value).toBe(0);
-    state.initial['vesna.stance'].value = { kind: 'boolean', value: true };
-    expect(prepareCalculatorEvaluationProject(project, actorId, recordId!).actionStates).toEqual([state]);
+    expect(prepareCalculatorEvaluationProject(project, actorId, recordId!).actorActions).toEqual([actorAction]);
   });
 
   it('evaluates Harbinger HP threshold, Bennett Q + Noblesse unified buffs, and clean toggle-off', async () => {
@@ -376,7 +374,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const nahidaShrine = enableEffects(nahidaDoc.project, nahidaDoc.actorId, nahidaDoc.recordId!, ['nahida.compassion']);
     expect(evalModes(nahidaShrine, nahidaDoc.actorId, nahidaDoc.recordId!).expected).toBeGreaterThan(nahidaBase);
 
-    // 5. Vesna action-state stance derivation + compareTimelineLoadouts.
+    // 5. Vesna actorActions preservation without runtime state machine + compareTimelineLoadouts.
     const vesnaActions = (await getCharacterActions(vesna.character))!;
     const vesnaDoc = createDamageCalculation(
       vesna,
@@ -385,10 +383,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     );
     vesnaDoc.project.timeline[0].timeMs = 1000;
     const beforeStance = evaluateTimeline(vesnaDoc.project).points[0].value!;
-    const vesnaSm = vesnaActions.calculation?.bundle.stateMachines[0];
-    if (!vesnaSm) throw new Error('Missing Vesna state machine');
-    const initial = Object.fromEntries(vesnaSm.states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }]));
-    vesnaDoc.project.actionStates = [{ actorId: vesnaDoc.actorId, startMs: 0, actions: vesnaActions, initial }];
+    vesnaDoc.project.actorActions = [{ actorId: vesnaDoc.actorId, actions: vesnaActions }];
     const enter = vesnaActions.actions.find(a => a.id === 'vesna.skill-enter')!;
     vesnaDoc.project.timeline.push({
       id: nextTimelineRecordId(vesnaDoc.project),
@@ -401,8 +396,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       order: 0,
     });
     const withStance = evaluateTimeline(vesnaDoc.project);
-    expect(prepareCalculatorEvaluationProject(vesnaDoc.project, vesnaDoc.actorId, vesnaDoc.recordId!).actionStates).toEqual(vesnaDoc.project.actionStates);
-    expect(withStance.actionStateRuns?.[0].status).toBe('complete');
+    expect(prepareCalculatorEvaluationProject(vesnaDoc.project, vesnaDoc.actorId, vesnaDoc.recordId!).actorActions).toEqual(vesnaDoc.project.actorActions);
     expect(withStance.points[0].value!).toBeGreaterThanOrEqual(beforeStance);
     vesnaDoc.baseline = structuredClone(vesnaDoc.project);
     vesnaDoc.project.candidate.actors[0].build!.refinement = 2;
@@ -975,7 +969,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const spawnIds = (build: Build, actions: NonNullable<typeof anaActions>, actionId: string) => {
       const p = createEmptyProject();
       const actorId = addActorFromBuild(p, build);
-      p.actionStates = [{ actorId, actions, startMs: 0, initial: {} }];
+      p.actorActions = [{ actorId, actions }];
       const actionDef = actions.actions.find(a => a.id === actionId)!;
       const record: Project['timeline'][number] = {
         id: 'act-1',
@@ -1113,26 +1107,26 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     ).toBe('暴击伤害 +60%');
   });
 
-  it('resets transient hit state on team actor switches and never zeroes damage from inactive default actionStates', async () => {
+  it('resets transient hit state on team actor switches and never zeroes damage from actorActions', async () => {
     const [anaC6, danicaC0] = await Promise.all([
       cachedBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
       cachedBuild('danica', 'favoniusgreatsword', { constellation: 0 }),
     ]);
 
-    // 1. Engine safeguard: actionStates remain preserved intact while evaluateProjectStates skips untouched default machines.
+    // 1. Engine safeguard: actorActions remain preserved intact with zero runtime state machine interference.
     const teamProj = createEmptyProject('team-switch-engine');
     const anaId = addActorFromBuild(teamProj, anaC6);
     const danicaId = addActorFromBuild(teamProj, danicaC0);
-    await hydrateProjectActionStates(teamProj);
-    const defaultActionStateCount = teamProj.actionStates?.length ?? 0;
-    expect(defaultActionStateCount).toBeGreaterThan(0);
+    await hydrateProjectActorActions(teamProj);
+    const defaultActorActionCount = teamProj.actorActions?.length ?? 0;
+    expect(defaultActorActionCount).toBeGreaterThan(0);
 
     const anaHitRef = characterHitRef(anaC6.character, 'anastasya.burst.param14');
     const danicaHitRef = characterHitRef(danicaC0.character, 'danica.skill.param3');
     const anaRecId = addSelectedHit(teamProj, anaId, anaHitRef, 0);
     addSelectedHit(teamProj, danicaId, danicaHitRef, 0);
     const reconciled = reconcileCalculatorHitState(teamProj, anaId, teamProj.timeline[0].damage!, 0, anaRecId);
-    expect(reconciled.project.actionStates?.length).toBe(defaultActionStateCount);
+    expect(reconciled.project.actorActions?.length).toBe(defaultActorActionCount);
     const anaFacts = subjectFacts(reconciled.project.timeline[0].damage?.facts, { kind: 'actor', id: anaId });
     expect(anaFacts?.['anastasya.honorBlessing']).toMatchObject({
       value: { kind: 'boolean', value: true },
@@ -1151,13 +1145,13 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     expect(evalMulti.value).toBeGreaterThan(0);
     expect(evalMulti.real.structured?.outputs.length).toBeGreaterThan(0);
 
-    // 2. Source coordinator A -> B -> A switching in team mode clears transient hit/buff state while keeping actionStates, builds & enemy.
+    // 2. Source coordinator A -> B -> A switching in team mode clears transient hit/buff state while keeping actorActions, builds & enemy.
     const savedTeamProject = createEmptyProject('saved-team-switch');
     const teamAnaId = addActorFromBuild(savedTeamProject, anaC6);
     const teamDanicaId = addActorFromBuild(savedTeamProject, danicaC0);
-    await hydrateProjectActionStates(savedTeamProject);
-    const savedActionStateCount = savedTeamProject.actionStates?.length ?? 0;
-    expect(savedActionStateCount).toBeGreaterThan(0);
+    await hydrateProjectActorActions(savedTeamProject);
+    const savedActorActionCount = savedTeamProject.actorActions?.length ?? 0;
+    expect(savedActorActionCount).toBeGreaterThan(0);
     savedTeamProject.enemy = createDefaultEnemy(100);
 
     const scope = effectScope();
@@ -1214,12 +1208,12 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
 
       sources.chooseTeam({ id: 'team-1', name: '雪国队', project: savedTeamProject } as Parameters<typeof sources.chooseTeam>[0]);
       await vi.waitFor(() => expect(sources.teamProject.value).toBeDefined());
-      expect(sources.teamProject.value?.actionStates?.length).toBe(savedActionStateCount);
+      expect(sources.teamProject.value?.actorActions?.length).toBe(savedActorActionCount);
 
       // Pick A (Anastasya), select Honor hit, apply a buff, and customize enemy level.
       sources.chooseCharacter(teamAnaId);
       expect(docRef.value?.actorId).toBe(teamAnaId);
-      expect(docRef.value?.project.actionStates?.length).toBe(savedActionStateCount);
+      expect(docRef.value?.project.actorActions?.length).toBe(savedActorActionCount);
       const anaDoc1Base = structuredClone(docRef.value!);
       anaDoc1Base.project.enemy = createDefaultEnemy(95);
       const anaHit1BaseId = addSelectedHit(anaDoc1Base.project, teamAnaId, anaHitRef, 0);
@@ -1240,14 +1234,14 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       const firstAnaEval = evaluateCalculatorSingleHit(anaDoc1.project, teamAnaId, anaHit1BaseId);
       expect(firstAnaEval.value).toBeGreaterThan(firstAnaUnbuffedEval.value!);
 
-      // Switch to B (Danica): A's record, buffs & revisions must be cleared while actionStates, enemy & team builds are preserved.
+      // Switch to B (Danica): A's record, buffs & revisions must be cleared while actorActions, enemy & team builds are preserved.
       sources.chooseCharacter(teamDanicaId);
       expect(docRef.value?.actorId).toBe(teamDanicaId);
       expect(docRef.value?.recordId).toBeUndefined();
       expect(docRef.value?.project.timeline).toEqual([]);
       expect(docRef.value?.project.buffs).toEqual([]);
       expect(docRef.value?.project.effectRevisions).toBeUndefined();
-      expect(docRef.value?.project.actionStates?.length).toBe(savedActionStateCount);
+      expect(docRef.value?.project.actorActions?.length).toBe(savedActorActionCount);
       expect(docRef.value?.project.enemy?.level).toBe(95);
       expect(docRef.value?.project.candidate.actors).toHaveLength(2);
 
@@ -1265,14 +1259,14 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       docRef.value = danicaDoc;
       expect(evaluateCalculatorSingleHit(danicaDoc.project, teamDanicaId, danicaHitId).value).toBeGreaterThan(0);
 
-      // Switch back to A (Anastasya): B's state is cleared, actionStates preserved, and re-selecting A's Honor hit evaluates identically & with full breakdown.
+      // Switch back to A (Anastasya): B's state is cleared, actorActions preserved, and re-selecting A's Honor hit evaluates identically & with full breakdown.
       sources.chooseCharacter(teamAnaId);
       expect(docRef.value?.actorId).toBe(teamAnaId);
       expect(docRef.value?.recordId).toBeUndefined();
       expect(docRef.value?.project.timeline).toEqual([]);
       expect(docRef.value?.project.buffs).toEqual([]);
       expect(docRef.value?.project.effectRevisions).toBeUndefined();
-      expect(docRef.value?.project.actionStates?.length).toBe(savedActionStateCount);
+      expect(docRef.value?.project.actorActions?.length).toBe(savedActorActionCount);
 
       const anaDoc2 = structuredClone(docRef.value!);
       const anaHit2Id = addSelectedHit(anaDoc2.project, teamAnaId, anaHitRef, 0);

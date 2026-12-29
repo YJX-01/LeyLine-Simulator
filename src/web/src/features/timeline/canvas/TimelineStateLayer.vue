@@ -4,6 +4,7 @@ import type { Element } from '@leyline/schema';
 import type { ProjectedStateItem } from '../domain';
 import {
   formatTimelineRange,
+  formatTimelineTime,
   resolveClipVisualSpans,
   type TimelineOrientation,
   type TimeUnit,
@@ -15,13 +16,15 @@ const props = withDefaults(defineProps<{
   actorName: string;
   element: Element;
   items: readonly ProjectedStateItem[];
+  selectedIds?: readonly string[];
   selectedStateItemId?: string;
   locked?: boolean;
   timeUnit?: TimeUnit;
   fps?: number;
   pxAt: (ms: number) => number;
-  previewIntervalRange: (key: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
+  previewIntervalRange: (key: string | undefined, baseStartMs: number, baseEndMs: number, openEnded?: boolean) => { startMs: number; endMs: number };
 }>(), {
+  selectedIds: () => [],
   selectedStateItemId: '',
   locked: false,
   timeUnit: 's',
@@ -29,18 +32,16 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
-  'select-state': [item: ProjectedStateItem];
+  'select-state': [item: ProjectedStateItem, additive: boolean, range: boolean];
   'state-dragstart': [event: PointerEvent, item: ProjectedStateItem];
   'state-resizestart': [event: PointerEvent, item: ProjectedStateItem, edge: 'start' | 'end'];
   'context-state': [event: MouseEvent, item: ProjectedStateItem];
 }>();
 
-function previewKey(item: ProjectedStateItem): string {
-  return item.overrideId ?? item.id;
-}
+const selectedSet = computed(() => new Set(props.selectedIds));
 
 function effectiveRange(item: ProjectedStateItem): { startMs: number; endMs: number } {
-  return props.previewIntervalRange(previewKey(item), item.startMs, item.endMs);
+  return props.previewIntervalRange(item.overrideId, item.startMs, item.endMs, item.openEnded);
 }
 
 const visualSpans = computed(() =>
@@ -70,7 +71,8 @@ function spanPx(item: ProjectedStateItem): number {
 }
 
 function isSelected(item: ProjectedStateItem): boolean {
-  return Boolean(props.selectedStateItemId && props.selectedStateItemId === item.id);
+  if (props.selectedStateItemId && props.selectedStateItemId === item.id) return true;
+  return selectedSet.value.has(item.overrideId);
 }
 
 function isDisabledState(item: ProjectedStateItem): boolean {
@@ -83,7 +85,9 @@ function showValueBadge(item: ProjectedStateItem): boolean {
 
 function itemTooltip(item: ProjectedStateItem): string {
   const range = effectiveRange(item);
-  const timeText = formatTimelineRange(range.startMs, range.endMs, props.timeUnit, props.fps);
+  const timeText = item.openEnded
+    ? `${formatTimelineTime(range.startMs, props.timeUnit, props.fps)} 起（持续生效）`
+    : formatTimelineRange(range.startMs, range.endMs, props.timeUnit, props.fps);
   const hint = props.locked ? '状态层已锁定' : '拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单';
   return `${props.actorName} ${item.label}\n${timeText}\n${hint}`;
 }
@@ -105,6 +109,7 @@ function itemTooltip(item: ProjectedStateItem): string {
       }"
       :data-element="element"
       :data-state-id="item.id"
+      :data-record-id="item.overrideId"
       :style="{
         left: `${posPx(item)}px`,
         top: `${8 + item.row * 34}px`,
@@ -115,9 +120,9 @@ function itemTooltip(item: ProjectedStateItem): string {
       :aria-label="`选择状态 ${item.label}`"
       :aria-pressed="isSelected(item)"
       :title="itemTooltip(item)"
-      @click.stop="emit('select-state', item)"
-      @keydown.enter.prevent.stop="emit('select-state', item)"
-      @keydown.space.prevent.stop="emit('select-state', item)"
+      @click.stop="emit('select-state', item, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
+      @keydown.enter.prevent.stop="emit('select-state', item, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
+      @keydown.space.prevent.stop="emit('select-state', item, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
       @pointerdown="!locked ? emit('state-dragstart', $event, item) : undefined"
       @contextmenu.prevent.stop="emit('context-state', $event, item)"
       @dragstart.prevent
@@ -163,6 +168,7 @@ function itemTooltip(item: ProjectedStateItem): string {
       }"
       :data-element="element"
       :data-state-id="item.id"
+      :data-record-id="item.overrideId"
       :style="{
         top: `${posPx(item)}px`,
         left: `${6 + item.row * 30}px`,
@@ -173,9 +179,9 @@ function itemTooltip(item: ProjectedStateItem): string {
       :aria-label="`选择状态 ${item.label}`"
       :aria-pressed="isSelected(item)"
       :title="itemTooltip(item)"
-      @click.stop="emit('select-state', item)"
-      @keydown.enter.prevent.stop="emit('select-state', item)"
-      @keydown.space.prevent.stop="emit('select-state', item)"
+      @click.stop="emit('select-state', item, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
+      @keydown.enter.prevent.stop="emit('select-state', item, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
+      @keydown.space.prevent.stop="emit('select-state', item, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
       @pointerdown="!locked ? emit('state-dragstart', $event, item) : undefined"
       @contextmenu.prevent.stop="emit('context-state', $event, item)"
       @dragstart.prevent

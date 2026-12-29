@@ -8,12 +8,27 @@ import {
   stripSeparatorDot,
   type TimelineRecord,
 } from '../../../../entities/project/timeline';
+import {
+  formatStateValueText,
+  listActorStateVariables,
+  type ActorStateVariableOption,
+} from '../projection/states';
 
 export interface ActionGroupInspection {
   actionId: string;
   derivedHits: { id: string; timeMs: number; offsetMs: number; hitId: string; hitName: string; damageValue: number | null }[];
   derivedParticles: { id: string; timeMs: number; offsetMs: number; label: string }[];
   childBuffs: { id: string; startMs: number; endMs: number; label: string; disabled: boolean }[];
+  childStates: {
+    id: string;
+    stateKey: string;
+    startMs: number;
+    endMs?: number;
+    openEnded: boolean;
+    label: string;
+    valueText: string;
+    disabled: boolean;
+  }[];
   candidateHits: { skillId: string; hitId: string; name: string; category: string; defaultOffsetMs: number; isDefaultPrimary: boolean }[];
 }
 
@@ -92,6 +107,36 @@ export function buildActionGroupInspection(
       };
     });
 
+  const variablesByActor = new Map<string, Map<string, ActorStateVariableOption>>();
+  const getVariable = (actorId: string, stateKey: string): ActorStateVariableOption | undefined => {
+    let map = variablesByActor.get(actorId);
+    if (!map) {
+      map = new Map(listActorStateVariables(project, actorId).map(option => [option.key, option]));
+      variablesByActor.set(actorId, map);
+    }
+    return map.get(stateKey);
+  };
+
+  const childStates: ActionGroupInspection['childStates'] = (project.stateOverrides ?? [])
+    .filter(entry => entry.parentId === actionRecord.id)
+    .sort((a, b) => a.startMs - b.startMs || a.stateKey.localeCompare(b.stateKey) || a.id.localeCompare(b.id))
+    .map(entry => {
+      const variable = getVariable(entry.actor, entry.stateKey);
+      const valueText = variable
+        ? formatStateValueText(entry.value, variable.type, variable.capacity, variable.isRatio)
+        : String(entry.value.value);
+      return {
+        id: entry.id,
+        stateKey: entry.stateKey,
+        startMs: entry.startMs,
+        ...(entry.endMs !== undefined ? { endMs: entry.endMs } : {}),
+        openEnded: entry.endMs === undefined,
+        label: variable?.label ?? entry.stateKey,
+        valueText,
+        disabled: entry.value.kind === 'boolean' && !entry.value.value,
+      };
+    });
+
   let candidateHits: ActionGroupInspection['candidateHits'] = [];
   if (build) {
     const talent = build.character.talents.find(entry => entry.id === actionRecord.skillId);
@@ -116,6 +161,7 @@ export function buildActionGroupInspection(
     derivedHits,
     derivedParticles,
     childBuffs,
+    childStates,
     candidateHits,
   };
 }

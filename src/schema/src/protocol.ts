@@ -2,14 +2,12 @@ import { z } from 'zod';
 import {
   idSchema,
   type AttackType,
-  type CalculationDiagnostic,
   type CalculationUnit,
   type ContentSource,
   type Element,
   type HitReactionType,
   type QuantityUnit,
   type StatKey,
-  type Value,
   type ValueType,
 } from './primitives.ts';
 import type {
@@ -17,8 +15,6 @@ import type {
   CalculationFact,
   CalculationFeasibility,
   CalculationTraceNode,
-  FormulaEvaluation,
-  RequiredInput,
   StructuredDamageEvaluation,
 } from './calculation.ts';
 import type { ActionKind } from './actions.ts';
@@ -129,14 +125,6 @@ export interface ActionStateVariableInfo {
   capacity: number | null;
   defaultDurationMs?: number;
 }
-export interface ActionStateSegment {
-  stateKey: string;
-  startMs: number;
-  endMs: number | null;
-  value: Value | null;
-  source: 'derived' | 'override';
-  overrideId?: string;
-}
 export interface EvaluationResult {
   status: 'complete' | 'partial' | 'invalid';
   points: DamagePoint[];
@@ -150,14 +138,6 @@ export interface EvaluationResult {
   reads?: AttributeRead[];
   stateReads?: CombatStateRead[];
   feasibility?: CalculationFeasibility[];
-  actionStateRuns?: {
-    actorId: string;
-    status: FormulaEvaluation['execution'];
-    diagnostics: CalculationDiagnostic[];
-    requiredInputs: RequiredInput[];
-    variables?: ActionStateVariableInfo[];
-    segments?: ActionStateSegment[];
-  }[];
   schedule?: TimelineScheduleReport;
 }
 

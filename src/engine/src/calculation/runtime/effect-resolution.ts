@@ -50,13 +50,6 @@ export const subjectKey = (subject: CombatContext['factIntervals'][number]['subj
     : subject.kind === 'target' ? `g:${part(subject.id)}:${part(key)}`
       : subject.kind === 'team' ? `t:${part(key)}` : `e:${part(key)}`;
 
-export const stateFrameKey = (
-  subject: CombatContext['factIntervals'][number]['subject'],
-  key: string,
-  eventId: string,
-  phase: CombatFrame['phase'],
-): string => `${subjectKey(subject, key)}|${part(eventId)}|${phase}`;
-
 // ---------------------------------------------------------------------------
 // Fact lookup store & readers
 // ---------------------------------------------------------------------------
@@ -65,7 +58,6 @@ export interface FactLookupStore {
   readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
   readonly intervals: ReadonlyMap<string, CombatContext['factIntervals']>;
   readonly overrides: ReadonlyMap<string, CalculationFact>;
-  readonly stateFrames: ReadonlyMap<string, CalculationFact>;
   readonly initialEventId: string;
   readonly subjects: {
     readonly team: CombatContext['team'];
@@ -152,8 +144,6 @@ export function readScopedFact(
   if (recordFact && recordFact.provenance !== 'preset') return recordFact;
   const intervalFact = findIntervalFact(store, identity, key, frame.eventId);
   if (intervalFact && intervalFact.provenance !== 'preset' && intervalFact.provenance !== 'derived') return intervalFact;
-  const eventFrame = store.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
-  if (eventFrame && (!frame.ignorePresets || eventFrame.provenance !== 'preset')) return eventFrame;
   const resource = subject.kind === 'actor' ? store.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
   if (resource && resource.provenance !== 'preset') return resource;
   if (intervalFact && (!frame.ignorePresets || intervalFact.provenance !== 'preset')) return intervalFact;

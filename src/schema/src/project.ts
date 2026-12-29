@@ -19,7 +19,6 @@ import {
   calculationFactSchema,
   calculationHitSelectorSchema,
   hitFactsSchema,
-  stateMachineRequestSchema,
   subjectFacts,
   timelineBuffSchema,
   validateCombatObservations,
@@ -153,6 +152,7 @@ const stateOverrideSchema = z.object({
   stateKey: idSchema,
   startMs: millisecondsSchema,
   endMs: millisecondsSchema.optional(),
+  parentId: idSchema.optional(),
   value: calculationValueSchema,
 }).strict().refine(
   entry => entry.endMs === undefined || entry.endMs > entry.startMs,
@@ -171,12 +171,14 @@ interface ResolvedStateOverrideSpan {
 
 interface StateOverrideProject {
   candidate: { actors: { id: string }[] };
+  timeline: { id: string }[];
   stateOverrides?: StateOverride[];
 }
 
 /** Validate manual state overrides (interval or point keyframes) per actor and state key. */
 function validateStateOverrides(project: StateOverrideProject, context: z.RefinementCtx): void {
   const actors = new Set(project.candidate.actors.map(actor => actor.id));
+  const records = new Set(project.timeline.map(record => record.id));
   const ids = new Set<string>();
   const groups = new Map<string, { entry: StateOverride; index: number }[]>();
 
@@ -187,6 +189,9 @@ function validateStateOverrides(project: StateOverrideProject, context: z.Refine
     ids.add(entry.id);
     if (!actors.has(entry.actor)) {
       context.addIssue({ code: 'custom', path: ['stateOverrides', index, 'actor'], message: '状态覆写引用的队员不存在。' });
+    }
+    if (entry.parentId !== undefined && !records.has(entry.parentId)) {
+      context.addIssue({ code: 'custom', path: ['stateOverrides', index, 'parentId'], message: '状态覆写引用的父记录不存在。' });
     }
     const key = JSON.stringify([entry.actor, entry.stateKey]);
     const list = groups.get(key) ?? [];
@@ -560,9 +565,10 @@ const projectFields = z.object({
   stateOverrides: z.array(stateOverrideSchema).max(10000).optional(),
   buffs: z.array(timelineBuffSchema).max(10000).optional(),
   reactionRules: calculationBundleSchema.optional(),
-  actionStates: z.array(stateMachineRequestSchema.pick({ startMs: true, initial: true }).extend({
-    actorId: idSchema, actions: characterActionsDefinitionSchema,
-  })).max(100).optional(),
+  actorActions: z.array(z.object({
+    actorId: idSchema,
+    actions: characterActionsDefinitionSchema,
+  }).strict()).max(100).optional(),
   timing: projectTimingSchema.optional(),
   enemy: enemySchema.optional(),
   enemySegments: z.array(enemySegmentSchema).max(1000).optional(),
@@ -631,12 +637,14 @@ const refineProject = (project: z.infer<typeof projectFields>, context: z.Refine
     }
   }
   const seenDerivedKeys = new Set<string>();
-  const actionStates = new Map((project.actionStates ?? []).map(state => [state.actorId, state]));
-  if (actionStates.size !== (project.actionStates?.length ?? 0)) context.addIssue({ code: 'custom', path: ['actionStates'], message: '同一队员只能配置一个动作状态。' });
-  for (const [index, state] of (project.actionStates ?? []).entries()) {
-    const build = captureActors.get(state.actorId)?.build;
-    if (!build || definitionKey(build.character) !== definitionKey(state.actions.character)) {
-      context.addIssue({ code: 'custom', path: ['actionStates', index], message: '动作定义必须属于队员的当前角色快照。' });
+  const actorActions = new Map((project.actorActions ?? []).map(entry => [entry.actorId, entry]));
+  if (actorActions.size !== (project.actorActions?.length ?? 0)) {
+    context.addIssue({ code: 'custom', path: ['actorActions'], message: '同一队员只能配置一份动作定义。' });
+  }
+  for (const [index, entry] of (project.actorActions ?? []).entries()) {
+    const build = captureActors.get(entry.actorId)?.build;
+    if (!build || definitionKey(build.character) !== definitionKey(entry.actions.character)) {
+      context.addIssue({ code: 'custom', path: ['actorActions', index], message: '动作定义必须属于队员的当前角色快照。' });
     }
   }
   project.timeline.forEach((record, index) => {
@@ -701,7 +709,7 @@ const refineProject = (project: z.infer<typeof projectFields>, context: z.Refine
       seenDerivedKeys.add(key);
     }
     if (record.actionId !== undefined) {
-      const action = actionStates.get(record.actor)?.actions.actions.find(action => action.id === record.actionId);
+      const action = actorActions.get(record.actor)?.actions.actions.find(action => action.id === record.actionId);
       const matchesHit = record.damage && (
         action?.hits.some(hit => hit.hitId === record.damage!.hit.hitId)
         || Object.values(action?.variants ?? {}).some(variant =>
@@ -818,10 +826,10 @@ const projectFieldsFast = projectFields.extend({
     }).strict()).max(100),
   }).strict(),
   reactionRules: z.any().optional(),
-  actionStates: z.array(stateMachineRequestSchema.pick({ startMs: true, initial: true }).extend({
+  actorActions: z.array(z.object({
     actorId: idSchema,
     actions: z.any(),
-  })).max(100).optional(),
+  }).strict()).max(100).optional(),
 }).strict();
 const projectSchemaFast = projectFieldsFast.superRefine((project, context) =>
   refineProject(project as z.infer<typeof projectFields>, context),
@@ -829,7 +837,7 @@ const projectSchemaFast = projectFieldsFast.superRefine((project, context) =>
 
 /**
  * Fast-path project validation for timeline/buff/state edits where immutable heavy subtrees
- * (`actor.build`, `actionStates[].actions`, `reactionRules`) are strictly referentially unchanged
+ * (`actor.build`, `actorActions[].actions`, `reactionRules`) are strictly referentially unchanged
  * from an already-validated `previous` project snapshot. Falls back to full `projectSchema.safeParse`.
  */
 export function safeParseProjectEdit(previous: Project, draft: Project) {
@@ -842,9 +850,9 @@ export function safeParseProjectEdit(previous: Project, draft: Project) {
       return projectSchema.safeParse(draft);
     }
   }
-  const prevActions = new Set<unknown>((previous.actionStates ?? []).map(state => state.actions));
-  for (const state of draft.actionStates ?? []) {
-    if (!prevActions.has(state.actions)) {
+  const prevActions = new Set<unknown>((previous.actorActions ?? []).map(entry => entry.actions));
+  for (const entry of draft.actorActions ?? []) {
+    if (!prevActions.has(entry.actions)) {
       return projectSchema.safeParse(draft);
     }
   }

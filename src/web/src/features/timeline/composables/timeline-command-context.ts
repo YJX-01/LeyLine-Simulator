@@ -2,13 +2,7 @@ import type { Project } from '@leyline/schema';
 import type { TimelineBatchContext } from '../../../entities/project/timeline';
 import type { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import type { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
-import {
-  nextStateOverrideId,
-  removeStateOverride,
-  updateStateOverride,
-  upsertStateOverrideInterval,
-  type TimelineStateOverrideEdit,
-} from '../domain';
+import { applyStateOverrideEdit, type TimelineStateOverrideEdit } from '../domain';
 
 type TimelineProjectStore = ReturnType<typeof useTimelineProjectStore>;
 type TimelineEditorStore = ReturnType<typeof useTimelineEditorStore>;
@@ -36,8 +30,10 @@ export function createTimelineBatchContext(
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
     timing: axis.project.timing,
-    command: (edit: (draft: Project) => void, cmdOptions?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
-      axis.command(edit, { alreadyExpanded: true, ...cmdOptions }),
+    command: (
+      edit: (draft: Project) => void,
+      cmdOptions?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean },
+    ) => axis.command(edit, { alreadyExpanded: true, ...cmdOptions }),
     applySelection: (ids: string[], activeId?: string) => {
       editor.setSelection(ids);
       axis.selectedId = activeId ?? ids[0] ?? '';
@@ -56,21 +52,12 @@ export function applyTimelineStateOverrideEdit(
     editor.statusHint = message;
     return { status: 'locked', message };
   }
+  const cmdOptions = { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true };
   if (edit.kind === 'create') {
     let createdId = '';
-    const startMs = Math.max(0, Math.round(edit.startMs));
-    const endMs = Math.max(startMs + 1, Math.round(edit.endMs));
     axis.command(draft => {
-      createdId = nextStateOverrideId(draft);
-      upsertStateOverrideInterval(draft, {
-        id: createdId,
-        actor: edit.actor,
-        stateKey: edit.stateKey,
-        startMs,
-        endMs,
-        value: edit.value,
-      });
-    }, { skipSpawn: true, skipBuffSpawn: true });
+      createdId = applyStateOverrideEdit(draft, edit).createdId ?? '';
+    }, cmdOptions);
     if (options.focusStateLayer) {
       editor.setLayerVisible('state', true);
       editor.setFocusLayer('state');
@@ -78,26 +65,37 @@ export function applyTimelineStateOverrideEdit(
     if (createdId) {
       if (options.selectActor !== false) {
         axis.actorId = edit.actor;
-        axis.selectedId = '';
       }
-      editor.selectStateItem(`state-override:${createdId}`);
+      axis.selectedId = createdId;
+      editor.selectStateItem(createdId, [createdId]);
     }
     if (options.createdMessage !== undefined) editor.statusHint = options.createdMessage;
     return { status: 'applied', createdId: createdId || undefined, message: options.createdMessage };
   }
-  if (edit.kind === 'update') {
+  if (edit.kind === 'update' || edit.kind === 'ungroup') {
     axis.command(draft => {
-      updateStateOverride(draft, edit.id, edit.patch);
-    }, { skipSpawn: true, skipBuffSpawn: true });
+      applyStateOverrideEdit(draft, edit);
+    }, cmdOptions);
     return { status: 'applied' };
   }
   axis.command(draft => {
-    removeStateOverride(draft, edit.id);
-  }, { skipSpawn: true, skipBuffSpawn: true });
+    applyStateOverrideEdit(draft, edit);
+  }, cmdOptions);
   if (options.clearSelection === 'if-selected') {
-    if (editor.selectedStateItemId === `state-override:${edit.id}`) editor.clearStateItemSelection();
+    if (editor.selectedStateItemId === edit.id) editor.clearStateItemSelection();
+    if (editor.selectedIds.includes(edit.id)) {
+      editor.setSelection(
+        editor.selectedIds.filter(id => id !== edit.id),
+        { preserveStateItem: editor.selectedStateItemId !== edit.id },
+      );
+    }
+    if (axis.selectedId === edit.id) axis.selectedId = '';
   } else {
     editor.clearStateItemSelection();
+    if (editor.selectedIds.includes(edit.id)) {
+      editor.setSelection(editor.selectedIds.filter(id => id !== edit.id));
+    }
+    if (axis.selectedId === edit.id) axis.selectedId = '';
   }
   if (options.deletedMessage !== undefined) editor.statusHint = options.deletedMessage;
   return { status: 'applied', message: options.deletedMessage };

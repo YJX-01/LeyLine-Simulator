@@ -2,7 +2,6 @@ import { clonePlain, collectBuildFactKeys, pruneObsoleteProjectFacts } from '@le
 import {
   canonicalJson,
   damageCalculatorSchema,
-  definitionKey,
   projectSchema,
   type Build,
   type CalculationBundle,
@@ -154,10 +153,10 @@ export async function openDamageCalculatorFile(content: string): Promise<DamageC
 
 /**
  * Automatically attaches official `character-actions` definitions from `@leyline/game-data`
- * into `project.actionStates` for actors whose characters provide them and are not yet attached.
+ * into `project.actorActions` for actors whose characters provide them and are not yet attached.
  * Kept separate from `mutations.ts` so Web Workers never pull in the Vite catalog virtual module.
  */
-export async function hydrateProjectActionStates(
+export async function hydrateProjectActorActions(
   project: Project,
   actorIds?: ReadonlySet<string>,
 ): Promise<Project> {
@@ -171,7 +170,7 @@ export async function hydrateProjectActionStates(
       if (synced.updated) actor.build = synced.build;
     }));
   }
-  const existingByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state]));
+  const existingByActor = new Map((project.actorActions ?? []).map(entry => [entry.actorId, entry]));
   const candidates = project.candidate.actors.filter(actor =>
     actor.build?.character
     && (!existingByActor.has(actor.id) || actor.build.character.namespace === 'builtin')
@@ -182,27 +181,7 @@ export async function hydrateProjectActionStates(
   const loaded = await Promise.all(candidates.map(async actor => {
     const actions = await getCharacterActions(actor.build!.character);
     if (!actions) return null;
-    const calculation = actions.calculation;
-    const smKey = calculation ? definitionKey(calculation.stateMachine) : null;
-    const sm = calculation
-      ? calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey)
-      : undefined;
-    const declaredKeys = new Set((sm?.states ?? []).map(state => state.key));
-    const defaultInitial = Object.fromEntries(
-      (sm?.states ?? []).map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]),
-    );
-    const prior = existingByActor.get(actor.id);
-    if (prior) {
-      const preservedInitial = Object.fromEntries(
-        Object.entries(prior.initial).filter(([key]) => declaredKeys.has(key)),
-      );
-      return {
-        ...prior,
-        actions,
-        initial: { ...defaultInitial, ...preservedInitial },
-      };
-    }
-    return { actorId: actor.id, startMs: 0, actions, initial: defaultInitial };
+    return { actorId: actor.id, actions };
   }));
 
   const updatedByActor = new Map(
@@ -211,11 +190,11 @@ export async function hydrateProjectActionStates(
       .map(entry => [entry.actorId, entry]),
   );
   if (updatedByActor.size) {
-    const nextStates = (project.actionStates ?? []).map(state => updatedByActor.get(state.actorId) ?? state);
+    const nextActions = (project.actorActions ?? []).map(entry => updatedByActor.get(entry.actorId) ?? entry);
     for (const [actorId, entry] of updatedByActor) {
-      if (!existingByActor.has(actorId)) nextStates.push(entry);
+      if (!existingByActor.has(actorId)) nextActions.push(entry);
     }
-    project.actionStates = nextStates;
+    project.actorActions = nextActions;
   }
   return project;
 }

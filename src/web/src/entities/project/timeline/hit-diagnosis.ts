@@ -177,7 +177,7 @@ function buildDamageControlSpecs(
       element: personalInfusion.element,
       label: stripSeparatorDot(personalInfusion.label),
       value: readCalculatorPersonalInfusion(record.damage, record.actor, personalInfusion.key)
-        ?? readStateTrackBooleanAt(project, result, record.actor, personalInfusion.key, record.timeMs)
+        ?? readStateTrackBooleanAt(project, record.actor, personalInfusion.key, record.timeMs)
         ?? personalInfusion.defaultValue,
     }
     : undefined;

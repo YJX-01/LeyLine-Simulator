@@ -226,11 +226,11 @@ export function summarizeTimelineSchedule(
 ): TimelineScheduleReport {
   const effectiveTiming = resolveEffectiveTiming(project, options.timing);
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-  const actionStatesByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state.actions.actions]));
+  const actorActionsByActor = new Map((project.actorActions ?? []).map(entry => [entry.actorId, entry.actions.actions]));
   const items = project.timeline
     .filter(record => (record.kind === 'action' || Boolean(record.fieldSwitch)) && record.provenance !== 'derived')
     .sort(compareTimelineRecords)
-    .map(record => resolveActionItem(record, actorsById.get(record.actor), actionStatesByActor.get(record.actor)));
+    .map(record => resolveActionItem(record, actorsById.get(record.actor), actorActionsByActor.get(record.actor)));
 
   const actions: ScheduledActionSummary[] = [];
   const gaps: TimelineTimingGap[] = [];

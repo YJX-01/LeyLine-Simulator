@@ -543,7 +543,7 @@ function hasObservedWindowFact(runtime: ProjectRuntime, ownerId: string, windowF
   )) {
     return true;
   }
-  return [...runtime.context.factIntervals, ...(runtime.context.stateFrames ?? [])].some(entry =>
+  return runtime.context.factIntervals.some(entry =>
     entry.subject.kind === 'actor' && entry.subject.id === subject.id && entry.facts[windowFact],
   );
 }

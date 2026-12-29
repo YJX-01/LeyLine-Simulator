@@ -1,4 +1,4 @@
-import { evaluateTimeline, spawnActionChildren } from '@leyline/engine';
+import { evaluateTimeline, spawnActionChildren, spawnStatesForRecords } from '@leyline/engine';
 import { projectSchema, safeParseProjectEdit, type EvaluationResult, type Project } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
@@ -210,7 +210,8 @@ function createTimelineWorkerController(deps: {
 
 function hasSelectionTarget(target: Project, id: string): boolean {
   return target.timeline.some(record => record.id === id)
-    || Boolean(target.buffs?.some(buff => buff.id === id));
+    || Boolean(target.buffs?.some(buff => buff.id === id))
+    || Boolean(target.stateOverrides?.some(entry => entry.id === id));
 }
 
 function resolveFallbackSelection(
@@ -248,6 +249,10 @@ function summarizeTimelineDurationMs(project: Project): number {
   for (const buff of project.buffs ?? []) {
     if (buff.endMs > maxMs) maxMs = buff.endMs;
   }
+  for (const entry of project.stateOverrides ?? []) {
+    const end = entry.endMs ?? entry.startMs;
+    if (end > maxMs) maxMs = end;
+  }
   return maxMs;
 }
 
@@ -265,21 +270,30 @@ function hasEditableProjectSession(
     || hasTimelineContent(project);
 }
 
-function cleanupOrphanedBuffs(prev: Project, draft: Project): void {
-  if (draft.buffs === undefined) return;
+function cleanupOrphanedChildren(prev: Project, draft: Project): void {
   const nextActorIds = new Set(draft.candidate.actors.map(entry => entry.id));
-  for (const prevActor of prev.candidate.actors) {
-    if (!nextActorIds.has(prevActor.id)) removeTimelineBuffsForActor(draft, prevActor.id);
-  }
   const nextTimelineIds = new Set(draft.timeline.map(entry => entry.id));
-  draft.buffs = draft.buffs.filter(buff => !buff.parentId || nextTimelineIds.has(buff.parentId));
+  if (draft.buffs !== undefined) {
+    for (const prevActor of prev.candidate.actors) {
+      if (!nextActorIds.has(prevActor.id)) removeTimelineBuffsForActor(draft, prevActor.id);
+    }
+    draft.buffs = draft.buffs.filter(buff => !buff.parentId || nextTimelineIds.has(buff.parentId));
+  }
+  if (draft.stateOverrides !== undefined) {
+    const nextStates = draft.stateOverrides.filter(
+      entry => nextActorIds.has(entry.actor) && (entry.parentId === undefined || nextTimelineIds.has(entry.parentId)),
+    );
+    if (nextStates.length !== draft.stateOverrides.length) {
+      draft.stateOverrides = nextStates.length ? nextStates : undefined;
+    }
+  }
 }
 
 function expandAddedActions(
   prev: Project,
   draft: Project,
   lockedLayers: Parameters<typeof assertTimelineLayersUnlocked>[2],
-  options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; alreadyExpanded?: boolean },
+  options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean; alreadyExpanded?: boolean },
 ): void {
   const skipSpawn = Boolean(options?.skipSpawn || options?.alreadyExpanded);
   assertTimelineLayersUnlocked(prev, draft, lockedLayers, skipSpawn ? 'expanded' : 'edit');
@@ -294,8 +308,21 @@ function expandAddedActions(
   const addedActionIds = addedRecords
     .filter(record => record.kind === 'action' && !existingDerivedParentIds.has(record.id))
     .map(record => record.id);
+  const addedFieldSwitchIds = !options?.skipStateSpawn
+    ? addedRecords
+      .filter(record => Boolean(record.fieldSwitch))
+      .map(record => record.id)
+    : [];
   if (addedActionIds.length > 0) {
-    spawnActionChildren(draft, addedActionIds, { spawnBuffs: !options?.skipBuffSpawn });
+    spawnActionChildren(draft, addedActionIds, {
+      spawnBuffs: !options?.skipBuffSpawn,
+      spawnStates: !options?.skipStateSpawn && addedFieldSwitchIds.length === 0,
+    });
+  }
+  if (addedFieldSwitchIds.length > 0) {
+    spawnStatesForRecords(draft, [...addedActionIds, ...addedFieldSwitchIds]);
+  }
+  if (addedActionIds.length > 0 || addedFieldSwitchIds.length > 0) {
     assertTimelineLayersUnlocked(prev, draft, lockedLayers, 'expanded');
   }
 }
@@ -384,7 +411,10 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     const next = resolveFallbackSelection(project.value, actorId.value, selectedId.value);
     actorId.value = next.actorId;
     selectedId.value = next.selectedId;
-    if (clearBuffBar && next.clearedSelected) editor.clearBuffBarSelection();
+    if (clearBuffBar && next.clearedSelected) {
+      editor.clearBuffBarSelection();
+      editor.clearStateItemSelection();
+    }
   }
 
   watch(project, () => {
@@ -494,7 +524,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   /** Publish only the validated final snapshot, giving history and the Worker one revision per edit. */
   function command(
     edit: (draft: Project) => void,
-    options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; alreadyExpanded?: boolean },
+    options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean; alreadyExpanded?: boolean },
   ): void {
     const prev = observedSnapshot;
     const beforeSig = observedSig;
@@ -502,7 +532,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     const previousSelection = selectedId.value;
     try {
       edit(draft);
-      cleanupOrphanedBuffs(prev, draft);
+      cleanupOrphanedChildren(prev, draft);
       if (fastProjectSignature(draft) === beforeSig) return;
       expandAddedActions(prev, draft, editor.lockedLayers, options);
       const parsed = safeParseProjectEdit(prev, draft);

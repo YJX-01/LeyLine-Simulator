@@ -74,9 +74,8 @@ function isAlreadyNormalized(input: BundleLike): input is CalculationBundle {
   }
   for (const field of ['tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates'] as const) {
     for (const item of input[field] ?? []) {
-      const entry = item as { identity?: { namespace?: unknown }; sources?: unknown; requirements?: unknown };
+      const entry = item as { identity?: { namespace?: unknown }; sources?: unknown };
       if (typeof entry.identity?.namespace !== 'string' || !Array.isArray(entry.sources)) return false;
-      if (field === 'stateMachines' && !Array.isArray(entry.requirements)) return false;
     }
   }
   normalizedBundles.add(input);
@@ -94,7 +93,7 @@ function ensureNormalizedBundle(input: BundleLike): CalculationBundle {
     formulas: addSources(normalized.formulas) as CalculationBundle['formulas'],
     attributes: addSources(normalized.attributes) as CalculationBundle['attributes'],
     effects: addSources(normalized.effects) as CalculationBundle['effects'],
-    stateMachines: addSources(normalized.stateMachines).map(m => ({ ...m, requirements: m.requirements ?? [] })) as CalculationBundle['stateMachines'],
+    stateMachines: addSources(normalized.stateMachines) as CalculationBundle['stateMachines'],
     aggregates: addSources(normalized.aggregates) as CalculationBundle['aggregates'],
   };
 }

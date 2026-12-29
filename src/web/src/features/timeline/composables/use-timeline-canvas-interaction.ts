@@ -109,10 +109,29 @@ export function useTimelineCanvasInteraction(
     return { startMs: previewTimeMs(actionId, baseStartMs), windupMs: baseWindupMs };
   }
 
-  function previewIntervalRange(intervalId: string | undefined, baseStartMs: number, baseEndMs: number): { startMs: number; endMs: number } {
-    const preview = intervalResizePreview.value;
-    if (!intervalId || !preview || preview.id !== intervalId) return { startMs: baseStartMs, endMs: baseEndMs };
-    return { startMs: preview.startMs, endMs: preview.endMs };
+  function previewIntervalRange(
+    intervalId: string | undefined,
+    baseStartMs: number,
+    baseEndMs: number,
+    openEnded?: boolean,
+  ): { startMs: number; endMs: number } {
+    if (!intervalId) return { startMs: baseStartMs, endMs: baseEndMs };
+    const resize = intervalResizePreview.value;
+    if (resize && resize.id === intervalId) {
+      return { startMs: resize.startMs, endMs: resize.endMs };
+    }
+    const drag = dragPreview.value;
+    if (drag && drag.ids.has(intervalId)) {
+      if (openEnded) {
+        const nextStart = clampTimeMs(baseStartMs + drag.deltaMs);
+        return { startMs: nextStart, endMs: Math.max(nextStart + 10, baseEndMs) };
+      }
+      const durationMs = Math.max(1, baseEndMs - baseStartMs);
+      const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
+      const nextStart = Math.max(0, Math.min(maxStart, Math.round(baseStartMs + drag.deltaMs)));
+      return { startMs: nextStart, endMs: clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs)) };
+    }
+    return { startMs: baseStartMs, endMs: baseEndMs };
   }
 
   function previewBuffRange(recordId: string | undefined, baseStartMs: number, baseEndMs: number): { startMs: number; endMs: number } {
@@ -159,9 +178,9 @@ export function useTimelineCanvasInteraction(
     onCanvasEvent({ type: 'select-buff', bar, additive, range });
   }
 
-  function handleStateClick(item: ProjectedStateItem) {
-    if (consumeSuppressedClick(item.overrideId ?? item.id)) return;
-    onCanvasEvent({ type: 'select-state', item });
+  function handleStateClick(item: ProjectedStateItem, additive: boolean, range: boolean) {
+    if (consumeSuppressedClick(item.overrideId)) return;
+    onCanvasEvent({ type: 'select-state', item, additive, range });
   }
 
   function handleRulerContext(event: MouseEvent, targetOverride?: HTMLElement) {

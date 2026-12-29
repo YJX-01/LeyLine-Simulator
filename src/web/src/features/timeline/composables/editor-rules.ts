@@ -1,8 +1,7 @@
-import type { Project, Value } from '@leyline/schema';
+import type { Project } from '@leyline/schema';
 import type { QuickBuffOption } from '../../../entities/combat';
 import type {
   ProjectedBuffBar,
-  ProjectedStateItem,
   TimelineProjection,
 } from '../domain';
 
@@ -97,20 +96,6 @@ export function computeBuffResizeRange(
   return { startMs, endMs };
 }
 
-export function computeStateMoveRange(
-  existingStartMs: number,
-  existingEndMs: number,
-  nextStartMs: number,
-): { startMs: number; endMs: number } | null {
-  const clampedStart = Math.max(0, Math.round(nextStartMs));
-  if (clampedStart === existingStartMs) return null;
-  const durationMs = Math.max(10, existingEndMs - existingStartMs);
-  return {
-    startMs: clampedStart,
-    endMs: Math.max(clampedStart + 10, clampedStart + durationMs),
-  };
-}
-
 export function computeStateResizeRange(
   baseStartMs: number,
   baseEndMs: number,
@@ -121,15 +106,6 @@ export function computeStateResizeRange(
   const endMs = edge === 'end' ? Math.max(Math.round(nextMs), baseStartMs + 10) : baseEndMs;
   if (startMs === baseStartMs && endMs === baseEndMs) return null;
   return { startMs, endMs };
-}
-
-export function fallbackStateOverrideValue(item: Pick<ProjectedStateItem, 'value' | 'variable'>): Value {
-  if (item.value) return item.value;
-  if (item.variable.type.kind === 'boolean') return { kind: 'boolean', value: true };
-  if (item.variable.type.kind === 'quantity') {
-    return { kind: 'quantity', unit: item.variable.type.unit, value: item.variable.capacity ?? 1 };
-  }
-  return { kind: 'enum', value: item.variable.type.values[0] ?? 'default' };
 }
 
 export function resolveBuffSelectionActorId(

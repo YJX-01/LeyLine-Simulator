@@ -13,7 +13,6 @@ import {
   type EffectDefinition,
   type FormulaEvaluation,
   type Project,
-  type StateMachineRequest,
   type Value,
 } from '@leyline/schema';
 import { compileStructuredCharacter, evaluateBoundFormula } from '@leyline/engine';
@@ -157,26 +156,20 @@ export function addTimelineFieldSwitch(
   return id;
 }
 
-/** Attach or replace a character action state machine definition on a timeline Project. */
+/** Attach or replace a character actions definition on a timeline Project. */
 export function attachCharacterActions(
   project: Project,
   actorId: string,
   actions: CharacterActionsDefinition,
-  options: { startMs?: number; initial?: StateMachineRequest['initial'] } = {},
 ): void {
-  const entry = {
-    actorId,
-    actions,
-    startMs: options.startMs ?? 0,
-    initial: options.initial ?? {},
-  };
-  const current = project.actionStates ?? [];
+  const entry = { actorId, actions };
+  const current = project.actorActions ?? [];
   const existingIdx = current.findIndex(item => item.actorId === actorId);
   if (existingIdx >= 0) {
     current[existingIdx] = entry;
-    project.actionStates = current;
+    project.actorActions = current;
   } else {
-    project.actionStates = [...current, entry];
+    project.actorActions = [...current, entry];
   }
 }
 
@@ -260,49 +253,17 @@ export function attachTimedEffect(
   build.character.calculation.ruleIds.push(effect.identity);
 }
 
-/** Construct a minimal custom CharacterActionsDefinition for timeline state machine tests. */
+/** Construct a minimal custom CharacterActionsDefinition for timeline scheduler tests. */
 export function makeCustomActionsDef(
   build: Build,
   actions: CharacterActionsDefinition['actions'],
 ): CharacterActionsDefinition {
-  const smRef = { namespace: 'custom:test', id: `${build.character.id}.test.sm` };
   return {
     kind: 'character-actions',
     identity: { namespace: 'custom:test', id: `${build.character.id}.test.actions` },
     character: { namespace: build.character.namespace, id: build.character.id },
     sources: ['test.source'],
     actions,
-    calculation: {
-      stateMachine: smRef,
-      bundle: {
-        sources: [{ id: 'test.source', kind: 'author', name: 'Test source' }],
-        formulas: [],
-        tables: [],
-        attributes: [],
-        effects: [],
-        aggregates: [],
-        stateMachines: [
-          {
-            identity: smRef,
-            template: { id: 'event-state' },
-            sources: ['test.source'],
-            states: [
-              {
-                key: 'ready',
-                type: { kind: 'boolean' },
-                kind: 'value',
-                inactiveValue: { kind: 'boolean', value: false },
-                capacity: null,
-                overflow: 'retain-latest',
-                expireUpdates: [],
-              },
-            ],
-            requirements: [],
-            transitions: [],
-          },
-        ],
-      },
-    },
     gaps: [],
   };
 }

@@ -1,14 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { computed, ref } from 'vue';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import {
+  clonePlain,
   createDefaultEnemy,
   evaluateTimeline,
   grantedBuildEffects,
   inferOnFieldActorAt,
   spawnActionChildren,
   spawnBuffsForRecords,
+  spawnStatesForRecords,
 } from '@leyline/engine';
 import { getCharacterActions, getReactionCalculationBundle } from '@leyline/game-data';
 import {
@@ -21,8 +24,11 @@ import {
   type Build,
   type CalculationBundle,
   type Project,
+  type StateOverride,
 } from '@leyline/schema';
 import {
+  applyStateOverrideEdit,
+  buildActorActionPalette,
   buildTimelineBuffChoices,
   buildTimelineBuffInspection,
   buildTimelineStateCardView,
@@ -54,7 +60,8 @@ import {
   removeTimelineBuffsForActor,
 } from '../../src/web/src/entities/project/timeline';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
-import { hydrateProjectActionStates } from '../../src/web/src/entities/combat/project/hydration';
+import { createTimelineEditorRecordActions } from '../../src/web/src/features/timeline/composables/editor-record-actions';
+import { hydrateProjectActorActions } from '../../src/web/src/entities/combat/project/hydration';
 import { setDamageSelected } from '../../src/web/src/entities/combat/project/mutations';
 import type { AxisRequest, AxisResponse } from '../../src/web/src/entities/project/timeline/timeline-task';
 import {
@@ -156,7 +163,7 @@ function makeStoreCtx(store: ReturnType<typeof useTimelineProjectStore>, editor:
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
     timing: store.project.timing,
-    command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
+    command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean }) =>
       store.command(edit, options),
     applySelection: (ids: string[], activeId?: string) => {
       editor.setSelection(ids);
@@ -317,15 +324,216 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     expect(projectSchema.safeParse(store.project).success).toBe(true);
   });
 
-  it('hydrates character-actions, cleans mismatched actionStates, and reports inventory occupancy conflicts', async () => {
+  it('enforces stateOverride parent-child grouping, layer locks, paste splitting, ungroup, and cascade delete', () => {
+    const project = createEmptyProject('state-group-axis', {
+      mode: 'optimal',
+      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
+      enableHitlag: false,
+      inputBufferExemptions: true,
+      autoExpand: true,
+    });
+    project.enemy = createDefaultEnemy();
+    project.buffs = [];
+    const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    const e1 = addSkillAction(project, kid, 'kaeya.skill', 1000);
+    const eOther = addSkillAction(project, kid, 'kaeya.skill', 7000);
+    const finiteState: StateOverride = {
+      id: 'st-finite',
+      actor: kid,
+      stateKey: 'test.flag',
+      startMs: 1000,
+      endMs: 3000,
+      parentId: e1,
+      value: { kind: 'boolean', value: true },
+    };
+    const openState: StateOverride = {
+      id: 'st-open',
+      actor: kid,
+      stateKey: 'test.open',
+      startMs: 1000,
+      parentId: e1,
+      value: { kind: 'boolean', value: true },
+    };
+    const otherParentedState: StateOverride = {
+      id: 'st-other',
+      actor: kid,
+      stateKey: 'test.flag',
+      startMs: 7000,
+      endMs: 12000,
+      parentId: eOther,
+      value: { kind: 'boolean', value: false },
+    };
+    project.stateOverrides = [finiteState, openState, otherParentedState];
+
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    store.replaceProject(project);
+    const ctx = makeStoreCtx(store, editor);
+
+    // Moving parent shifts both finite and open-ended child stateOverrides in lockstep.
+    expect(runMoveRecord(ctx(), e1, 2000).status).toBe('applied');
+    expect(store.project.stateOverrides!.find(s => s.id === 'st-finite')).toMatchObject({
+      startMs: 2000,
+      endMs: 4000,
+      parentId: e1,
+    });
+    const movedOpen = store.project.stateOverrides!.find(s => s.id === 'st-open')!;
+    expect(movedOpen.startMs).toBe(2000);
+    expect(movedOpen.endMs).toBeUndefined();
+    expect(movedOpen.parentId).toBe(e1);
+
+    // Locking state layer blocks parent move and delete when parent owns child stateOverrides.
+    editor.lockedLayers.state = true;
+    expect(runMoveRecord(ctx(), e1, 2500)).toMatchObject({ status: 'locked', blockedLayers: ['state'] });
+    editor.setSelection([e1]);
+    expect(runBatchDeleteSelection(ctx())).toMatchObject({ status: 'locked', blockedLayers: ['state'] });
+    editor.lockedLayers.state = false;
+
+    // Copy & paste packs child stateOverrides, remaps parentId, and splits overlapping parented bar:
+    // front segment keeps original parentId while split-off tail clears parentId.
+    const clip = copyTimelineRecords(store.project, new Set([e1]))!;
+    expect(clip.stateOverrides).toHaveLength(2);
+    const pasted = runPasteClipboard(ctx(), clip, 8000);
+    expect(pasted.status).toBe('applied');
+    const pastedAct = store.project.timeline.find(r => pasted.pastedIds.includes(r.id) && r.kind === 'action')!;
+    const pastedStates = store.project.stateOverrides!.filter(s => pasted.pastedIds.includes(s.id));
+    expect(pastedStates).toHaveLength(2);
+    expect(pastedStates.every(s => s.parentId === pastedAct.id)).toBe(true);
+    const pastedFinite = pastedStates.find(s => s.stateKey === 'test.flag')!;
+    expect(pastedFinite).toMatchObject({ startMs: 8000, endMs: 10000, value: { kind: 'boolean', value: true } });
+    const pastedOpen = pastedStates.find(s => s.stateKey === 'test.open')!;
+    expect(pastedOpen.startMs).toBe(8000);
+    expect(pastedOpen.endMs).toBeUndefined();
+
+    const frontSeg = store.project.stateOverrides!.find(s => s.id === 'st-other')!;
+    expect(frontSeg).toMatchObject({ startMs: 7000, endMs: 8000, parentId: eOther, value: { kind: 'boolean', value: false } });
+    const tailSeg = store.project.stateOverrides!.find(s => s.stateKey === 'test.flag' && s.startMs === 10000)!;
+    expect(tailSeg).toMatchObject({ startMs: 10000, endMs: 12000, value: { kind: 'boolean', value: false } });
+    expect(tailSeg.parentId).toBeUndefined();
+
+    // Standalone ungroup clears parentId and detaches the state bar from subsequent parent moves.
+    store.command(draft => {
+      expect(applyStateOverrideEdit(draft, { kind: 'ungroup', id: 'st-open' })).toEqual({ changed: true });
+    }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+    expect(store.project.stateOverrides!.find(s => s.id === 'st-open')?.parentId).toBeUndefined();
+    expect(runMoveRecord(ctx(), e1, 2600).status).toBe('applied');
+    expect(store.project.stateOverrides!.find(s => s.id === 'st-open')?.startMs).toBe(2000);
+    expect(store.project.stateOverrides!.find(s => s.id === 'st-finite')).toMatchObject({ startMs: 2600, endMs: 4600 });
+
+    // Deleting parent cascade-deletes grouped children while keeping ungrouped state bars, with no resurrection on evaluateTimeline.
+    editor.setSelection([e1]);
+    expect(runBatchDeleteSelection(ctx()).status).toBe('applied');
+    expect(store.project.stateOverrides!.some(s => s.id === 'st-finite')).toBe(false);
+    expect(store.project.stateOverrides!.some(s => s.id === 'st-open')).toBe(true);
+    const snapshotAfterDelete = clonePlain(store.project.stateOverrides);
+    evaluateTimeline(store.project);
+    expect(store.project.stateOverrides).toEqual(snapshotAfterDelete);
+    expect(projectSchema.safeParse(store.project).success).toBe(true);
+  });
+
+  it('preserves comboStep progression and stance auto-transitions/resets during daily authoring', async () => {
+    const [tartaglia, kaeyaActions, tartagliaActions] = await Promise.all([
+      loadTestBuild('tartaglia', 'favoniuswarbow'),
+      getCharacterActions({ namespace: 'builtin', id: 'kaeya' }),
+      getCharacterActions({ namespace: 'builtin', id: 'tartaglia' }),
+    ]);
+    const project = createEmptyProject('daily-authoring-axis', {
+      ...DEFAULT_PROJECT_TIMING,
+      mode: 'optimal',
+      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
+      autoExpand: false,
+    });
+    project.enemy = createDefaultEnemy();
+    const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    const tid = addActorFromBuild(project, structuredClone(tartaglia), '达达利亚');
+    project.actorActions = [
+      { actorId: kid, actions: kaeyaActions! },
+      { actorId: tid, actions: tartagliaActions! },
+    ];
+
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    const preferences = useTimelinePreferencesStore();
+    store.replaceProject(project);
+    store.actorId = kid;
+
+    const statusHint = ref('');
+    const actions = createTimelineEditorRecordActions({
+      session: {
+        axis: store,
+        editor,
+        preferences,
+        feedback: {
+          error: ref(''),
+          statusHint: computed({ get: () => statusHint.value, set: value => { statusHint.value = value; } }),
+        },
+      },
+      selection: {
+        onFieldActorId: computed(() => inferOnFieldActorAt(store.project, editor.cursorMs)),
+        selectedSkillId: ref(''),
+        hitIndex: ref(0),
+      },
+      batchContext: makeStoreCtx(store, editor),
+    });
+
+    // Repeated quick-add normal auto-progresses a1 -> a2 -> a3 -> ... and cycles back cleanly to a1.
+    const expectedVariants = ['a1', 'a2', 'a3', 'a4', 'a5', 'a1'];
+    const recordedVariants: (string | undefined)[] = [];
+    for (let i = 0; i < expectedVariants.length; i++) {
+      actions.handleQuickAction('normal');
+      const created = store.project.timeline.find(r => r.id === store.selectedId)!;
+      recordedVariants.push(created.actionVariant);
+    }
+    expect(recordedVariants).toEqual(expectedVariants);
+    expect(editor.comboStep).toBe(2);
+
+    // Direct addQuickAction also auto-progresses comboStep a1 -> a2 -> a3.
+    const directProj = createEmptyProject('direct-combo', { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: false });
+    const directKid = addActorFromBuild(directProj, structuredClone(kaeya), '凯亚');
+    directProj.actorActions = [{ actorId: directKid, actions: kaeyaActions! }];
+    const d1 = addQuickAction(directProj, { actorId: directKid, kind: 'normal', timeMs: 0, comboStep: 1 });
+    const d2 = addQuickAction(directProj, { actorId: directKid, kind: 'normal', timeMs: d1.nextCursorMs, comboStep: d1.nextComboStep });
+    const d3 = addQuickAction(directProj, { actorId: directKid, kind: 'normal', timeMs: d2.nextCursorMs, comboStep: d2.nextComboStep });
+    expect([d1, d2, d3].map(r => directProj.timeline.find(rec => rec.id === r.recordId)!.actionVariant)).toEqual(['a1', 'a2', 'a3']);
+
+    // Stance enters on E (entersOnActionIds), switches palette normals to melee, and exits on recast (exitsOnActionIds).
+    actions.selectActorSmart(tid);
+    actions.handleQuickAction('skill');
+    expect(editor.actorStances[tid]).toBe('melee');
+    expect(editor.comboStep).toBe(1);
+    const meleePalette = buildActorActionPalette(store.project, tid, editor.actorStances[tid] ?? null, editor.comboStep);
+    expect(meleePalette.activeStanceId).toBe('melee');
+    expect(meleePalette.l2Core.find(slot => slot.slotId === 'normal')?.options[0].shortLabel).toBe('特A1');
+
+    actions.handleSelectPaletteAction({
+      key: 'tartaglia.skill.recast',
+      actionId: 'tartaglia.skill.recast',
+      variant: 'recast',
+      kind: 'skill',
+      quickKind: 'skill',
+      label: 'E2',
+      shortLabel: 'E2',
+      channel: null,
+      isStanceModified: false,
+    });
+    expect(editor.actorStances[tid]).toBeUndefined();
+
+    // Re-entering stance and switching to another character resets previous actor stance to default.
+    actions.handleQuickAction('skill');
+    expect(editor.actorStances[tid]).toBe('melee');
+    actions.handleQuickAction('switch', undefined, kid);
+    expect(editor.actorStances[tid]).toBeUndefined();
+  });
+
+  it('hydrates character-actions, cleans mismatched actorActions, and reports inventory occupancy conflicts', async () => {
     const project = createEmptyProject('states-axis');
     project.enemy = createDefaultEnemy();
     const vid = addActorFromBuild(project, structuredClone(vesna), '薇斯纳');
-    await hydrateProjectActionStates(project);
-    expect(project.actionStates?.some(s => s.actorId === vid)).toBe(true);
+    await hydrateProjectActorActions(project);
+    expect(project.actorActions?.some(s => s.actorId === vid)).toBe(true);
 
     commitTeamDraftActors(project, [{ ...project.candidate.actors[0], name: '凯亚', build: structuredClone(kaeya) }]);
-    expect(project.actionStates?.some(s => s.actorId === vid)).toBe(false);
+    expect(project.actorActions?.some(s => s.actorId === vid)).toBe(false);
 
     // Duplicate inventory occupancy conflict detection across actors.
     const sharedBuild = structuredClone(kaeya);
@@ -461,8 +669,8 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
       ]);
       const project = createEmptyProject(`state-card-${characterId}-${constellation}`);
       const actorId = addActorFromBuild(project, build);
-      if (actions) project.actionStates = [{ actorId, actions, startMs: 0, initial: {} }];
-      const variable = listActorStateVariables(project, undefined, actorId).find(v => v.key === stateKey)!;
+      if (actions) project.actorActions = [{ actorId, actions }];
+      const variable = listActorStateVariables(project, actorId).find(v => v.key === stateKey)!;
       expect(variable, `missing state variable ${characterId}:${stateKey}`).toBeDefined();
       return buildTimelineStateCardView(project, actorId, variable);
     };
@@ -582,10 +790,11 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
 
     // Overlapping honor accolades (unsealed -> atomic set-facts seal) + Grace prerequisite suppression.
     const setupAnastasyaSkill = async (proj: Project, actorId: string, actionId: string) => {
-      await hydrateProjectActionStates(proj);
-      const def = proj.actionStates!.find(s => s.actorId === actorId)!.actions.actions.find(a => a.id === actionId)!;
+      await hydrateProjectActorActions(proj);
+      const def = proj.actorActions!.find(s => s.actorId === actorId)!.actions.actions.find(a => a.id === actionId)!;
       proj.timeline.push({ id: actionId, actor: actorId, timeMs: 0, order: 0, kind: 'action', actionId: def.id, ...(def.skillId ? { skillId: def.skillId } : {}) });
       spawnBuffsForRecords(proj, [actionId]);
+      spawnStatesForRecords(proj, [actionId]);
       addSelectedHit(proj, actorId, characterHitRef(anaC6.character, 'anastasya.burst.param14'), 2000, { crit: 'expected', reaction: 'none' });
       return proj.buffs!.find(b => b.buff.id === 'anastasya.c4.accolades-self')!;
     };

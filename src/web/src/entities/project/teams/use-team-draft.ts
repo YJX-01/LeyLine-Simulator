@@ -15,7 +15,7 @@ import {
 } from '../../account/model/team-members';
 import { useAccountStore } from '../../account/stores/account';
 import { useCharacterLoadoutsStore } from '../../account/stores/character-loadouts';
-import { hydrateProjectActionStates } from '../../combat/project/hydration';
+import { hydrateProjectActorActions } from '../../combat/project/hydration';
 import { addActorFromBuild, removeProjectActor } from '../../combat/project/mutations';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
@@ -178,7 +178,7 @@ export function useTeamDraft(options: TeamDraftOptions) {
   ) {
     const placedActorId = next.roster[selection.index]?.actorId;
     if (placedActorId) {
-      await hydrateProjectActionStates(next.project, new Set([placedActorId]));
+      await hydrateProjectActorActions(next.project, new Set([placedActorId]));
       if (!active || picker.value !== selection || !guard()) return;
     }
     draft.value = next;

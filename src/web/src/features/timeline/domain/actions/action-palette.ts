@@ -311,7 +311,7 @@ export function buildActorActionPalette(
   const build = actor?.build;
   const ascension = build?.ascension;
   const constellation = build?.constellation;
-  const actionsDef = project.actionStates?.find(state => state.actorId === actorId)?.actions;
+  const actionsDef = project.actorActions?.find(state => state.actorId === actorId)?.actions;
   const unlockedActions = (actionsDef?.actions ?? []).filter(entry =>
     isActionActivationUnlocked(entry.activation, { ascension, constellation })
     && !isHiddenPassiveOrTriggerAction(entry),

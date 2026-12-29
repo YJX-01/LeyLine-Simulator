@@ -657,7 +657,7 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
     if (!compiled.ok) return { ok: false, diagnostics: [...diagnostics, ...compiled.diagnostics] };
     const data = compiledData(compiled.program)!, machine = data.stateMachines.get(definitionKey(actions.calculation.stateMachine));
     if (!machine) report('missing-dependency', '/calculation/stateMachine', '动作文件缺少状态机的精确版本。');
-    if (machine) for (const selector of [...machine.requirements.map(rule => rule.selector), ...machine.transitions.map(rule => rule.selector)]) {
+    if (machine) for (const selector of machine.transitions.map(rule => rule.selector)) {
       if (selector.actionIds?.some(id => !actions.actions.some(action => action.id === id))) report('stale-reference', '/calculation/stateMachine', '状态规则引用了未声明的动作。');
       if (selector.skillIds?.some(id => !character.talents.some(talent => talent.id === id))) report('stale-reference', '/calculation/stateMachine', '状态规则引用了不存在的技能。');
       if (selector.hitIds?.some(id => !character.talents.some(talent => talent.hits.some(hit => hit.id === id)))) report('stale-reference', '/calculation/stateMachine', '状态规则引用了不存在的命中。');

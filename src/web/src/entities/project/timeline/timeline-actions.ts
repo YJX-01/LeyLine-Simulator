@@ -142,11 +142,11 @@ function resolveNextCursorMs(
 
 function resolveTalentAndVariant(
   actor: Project['candidate']['actors'][number],
-  actionState: NonNullable<Project['actionStates']>[number] | undefined,
+  actorAction: NonNullable<Project['actorActions']>[number] | undefined,
   params: AddQuickActionParams,
 ) {
   const explicitDef = params.actionId
-    ? actionState?.actions.actions.find(entry => entry.id === params.actionId)
+    ? actorAction?.actions.actions.find(entry => entry.id === params.actionId)
     : undefined;
   const category = params.kind === 'burst' || params.kind === 'special-burst'
     ? 'burst'
@@ -174,10 +174,10 @@ function resolveTalentAndVariant(
 function applyActionResolution(
   created: Project['timeline'][number],
   actor: Project['candidate']['actors'][number],
-  actionState: NonNullable<Project['actionStates']>[number] | undefined,
+  actorAction: NonNullable<Project['actorActions']>[number] | undefined,
   opts: { actionId?: string; skillId?: string; kind: ActionKind; variant?: string; holdDurationMs?: number },
 ): string | undefined {
-  const resolution = resolveCharacterActionDef(actionState?.actions.actions, {
+  const resolution = resolveCharacterActionDef(actorAction?.actions.actions, {
     actionId: opts.actionId,
     skillId: opts.skillId,
     kind: opts.kind,
@@ -243,12 +243,12 @@ export function addQuickAction(
     }));
   }
 
-  const actionState = project.actionStates?.find(state => state.actorId === actor.id);
+  const actorAction = project.actorActions?.find(entry => entry.actorId === actor.id);
   if (params.kind === 'dash' || params.kind === 'jump') {
     const recordId = addUtilityAction(project, actor.id, params.kind, actionTimeMs);
     const created = project.timeline.find(item => item.id === recordId)!;
     created.actionKind = params.kind;
-    applyActionResolution(created, actor, actionState, { actionId: params.actionId, kind: params.kind, variant: params.kind });
+    applyActionResolution(created, actor, actorAction, { actionId: params.actionId, kind: params.kind, variant: params.kind });
     return {
       recordId,
       switchRecordId,
@@ -258,12 +258,12 @@ export function addQuickAction(
     };
   }
 
-  const { explicitDef, talent, requestedVariant, nextComboStep } = resolveTalentAndVariant(actor, actionState, params);
+  const { explicitDef, talent, requestedVariant, nextComboStep } = resolveTalentAndVariant(actor, actorAction, params);
   const recordId = addSkillAction(project, actor.id, talent.id, actionTimeMs);
   const created = project.timeline.find(item => item.id === recordId)!;
   const resolvedKind = explicitDef?.kind ?? incomingKind;
   created.actionKind = resolvedKind;
-  const notice = applyActionResolution(created, actor, actionState, {
+  const notice = applyActionResolution(created, actor, actorAction, {
     actionId: params.actionId,
     skillId: talent.id,
     kind: resolvedKind,

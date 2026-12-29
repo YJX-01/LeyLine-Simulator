@@ -194,11 +194,6 @@ export function computeTimelineBounds(
   }
   for (const buff of project.buffs ?? []) maxEventMs = Math.max(maxEventMs, buff.endMs);
   for (const override of project.stateOverrides ?? []) maxEventMs = Math.max(maxEventMs, override.endMs ?? override.startMs);
-  for (const run of result.actionStateRuns ?? []) {
-    for (const seg of run.segments ?? []) {
-      if (seg.endMs !== null) maxEventMs = Math.max(maxEventMs, seg.endMs);
-    }
-  }
   for (const seg of project.enemySegments ?? []) maxEventMs = Math.max(maxEventMs, seg.endMs);
   return {
     activeSpanMs: maxEventMs,

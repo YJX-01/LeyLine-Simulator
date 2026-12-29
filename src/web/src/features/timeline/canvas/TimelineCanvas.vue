@@ -40,11 +40,10 @@ const emit = defineEmits<{
   seek: [ms: number];
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
-  'select-state': [item: ProjectedStateItem];
+  'select-state': [item: ProjectedStateItem, additive: boolean, range: boolean];
   'select-many': [ids: string[]];
   'clear-selection': [];
   'move-record': [id: string, nextMs: number];
-  'move-state-override': [item: ProjectedStateItem, nextStartMs: number];
   'move-buff-to-actor': [buffId: string, nextStartMs: number, recipientId: string];
   'shift-selection': [deltaMs: number];
   'resize-action': [actionId: string, nextStartMs: number, nextDurationMs: number];
@@ -83,7 +82,7 @@ const interaction = useTimelineCanvasInteraction(props, scrollRef, {
         emit('select-buff', ev.bar, ev.additive, ev.range);
         break;
       case 'select-state':
-        emit('select-state', ev.item);
+        emit('select-state', ev.item, ev.additive, ev.range);
         break;
       case 'select-many':
         emit('select-many', ev.ids);
@@ -93,9 +92,6 @@ const interaction = useTimelineCanvasInteraction(props, scrollRef, {
         break;
       case 'move-record':
         emit('move-record', ev.id, ev.nextMs);
-        break;
-      case 'move-state-override':
-        emit('move-state-override', ev.item, ev.nextStartMs);
         break;
       case 'move-buff-to-actor':
         emit('move-buff-to-actor', ev.buffId, ev.nextStartMs, ev.recipientId);

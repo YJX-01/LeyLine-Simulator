@@ -193,7 +193,6 @@ function collectSampledHitContribution(
 
 function collectActiveFacts(
   project: Project,
-  result: EvaluationResult | undefined,
   bar: ProjectedBuffBar,
   buffEntry: TimelineBuff | undefined,
   sampleMs: number,
@@ -205,13 +204,7 @@ function collectActiveFacts(
     facts[key] = { kind: 'boolean', value };
   }
 
-  // 2. Owner action-state track segments and state overrides covering sampleMs.
-  const ownerRun = result?.actionStateRuns?.find(run => run.actorId === bar.ownerId);
-  for (const seg of ownerRun?.segments ?? []) {
-    if (seg.startMs <= sampleMs && (seg.endMs === null || sampleMs < seg.endMs) && seg.value !== null) {
-      facts[seg.stateKey] = seg.value;
-    }
-  }
+  // 2. Owner state overrides covering sampleMs.
   const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === bar.ownerId);
   for (const span of resolveStateOverrideSpans(actorOverrides, Math.max(sampleMs + 1, bar.endMs + 1, 600_000))) {
     if (span.startMs <= sampleMs && sampleMs < span.endMs) {
@@ -286,7 +279,7 @@ export function buildTimelineBuffInspection(
 
   // Single-hit contribution aggregation (same-lane preferred) + context fact sampling.
   const sampled = collectSampledHitContribution(project, result, bar, grantsWithBuild, effectInstancesById);
-  const activeFacts = collectActiveFacts(project, result, bar, buffEntry, sampled.sampleMs);
+  const activeFacts = collectActiveFacts(project, bar, buffEntry, sampled.sampleMs);
   const teamContext = { ownerId: bar.ownerId, members: project.candidate.actors };
 
   const controlRecipientId = resolvedBuff?.recipientId ?? bar.ownerId;

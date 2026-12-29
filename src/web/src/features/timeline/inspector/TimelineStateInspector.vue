@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
-import type { EvaluationResult, Project, Value } from '@leyline/schema';
+import type { Project, Value } from '@leyline/schema';
 import {
   buildTimelineStateCardView,
   defaultOverrideValueForVariable,
@@ -16,12 +16,13 @@ import {
   formatTimelineRange,
   formatTimelineTime,
   parseCursorInputValue,
+  stripSeparatorDot,
   timelineInputMax,
   timelineMinPositiveInput,
   timeUnitLabel,
   type TimeUnit,
 } from '../../../entities/project/timeline';
-import { actorLabel } from '../../../shared/lib/workbench-labels';
+import { actorLabel, recordLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
 import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
 import GameIcon from '../../../shared/game/GameIcon.vue';
@@ -32,7 +33,6 @@ import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
-  result?: EvaluationResult;
   item: ProjectedStateItem;
   timeUnit?: TimeUnit;
   fps?: number;
@@ -54,17 +54,27 @@ const infoExpanded = ref(true);
 const timelineExpanded = ref(true);
 
 const overrideRecord = computed(() =>
-  props.item.overrideId
-    ? props.project.stateOverrides?.find(entry => entry.id === props.item.overrideId)
-    : undefined,
+  props.project.stateOverrides?.find(entry => entry.id === props.item.overrideId),
 );
 
+const parentId = computed(() => overrideRecord.value?.parentId ?? props.item.parentId);
+const parentRecordLabel = computed(() => {
+  if (!parentId.value) return undefined;
+  const exists = props.project.timeline.some(entry => entry.id === parentId.value);
+  return exists ? stripSeparatorDot(recordLabel(props.project, parentId.value)) : undefined;
+});
+
 const actorName = computed(() => actorLabel(props.project, props.item.actorId));
-const variables = computed(() => listActorStateVariables(props.project, props.result, props.item.actorId));
+const variables = computed(() => listActorStateVariables(props.project, props.item.actorId));
 const currentVariable = computed(() =>
   variables.value.find(entry => entry.key === (overrideRecord.value?.stateKey ?? props.item.variable.key)),
 );
 
+const isOpenEnded = computed(() => (
+  overrideRecord.value
+    ? overrideRecord.value.endMs === undefined
+    : Boolean(props.item.openEnded)
+));
 const startMs = computed(() => overrideRecord.value?.startMs ?? props.item.startMs);
 const endMs = computed(() => overrideRecord.value?.endMs ?? props.item.endMs);
 const durationMs = computed(() => Math.max(1, endMs.value - startMs.value));
@@ -100,21 +110,41 @@ const timeMax = computed(() => timelineInputMax(props.timeUnit, props.fps));
 const minPositive = computed(() => timelineMinPositiveInput(props.timeUnit));
 
 const formattedStart = computed(() => formatCursorInputValue(startMs.value, props.timeUnit, props.fps));
-const formattedEnd = computed(() => formatCursorInputValue(endMs.value, props.timeUnit, props.fps));
-const formattedDuration = computed(() => formatCursorInputValue(durationMs.value, props.timeUnit, props.fps));
+const formattedEnd = computed(() => (
+  isOpenEnded.value ? '' : formatCursorInputValue(endMs.value, props.timeUnit, props.fps)
+));
+const formattedDuration = computed(() => (
+  isOpenEnded.value ? '' : formatCursorInputValue(durationMs.value, props.timeUnit, props.fps)
+));
 const minEndInput = computed(() => {
   const startVal = Number(formattedStart.value);
   return Number.isFinite(startVal) ? Number((startVal + minPositive.value).toFixed(2)) : minPositive.value;
 });
 
-const metaItems = computed<readonly { label: string; value: string }[]>(() => [
-  { label: '归属角色', value: actorName.value },
-  { label: '覆盖区间', value: formatTimelineRange(startMs.value, endMs.value, props.timeUnit, props.fps) },
-  {
-    label: '持续时长',
-    value: `${formatTimelineTime(durationMs.value, props.timeUnit, props.fps)}${defaultDurationMs.value ? `（默认 ${formatTimelineTime(defaultDurationMs.value, props.timeUnit, props.fps)}）` : ''}`,
-  },
-]);
+const metaItems = computed<readonly { label: string; value: string }[]>(() => {
+  const defaultHint = defaultDurationMs.value
+    ? `（默认 ${formatTimelineTime(defaultDurationMs.value, props.timeUnit, props.fps)}）`
+    : '';
+  const items: { label: string; value: string }[] = [
+    { label: '归属角色', value: actorName.value },
+    {
+      label: '覆盖区间',
+      value: isOpenEnded.value
+        ? `${formatTimelineTime(startMs.value, props.timeUnit, props.fps)} 起（持续生效）`
+        : formatTimelineRange(startMs.value, endMs.value, props.timeUnit, props.fps),
+    },
+    {
+      label: '持续时长',
+      value: isOpenEnded.value
+        ? `持续生效${defaultHint}`
+        : `${formatTimelineTime(durationMs.value, props.timeUnit, props.fps)}${defaultHint}`,
+    },
+  ];
+  if (parentId.value && parentRecordLabel.value) {
+    items.push({ label: '所属组合', value: parentRecordLabel.value });
+  }
+  return items;
+});
 
 const currentValue = computed<Value>(() => {
   const val = overrideRecord.value?.value ?? props.item.value;
@@ -151,32 +181,33 @@ function isPresetActive(value: Value): boolean {
 
 function commitChange(patch: { startMs?: number; endMs?: number; value?: Value }) {
   if (props.locked) return;
-  if (overrideRecord.value) {
-    emit('state-edit', { kind: 'update', id: overrideRecord.value.id, patch });
-    return;
-  }
-  const nextStart = patch.startMs ?? startMs.value;
-  const nextEnd = Math.max(nextStart + 10, patch.endMs ?? endMs.value);
-  emit('state-edit', {
-    kind: 'create',
-    actor: props.item.actorId,
-    stateKey: props.item.variable.key,
-    startMs: nextStart,
-    endMs: nextEnd,
-    value: patch.value ?? currentValue.value,
-  });
+  emit('state-edit', { kind: 'update', id: props.item.overrideId, patch });
+}
+
+function ungroupState() {
+  if (props.locked || !parentId.value) return;
+  emit('state-edit', { kind: 'ungroup', id: props.item.overrideId });
 }
 
 function updateStart(event: Event) {
   const raw = Number((event.target as HTMLInputElement).value);
   if (!Number.isFinite(raw) || raw < 0) return;
   const nextStart = parseCursorInputValue(raw, props.timeUnit, props.fps);
+  if (isOpenEnded.value) {
+    commitChange({ startMs: nextStart });
+    return;
+  }
   const nextEnd = Math.max(nextStart + 10, nextStart + durationMs.value);
   commitChange({ startMs: nextStart, endMs: nextEnd });
 }
 
 function updateEnd(event: Event) {
-  const raw = Number((event.target as HTMLInputElement).value);
+  const rawText = (event.target as HTMLInputElement).value.trim();
+  if (!rawText) {
+    commitChange({ endMs: undefined });
+    return;
+  }
+  const raw = Number(rawText);
   if (!Number.isFinite(raw) || raw < 0) return;
   const nextEnd = Math.max(startMs.value + 10, parseCursorInputValue(raw, props.timeUnit, props.fps));
   commitChange({ endMs: nextEnd });
@@ -187,6 +218,8 @@ function updateDuration(event: Event) {
   if (!rawText) {
     if (defaultDurationMs.value) {
       commitChange({ endMs: startMs.value + defaultDurationMs.value });
+    } else {
+      commitChange({ endMs: undefined });
     }
     return;
   }
@@ -202,29 +235,9 @@ const isBooleanDisabled = computed(() =>
 );
 const hasStateControls = computed(() => !isBooleanState.value);
 
-function hasUnderlyingDerivedTrue(): boolean {
-  const run = props.result?.actionStateRuns?.find(entry => entry.actorId === props.item.actorId);
-  if (!run?.segments?.length) return false;
-  return run.segments.some(seg =>
-    seg.stateKey === props.item.variable.key
-    && seg.value?.kind === 'boolean'
-    && seg.value.value === true
-    && seg.startMs <= startMs.value
-    && (seg.endMs === null || seg.endMs >= endMs.value),
-  );
-}
-
 function toggleBooleanDisable(disabled: boolean) {
   if (props.locked || !isBooleanState.value) return;
-  if (disabled) {
-    commitChange({ value: { kind: 'boolean', value: false } });
-    return;
-  }
-  if (overrideRecord.value && hasUnderlyingDerivedTrue()) {
-    emit('state-edit', { kind: 'delete', id: overrideRecord.value.id });
-    return;
-  }
-  commitChange({ value: { kind: 'boolean', value: true } });
+  commitChange({ value: { kind: 'boolean', value: !disabled } });
 }
 
 function setEnumValue(next: string) {
@@ -253,8 +266,9 @@ function commitNumericRaw(rawDisplay: number) {
           :expanded="infoExpanded"
           @toggle="infoExpanded = !infoExpanded"
         />
-        <div v-if="isBooleanState" class="ui-cluster" data-gap="sm">
+        <div v-if="isBooleanState || parentId" class="ui-cluster" data-gap="sm">
           <UiButton
+            v-if="isBooleanState"
             variant="soft"
             :tone="isBooleanDisabled ? 'primary' : 'danger'"
             size="sm"
@@ -262,6 +276,17 @@ function commitNumericRaw(rawDisplay: number) {
             @click="toggleBooleanDisable(!isBooleanDisabled)"
           >
             {{ isBooleanDisabled ? '启用状态' : '禁用状态' }}
+          </UiButton>
+          <UiButton
+            v-if="parentId"
+            variant="soft"
+            tone="info"
+            size="sm"
+            :disabled="locked"
+            title="解除与上级的联动，改为独立状态"
+            @click="ungroupState"
+          >
+            移出组
           </UiButton>
         </div>
       </template>
@@ -400,6 +425,7 @@ function commitNumericRaw(rawDisplay: number) {
                 :min="minEndInput"
                 :max="timeMax"
                 :step="timeStep"
+                placeholder="持续生效"
                 :aria-label="`状态结束时刻（${unitName}）`"
                 :value="formattedEnd"
                 @change="updateEnd"
@@ -413,6 +439,7 @@ function commitNumericRaw(rawDisplay: number) {
                 :min="minPositive"
                 :max="timeMax"
                 :step="timeStep"
+                placeholder="持续生效"
                 :aria-label="`状态持续时长（${unitName}）`"
                 :value="formattedDuration"
                 @change="updateDuration"

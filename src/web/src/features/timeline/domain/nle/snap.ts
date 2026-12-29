@@ -278,6 +278,14 @@ export function collectDragGroupIds(
       previewIds.add(buff.id);
     }
   }
+  if (!lockedLayers?.state) {
+    for (const state of project.stateOverrides ?? []) {
+      if (seedSet.has(state.id) || (state.parentId !== undefined && recordDescendantIds.has(state.parentId))) {
+        excludeIds.add(state.id);
+        previewIds.add(state.id);
+      }
+    }
+  }
 
   return { excludeIds, previewIds };
 }

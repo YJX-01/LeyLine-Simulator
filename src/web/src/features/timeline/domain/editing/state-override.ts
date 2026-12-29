@@ -1,70 +1,24 @@
+import { upsertStateOverrideInterval } from '@leyline/engine';
 import { safeParseProjectEdit, type Project, type StateOverride, type Value } from '@leyline/schema';
 
 export type TimelineStateOverrideEdit =
-  | { kind: 'create'; actor: string; stateKey: string; startMs: number; endMs: number; value: Value }
+  | { kind: 'create'; actor: string; stateKey: string; startMs: number; endMs?: number; value: Value }
   | { kind: 'update'; id: string; patch: Partial<Omit<StateOverride, 'id' | 'actor'>> }
+  | { kind: 'ungroup'; id: string }
   | { kind: 'delete'; id: string };
 
-export function nextStateOverrideId(project: Project): string {
-  const existing = new Set((project.stateOverrides ?? []).map(entry => entry.id));
-  let index = existing.size + 1;
+function nextStateOverrideId(project: Project): string {
+  const existing = new Set<string>([
+    ...project.timeline.map(entry => entry.id),
+    ...(project.buffs ?? []).map(entry => entry.id),
+    ...(project.stateOverrides ?? []).map(entry => entry.id),
+  ]);
+  let index = (project.stateOverrides?.length ?? 0) + 1;
   while (existing.has(`state-ovr-${index}`)) index++;
   return `state-ovr-${index}`;
 }
 
-/**
- * Insert a state interval `[startMs, endMs)` and trim/split any overlapping existing overrides
- * for the same `(actor, stateKey)` so interactive insertion never fails due to overlap.
- */
-export function upsertStateOverrideInterval(
-  project: Project,
-  entry: Omit<StateOverride, 'endMs'> & { endMs: number },
-): StateOverride {
-  const existing = project.stateOverrides ?? [];
-  const next: StateOverride[] = [];
-  const usedIds = new Set(existing.map(item => item.id));
-  usedIds.add(entry.id);
-  const allocSplitId = (): string => {
-    let idx = usedIds.size + 1;
-    while (usedIds.has(`state-ovr-${idx}`)) idx++;
-    const id = `state-ovr-${idx}`;
-    usedIds.add(id);
-    return id;
-  };
-
-  for (const item of existing) {
-    if (item.actor !== entry.actor || item.stateKey !== entry.stateKey) {
-      next.push(item);
-      continue;
-    }
-    const itemEnd = item.endMs;
-    if (itemEnd === undefined) {
-      if (item.startMs < entry.startMs) {
-        next.push({ ...item, endMs: entry.startMs });
-      } else if (item.startMs >= entry.endMs) {
-        next.push(item);
-      }
-      continue;
-    }
-    if (itemEnd <= entry.startMs || item.startMs >= entry.endMs) {
-      next.push(item);
-      continue;
-    }
-    if (item.startMs < entry.startMs) {
-      next.push({ ...item, endMs: entry.startMs });
-    }
-    if (itemEnd > entry.endMs) {
-      next.push({ ...item, id: item.startMs < entry.startMs ? allocSplitId() : item.id, startMs: entry.endMs });
-    }
-  }
-  next.push(entry);
-  const parsed = safeParseProjectEdit(project, { ...project, stateOverrides: next });
-  if (!parsed.success) throw parsed.error;
-  project.stateOverrides = parsed.data.stateOverrides;
-  return entry;
-}
-
-export function updateStateOverride(
+function updateStateOverride(
   project: Project,
   id: string,
   patch: Partial<Omit<StateOverride, 'id' | 'actor'>>,
@@ -77,11 +31,49 @@ export function updateStateOverride(
     ...current,
     ...patch,
   };
-  list[index] = updated;
-  const parsed = safeParseProjectEdit(project, { ...project, stateOverrides: list });
+  if ('endMs' in patch && patch.endMs === undefined) {
+    delete updated.endMs;
+  }
+  if ('parentId' in patch && patch.parentId === undefined) {
+    delete updated.parentId;
+  }
+
+  const rangeChanged = (
+    ('startMs' in patch && patch.startMs !== current.startMs)
+    || ('endMs' in patch && patch.endMs !== current.endMs)
+    || ('stateKey' in patch && patch.stateKey !== current.stateKey)
+  );
+
+  let nextOverrides: StateOverride[] | undefined;
+  let result: StateOverride;
+  if (rangeChanged) {
+    const candidate: Project = { ...project, stateOverrides: list };
+    result = upsertStateOverrideInterval(candidate, updated);
+    nextOverrides = candidate.stateOverrides;
+  } else {
+    list[index] = updated;
+    result = updated;
+    nextOverrides = list;
+  }
+
+  const parsed = safeParseProjectEdit(project, { ...project, stateOverrides: nextOverrides });
+  if (!parsed.success) throw parsed.error;
+  if (parsed.data.stateOverrides?.length) project.stateOverrides = parsed.data.stateOverrides;
+  else delete project.stateOverrides;
+  return result;
+}
+
+function ungroupStateOverride(project: Project, id: string): boolean {
+  const list = project.stateOverrides ?? [];
+  const index = list.findIndex(entry => entry.id === id);
+  if (index === -1 || list[index].parentId === undefined) return false;
+  const { parentId: _removed, ...rest } = list[index];
+  const next = [...list];
+  next[index] = rest;
+  const parsed = safeParseProjectEdit(project, { ...project, stateOverrides: next });
   if (!parsed.success) throw parsed.error;
   project.stateOverrides = parsed.data.stateOverrides;
-  return updated;
+  return true;
 }
 
 export function removeStateOverride(project: Project, id: string): boolean {
@@ -90,4 +82,38 @@ export function removeStateOverride(project: Project, id: string): boolean {
   if (next.length === list.length) return false;
   project.stateOverrides = next.length ? next : undefined;
   return true;
+}
+
+export function applyStateOverrideEdit(
+  project: Project,
+  edit: TimelineStateOverrideEdit,
+): { createdId?: string; changed: boolean } {
+  switch (edit.kind) {
+    case 'create': {
+      const startMs = Math.max(0, Math.round(edit.startMs));
+      const endMs = edit.endMs !== undefined ? Math.max(startMs + 1, Math.round(edit.endMs)) : undefined;
+      const entry: StateOverride = {
+        id: nextStateOverrideId(project),
+        actor: edit.actor,
+        stateKey: edit.stateKey,
+        startMs,
+        ...(endMs !== undefined ? { endMs } : {}),
+        value: edit.value,
+      };
+      const candidate: Project = { ...project, stateOverrides: [...(project.stateOverrides ?? [])] };
+      const created = upsertStateOverrideInterval(candidate, entry);
+      const parsed = safeParseProjectEdit(project, candidate);
+      if (!parsed.success) throw parsed.error;
+      if (parsed.data.stateOverrides?.length) project.stateOverrides = parsed.data.stateOverrides;
+      else delete project.stateOverrides;
+      return { createdId: created.id, changed: true };
+    }
+    case 'update':
+      updateStateOverride(project, edit.id, edit.patch);
+      return { changed: true };
+    case 'ungroup':
+      return { changed: ungroupStateOverride(project, edit.id) };
+    case 'delete':
+      return { changed: removeStateOverride(project, edit.id) };
+  }
 }

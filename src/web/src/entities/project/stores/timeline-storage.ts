@@ -3,7 +3,7 @@ import { canonicalJson as fileSignature, formatJson, projectSchema, type Project
 import { ref, type Ref } from 'vue';
 import { packDocument } from '../../../shared/lib/content-document';
 import { downloadJson } from '../../../shared/lib/download';
-import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../combat/project/hydration';
+import { hydrateProjectActorActions, syncProjectBuiltinDefinitions } from '../../combat/project/hydration';
 import { importProject } from '../../combat/project/mutations';
 import {
   deleteAxisRecovery,
@@ -40,14 +40,14 @@ export function readRecoveryRaw(accountId: string): string | null {
 export async function importAndSyncProjectContent(content: string): Promise<Project> {
   const imported = importProject(content);
   const { project: synced } = await syncProjectBuiltinDefinitions(imported);
-  return hydrateProjectActionStates(synced);
+  return hydrateProjectActorActions(synced);
 }
 
 export async function syncRecoveredProject(next: Project): Promise<Project | null> {
   const { project: synced, updated } = await syncProjectBuiltinDefinitions(next);
-  const beforeActionsSig = JSON.stringify(synced.actionStates?.map(s => [s.actorId, s.actions.actions]) ?? []);
-  const hydrated = await hydrateProjectActionStates(synced);
-  const actionsUpdated = JSON.stringify(hydrated.actionStates?.map(s => [s.actorId, s.actions.actions]) ?? []) !== beforeActionsSig;
+  const beforeActionsSig = JSON.stringify(synced.actorActions?.map(entry => [entry.actorId, entry.actions.actions]) ?? []);
+  const hydrated = await hydrateProjectActorActions(synced);
+  const actionsUpdated = JSON.stringify(hydrated.actorActions?.map(entry => [entry.actorId, entry.actions.actions]) ?? []) !== beforeActionsSig;
   return (updated || actionsUpdated) ? hydrated : null;
 }
 

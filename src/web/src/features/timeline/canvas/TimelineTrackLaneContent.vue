@@ -370,6 +370,7 @@ const actionCooldownBands = computed<CooldownBand[]>(() => {
       :actor-name="actorName"
       :element="element"
       :items="lane?.states ?? []"
+      :selected-ids="canvasProps.selectedIds"
       :selected-state-item-id="canvasProps.selectedStateItemId"
       :locked="canvasProps.lockedLayers.state"
       :time-unit="canvasProps.timeUnit"

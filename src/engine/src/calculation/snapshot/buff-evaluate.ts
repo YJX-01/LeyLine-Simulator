@@ -290,7 +290,6 @@ function evalHitPredicate(
 function collectInheritedFacts(
   context: RuntimeBuffContext,
   timeMs: number,
-  recordId: string | undefined,
   event: RuntimeBuffContext['events'][number] | undefined,
   derived: Record<string, Record<string, CalculationFact>> | undefined,
 ): Map<string, Record<string, CalculationFact>> {
@@ -304,9 +303,6 @@ function collectInheritedFacts(
     if (interval.startMs <= timeMs && timeMs < interval.endMs) merge(interval.subject, interval.facts);
   }
   for (const [id, facts] of Object.entries(derived ?? {})) merge({ kind: 'actor', id }, facts);
-  for (const sf of context.stateFrames ?? []) {
-    if (sf.eventId === recordId && sf.phase === 'before') merge(sf.subject, sf.facts);
-  }
   for (const row of event?.subjectFacts ?? []) {
     const nonPreset = Object.fromEntries(Object.entries(row.values).filter(([, f]) => f.provenance !== 'preset'));
     if (Object.keys(nonPreset).length) merge(row.subject, nonPreset);
@@ -369,7 +365,7 @@ function resolveBuffQueryState(
   const applications = new Map(damage.effectApplications?.map(e => [e.instanceId, e.active]));
   const event = context.events.find(item => item.id === recordId && item.timeMs === timeMs);
   const derived = event?.derivedStates?.before;
-  const inherited = collectInheritedFacts(context, timeMs, recordId, event, derived);
+  const inherited = collectInheritedFacts(context, timeMs, event, derived);
   const hasExplicitFact = (factKey: string, defaultOwner: string, subject?: CalculatorFactField['subject']) => {
     const targetSubject = subject ?? { kind: 'actor', id: defaultOwner };
     const fact = subjectFacts(current.facts, targetSubject)?.[factKey];

@@ -5,7 +5,7 @@ import { accountConfigurations } from '../../../entities/account/model/loadouts'
 import { matchingTeamConfiguration, teamSize, type TeamSlot } from '../../../entities/account/model/team-members';
 import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
 import { commitTeamDraftActors } from '../../../entities/combat/project/mutations';
-import { hydrateProjectActionStates } from '../../../entities/combat/project/hydration';
+import { hydrateProjectActorActions } from '../../../entities/combat/project/hydration';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
 import { useAccountStore } from '../../../entities/account/stores/account';
@@ -140,7 +140,7 @@ async function applyEditedMemberBuild(payload: TeamPickedMember): Promise<boolea
   const draftAtHydrate = draft.value;
   const updatedActorId = draftAtHydrate.roster[payload.index]?.actorId;
   if (updatedActorId) {
-    await hydrateProjectActionStates(draftAtHydrate.project, new Set([updatedActorId]));
+    await hydrateProjectActorActions(draftAtHydrate.project, new Set([updatedActorId]));
     if (draft.value !== draftAtHydrate) return false;
   }
   return true;
@@ -158,10 +158,10 @@ function commitDraftToAxis() {
     const actor = desired.project.candidate.actors.find(entry => entry.id === slot.actorId);
     return actor ? [actor] : [];
   });
-  const desiredActionStates = new Map((desired.project.actionStates ?? []).map(state => [state.actorId, state]));
+  const desiredActorActions = new Map((desired.project.actorActions ?? []).map(entry => [entry.actorId, entry]));
 
   axis.command(target => {
-    commitTeamDraftActors(target, desiredActors, desiredActionStates);
+    commitTeamDraftActors(target, desiredActors, desiredActorActions);
   });
 
   if (!axis.project.candidate.actors.some(actor => actor.id === axis.actorId)) {

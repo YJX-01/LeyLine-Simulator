@@ -215,10 +215,10 @@ export const useTimelineEditorStore = defineStore('timeline-editor', () => {
       refs.selectedIds.value = [...new Set(recordIds)];
     },
     clearBuffBarSelection: () => { refs.selectedBuffBarId.value = ''; },
-    selectStateItem: (itemId: string) => {
+    selectStateItem: (itemId: string, recordIds: string[] = []) => {
       refs.selectedStateItemId.value = itemId;
       refs.selectedBuffBarId.value = '';
-      refs.selectedIds.value = [];
+      refs.selectedIds.value = [...new Set(recordIds)];
     },
     clearStateItemSelection: () => { refs.selectedStateItemId.value = ''; },
     setTimeRange: (next: TimelineTimeRange | null) => { refs.timeRange.value = normalizeTimeRange(next); },
@@ -228,9 +228,10 @@ export const useTimelineEditorStore = defineStore('timeline-editor', () => {
       refs.stateOverrideDialogStartMs.value = options?.startMs;
       refs.stateOverrideDialogOpen.value = true;
     },
-    toggleSelection: (id: string, options?: { preserveBuffBar?: boolean }) => {
+    toggleSelection: (id: string, options?: { preserveBuffBar?: boolean; preserveStateItem?: boolean }) => {
       refs.selectedIds.value = toggleSelectionId(refs.selectedIds.value, id);
       if (!options?.preserveBuffBar) refs.selectedBuffBarId.value = '';
+      if (!options?.preserveStateItem) refs.selectedStateItemId.value = '';
     },
     addOrJumpMarker: () => {
       const res = toggleMarkerAtCursor(refs.markers.value, refs.cursorMs.value);

@@ -30,21 +30,8 @@ import {
   makeCustomActionsDef,
 } from '../helpers/timeline-fixtures';
 
-const initialReady = { ready: { value: { kind: 'boolean' as const, value: false }, expiresAtMs: null } };
-
 function attachOfficial(project: Project, actorId: string, actions: CharacterActionsDefinition): void {
-  const sm = actions.calculation?.bundle.stateMachines[0];
-  project.actionStates = [
-    ...(project.actionStates ?? []),
-    {
-      actorId,
-      startMs: 0,
-      actions,
-      initial: sm
-        ? Object.fromEntries(sm.states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]))
-        : {},
-    },
-  ];
+  project.actorActions = [...(project.actorActions ?? []), { actorId, actions }];
 }
 
 function cloneAsCustom(build: Build): Build {
@@ -113,10 +100,8 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
 
     const ext = createTimelineProject('summon-extend');
     const kid = addTimelineActor(ext, kaeya, 'kaeya');
-    ext.actionStates = [{
+    ext.actorActions = [{
       actorId: kid,
-      startMs: 0,
-      initial: initialReady,
       actions: makeCustomActionsDef(kaeya, [{
         id: 'kaeya.summon.extend',
         skillId: 'kaeya.skill',
@@ -136,10 +121,8 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
 
     const evict = createTimelineProject('summon-evict');
     const eid = addTimelineActor(evict, kaeya, 'kaeya');
-    evict.actionStates = [{
+    evict.actorActions = [{
       actorId: eid,
-      startMs: 0,
-      initial: initialReady,
       actions: makeCustomActionsDef(kaeya, [{
         id: 'kaeya.summon.evict',
         skillId: 'kaeya.skill',
@@ -163,10 +146,8 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
     // Null interval keeps known prefix ticks while reporting a summon gap; tickCap=1 suppresses interval gap.
     const nullProj = createTimelineProject('summon-null');
     const nid = addTimelineActor(nullProj, kaeya, 'kaeya');
-    nullProj.actionStates = [{
+    nullProj.actorActions = [{
       actorId: nid,
-      startMs: 0,
-      initial: initialReady,
       actions: makeCustomActionsDef(kaeya, [
         {
           id: 'seq',

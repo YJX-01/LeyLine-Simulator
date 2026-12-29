@@ -282,7 +282,7 @@ function initActorProjections(
       actor.id,
       { durationMs, showPermanent },
     );
-    const { items: states, rowCount: stateRowCount } = projectActorStates(project, result, actor.id, durationMs);
+    const { items: states, rowCount: stateRowCount } = projectActorStates(project, actor.id, durationMs);
     byActor.set(actor.id, {
       actorId: actor.id,
       element,
@@ -323,7 +323,7 @@ function projectActionClip(
     ? record.durationOverrideMs!
     : (scheduled?.windupMs ?? timing.windupMs);
   const matchedActionDef = record.actionId
-    ? project.actionStates?.find(state => state.actorId === record.actor)?.actions.actions.find(item => item.id === record.actionId)
+    ? project.actorActions?.find(state => state.actorId === record.actor)?.actions.actions.find(item => item.id === record.actionId)
     : undefined;
   return {
     hasWarning,

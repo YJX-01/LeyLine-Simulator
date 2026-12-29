@@ -107,7 +107,11 @@ export function removeProjectActor(project: Project, id: string): void {
 
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   project.candidate.actors = project.candidate.actors.filter(actor => actor.id !== id);
-  if (project.stateOverrides) project.stateOverrides = project.stateOverrides.filter(entry => entry.actor !== id);
+  if (project.stateOverrides) {
+    project.stateOverrides = project.stateOverrides.filter(
+      entry => entry.actor !== id && (!entry.parentId || !removed.has(entry.parentId)),
+    );
+  }
   if (project.buffs !== undefined) {
     project.buffs = project.buffs
       .filter(interval => interval.actorId !== id && (!interval.parentId || !removed.has(interval.parentId)))
@@ -117,7 +121,7 @@ export function removeProjectActor(project: Project, id: string): void {
         return rest;
       });
   }
-  if (project.actionStates) project.actionStates = project.actionStates.filter(state => state.actorId !== id);
+  if (project.actorActions) project.actorActions = project.actorActions.filter(entry => entry.actorId !== id);
   for (const record of project.timeline) {
     if (record.reactionEvent?.triggerActorId === id) record.reactionEvent.triggerActorId = null;
     if (record.damage?.facts) record.damage.facts = record.damage.facts.filter(row => row.subject.kind !== 'actor' || row.subject.id !== id);
@@ -138,14 +142,14 @@ export function addActorFromBuild(project: Project, input: Build, name?: string)
 export function commitTeamDraftActors(
   target: Project,
   desiredActors: readonly Project['candidate']['actors'][number][],
-  desiredActionStates?: ReadonlyMap<string, NonNullable<Project['actionStates']>[number]>,
+  desiredActorActions?: ReadonlyMap<string, NonNullable<Project['actorActions']>[number]>,
 ): string[] {
   const desiredIds = new Set(desiredActors.map(actor => actor.id));
   for (const existing of [...target.candidate.actors]) {
     if (!desiredIds.has(existing.id)) removeProjectActor(target, existing.id);
   }
-  const stateMatches = (state: NonNullable<Project['actionStates']>[number] | undefined, build: Build | undefined): boolean =>
-    Boolean(state && build && state.actions.character.namespace === build.character.namespace && state.actions.character.id === build.character.id);
+  const actionsMatch = (entry: NonNullable<Project['actorActions']>[number] | undefined, build: Build | undefined): boolean =>
+    Boolean(entry && build && entry.actions.character.namespace === build.character.namespace && entry.actions.character.id === build.character.id);
   const orderedIds: string[] = [];
   for (const actor of desiredActors) {
     const existing = target.candidate.actors.find(entry => entry.id === actor.id);
@@ -153,22 +157,22 @@ export function commitTeamDraftActors(
       existing.name = actor.name;
       existing.build = actor.build ? clonePlain(actor.build) : undefined;
       orderedIds.push(existing.id);
-      const currentState = target.actionStates?.find(entry => entry.actorId === existing.id);
-      const desiredState = desiredActionStates?.get(actor.id);
-      if (!stateMatches(currentState, existing.build)) {
-        const remaining = (target.actionStates ?? []).filter(entry => entry.actorId !== existing.id);
-        if (stateMatches(desiredState, existing.build)) {
-          target.actionStates = [...remaining, { ...clonePlain(desiredState!), actorId: existing.id }];
-        } else if (target.actionStates) {
-          target.actionStates = remaining;
+      const currentEntry = target.actorActions?.find(entry => entry.actorId === existing.id);
+      const desiredEntry = desiredActorActions?.get(actor.id);
+      if (!actionsMatch(currentEntry, existing.build)) {
+        const remaining = (target.actorActions ?? []).filter(entry => entry.actorId !== existing.id);
+        if (actionsMatch(desiredEntry, existing.build)) {
+          target.actorActions = [...remaining, { ...clonePlain(desiredEntry!), actorId: existing.id }];
+        } else if (target.actorActions) {
+          target.actorActions = remaining;
         }
       }
     } else if (actor.build) {
       const addedId = addActorFromBuild(target, clonePlain(actor.build), actor.name);
       orderedIds.push(addedId);
-      const state = desiredActionStates?.get(actor.id);
-      if (stateMatches(state, actor.build)) {
-        target.actionStates = [...(target.actionStates ?? []).filter(entry => entry.actorId !== addedId), { ...clonePlain(state!), actorId: addedId }];
+      const entry = desiredActorActions?.get(actor.id);
+      if (actionsMatch(entry, actor.build)) {
+        target.actorActions = [...(target.actorActions ?? []).filter(item => item.actorId !== addedId), { ...clonePlain(entry!), actorId: addedId }];
       }
     }
   }
@@ -469,6 +473,9 @@ export function removeTimelineRecord(project: Project, id: string): void {
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   if (project.buffs !== undefined) {
     project.buffs = project.buffs.filter(buff => !buff.parentId || !removed.has(buff.parentId));
+  }
+  if (project.stateOverrides !== undefined) {
+    project.stateOverrides = project.stateOverrides.filter(entry => !entry.parentId || !removed.has(entry.parentId));
   }
   stripDeletedRecordReferences(project.timeline, removed);
   if (project.objective.damageIds) {

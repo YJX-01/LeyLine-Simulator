@@ -241,8 +241,8 @@ export function estimateActionTiming(
   }
 
   const actor = project.candidate.actors.find(entry => entry.id === record.actor);
-  const actionState = project.actionStates?.find(state => state.actorId === record.actor);
-  const item = resolveActionItem(record, actor, actionState?.actions.actions);
+  const actorAction = project.actorActions?.find(entry => entry.actorId === record.actor);
+  const item = resolveActionItem(record, actor, actorAction?.actions.actions);
   const { build, actionDef: matchedAction, kind } = item;
   const weaponType = build?.character.identity.weaponType;
   const talent = build?.character.talents.find(entry => entry.id === record.skillId);
@@ -393,10 +393,9 @@ export function computeDamageHeadlineTotals(
   };
 }
 
-/** Read a boolean state-machine track value at `timeMs`, preferring explicit `stateOverrides`. */
+/** Read a boolean state track value at `timeMs` from `project.stateOverrides`. */
 export function readStateTrackBooleanAt(
   project: Project,
-  result: EvaluationResult | undefined,
   actorId: string,
   stateKey: string,
   timeMs: number,
@@ -404,10 +403,7 @@ export function readStateTrackBooleanAt(
   const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === actorId && entry.stateKey === stateKey);
   const matchedOverride = resolveStateOverrideSpans(actorOverrides, Math.max(timeMs + 1, 600_000))
     .find(span => span.startMs <= timeMs && timeMs < span.endMs);
-  if (matchedOverride?.override.value.kind === 'boolean') return matchedOverride.override.value.value;
-  const run = result?.actionStateRuns?.find(entry => entry.actorId === actorId);
-  const matchedSeg = run?.segments?.find(seg => seg.stateKey === stateKey && seg.startMs <= timeMs && (seg.endMs === null || timeMs < seg.endMs));
-  return matchedSeg?.value?.kind === 'boolean' ? matchedSeg.value.value : undefined;
+  return matchedOverride?.override.value.kind === 'boolean' ? matchedOverride.override.value.value : undefined;
 }
 
 /** Collect only explicit damage records (`kind === 'damage'`) from a selection of timeline IDs. */

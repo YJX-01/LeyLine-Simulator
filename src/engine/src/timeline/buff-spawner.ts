@@ -136,7 +136,7 @@ function durationFromEffects(effects: readonly EffectDefinition[], buffKey: stri
 /**
  * Spawn concrete TimelineBuff objects directly from:
  * 1. Explicit `spawnsBuffs` declarations on the acting actor's resolved `character-actions` metadata
- *    (or, when no actionStates definition is loaded, direct self-cast `kinds: ['action']` character buffs).
+ *    (or, when no actorActions definition is loaded, direct self-cast `kinds: ['action']` character buffs).
  * 2. Lightweight `onActionKinds` declarations on the acting actor's own equipped weapon and active artifact sets.
  *
  * Never calls `prepareProjectRuntime` and never scans teammates.
@@ -148,7 +148,7 @@ export function spawnBuffsForRecords(
   if (!parentRecordIds.length) return [];
   const parentSet = new Set(parentRecordIds);
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-  const actionStatesByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state.actions.actions]));
+  const actorActionsByActor = new Map((project.actorActions ?? []).map(entry => [entry.actorId, entry.actions.actions]));
   const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
   const grantsByActor = new Map(
     project.candidate.actors.map(actor => [actor.id, actor.build ? grantedBuildEffects(actor.build) : []]),
@@ -219,7 +219,7 @@ export function spawnBuffsForRecords(
 
     const unlock = ownerUnlockView(build);
     const talent = build.character.talents.find(item => item.id === record.skillId);
-    const actionDefs = actionStatesByActor.get(record.actor);
+    const actionDefs = actorActionsByActor.get(record.actor);
     const resolved = actionDefs ? resolveRecordedAction(record, build, actionDefs) : {};
     const merged = resolved.action ? mergeActionVariantSpec(resolved.action, resolved.variantKey ?? record.actionVariant) : undefined;
     const actionKind = inferActionKind({

@@ -39,7 +39,7 @@ function nextDerivedHitId(project: Project, actionId: string): string {
 
 function actionDefMatchesHit(project: Project, actorId: string, actionId: string | undefined, hitId: string): boolean {
   if (!actionId) return false;
-  const actionDef = project.actionStates
+  const actionDef = project.actorActions
     ?.find(state => state.actorId === actorId)
     ?.actions.actions.find(entry => entry.id === actionId);
   if (!actionDef) return false;
@@ -344,7 +344,7 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
         delete record.holdDurationMs;
       } else {
         const actionDef = record.actionId
-          ? project.actionStates
+          ? project.actorActions
             ?.find(state => state.actorId === record.actor)
             ?.actions.actions.find(entry => entry.id === record.actionId)
           : undefined;
@@ -358,7 +358,7 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
     }
     case 'actionDefinition': {
       if (record.kind !== 'action') return;
-      const actionDef = project.actionStates
+      const actionDef = project.actorActions
         ?.find(state => state.actorId === record.actor)
         ?.actions.actions.find(entry => entry.id === edit.actionId);
       if (!actionDef) return;

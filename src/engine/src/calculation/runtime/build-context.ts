@@ -71,7 +71,6 @@ import {
 } from './context';
 import {
   readScopedFact,
-  stateFrameKey,
   subjectKey,
   type FactLookupStore,
   type RuntimeReadFrame,
@@ -174,7 +173,6 @@ function validateCharacterBindings(data: CompiledData, character: StructuredChar
   for (const [index, machine] of character.calculation.bundle.stateMachines.entries()) {
     const pointer = `/calculation/bundle/stateMachines/${index}`;
     for (const [stateIndex, state] of machine.states.entries()) if (state.duration?.kind === 'formula') validateInvocation(state.duration.invocation, `${pointer}/states/${stateIndex}/duration`);
-    for (const [requirementIndex, requirement] of machine.requirements.entries()) validateInvocation(requirement.predicate, `${pointer}/requirements/${requirementIndex}/predicate`);
     for (const [transitionIndex, transition] of machine.transitions.entries()) {
       if (transition.predicate) validateInvocation(transition.predicate, `${pointer}/transitions/${transitionIndex}/predicate`);
       for (const [updateIndex, update] of transition.updates.entries()) if (update.value?.kind === 'formula') validateInvocation(update.value.invocation, `${pointer}/transitions/${transitionIndex}/updates/${updateIndex}/value`);
@@ -269,7 +267,6 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
     if (aggregate) pending.push(aggregate.itemFormula);
     if (stateMachine) {
       const invocations = [
-        ...stateMachine.requirements.map(requirement => requirement.predicate),
         ...stateMachine.states.flatMap(state => state.duration?.kind === 'formula' ? [state.duration.invocation] : []),
         ...stateMachine.transitions.flatMap(transition => [
           ...transition.predicate ? [transition.predicate] : [],
@@ -823,16 +820,10 @@ export function onFieldActor(team: PreparedStructuredTeam, context: CombatContex
     if (override.subject.kind !== 'actor' || !Object.hasOwn(override.facts, 'onField')) continue;
     overrides.set(subjectKey(override.subject, 'onField'), override.facts.onField);
   }
-  const stateFrames = new Map<string, CalculationFact>();
-  for (const entry of context.stateFrames ?? []) {
-    if (entry.subject.kind !== 'actor' || entry.eventId !== frame.eventId || entry.phase !== frame.phase || !Object.hasOwn(entry.facts, 'onField')) continue;
-    stateFrames.set(stateFrameKey(entry.subject, 'onField', entry.eventId, entry.phase), entry.facts.onField);
-  }
   const store: FactLookupStore = {
     events: new Map([[event.id, event]]),
     intervals,
     overrides,
-    stateFrames,
     initialEventId: frame.eventId,
     subjects: { team: context.team, actors, targets: new Map() },
   };

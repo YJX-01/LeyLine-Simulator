@@ -82,12 +82,14 @@ export function lookupItemRange(
     const energy = lane.energyItems.find(item => item.id === id);
     if (energy) return { startMs: energy.timeMs, endMs: energy.timeMs };
     const state = lane.states.find(item => item.id === id || item.overrideId === id);
-    if (state) return { startMs: state.startMs, endMs: state.endMs };
+    if (state) return { startMs: state.startMs, endMs: state.openEnded ? state.startMs : state.endMs };
   }
   const globalBuff = projection.globalBuffs.find(bar => bar.recordId === id);
   if (globalBuff) return { startMs: globalBuff.startMs, endMs: globalBuff.endMs };
   const projectBuff = project.buffs?.find(entry => entry.id === id);
   if (projectBuff) return { startMs: projectBuff.startMs, endMs: projectBuff.endMs };
+  const projectState = project.stateOverrides?.find(entry => entry.id === id);
+  if (projectState) return { startMs: projectState.startMs, endMs: projectState.endMs ?? projectState.startMs };
   const record = project.timeline.find(entry => entry.id === id);
   if (record) return { startMs: record.timeMs, endMs: record.timeMs };
   return { startMs: fallbackStartMs, endMs: fallbackStartMs };

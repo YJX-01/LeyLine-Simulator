@@ -564,11 +564,6 @@ const calculationFactIntervalSchema = z.object({
   facts: stateFacts.refine(values => Object.keys(values).length > 0, '状态区间不得为空。'),
 }).strict().refine(interval => interval.endMs > interval.startMs, '状态区间必须为非空左闭右开区间。');
 const calculationFactOverrideSchema = z.object({ subject: factSubject, facts: stateFacts }).strict();
-const calculationFactFrameSchema = z.object({
-  id: idSchema, subject: factSubject, eventId: idSchema,
-  phase: z.enum(['before', 'after']),
-  facts: stateFacts.refine(values => Object.keys(values).length > 0, '事件状态不得为空。'),
-}).strict();
 export const combatActorSchema = z.object({
   id: idSchema, inputs: facts, facts: stateFacts, actorFacts,
   identity: z.object({
@@ -615,7 +610,6 @@ export const combatContextSchema = z.object({
   events: z.array(calculationEventSchema).max(10000), sources: z.array(calculationSourceSchema).max(20000),
   factIntervals: z.array(calculationFactIntervalSchema).max(10000),
   buffs: z.array(timelineBuffSchema).max(10000).optional(),
-  stateFrames: z.array(calculationFactFrameSchema).max(20000).optional(),
   effectRevisions: z.array(z.object({ instanceId: z.string().min(1).max(2000), disabled: z.boolean(), value: calculationValueSchema.optional() }).strict()).max(10000)
     .refine(revisions => new Set(revisions.map(revision => revision.instanceId)).size === revisions.length, '效果修订身份重复。').optional(),
 }).strict().superRefine((context, validation) => {
@@ -644,19 +638,6 @@ export const combatContextSchema = z.object({
   if (Object.values(context.team.actorFacts).some(id => id !== null && !actorIds.has(id))) validation.addIssue({ code: 'custom', path: ['team', 'actorFacts'], message: '队伍事实引用不存在的队员。' });
   const intervalIds = new Set<string>();
   const fields = new Map<string, { start: number; end: number; index: number }[]>();
-  const stateFrameIds = new Set<string>();
-  const stateFrameFields = new Set<string>();
-  for (const [index, entry] of (context.stateFrames ?? []).entries()) {
-    if (stateFrameIds.has(entry.id) || !eventIds.has(entry.eventId) || entry.subject.kind !== 'team' && !(entry.subject.kind === 'actor' ? actorIds : targetIds).has(entry.subject.id)) {
-      validation.addIssue({ code: 'custom', path: ['stateFrames', index], message: '事件状态身份或引用不合法。' });
-    }
-    stateFrameIds.add(entry.id);
-    for (const key of Object.keys(entry.facts)) {
-      const identity = JSON.stringify([entry.subject, entry.eventId, entry.phase, key]);
-      if (stateFrameFields.has(identity)) validation.addIssue({ code: 'custom', path: ['stateFrames', index], message: '同一事件阶段、对象和状态不得重复定义。' });
-      stateFrameFields.add(identity);
-    }
-  }
   const onField: { start: number; end: number; actor: string; index: number }[] = [];
   for (const [index, interval] of context.factIntervals.entries()) {
     if (intervalIds.has(interval.id)) validation.addIssue({ code: 'custom', path: ['factIntervals', index], message: '状态区间身份重复。' });
@@ -722,7 +703,6 @@ export const combatFrameSchema = z.object({
 export type CombatContext = z.infer<typeof combatContextSchema>;
 export type CombatActor = z.infer<typeof combatActorSchema>;
 export type CombatFrame = z.infer<typeof combatFrameSchema>;
-export type CalculationFactFrame = z.infer<typeof calculationFactFrameSchema>;
 
 // --- Bound aggregates ---
 const independentBinding = z.object({ contributorId: idSchema, fact: idSchema, yes: calculationValueSchema, no: calculationValueSchema }).strict();
@@ -805,7 +785,6 @@ const stateVariableSchema = z.object({
 const stateMachineDefinitionSchema = z.object({
   identity: definitionRefSchema, template: z.object({ id: z.literal('event-state') }).strict(),
   sources: z.array(idSchema).max(1000).default([]), states: z.array(stateVariableSchema).max(1000),
-  requirements: z.array(z.object({ id: idSchema, selector: calculationEventSelectorSchema, predicate: boundFormulaSchema }).strict()).max(1000).default([]),
   transitions: z.array(z.object({
     id: idSchema, selector: calculationEventSelectorSchema, phase: z.enum(['before', 'after']), priority: z.number().int().safe(),
     activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict().default({}),
@@ -815,9 +794,8 @@ const stateMachineDefinitionSchema = z.object({
   }).strict()).max(1000),
 }).strict().superRefine((machine, validation) => {
   const states = new Map(machine.states.map(state => [state.key, state]));
-  if (states.size !== machine.states.length || new Set(machine.transitions.map(transition => transition.id)).size !== machine.transitions.length
-    || new Set(machine.requirements.map(requirement => requirement.id)).size !== machine.requirements.length) {
-    validation.addIssue({ code: 'custom', message: '状态、约束或转换身份重复。' });
+  if (states.size !== machine.states.length || new Set(machine.transitions.map(transition => transition.id)).size !== machine.transitions.length) {
+    validation.addIssue({ code: 'custom', message: '状态或转换身份重复。' });
   }
   if (new Set(machine.transitions.map(transition => transition.phase + ':' + transition.priority)).size !== machine.transitions.length) {
     validation.addIssue({ code: 'custom', path: ['transitions'], message: '同一阶段的转换顺序必须明确，不能用身份裁定。' });
@@ -839,18 +817,9 @@ const stateMachineDefinitionSchema = z.object({
     }
   }
 });
-export const stateMachineRequestSchema = z.object({
-  id: idSchema.max(80), definition: definitionRefSchema, ownerId: idSchema, targetId: idSchema, startMs: millisecondsSchema,
-  initial: z.record(idSchema, z.object({
-    value: calculationValueSchema.nullable(),
-    expiresAtMs: millisecondsSchema.nullable(),
-    stackExpiries: z.array(millisecondsSchema.nullable()).max(10000).optional(),
-  }).strict()),
-}).strict();
 export type StateValueSource = z.infer<typeof stateValueSourceSchema>;
 export type StateVariable = z.infer<typeof stateVariableSchema>;
 export type StateMachineDefinition = z.infer<typeof stateMachineDefinitionSchema>;
-export type StateMachineRequest = z.infer<typeof stateMachineRequestSchema>;
 
 // --- Queries and inventory allocations ---
 export const calculationSelectionSchema = z.discriminatedUnion('kind', [

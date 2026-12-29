@@ -62,11 +62,10 @@ export type CanvasInteractionEvent =
   | { type: 'seek'; ms: number }
   | { type: 'select-record'; id: string; actorId: string; additive: boolean; range: boolean }
   | { type: 'select-buff'; bar: ProjectedBuffBar; additive: boolean; range: boolean }
-  | { type: 'select-state'; item: ProjectedStateItem }
+  | { type: 'select-state'; item: ProjectedStateItem; additive: boolean; range: boolean }
   | { type: 'select-many'; ids: string[] }
   | { type: 'clear-selection' }
   | { type: 'move-record'; id: string; nextMs: number }
-  | { type: 'move-state-override'; item: ProjectedStateItem; nextStartMs: number }
   | { type: 'move-buff-to-actor'; buffId: string; nextStartMs: number; recipientId: string }
   | { type: 'shift-selection'; deltaMs: number }
   | { type: 'resize-action'; actionId: string; nextStartMs: number; nextDurationMs: number }

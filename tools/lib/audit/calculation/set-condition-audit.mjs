@@ -117,11 +117,12 @@ export function auditSetConditions(entities, engine) {
     setup.targets[0].facts = { 'aura.cryo': flag(cryo), 'aura.frozen': flag(frozen) };
     setup.targets.push({ ...setup.targets[0], id: 'elsewhere', facts: { 'aura.cryo': flag(!cryo), 'aura.frozen': flag(!frozen) } });
     if (afterImpact) {
-      setup.stateFrames = [{
+      const hitTimeMs = setup.events[0].timeMs;
+      setup.factIntervals = [{
         id: 'freeze',
         subject: { kind: 'target', id: 'enemy' },
-        eventId: 'hit',
-        phase: 'after',
+        startMs: hitTimeMs + 1,
+        endMs: hitTimeMs + 1000,
         facts: { 'aura.frozen': flag(true) },
       }];
     }

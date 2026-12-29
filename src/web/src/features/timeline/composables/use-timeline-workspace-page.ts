@@ -86,11 +86,20 @@ function createWorkspaceSelection(
 
   const selectedStateItem = computed<ProjectedStateItem | undefined>(() => {
     if (axisEditorStore.selectedIds.length > 1 || selected.value || selectedBuffBar.value) return undefined;
-    const stateId = axisEditorStore.selectedStateItemId;
+    const stateId = axisEditorStore.selectedStateItemId
+      || selectedId.value
+      || (axisEditorStore.selectedIds.length === 1 ? axisEditorStore.selectedIds[0] : '');
     if (!stateId) return undefined;
+    const stateEntry = project.value.stateOverrides?.find(entry => entry.id === stateId);
+    if (!axisEditorStore.selectedStateItemId && !stateEntry) return undefined;
     const durationMs = computeTimelineDurationMs(project.value, result.value, axisEditorStore.customDurations);
+    if (stateEntry) {
+      const { items } = projectActorStates(project.value, stateEntry.actor, durationMs);
+      const exact = items.find(item => item.overrideId === stateEntry.id);
+      if (exact) return exact;
+    }
     for (const actor of project.value.candidate.actors) {
-      const { items } = projectActorStates(project.value, result.value, actor.id, durationMs);
+      const { items } = projectActorStates(project.value, actor.id, durationMs);
       const found = items.find(item => item.id === stateId);
       if (found) return found;
     }
@@ -319,6 +328,7 @@ function createWorkspaceInspectorCommands(
     const target = axisStore.project.timeline.find(entry => entry.id === id);
     if (target) {
       axisEditorStore.clearBuffBarSelection();
+      if (axisEditorStore.selectedStateItemId === id) axisEditorStore.clearStateItemSelection();
       selectedId.value = target.id;
       axisStore.actorId = target.actor;
       axisEditorStore.setSelection([target.id]);
@@ -339,6 +349,15 @@ function createWorkspaceInspectorCommands(
       selectedId.value = buff.id;
       axisStore.actorId = buff.actorId;
       axisEditorStore.setCursor(buff.startMs);
+      return;
+    }
+    const state = axisStore.project.stateOverrides?.find(entry => entry.id === id);
+    if (state) {
+      axisEditorStore.setLayerVisible('state', true);
+      axisEditorStore.selectStateItem(state.id, [state.id]);
+      selectedId.value = state.id;
+      axisStore.actorId = state.actor;
+      axisEditorStore.setCursor(state.startMs);
     }
   }
 
@@ -346,6 +365,7 @@ function createWorkspaceInspectorCommands(
     const prevSelectedId = selectedId.value;
     const keepSelection = Boolean(prevSelectedId && prevSelectedId !== id);
     axisEditorStore.clearBuffBarSelection();
+    if (axisEditorStore.selectedStateItemId === id) axisEditorStore.clearStateItemSelection();
     runInspectorBatch(ctx => runBatchDeleteSelection({ ...ctx, selectedIds: [id] }));
     if (keepSelection && axisStore.project.timeline.some(entry => entry.id === prevSelectedId)) {
       selectedId.value = prevSelectedId;
@@ -406,6 +426,7 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
     const proj = selection.project.value;
     return proj.timeline.length > 0
       || (proj.buffs?.length ?? 0) > 0
+      || (proj.stateOverrides?.length ?? 0) > 0
       || proj.candidate.actors.length > 0;
   });
   const switchDirty = computed(() => axisStore.dirty && hasAxisContent.value);

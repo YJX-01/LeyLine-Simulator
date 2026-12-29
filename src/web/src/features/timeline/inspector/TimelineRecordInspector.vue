@@ -120,9 +120,11 @@ const multiSelection = computed(() => {
   if (ids.size <= 1) return null;
   const rows = props.project.timeline.filter(entry => ids.has(entry.id));
   const buffRows = (props.project.buffs ?? []).filter(entry => ids.has(entry.id));
+  const stateRows = (props.project.stateOverrides ?? []).filter(entry => ids.has(entry.id));
   const matchedIds = new Set([
     ...rows.map(entry => entry.id),
     ...buffRows.map(entry => entry.id),
+    ...stateRows.map(entry => entry.id),
   ]);
   if (matchedIds.size <= 1) return null;
   const damageCount = rows.filter(entry => entry.kind === 'damage').length;
@@ -162,6 +164,13 @@ const selectedDerivedParentExists = computed(() => Boolean(selectedDerivedParent
 const selectedDerivedParentLabel = computed(() =>
   selectedDerivedParent.value ? cleanText(recordLabel(props.project, selectedDerivedParent.value.id)) : undefined,
 );
+
+const selectedStateParent = computed(() => {
+  if (multiSelection.value || buffInspection.value || !props.selectedStateItem?.parentId) return undefined;
+  return props.project.timeline.find(entry => entry.id === props.selectedStateItem!.parentId);
+});
+
+const selectedStateParentExists = computed(() => Boolean(selectedStateParent.value));
 
 const scheduledActions = computed(() => new Map(props.result?.schedule?.actions.map(action => [action.actionRecordId, action])));
 function actionTiming(record: Project['timeline'][number]): ActionTimingSummary {
@@ -352,6 +361,16 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           <UiButton variant="soft" tone="primary" size="sm" aria-label="转到圣遗物优化" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</UiButton>
         </template>
         <UiButton v-if="buffInspection?.triggerRecordId" variant="soft" tone="primary" size="sm" @click="emit('jump-record', buffInspection.triggerRecordId)">定位上级</UiButton>
+        <UiButton
+          v-else-if="selectedStateItem?.parentId && selectedStateParentExists && !multiSelection && !buffInspection"
+          variant="soft"
+          tone="primary"
+          size="sm"
+          aria-label="定位上级"
+          @click="emit('jump-record', selectedStateItem.parentId)"
+        >
+          定位上级
+        </UiButton>
         <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">
           <UiButton v-if="selectedDerivedParentExists" variant="soft" tone="primary" size="sm" aria-label="定位上级" @click="emit('jump-record', selected.derivedFrom.actionRecordId)">定位上级</UiButton>
           <UiButton variant="soft" tone="info" size="sm" :disabled="locked" aria-label="移出组" title="解除与上级的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</UiButton>
@@ -414,7 +433,6 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
       <TimelineStateInspector
         v-else-if="selectedStateItem"
         :project="project"
-        :result="result"
         :item="selectedStateItem"
         :time-unit="timeUnit"
         :fps="fps"
@@ -518,6 +536,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           @jump-record="id => emit('jump-record', id)"
           @ungroup="id => emit('edit', id, { field: 'ungroup' })"
           @ungroup-buff="id => emit('buff-edit', { kind: 'ungroup', id })"
+          @ungroup-state="id => emit('state-edit', { kind: 'ungroup', id })"
           @remove="id => emit('remove', id)"
         />
       </div>

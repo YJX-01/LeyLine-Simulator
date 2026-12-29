@@ -19,9 +19,7 @@ import { addFieldChange, addParticlePickup } from '../../../entities/combat/proj
 import type { SavedTeam } from '../../../entities/account/stores/saved-teams';
 import {
   computeBuffResizeRange,
-  computeStateMoveRange,
   computeStateResizeRange,
-  fallbackStateOverrideValue,
   findProjectedBuffBarByRecordId,
   resolveBuffRecipientId,
   resolveBuffSelectionActorId,
@@ -216,14 +214,30 @@ export function createTimelineEditorStateBuffActions(ctx: {
     }
   }
 
-  function handleSelectStateItem(item: ProjectedStateItem) {
+  function handleSelectStateItem(item: ProjectedStateItem, additive: boolean, range: boolean) {
+    const stateId = item.overrideId;
     editor.focusGlobalBuffs = false;
     axis.actorId = item.actorId;
-    axis.selectedId = '';
-    editor.selectStateItem(item.id);
+    if (additive) {
+      editor.toggleSelection(stateId, { preserveStateItem: true });
+      const stillSelected = editor.selectedIds.includes(stateId);
+      if (!stillSelected && editor.selectedStateItemId === stateId) {
+        editor.clearStateItemSelection();
+      }
+      axis.selectedId = stillSelected ? stateId : (editor.selectedIds[0] ?? '');
+      return;
+    }
+    if (range && axis.selectedId) {
+      const rangeIds = resolveRangeSelectionIds(sortTimelineRecords(axis.project.timeline).map(entry => entry.id), axis.selectedId, stateId);
+      if (rangeIds) editor.setSelection(rangeIds);
+      else editor.selectStateItem(stateId, [stateId]);
+    } else {
+      editor.selectStateItem(stateId, [stateId]);
+    }
+    axis.selectedId = stateId;
   }
 
-  function handleCreateStateOverride(payload: { actor: string; stateKey: string; startMs: number; endMs: number; value: Value }) {
+  function handleCreateStateOverride(payload: { actor: string; stateKey: string; startMs: number; endMs?: number; value: Value }) {
     try {
       const outcome = applyTimelineStateOverrideEdit(axis, editor, { kind: 'create', ...payload }, {
         focusStateLayer: true,
@@ -254,34 +268,19 @@ export function createTimelineEditorStateBuffActions(ctx: {
     statusHint.value = `已添加状态：${option.label}`;
   }
 
-  function patchOrCreateStateOverride(item: ProjectedStateItem, range: { startMs: number; endMs: number }, failureLabel: string) {
-    if (item.overrideId) {
-      const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
-      if (!existing) return;
-      try {
-        applyTimelineStateOverrideEdit(axis, editor, { kind: 'update', id: existing.id, patch: range }, { checkLocked: false });
-        error.value = '';
-      } catch (cause) {
-        error.value = cause instanceof Error ? cause.message : failureLabel;
-      }
-      return;
+  function patchStateOverride(
+    item: ProjectedStateItem,
+    patch: { startMs?: number; endMs?: number },
+    failureLabel: string,
+  ) {
+    const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
+    if (!existing) return;
+    try {
+      applyTimelineStateOverrideEdit(axis, editor, { kind: 'update', id: existing.id, patch }, { checkLocked: false });
+      error.value = '';
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : failureLabel;
     }
-    handleCreateStateOverride({ actor: item.actorId, stateKey: item.variable.key, ...range, value: fallbackStateOverrideValue(item) });
-  }
-
-  function handleMoveStateOverride(item: ProjectedStateItem, nextStartMs: number) {
-    if (editor.lockedLayers.state) {
-      statusHint.value = '已取消操作：状态层已锁定';
-      return;
-    }
-    const baseEnd = item.overrideId
-      ? (axis.project.stateOverrides?.find(entry => entry.id === item.overrideId)?.endMs ?? item.endMs)
-      : item.endMs;
-    const baseStart = item.overrideId
-      ? (axis.project.stateOverrides?.find(entry => entry.id === item.overrideId)?.startMs ?? item.startMs)
-      : item.startMs;
-    const range = computeStateMoveRange(baseStart, baseEnd, nextStartMs);
-    if (range) patchOrCreateStateOverride(item, range, '状态移动失败。');
   }
 
   function handleResizeInterval(item: ProjectedStateItem, edge: 'start' | 'end', nextMs: number) {
@@ -289,17 +288,21 @@ export function createTimelineEditorStateBuffActions(ctx: {
       statusHint.value = '已取消操作：状态层已锁定';
       return;
     }
-    const range = computeStateResizeRange(item.startMs, item.endMs, edge, nextMs);
-    if (range) patchOrCreateStateOverride(item, range, '状态时长调整失败。');
-  }
-
-  function deleteSelectedStateOverride(): boolean {
-    if (!editor.selectedStateItemId.startsWith('state-override:')) return false;
-    const overrideId = editor.selectedStateItemId.slice('state-override:'.length);
-    const outcome = applyTimelineStateOverrideEdit(axis, editor, { kind: 'delete', id: overrideId }, { deletedMessage: '已删除状态' });
-    if (outcome.status === 'locked') return false;
-    error.value = '';
-    return true;
+    const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
+    if (!existing) return;
+    if (existing.endMs === undefined && edge === 'start') {
+      const nextStart = Math.max(0, Math.round(nextMs));
+      if (nextStart === existing.startMs) return;
+      patchStateOverride(item, { startMs: nextStart, endMs: undefined }, '状态时长调整失败。');
+      return;
+    }
+    if (existing.endMs === undefined && edge === 'end') {
+      const nextEnd = Math.max(existing.startMs + 10, Math.round(nextMs));
+      patchStateOverride(item, { startMs: existing.startMs, endMs: nextEnd }, '状态时长调整失败。');
+      return;
+    }
+    const range = computeStateResizeRange(existing.startMs, existing.endMs ?? item.endMs, edge, nextMs);
+    if (range) patchStateOverride(item, range, '状态时长调整失败。');
   }
 
   return {
@@ -310,9 +313,7 @@ export function createTimelineEditorStateBuffActions(ctx: {
     handleSelectStateItem,
     handleCreateStateOverride,
     handleQuickStateChoice,
-    handleMoveStateOverride,
     handleResizeInterval,
-    deleteSelectedStateOverride,
     handleUpdateEnemy: (nextEnemy: Enemy) => {
       axis.command(draft => {
         draft.enemy = nextEnemy;

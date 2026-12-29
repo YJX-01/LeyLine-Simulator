@@ -18,13 +18,11 @@ import {
   type Project,
 } from '@leyline/schema';
 import {
-  evaluateProjectStates,
   prepareProjectRuntime,
 } from '../calculation/project/project';
 import {
   evaluateRuntimeHit,
   runtimeEffectViews,
-  updateHitOccurrences,
 } from '../calculation/project/project-eval';
 import {
   checkHitOutcome,
@@ -92,10 +90,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
   }
 
   if (runtime) runtime.projectApplications = new Set();
-  const actionStateRuns = runtime && project.actionStates?.length
-    ? evaluateProjectStates(runtime, project.actionStates)
-    : undefined;
-  if (runtime && actionStateRuns) updateHitOccurrences(runtime, project.timeline);
 
   const contentViews = runtime ? runtimeEffectViews(runtime, () => touch()) : [];
   const contentIds = new Set(contentViews.map(view => view.id));
@@ -288,7 +282,6 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
     reads,
     stateReads: [...stateReads.values()],
     ...(runtime ? { feasibility: runtime.feasibility } : {}),
-    ...(actionStateRuns ? { actionStateRuns } : {}),
   };
 }
 
@@ -314,10 +307,10 @@ function assertCandidateBuildCompatibility(next: Project, replacedActorIds: Read
   const actors = new Map(next.candidate.actors.map(actor => [actor.id, actor]));
   const records = new Map(next.timeline.map(record => [record.id, record]));
   const partyBuilds = next.candidate.actors.flatMap(actor => actor.build ? [actor.build] : []);
-  for (const state of next.actionStates ?? []) {
-    if (!replacedActorIds.has(state.actorId)) continue;
-    const build = actors.get(state.actorId)?.build;
-    if (!build || definitionKey(build.character) !== definitionKey(state.actions.character)) {
+  for (const entry of next.actorActions ?? []) {
+    if (!replacedActorIds.has(entry.actorId)) continue;
+    const build = actors.get(entry.actorId)?.build;
+    if (!build || definitionKey(build.character) !== definitionKey(entry.actions.character)) {
       throw new Error('动作定义必须属于队员的当前角色快照。');
     }
   }

@@ -7,13 +7,11 @@ import {
 } from '@leyline/schema';
 import { compiledData, type CompiledData } from '../../calculation/core/compile';
 import {
-  evaluateProjectStates,
   prepareProjectRuntime,
   validatePostContextMutations,
 } from '../../calculation/project/project';
 import {
   runtimeEffectViews,
-  updateHitOccurrences,
   type ProjectRuntime,
 } from '../../calculation/project/project-eval';
 import {
@@ -71,11 +69,6 @@ export function prepareExpandedHits(
   const prepared = prepareProjectRuntime(expanded);
   if (!prepared.ok) return null;
   const { runtime } = prepared;
-
-  if (expanded.actionStates?.length) {
-    evaluateProjectStates(runtime, expanded.actionStates);
-    updateHitOccurrences(runtime, expanded.timeline);
-  }
 
   const data = compiledData(runtime.team.program);
   if (!data) return null;

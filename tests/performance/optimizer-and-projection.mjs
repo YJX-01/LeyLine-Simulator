@@ -160,7 +160,7 @@ Reflect.set(globalThis, runKey, async deps => {
     spawnActionChildren,
     summarizeTimelineSchedule,
   } = deps.engine;
-  const { hydrateProjectActionStates } = deps.hydration;
+  const { hydrateProjectActorActions } = deps.hydration;
   const {
     addActorFromBuild,
     addSkillAction,
@@ -336,7 +336,7 @@ Reflect.set(globalThis, runKey, async deps => {
     const bid = addActorFromBuild(project, bennettBuild, '班尼特');
     const fid = addActorFromBuild(project, furinaBuild, '芙宁娜');
     const iid = addActorFromBuild(project, ineffaBuild, '伊涅芙');
-    await hydrateProjectActionStates(project);
+    await hydrateProjectActorActions(project);
     let t = 0;
     for (let i = 0; i < actionCount; i++) {
       const mod = i % 6;

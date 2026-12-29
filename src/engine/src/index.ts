@@ -20,6 +20,10 @@ export {
 } from './timeline/evaluate';
 export { spawnBuffsForRecords } from './timeline/buff-spawner';
 export {
+  spawnStatesForRecords,
+  upsertStateOverrideInterval,
+} from './timeline/state-spawner';
+export {
   compileCharacterActions,
   inferActionKind,
   isActionActivationUnlocked,
@@ -92,7 +96,6 @@ export {
   prepareStructuredBuilds,
 } from './calculation/runtime/build-context';
 export type { PreparedStructuredTeam } from './calculation/runtime/build-context';
-export { evaluateStateMachine } from './calculation/project/state-machine';
 export { describeCalculationTemplate } from './calculation/core/templates';
 export * from './timeline/projection';
 export {

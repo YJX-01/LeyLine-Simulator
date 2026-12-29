@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getArtifactMain, getCharacter, getCharacterActions, getWeapon, loadCatalog } from '@leyline/game-data';
+import { getArtifactMain, getCharacter, getCharacterActions, loadCatalog } from '@leyline/game-data';
 import {
   artifactItemSchema,
   artifactMainTableSchema,
@@ -16,29 +16,20 @@ import {
   structuredHitRequestSchema,
   talentInputIssues,
   type ArtifactMainTable,
-  type Build,
   type CalculationBundle,
-  type CalculationEvent,
   type CalculationFact,
-  type CharacterActionsDefinition,
   type CharacterDefinition,
   type CombatContext,
   type DefinitionRef,
   type FormulaDefinition,
-  type StateMachineRequest,
-  type StructuredCombatSetup,
   type StructuredHitRequest,
   type Value,
 } from '@leyline/schema';
 import {
   compileCalculation,
   compileCharacterActions,
-  createStructuredCombatContext,
   describeCalculationTemplate,
-  evaluateBoundFormula,
   evaluateFormula,
-  evaluateStateMachine,
-  prepareStructuredBuilds,
 } from '@leyline/engine';
 import { CalculationSession } from '../../src/engine/src/calculation/core/interpret';
 import { standardReactionParameters } from '../../src/engine/src/calculation/core/templates';
@@ -58,13 +49,12 @@ import {
   readIntervalStateFact,
   readScopedFact,
   readTargetInputAt,
-  stateFrameKey,
   subjectKey,
   type FactLookupStore,
   type RuntimeReadFrame,
 } from '../../src/engine/src/calculation/runtime/effect-resolution';
 import { APP_VERSION } from '@leyline/schema/version';
-import { createLegalArtifact, loadTestBuild } from '../helpers/test-fixtures';
+import { createLegalArtifact } from '../helpers/test-fixtures';
 import { buildPreNormalizedBaseBundle } from '../../tools/lib/catalog/calculation-library.mjs';
 
 const ref = (id: string): DefinitionRef => ({ namespace: 'builtin', id });
@@ -95,21 +85,16 @@ function makeBaseFrame(eventId = 'e1'): RuntimeReadFrame {
   };
 }
 
-describe('calculation compiler, binding readers, state machines, schemas, and catalog contract', () => {
+describe('calculation compiler, binding readers, schemas, and catalog contract', () => {
   let library: CalculationBundle;
   let main: ArtifactMainTable;
   let nahida: CharacterDefinition;
-  let vesna: CharacterDefinition;
-  let vesnaActions: CharacterActionsDefinition;
-  let vesnaBuild: Build;
   let triKarmaFormula: FormulaDefinition;
 
   beforeAll(async () => {
     library = structuredClone(buildPreNormalizedBaseBundle()) as CalculationBundle;
     main = await getArtifactMain();
-    [nahida, vesna] = await Promise.all([getCharacter('nahida'), getCharacter('vesna')]);
-    vesnaActions = (await getCharacterActions({ namespace: vesna.namespace, id: vesna.id }))!;
-    vesnaBuild = await loadTestBuild('vesna', 'favoniussword', { talents: { normal: 10, skill: 10, burst: 10 } });
+    nahida = await getCharacter('nahida');
     triKarmaFormula = nahida.calculation.bundle.formulas.find(item => item.identity.id === 'nahida.skill.tri-karma.base')!;
   });
 
@@ -205,7 +190,6 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
         { id: 'i1', subject: actorSubj, startMs: 500, endMs: 1500, facts: { shielded: fact({ kind: 'boolean', value: true }) } },
       ]]]),
       overrides: new Map([[subjectKey(actorSubj, 'custom'), fact(quantity('count', 3))]]),
-      stateFrames: new Map([[stateFrameKey(actorSubj, 'stacks', 'e1', 'before'), fact(quantity('count', 2), 'derived')]]),
       initialEventId: 'e1',
       subjects: {
         team: { inputs: {}, facts: {}, actorFacts: {} },
@@ -221,7 +205,6 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
     expect(readExplicitFact(store, actorSubj, 'custom', makeBaseFrame('e1'))?.value).toEqual(quantity('count', 3));
     expect(readIntervalStateFact(store, actorSubj, 'shielded', makeBaseFrame('e1'))?.value).toEqual({ kind: 'boolean', value: true });
     expect(readIntervalStateFact(store, actorSubj, 'shielded', makeBaseFrame('e2'))).toBeUndefined();
-    expect(readScopedFact(store, actorSubj, 'stacks', makeBaseFrame('e1'))?.value).toEqual(quantity('count', 2));
     expect(readScopedFact(store, actorSubj, 'fallback', { ...makeBaseFrame('e1'), ignorePresets: true })).toBeUndefined();
     expect(readTargetInputAt(events, store.subjects.targets.get('t1')!, 'res', makeBaseFrame('e1'))?.value).toEqual(quantity('scalar', 0.1));
 
@@ -245,7 +228,6 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
       events,
       intervals: new Map(),
       overrides: new Map(),
-      stateFrames: new Map(),
       initialEventId: 'e1',
       subjects: {
         team: { inputs: {}, facts: {}, actorFacts: {} },
@@ -254,102 +236,6 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
       },
     };
     expect(hasMultipleOnField(onFieldStore, ctx, makeBaseFrame('e1'))).toBe(true);
-  });
-
-  it('executes Vesna event-state machine transitions, stack expiries, C1 free cast, and phase isolation', () => {
-    expect(compileCharacterActions(vesnaActions, vesna, library).ok).toBe(true);
-    const action = (id: string, timeMs = 0, facts: CalculationEvent['facts'] = {}): CalculationEvent => {
-      const def = vesnaActions.actions.find(item => item.id === `vesna.${id}`)!;
-      return { id, kind: 'action', actionId: def.id, actorId: 'vesna', targetIds: [], timeMs, order: 0, ...(def.skillId ? { skillId: def.skillId } : {}), sourceEventIds: [], facts };
-    };
-    const probe = (timeMs: number): CalculationEvent => ({ id: `b.${timeMs}`, kind: 'state-change', actorId: 'vesna', targetIds: [], timeMs, order: 0, sourceEventIds: [], facts: {} });
-    const calculation = vesnaActions.calculation;
-    if (!calculation) throw new Error('Missing Vesna calculation');
-    const makeRequest = (): StateMachineRequest => ({
-      id: 'vesna-sm',
-      definition: calculation.stateMachine,
-      ownerId: 'vesna',
-      targetId: 'enemy',
-      startMs: 0,
-      initial: Object.fromEntries(calculation.bundle.stateMachines[0].states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }])),
-    });
-    const run = (events: CalculationEvent[], req = makeRequest(), constellation = 0) => {
-      const prepared = prepareStructuredBuilds([{ id: 'vesna', build: { ...vesnaBuild, constellation } }], calculation.bundle);
-      expect(prepared.ok).toBe(true);
-      if (!prepared.ok) throw new Error('Vesna prep failed');
-      const setup: StructuredCombatSetup = {
-        events,
-        targets: [{
-          id: 'enemy',
-          inputs: {
-            level: fact(quantity('count', 90)),
-            defenseReduction: fact(quantity('scalar', 0)),
-            ordinaryDamageReduction: fact(quantity('scalar', 0)),
-            'resistance.anemo': fact(quantity('scalar', 0.1)),
-          },
-          facts: {},
-        }],
-        team: { inputs: {}, facts: {}, actorFacts: {} },
-        factIntervals: [{
-          id: 'rad',
-          subject: { kind: 'actor', id: 'vesna' },
-          startMs: 0,
-          endMs: 100000,
-          facts: { radiance: fact({ kind: 'enum', value: 'none' }) },
-        }],
-        sources: [],
-      };
-      const context = createStructuredCombatContext(prepared.team, setup);
-      return {
-        prepared: prepared.team,
-        context,
-        state: evaluateStateMachine(prepared.team.program, context, req),
-      };
-    };
-    const readOut = (state: ReturnType<typeof evaluateStateMachine>, eventId: string, phase: 'before' | 'after', key: string) => {
-      const out = state.outputs[JSON.stringify([eventId, phase, `vesna.${key}`])];
-      return out?.state === 'known' ? out.value.value : out?.state;
-    };
-
-    const entered = run([action('skill-enter'), probe(15000)], makeRequest(), 2);
-    expect(entered.state.execution).toBe('complete');
-    expect(readOut(entered.state, 'skill-enter', 'before', 'stance')).toBe(false);
-    expect(readOut(entered.state, 'skill-enter', 'after', 'stance')).toBe(true);
-    expect(readOut(entered.state, 'skill-enter', 'after', 'disciplineStacks')).toBe(6);
-    expect(readOut(entered.state, 'b.15000', 'before', 'stance')).toBe(false);
-
-    const expiryReq = makeRequest();
-    expiryReq.startMs = 1000;
-    expiryReq.initial['vesna.disciplineStacks'] = { value: quantity('count', 2), expiresAtMs: null, stackExpiries: [20000, 21000] };
-    const expired = run([probe(19999), probe(20000), probe(21000)], expiryReq);
-    expect(readOut(expired.state, 'b.19999', 'before', 'disciplineStacks')).toBe(2);
-    expect(readOut(expired.state, 'b.20000', 'before', 'disciplineStacks')).toBe(1);
-    expect(readOut(expired.state, 'b.21000', 'before', 'disciplineStacks')).toBe(0);
-
-    // Phase isolation: after-state damage differs from before-state without backward leak.
-    entered.context.stateFrames = entered.state.stateFrames;
-    const hit = vesna.talents.find(t => t.id === 'vesna.skill')!.hits.find(h => h.id === 'vesna.skill.param1')!;
-    const frame = {
-      ownerId: 'vesna',
-      recipientId: 'vesna',
-      contributorId: null,
-      targetId: 'enemy',
-      eventId: 'skill-enter',
-      sourceEventId: null,
-      phase: 'before' as const,
-      facts: { critMode: fact({ kind: 'enum', value: 'noncritical' }), reactionMode: fact({ kind: 'enum', value: 'none' }) },
-      actorFacts: {},
-      captures: {},
-      applications: [],
-      factOverrides: [],
-      hit: { skillId: 'vesna.skill', hitId: hit.id, element: hit.element, category: hit.category, family: Object.keys(hit.damage)[0], origin: hit.origin, reactionId: null },
-    };
-    const inv = Object.values(hit.damage)[0];
-    const beforeOut = evaluateBoundFormula(entered.prepared.program, entered.context, inv, frame).outputs[inv.output];
-    const afterOut = evaluateBoundFormula(entered.prepared.program, entered.context, inv, { ...frame, phase: 'after' }).outputs[inv.output];
-    if (beforeOut.state === 'known' && afterOut.state === 'known' && beforeOut.value.kind === 'quantity' && afterOut.value.kind === 'quantity') {
-      expect(afterOut.value.value / beforeOut.value.value).toBeCloseTo(1.4, 12);
-    }
   });
 
   it('validates formula JSON strictness, 4/5-star artifact rarity contracts, project schema, and frozen catalog', async () => {
@@ -460,5 +346,47 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
     expect(talentInputIssues(sampleTalent, { stacks: 5 }, 0)).toHaveLength(1);
     expect(talentInputIssues(sampleTalent, { stacks: 5 }, 1)).toEqual([]);
     expect(talentInputIssues(sampleTalent, { unknown: 1 }, 0)).toHaveLength(1);
+  });
+
+  it('compiles character actions with and without optional calculation bundles while rejecting stale skill and hit references', async () => {
+    const [alhaitham, alhaithamActions, bennett, bennettActions] = await Promise.all([
+      getCharacter('alhaitham'),
+      getCharacterActions(ref('alhaitham')),
+      getCharacter('bennett'),
+      getCharacterActions(ref('bennett')),
+    ]);
+    expect(alhaithamActions?.calculation).toBeDefined();
+    expect(bennettActions).not.toBeNull();
+    expect(bennettActions?.calculation).toBeUndefined();
+
+    const compiledWithCalc = compileCharacterActions(alhaithamActions!, alhaitham);
+    expect(compiledWithCalc.ok).toBe(true);
+    if (compiledWithCalc.ok) {
+      expect(compiledWithCalc.bundle).toBeDefined();
+      expect(compiledWithCalc.program).toBeDefined();
+    }
+
+    const compiledWithoutCalc = compileCharacterActions(bennettActions!, bennett);
+    expect(compiledWithoutCalc.ok).toBe(true);
+    if (compiledWithoutCalc.ok) {
+      expect(compiledWithoutCalc.bundle).toBeUndefined();
+      expect(compiledWithoutCalc.program).toBeUndefined();
+    }
+
+    const badSkillActions = structuredClone(bennettActions!);
+    badSkillActions.actions[0].skillId = 'bennett.nonexistent';
+    const badSkillResult = compileCharacterActions(badSkillActions, bennett);
+    expect(badSkillResult.ok).toBe(false);
+    if (!badSkillResult.ok) {
+      expect(badSkillResult.diagnostics.some(d => d.code === 'stale-reference' && d.jsonPointer === '/actions/0/skillId')).toBe(true);
+    }
+
+    const badHitActions = structuredClone(bennettActions!);
+    badHitActions.actions[0].hits[0].hitId = 'bennett.nonexistent.hit';
+    const badHitResult = compileCharacterActions(badHitActions, bennett);
+    expect(badHitResult.ok).toBe(false);
+    if (!badHitResult.ok) {
+      expect(badHitResult.diagnostics.some(d => d.code === 'stale-reference' && d.jsonPointer === '/actions/0/hits/0')).toBe(true);
+    }
   });
 });

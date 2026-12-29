@@ -57,10 +57,7 @@ export function normalizeRawBundle(input) {
     formulas: withSources(normalized.formulas),
     attributes: withSources(normalized.attributes),
     effects: withSources(normalized.effects),
-    stateMachines: withSources(normalized.stateMachines).map(m => ({
-      ...m,
-      requirements: m.requirements ?? [],
-    })),
+    stateMachines: withSources(normalized.stateMachines),
     aggregates: withSources(normalized.aggregates),
   };
   Object.defineProperty(result, '__leylineNormalized', { value: true });

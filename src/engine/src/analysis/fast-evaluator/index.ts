@@ -21,14 +21,12 @@ import {
 import { grantBuffs } from '@leyline/schema/buffs';
 import { calculationBudgets, compiledData } from '../../calculation/core/compile';
 import {
-  evaluateProjectStates,
   prepareProjectRuntime,
   validatePostContextMutations,
 } from '../../calculation/project/project';
 import {
   buildProjectFrame,
   filterStaticPanelEffects,
-  updateHitOccurrences,
   type ProjectRuntime,
 } from '../../calculation/project/project-eval';
 import {
@@ -582,10 +580,6 @@ function prepareSharedComboRuntime(
   const prepared = prepareProjectRuntime(comboProject);
   if (!prepared.ok) return null;
   const { runtime } = prepared;
-  if (comboProject.actionStates?.length) {
-    evaluateProjectStates(runtime, comboProject.actionStates);
-    updateHitOccurrences(runtime, comboProject.timeline);
-  }
 
   const data = compiledData(runtime.team.program);
   if (!data) return null;

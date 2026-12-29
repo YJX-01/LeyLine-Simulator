@@ -181,10 +181,8 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
       durationMs: 2000,
     });
     project.candidate.actors[0].build = speedKaeya;
-    project.actionStates = [{
+    project.actorActions = [{
       actorId: kid,
-      startMs: 0,
-      initial: { ready: { value: { kind: 'boolean', value: false }, expiresAtMs: null } },
       actions: makeCustomActionsDef(speedKaeya, [
         {
           id: 'kaeya.n1',
@@ -233,10 +231,8 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     const burstHitId = firstHitId(kaeya, 'burst');
     const gated = createTimelineProject('activation-gates');
     const gk = addTimelineActor(gated, kaeyaLocked, 'kaeya');
-    gated.actionStates = [{
+    gated.actorActions = [{
       actorId: gk,
-      startMs: 0,
-      initial: { ready: { value: { kind: 'boolean', value: false }, expiresAtMs: null } },
       actions: makeCustomActionsDef(kaeyaLocked, [
         { id: 'a4.e', skillId: 'kaeya.skill', kind: 'skill', activation: { ascension: 4 }, durationMs: 500, cancelAfterMs: 400, hits: [{ hitId: skillHitId, offsetsMs: [200] }], sources: ['s'] },
         { id: 'c2.q', skillId: 'kaeya.burst', kind: 'burst', activation: { constellation: 2 }, durationMs: 1000, cancelAfterMs: 900, hits: [{ hitId: burstHitId, offsetsMs: [300] }], sources: ['s'] },
@@ -254,10 +250,8 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     const sameMs = createTimelineProject('same-ms-order');
     const sk = addTimelineActor(sameMs, boosted, 'kaeya');
     sameMs.timing = { ...DEFAULT_PROJECT_TIMING, autoExpand: true };
-    sameMs.actionStates = [{
+    sameMs.actorActions = [{
       actorId: sk,
-      startMs: 0,
-      initial: { ready: { value: { kind: 'boolean', value: false }, expiresAtMs: null } },
       actions: makeCustomActionsDef(boosted, [
         { id: 'e.delayed', skillId: 'kaeya.skill', kind: 'skill', activation: {}, durationMs: 600, cancelAfterMs: 400, hits: [{ hitId: skillHitId, offsetsMs: [500] }], sources: ['s'] },
         {
@@ -322,10 +316,8 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     addTimelineActor(p, kaeya, 'k');
     addTimelineActor(p, yae, 'y');
     const direct = { sourceKind: 'cast' as const, element: 'cryo' as const, countMin: 1, countMax: 1, spawnOffsetMs: 0, travelMs: 20, icdMs: 100 };
-    p.actionStates = [{
+    p.actorActions = [{
       actorId: 'k',
-      startMs: 0,
-      initial: { ready: { value: { kind: 'boolean', value: false }, expiresAtMs: null } },
       actions: makeCustomActionsDef(kaeya, [
         { id: 'test.e', skillId: 'kaeya.skill', kind: 'skill', activation: {}, durationMs: 600, cancelAfterMs: 400, hits: [{ hitId: skillHit, offsetsMs: [0] }], particles: [direct], sources: ['s'] },
       ]),
@@ -343,25 +335,20 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
 
     const icdProj = createTimelineProject('icd');
     addTimelineActor(icdProj, kaeya, 'k');
-    icdProj.actionStates = structuredClone(p.actionStates);
+    icdProj.actorActions = structuredClone(p.actorActions);
     const ids = [0, 100, 199, 200].map(t => addTimelineAction(icdProj, 'k', 'kaeya.skill', t, { actionId: 'test.e' }));
     spawnActionChildren(icdProj, ids);
     expect(summarizeTimelineSchedule(icdProj).particles.map(item => item.arriveMs)).toEqual([20, 120, 220]);
 
     const vesnaActions = await getCharacterActions(vesna.character);
+    if (!vesnaActions) throw new Error('Missing Vesna actions');
     const vp = createTimelineProject('vesna-official');
     const vid = addTimelineActor(vp, vesna, 'vesna');
-    const sm = vesnaActions?.calculation?.bundle.stateMachines[0];
-    if (!vesnaActions || !sm) throw new Error('Missing Vesna state machine');
-    vp.actionStates = [{
-      actorId: vid,
-      startMs: 0,
-      actions: vesnaActions,
-      initial: Object.fromEntries(sm.states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }])),
-    }];
-    const actDef = vesnaActions!.actions.find(a => a.skillId !== null)!;
+    vp.actorActions = [{ actorId: vid, actions: vesnaActions }];
+    const actDef = vesnaActions.actions.find(a => a.id === 'vesna.skill-enter')!;
     const actId = addTimelineAction(vp, vid, actDef.skillId!, 0, { actionId: actDef.id });
-    spawnActionChildren(vp, [actId]);
+    const vesnaSpawn = spawnActionChildren(vp, [actId]);
+    expect(vesnaSpawn.spawnedStates.some(state => state.stateKey === 'vesna.stance' && state.parentId === actId)).toBe(true);
     expect(summarizeTimelineSchedule(vp).actions).toHaveLength(1);
     expect(projectSchema.safeParse(vp).success).toBe(true);
   });

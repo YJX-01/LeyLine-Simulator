@@ -144,7 +144,7 @@ test('numeric audit passes on maintained tables and flags tampered derivatives',
   const minimum = {
     'character-base': 1, 'character-curves': 1, 'character-promotion': 1, 'talent-parameters': 1,
     'weapon-base': 1, 'weapon-curves': 1, 'weapon-promotion': 1, 'artifact-affixes': 1, 'artifact-main': 722,
-    'reaction-levels': 100, 'reaction-formulas': 10, 'effect-refinements': 45, 'stellar-equipment': 12, 'stellar-action-state': 14,
+    'reaction-levels': 100, 'reaction-formulas': 10, 'effect-refinements': 45, 'stellar-equipment': 12,
   };
   for (const [family, count] of Object.entries(minimum)) assert.ok(report.comparedValues[family] >= count, family);
   const tampered = await numericAudit(path => {

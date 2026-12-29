@@ -264,9 +264,20 @@ function createStateDragStarter(ctx: Parameters<typeof createCanvasDragHandlers>
     if (event.button !== 0 || source.lockedLayers.state) return;
     if ((event.target as HTMLElement | null)?.closest('.state-resize-handle')) return;
 
-    const previewKey = item.overrideId ?? item.id;
-    onCanvasEvent({ type: 'select-state', item });
-    const excludeIds = new Set(item.overrideId ? [item.id, item.overrideId] : [item.id]);
+    const stateId = item.overrideId;
+    const isSelected = source.selectedIds.includes(stateId);
+    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      onCanvasEvent({ type: 'select-state', item, additive: false, range: false });
+    }
+    const multiDrag = isSelected && source.selectedIds.length > 1;
+    const seedIds = multiDrag ? [...source.selectedIds] : [stateId];
+    const { excludeIds, previewIds } = collectDragGroupIds(source.project, seedIds, source.lockedLayers);
+    const activePreviewIds = previewIds.size ? previewIds : new Set(seedIds);
+    const dragSpan = multiDrag
+      ? computeSelectionDragSpan(source.project, source.projection, seedIds, item.startMs, item.openEnded ? item.startMs : item.endMs)
+      : item.openEnded
+        ? { startMs: item.startMs, endMs: item.startMs }
+        : { startMs: item.startMs, endMs: item.endMs };
     const targets = formatters.buildSnapTargets({ includePlayhead: true, excludeIds });
     const ticks = formatters.gridTicksMs();
     const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
@@ -287,7 +298,7 @@ function createStateDragStarter(ctx: Parameters<typeof createCanvasDragHandlers>
           const curAxis = source.orientation === 'horizontal' ? clientX : clientY;
           const frame = computeRangeDragFrame({
             source,
-            span: { startMs: item.startMs, endMs: item.endMs },
+            span: dragSpan,
             rawDeltaMs: ((curAxis - startAxis) / source.scale) * 1000,
             altKey,
             targets,
@@ -297,11 +308,15 @@ function createStateDragStarter(ctx: Parameters<typeof createCanvasDragHandlers>
           });
           deltaMs = frame.deltaMs;
           lastSnapMs = frame.nextSnapMs;
-          const moved = computeMovedItemRange(item.startMs, item.endMs, deltaMs, 10);
-          previews.intervalResize.value = { id: previewKey, startMs: moved.startMs, endMs: moved.endMs };
+          previews.drag.value = { ids: activePreviewIds, deltaMs };
           previews.snapGuides.value = frame.guides;
           const pos = clampHudPos(clientX, clientY, 260);
-          const rangeText = `${formatters.formatTime(moved.startMs)} – ${formatters.formatTime(moved.endMs)}`;
+          const rangeText = item.openEnded
+            ? `${formatters.formatTime(clampTimeMs(item.startMs + deltaMs))} – ∞`
+            : (() => {
+              const moved = computeMovedItemRange(item.startMs, item.endMs, deltaMs, 1);
+              return `${formatters.formatTime(moved.startMs)} – ${formatters.formatTime(moved.startMs + moved.durationMs)}`;
+            })();
           const noteText = frame.note ? ` ${frame.note}` : '';
           previews.dragHud.value = {
             text: `${rangeText} Δ${formatters.formatDelta(deltaMs)}${noteText}`,
@@ -314,14 +329,21 @@ function createStateDragStarter(ctx: Parameters<typeof createCanvasDragHandlers>
         onReset: () => {
           previews.dragHud.value = null;
           previews.snapGuides.value = [];
-          previews.intervalResize.value = null;
+          previews.drag.value = null;
         },
         onFinish: didMove => {
           if (!didMove) return;
-          armSuppressClick(previewKey);
-          const moved = computeMovedItemRange(item.startMs, item.endMs, deltaMs, 10);
-          if (moved.startMs !== item.startMs) {
-            onCanvasEvent({ type: 'move-state-override', item, nextStartMs: moved.startMs });
+          armSuppressClick(stateId);
+          if (deltaMs === 0) return;
+          if (multiDrag) {
+            onCanvasEvent({ type: 'shift-selection', deltaMs });
+          } else {
+            const movedStart = item.openEnded
+              ? clampTimeMs(item.startMs + deltaMs)
+              : computeMovedItemRange(item.startMs, item.endMs, deltaMs, 1).startMs;
+            if (movedStart !== item.startMs) {
+              onCanvasEvent({ type: 'move-record', id: stateId, nextMs: movedStart });
+            }
           }
         },
       },
@@ -419,13 +441,13 @@ export function createCanvasDragHandlers(ctx: {
 
   function startIntervalResize(event: PointerEvent, item: ProjectedStateItem, edge: 'start' | 'end') {
     if (event.button !== 0 || source.lockedLayers.state) return;
-    const previewKey = item.overrideId ?? item.id;
-    const excludeIds = new Set(item.overrideId ? [item.id, item.overrideId] : [item.id]);
+    const stateId = item.overrideId;
+    const excludeIds = new Set([stateId]);
     let untrack = () => {};
     untrack = trackCleanup(runEdgeResizeSession({
       target: {
         event,
-        id: previewKey,
+        id: stateId,
         actorId: item.actorId,
         initialStartMs: item.startMs,
         initialEndMs: item.endMs,
@@ -442,7 +464,7 @@ export function createCanvasDragHandlers(ctx: {
           edge,
           nextMs: edge === 'start' ? nextStart : nextEnd,
         }),
-        onMoved: () => armSuppressClick(previewKey),
+        onMoved: () => armSuppressClick(stateId),
         onCleanup: () => untrack(),
       },
     }));
