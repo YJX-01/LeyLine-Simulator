@@ -20,6 +20,7 @@
 | 账号、轴项目 | kind=account 或 axis，document 保存编辑状态，content 保存引用的定义 |
 | 轴项目规则 | 统一原生结构化求值 |
 | 独立计算器 | kind=damage-calculator，document 内含 project、可选 baseline、actorId 和可选 recordId，最大 8 MiB |
+| 轴片段 | `timelineSnippetSchema` / `TimelineSnippet`，按账号归属保存归一化相对时间片段（`id`、`accountId`、`name`、`createdAt`、`durationMs`、`actors`、`records`、可选 `buffs` / `stateOverrides`、`objectiveSelectedIds`），不携带 `Build` 配装快照 |
 
 浏览器按用途分别存储账号、项目恢复、角色配置、队伍、收藏与偏好。键名由 storageKeyFor 生成，例如 `leyline-account-0.6.0`。应用启动时自动清理旧版本的 `leyline-*` 本地缓存与 IndexedDB，读取到当前版本内无法解析或校验失败的本地缓存时同样自动删除并回退到干净默认值。
 
@@ -31,7 +32,7 @@
 
 kind=capture的独立记录关联同队员技能与合法时间且无damage；原生结构化时间轴允许省略 `definitions`（默认 `[]`）、队员 `character`/`weapon` 与记录 `definition`（显式提供 `definition` 时仍校验对应定义无公式和效果）。来源与命中的先后依order明确；before/after阶段按捕获契约执行。当前命中可以明确关联自身before阶段，自身after作为来源时拒绝；同刻缺order保持待确认，ID用于稳定排序而非补足依赖事实。
 
-stateOverrides 保存按队员、状态键与时刻设置的显式机制状态区间或开放关键帧（`[startMs, endMs)` 或 `[startMs, ∞)`，可选 `parentId` 须指向 `project.timeline` 中存在的记录，与 `buffs[].parentId` 对称），是状态层的唯一显式来源，不再覆写运行时状态机推演。buffs 保存按左闭右开区间 `[startMs, endMs)` 表达的统一增益对象（持有者、增益引用、可选父记录 `parentId`、可选受益队员、禁用标记与参数事实），由引擎直接读取而不回写单条伤害记录。timeline 中的派生命中与派生微粒通过 `derivedFrom` 与父动作连成组合，解组清除 `derivedFrom` 与 `provenance` 后转为独立记录（独立 `derivedParticle` 状态事件同样合法）。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值。
+stateOverrides 保存按队员、状态键与时刻设置的显式机制状态区间或开放关键帧（`[startMs, endMs)` 或 `[startMs, ∞)`，可选 `parentId` 须指向 `project.timeline` 中存在的记录，与 `buffs[].parentId` 对称；可选 `disabled?: boolean` 表示跳过求值且不篡改原 `value`，`resolveStateOverrideSpans` 默认过滤已禁用条，画布投影传入 `{ includeDisabled: true }` 以完整展示，但同起点与区间重叠校验仍与启用条一视同仁），是状态层的唯一显式来源，不再覆写运行时状态机推演。buffs 保存按左闭右开区间 `[startMs, endMs)` 表达的统一增益对象（持有者、增益引用、可选父记录 `parentId`、可选受益队员、禁用标记、可选多实例叠加层数 `stacks?: number`（整数 `1..10000`）与参数事实），由引擎直接读取而不回写单条伤害记录。timeline 中的派生命中与派生微粒通过 `derivedFrom` 与父动作连成组合，解组清除 `derivedFrom` 与 `provenance` 后转为独立记录（独立 `derivedParticle` 状态事件同样合法）。damage.facts 按队员、目标、队伍或事件保存带类型的覆盖值，显式 null 表示未知，省略时继承。stateReads 记录实际取值。
 
 createFieldPresenceReader 按显式覆写、状态区间、换人记录、他人站场覆写和动作事件的顺序解析站场；无冲突时单点手动非后台伤害默认归属角色站场，否则回退首位队员。
 
