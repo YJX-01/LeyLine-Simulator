@@ -561,8 +561,8 @@
                 "kind": "enum",
                 "values": [
                   "none",
-                  "love",
-                  "honor"
+                  "慈爱",
+                  "荣耀"
                 ]
               },
               "kind": "value",
@@ -693,7 +693,7 @@
                     "kind": "literal",
                     "value": {
                       "kind": "enum",
-                      "value": "love"
+                      "value": "慈爱"
                     }
                   }
                 },
@@ -754,7 +754,7 @@
                     "kind": "literal",
                     "value": {
                       "kind": "enum",
-                      "value": "honor"
+                      "value": "荣耀"
                     }
                   }
                 },

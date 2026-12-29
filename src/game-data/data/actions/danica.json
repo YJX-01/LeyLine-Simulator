@@ -422,8 +422,8 @@
                 "kind": "enum",
                 "values": [
                   "none",
-                  "guard",
-                  "cleaner"
+                  "御前护卫",
+                  "清扫者"
                 ]
               },
               "kind": "value",
@@ -554,7 +554,7 @@
                     "kind": "literal",
                     "value": {
                       "kind": "enum",
-                      "value": "guard"
+                      "value": "御前护卫"
                     }
                   }
                 },
@@ -597,7 +597,7 @@
                     "kind": "literal",
                     "value": {
                       "kind": "enum",
-                      "value": "cleaner"
+                      "value": "清扫者"
                     }
                   }
                 },

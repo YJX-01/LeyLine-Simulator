@@ -6,6 +6,7 @@ import {
   calculatorBuffChecked,
   calculatorCritProject,
   calculatorFactPreset,
+  calculatorIntervals,
   calculatorMainPageEventFields,
   calculatorSelectableRadiance,
   compareTimelineLoadouts,
@@ -59,7 +60,9 @@ import {
   relinkSnapshotInventory,
 } from '../../src/web/src/entities/account/model/loadouts';
 import {
+  applyBuffCardTier,
   applyCalculatorBuffs,
+  buildCalculatorBuffCards,
   calculatorBuffChoices,
   calculatorHitChoices,
   calculatorRequest,
@@ -583,6 +586,202 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     expect(subjectFacts(stateProj.timeline[0].damage!.facts, { kind: 'actor', id: actorB })?.onField?.value).toEqual({ kind: 'boolean', value: true });
     removeProjectActor(stateProj, actorA);
     expect(stateProj.stateOverrides).toEqual([]);
+  });
+
+  it('renders tiered Anastasya Accolades cards, hides contradictory stance buffs, and marks stellar-swirl coefficient relevant on reactions', async () => {
+    const [anaC6, anaC0, kaeya, danica, vesna] = await Promise.all([
+      cachedBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
+      cachedBuild('anastasya', 'favoniuswarbow', { constellation: 0 }),
+      cachedBuild('kaeya', 'favoniussword'),
+      cachedBuild('danica', 'favoniusgreatsword'),
+      cachedBuild('vesna', 'favoniussword'),
+    ]);
+    const makeTeam = (ana: Build) => {
+      const project = createEmptyProject();
+      const anaId = addActorFromBuild(project, ana);
+      const kaeyaId = addActorFromBuild(project, kaeya);
+      const danicaId = addActorFromBuild(project, danica);
+      const vesnaId = addActorFromBuild(project, vesna);
+      return { project, anaId, kaeyaId, danicaId, vesnaId };
+    };
+    const buildCardsFor = (project: Project, ownerId: string, targetId: string, damage: DamageRequest, recordId?: string, changes = new Map<string, boolean>()) => {
+      const choices = calculatorBuffChoices(project, targetId, damage, 0, recordId);
+      const groups = buildCalculatorBuffCards({
+        choices,
+        current: damage,
+        changes,
+        fields: choices.flatMap(c => c.controls.fields.map(f => ({ ...f, label: f.label ?? f.key }))),
+        hitOwnerId: targetId,
+        actorNames: new Map(project.candidate.actors.map(a => [a.id, a.build?.character.identity.name ?? a.id])),
+      });
+      return {
+        choices,
+        cards: groups.flatMap(g => g.cards).filter(c => c.primary.ownerId === ownerId && c.primary.category === 'character'),
+      };
+    };
+
+    // 1. C6 Anastasya self Honor hit (Doom III conduct): 5 cards, zero Love cards, 2-tier C4 Accolades with live team totals.
+    const t6 = makeTeam(anaC6);
+    const honorDamage: DamageRequest = { hit: characterHitRef(anaC6.character, 'anastasya.burst.param14'), crit: 'expected', reaction: 'none' };
+    const { choices: honorChoices, cards: honorCards } = buildCardsFor(t6.project, t6.anaId, t6.anaId, honorDamage);
+    expect(honorCards.map(c => c.primary.effect.id).sort()).toEqual([
+      'anastasya.c2.honor-multiplier',
+      'anastasya.c2.stellar-elevation',
+      'anastasya.c4.accolades-self',
+      'anastasya.c6.honor-elevation',
+      'anastasya.reaction-blessing',
+    ]);
+    const c4Self = honorCards.find(c => c.primary.effect.id === 'anastasya.c4.accolades-self')!;
+    expect(c4Self.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规', '暴击伤害 +15.6%；攻击力 +19.5%'],
+      ['荣耀封存', '暴击伤害 +62.4%；攻击力 +39%；元素精通 +156（2名非冰元素队友）'],
+    ]);
+    // Switching tiers updates facts cleanly with zero extra dropdown fields.
+    const draft = structuredClone(honorDamage);
+    const changes = new Map<string, boolean>();
+    const ctx = {
+      draft,
+      current: draft,
+      intervals: calculatorIntervals(t6.project, t6.anaId, 0),
+      actorId: t6.anaId,
+      choices: honorChoices,
+      changes,
+      initialCheckedIds: new Set<string>(),
+      hitFacts: [],
+    };
+    applyBuffCardTier(c4Self, c4Self.tiers![1], ctx);
+    const afterFull = buildCardsFor(t6.project, t6.anaId, t6.anaId, draft, undefined, changes).cards
+      .find(c => c.primary.effect.id === 'anastasya.c4.accolades-self')!;
+    expect(afterFull.checked).toBe(true);
+    expect(afterFull.activeTierId).toBe(c4Self.tiers![1].id);
+    expect(afterFull.valueText).toBe('暴击伤害 +62.4%；攻击力 +39%；元素精通 +156（2名非冰元素队友）');
+    expect(afterFull.fields).toEqual([]);
+    applyBuffCardTier(c4Self, c4Self.tiers![0], ctx);
+    const afterBase = buildCardsFor(t6.project, t6.anaId, t6.anaId, draft, undefined, changes).cards
+      .find(c => c.primary.effect.id === 'anastasya.c4.accolades-self')!;
+    expect(afterBase.checked).toBe(true);
+    expect(afterBase.activeTierId).toBe(c4Self.tiers![0].id);
+    expect(afterBase.valueText).toBe('暴击伤害 +15.6%；攻击力 +19.5%');
+    expect(afterBase.fields).toEqual([]);
+
+    // 2. C6 direct stellar-swirl talent hit (param15): A4 reaction-only coefficient buff is omitted.
+    const directSwirlCards = buildCardsFor(
+      t6.project,
+      t6.anaId,
+      t6.anaId,
+      { hit: characterHitRef(anaC6.character, 'anastasya.burst.param15'), crit: 'expected', reaction: 'none' },
+    ).cards;
+    expect(directSwirlCards.map(c => c.primary.effect.id)).not.toContain('anastasya.a4.stellar-swirl-coeff');
+
+    // 3. C6 self Love hit (Triumph conduct): 6 cards, zero Honor cards, single-tier Accolades.
+    const loveCards = buildCardsFor(
+      t6.project,
+      t6.anaId,
+      t6.anaId,
+      { hit: characterHitRef(anaC6.character, 'anastasya.burst.param5'), crit: 'expected', reaction: 'none' },
+    ).cards;
+    expect(loveCards.map(c => c.primary.effect.id).sort()).toEqual([
+      'anastasya.burst.new-world-stellar',
+      'anastasya.c2.love-crit',
+      'anastasya.c2.stellar-elevation',
+      'anastasya.c4.accolades-self',
+      'anastasya.c6.love-elevation',
+      'anastasya.reaction-blessing',
+    ]);
+    const c4SelfLove = loveCards.find(c => c.primary.effect.id === 'anastasya.c4.accolades-self')!;
+    expect(c4SelfLove.tiers).toBeUndefined();
+    expect(c4SelfLove.valueText).toBe('暴击伤害 +15.6%；攻击力 +19.5%');
+
+    // 4. Teammates (Danica non-Cryo & Kaeya Cryo) at C6 and C0: 1 merged two-tier Accolades card.
+    const danicaCards = buildCardsFor(
+      t6.project,
+      t6.anaId,
+      t6.danicaId,
+      { hit: characterHitRef(danica.character, 'danica.skill.param3'), crit: 'expected', reaction: 'none' },
+    ).cards;
+    expect(danicaCards.map(c => c.primary.effect.id).sort()).toEqual([
+      'anastasya.burst.new-world-stellar',
+      'anastasya.c2.love-crit',
+      'anastasya.c2.stellar-elevation',
+      'anastasya.c4.accolades-team',
+      'anastasya.c6.love-elevation',
+      'anastasya.reaction-blessing',
+    ]);
+    expect(danicaCards.find(c => c.primary.effect.id === 'anastasya.c4.accolades-team')!.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规', '暴击伤害 +15.6%；元素精通 +78'],
+      ['慈爱封存', '暴击伤害 +31.2%；元素精通 +78；攻击力 +19.5%'],
+    ]);
+
+    const kaeyaCards = buildCardsFor(
+      t6.project,
+      t6.anaId,
+      t6.kaeyaId,
+      { hit: characterHitRef(kaeya.character, 'kaeya.skill.param1'), crit: 'expected', reaction: 'none' },
+    ).cards;
+    expect(kaeyaCards.find(c => c.primary.effect.id === 'anastasya.c4.accolades-team')!.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规', '暴击伤害 +15.6%；攻击力 +19.5%'],
+      ['慈爱封存', '暴击伤害 +31.2%；攻击力 +39%'],
+    ]);
+
+    const t0 = makeTeam(anaC0);
+    const danicaC0Cards = buildCardsFor(
+      t0.project,
+      t0.anaId,
+      t0.danicaId,
+      { hit: characterHitRef(danica.character, 'danica.skill.param3'), crit: 'expected', reaction: 'none' },
+    ).cards;
+    expect(danicaC0Cards.find(c => c.primary.effect.id === 'anastasya.a1.accolades-team')!.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规 +12%', '暴击伤害 +12%'],
+      ['慈爱封存 +16%', '暴击伤害 +16%'],
+    ]);
+
+    // 5. Standalone stellar-swirl reaction: A4 stellar-swirl coefficient buff is present AND relevant (not muted/gray).
+    const rxId = addSingleContributorReaction(t6.project, t6.anaId, 'stellar-swirl', 'cryo', 0, reactionRules);
+    const rxCards = buildCardsFor(
+      t6.project,
+      t6.anaId,
+      t6.anaId,
+      { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId: '' }, crit: 'expected', reaction: 'none' },
+      rxId,
+    ).cards;
+    const coeffCard = rxCards.find(c => c.primary.effect.id === 'anastasya.a4.stellar-swirl-coeff');
+    expect(coeffCard?.relevant).toBe(true);
+
+    // 6. General boolean-tier & hit-premise behavior on other characters (zero character-specific glue).
+    const [aetherCryo, aetherPyro, ventiC2] = await Promise.all([
+      cachedBuild('aether-cryo', 'favoniussword', { constellation: 2 }),
+      cachedBuild('aether-pyro', 'favoniussword', { constellation: 1 }),
+      cachedBuild('venti', 'favoniuswarbow', { constellation: 2 }),
+    ]);
+    const checkTiers = (build: Build, hitId: string, effectId: string) => {
+      const p = createEmptyProject();
+      const id = addActorFromBuild(p, build);
+      return buildCardsFor(p, id, id, { hit: characterHitRef(build.character, hitId), crit: 'expected', reaction: 'none' }).cards
+        .find(c => c.primary.effect.id === effectId);
+    };
+    expect(checkTiers(aetherCryo, 'aether-cryo.skill.param1', 'aether-cryo.c2.ice-mote-mastery')?.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规 +60', '元素精通 +60'],
+      ['强化 +120', '元素精通 +120'],
+    ]);
+    expect(checkTiers(aetherPyro, 'aether-pyro.skill.param1', 'aether-pyro.c1.raging-fire')?.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规 +6%', '伤害加成 +6%'],
+      ['强化 +15%', '伤害加成 +15%'],
+    ]);
+    expect(checkTiers(ventiC2, 'venti.skill.param1', 'venti.c2.skyward-sonnet-shred')?.tiers?.map(t => [t.label, t.summary])).toEqual([
+      ['常规', '风、物理抗性 -12%'],
+      ['强化', '风、物理抗性 -24%'],
+    ]);
+    // Vesna normal hit has no forced when premise, so party-composition remains visible.
+    expect(checkTiers(vesna, 'vesna.normal.param1', 'vesna.party-composition.effect')).toBeDefined();
+    // Gilded Dreams 4pc uses concise teammate wording without nested parentheses.
+    const kaeyaGilded = await cachedBuild('kaeya', 'favoniussword', { setId: 'gildeddreams', setPieces: 4 });
+    const gProj = createEmptyProject();
+    const gKaeyaId = addActorFromBuild(gProj, kaeyaGilded);
+    addActorFromBuild(gProj, danica);
+    const gChoices = calculatorBuffChoices(gProj, gKaeyaId, { hit: characterHitRef(kaeyaGilded.character, 'kaeya.skill.param1'), crit: 'expected', reaction: 'none' }, 0);
+    const gildedText = gChoices.find(c => c.effect.id === 'gildeddreams.gilded')?.description ?? '';
+    expect(gildedText).not.toContain('（除装备者外）');
+    expect(gildedText).toContain('异元素队友');
   });
 });
 

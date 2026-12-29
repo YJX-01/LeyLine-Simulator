@@ -2555,19 +2555,32 @@
             "retain": "highest-priority"
           },
           "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
+            "fact": "anastasya.accolades"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
               },
-              "term1": {
+              "condition": {
                 "call": "condition.not",
                 "inputs": {
                   "term0": {
-                    "call": "anastasya.sealed-self",
+                    "call": "condition.all",
                     "inputs": {
-                      "mode": {
-                        "fact": "anastasya.sealedMode"
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
                       }
                     },
                     "output": "active"
@@ -2576,201 +2589,6 @@
                 "output": "active"
               }
             },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.critDamage",
-              "value": {
-                "amount": 0.12,
-                "unit": "scalar"
-              }
-            }
-          ]
-        },
-        {
-          "id": "anastasya.a1.accolades-team",
-          "recipient": "team",
-          "excludeOwner": true,
-          "priority": 0,
-          "stacking": {
-            "group": "anastasya.accolades-team",
-            "retain": "highest-priority"
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
-              },
-              "term1": {
-                "call": "condition.not",
-                "inputs": {
-                  "term0": {
-                    "call": "anastasya.sealed-teammates",
-                    "inputs": {
-                      "mode": {
-                        "fact": "anastasya.sealedMode"
-                      }
-                    },
-                    "output": "active"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.critDamage",
-              "value": {
-                "amount": 0.12,
-                "unit": "scalar"
-              }
-            }
-          ]
-        },
-        {
-          "id": "anastasya.a1.accolades-love-share",
-          "recipient": "team",
-          "excludeOwner": true,
-          "priority": 0,
-          "stacking": {
-            "group": "anastasya.accolades-love-share",
-            "retain": "highest-priority"
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
-              },
-              "term1": {
-                "call": "anastasya.sealed-self",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.sealedMode"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.critDamage",
-              "value": {
-                "amount": 0.12,
-                "unit": "scalar"
-              },
-              "condition": {
-                "call": "anastasya.others-eq-1",
-                "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
-                  }
-                },
-                "output": "active"
-              }
-            },
-            {
-              "target": "attribute.critDamage",
-              "value": {
-                "amount": 0.06,
-                "unit": "scalar"
-              },
-              "condition": {
-                "call": "anastasya.others-eq-2",
-                "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
-                  }
-                },
-                "output": "active"
-              }
-            },
-            {
-              "target": "attribute.critDamage",
-              "value": {
-                "amount": 0.04,
-                "unit": "scalar"
-              },
-              "condition": {
-                "call": "anastasya.others-eq-3",
-                "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
-                  }
-                },
-                "output": "active"
-              }
-            }
-          ]
-        },
-        {
-          "id": "anastasya.a1.accolades-honor-share",
-          "priority": 0,
-          "stacking": {
-            "group": "anastasya.accolades-honor-share",
-            "retain": "highest-priority"
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
-              },
-              "term1": {
-                "call": "anastasya.sealed-teammates",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.sealedMode"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
             {
               "target": "attribute.critDamage",
               "value": {
@@ -2792,6 +2610,226 @@
                     }
                   }
                 }
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.blessing-honor",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.blessing"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "anastasya.sealed"
+                  }
+                },
+                "output": "active"
+              }
+            }
+          ]
+        },
+        {
+          "id": "anastasya.a1.accolades-team",
+          "recipient": "team",
+          "excludeOwner": true,
+          "priority": 0,
+          "stacking": {
+            "group": "anastasya.accolades-team",
+            "retain": "highest-priority"
+          },
+          "condition": {
+            "fact": "anastasya.accolades"
+          },
+          "modifiers": [
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "condition.not",
+                "inputs": {
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-honor",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.12,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-1",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.06,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-2",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "amount": 0.04,
+                "unit": "scalar"
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-3",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
+                  }
+                },
+                "output": "active"
               }
             }
           ]
@@ -2808,6 +2846,9 @@
           "id": "anastasya.a4.stellar-swirl-coeff",
           "recipient": "team",
           "appliesTo": {
+            "origins": [
+              "reaction"
+            ],
             "families": [
               "stellar-swirl"
             ]
@@ -2903,6 +2944,117 @@
                 "amount": 0.15,
                 "unit": "scalar"
               }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "call": "anastasya.accolade-cd",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.blessing-honor",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.blessing"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "anastasya.sealed"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "call": "anastasya.accolade-atk",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.blessing-honor",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.blessing"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "anastasya.sealed"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.elementalMastery",
+              "value": {
+                "call": "anastasya.accolade-em",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "exclude",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.blessing-honor",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.blessing"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "anastasya.sealed"
+                  }
+                },
+                "output": "active"
+              }
             }
           ]
         },
@@ -2953,40 +3105,7 @@
                 "geo",
                 "dendro"
               ]
-            }
-          ]
-        },
-        {
-          "id": "anastasya.c1.accolades-love-share",
-          "recipient": "team",
-          "excludeOwner": true,
-          "priority": 1,
-          "activation": {
-            "ascension": 1
-          },
-          "stacking": {
-            "group": "anastasya.accolades-love-share",
-            "retain": "highest-priority"
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
-              },
-              "term1": {
-                "call": "anastasya.sealed-self",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.sealedMode"
-                  }
-                },
-                "output": "active"
-              }
             },
-            "output": "active"
-          },
-          "modifiers": [
             {
               "target": "attribute.critDamage",
               "value": {
@@ -2994,22 +3113,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-1",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-1",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3022,22 +3165,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-1",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-1",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3050,22 +3217,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-2",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-2",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3078,22 +3269,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-2",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-2",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3106,22 +3321,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-3",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-3",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3134,113 +3373,49 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-3",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-3",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
-              }
-            }
-          ]
-        },
-        {
-          "id": "anastasya.c1.accolades-honor-share",
-          "priority": 1,
-          "activation": {
-            "ascension": 1
-          },
-          "stacking": {
-            "group": "anastasya.accolades-honor-share",
-            "retain": "highest-priority"
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
-              },
-              "term1": {
-                "call": "anastasya.sealed-teammates",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.sealedMode"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.critDamage",
-              "value": {
-                "call": "anastasya.accolade-cd",
-                "inputs": {
-                  "input": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "target": "attribute.attackPercent",
-              "value": {
-                "call": "anastasya.accolade-atk",
-                "inputs": {
-                  "input": {
-                    "teamCount": {
-                      "elements": [
-                        "cryo"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "target": "attribute.elementalMastery",
-              "value": {
-                "call": "anastasya.accolade-em",
-                "inputs": {
-                  "input": {
-                    "teamCount": {
-                      "elements": [
-                        "cryo"
-                      ],
-                      "match": "exclude",
-                      "excludeOwner": true
-                    }
-                  }
-                }
               }
             }
           ]
@@ -3441,6 +3616,117 @@
                 "amount": 0.195,
                 "unit": "scalar"
               }
+            },
+            {
+              "target": "attribute.critDamage",
+              "value": {
+                "call": "anastasya.accolade-cd-c4",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "pyro",
+                        "hydro",
+                        "electro",
+                        "cryo",
+                        "anemo",
+                        "geo",
+                        "dendro"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.blessing-honor",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.blessing"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "anastasya.sealed"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.attackPercent",
+              "value": {
+                "call": "anastasya.accolade-atk-c4",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "include",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.blessing-honor",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.blessing"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "anastasya.sealed"
+                  }
+                },
+                "output": "active"
+              }
+            },
+            {
+              "target": "attribute.elementalMastery",
+              "value": {
+                "call": "anastasya.accolade-em-c4",
+                "inputs": {
+                  "input": {
+                    "teamCount": {
+                      "elements": [
+                        "cryo"
+                      ],
+                      "match": "exclude",
+                      "excludeOwner": true
+                    }
+                  }
+                }
+              },
+              "condition": {
+                "call": "condition.all",
+                "inputs": {
+                  "term0": {
+                    "call": "anastasya.blessing-honor",
+                    "inputs": {
+                      "mode": {
+                        "fact": "anastasya.blessing"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "fact": "anastasya.sealed"
+                  }
+                },
+                "output": "active"
+              }
             }
           ]
         },
@@ -3491,40 +3777,7 @@
                 "geo",
                 "dendro"
               ]
-            }
-          ]
-        },
-        {
-          "id": "anastasya.c4.accolades-love-share",
-          "recipient": "team",
-          "excludeOwner": true,
-          "priority": 2,
-          "activation": {
-            "ascension": 1
-          },
-          "stacking": {
-            "group": "anastasya.accolades-love-share",
-            "retain": "highest-priority"
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
-              },
-              "term1": {
-                "call": "anastasya.sealed-self",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.sealedMode"
-                  }
-                },
-                "output": "active"
-              }
             },
-            "output": "active"
-          },
-          "modifiers": [
             {
               "target": "attribute.critDamage",
               "value": {
@@ -3532,22 +3785,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-1",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-1",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3560,22 +3837,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-1",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-1",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3588,22 +3889,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-2",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-2",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3616,22 +3941,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-2",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-2",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3644,22 +3993,46 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-3",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-3",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
@@ -3672,113 +4045,49 @@
                 "unit": "scalar"
               },
               "condition": {
-                "call": "anastasya.others-eq-3",
+                "call": "condition.all",
                 "inputs": {
-                  "count": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
+                  "term0": {
+                    "call": "condition.all",
+                    "inputs": {
+                      "term0": {
+                        "call": "anastasya.blessing-love",
+                        "inputs": {
+                          "mode": {
+                            "fact": "anastasya.blessing"
+                          }
+                        },
+                        "output": "active"
+                      },
+                      "term1": {
+                        "fact": "anastasya.sealed"
+                      }
+                    },
+                    "output": "active"
+                  },
+                  "term1": {
+                    "call": "anastasya.others-eq-3",
+                    "inputs": {
+                      "count": {
+                        "teamCount": {
+                          "elements": [
+                            "pyro",
+                            "hydro",
+                            "electro",
+                            "cryo",
+                            "anemo",
+                            "geo",
+                            "dendro"
+                          ],
+                          "match": "include",
+                          "excludeOwner": true
+                        }
+                      }
+                    },
+                    "output": "active"
                   }
                 },
                 "output": "active"
-              }
-            }
-          ]
-        },
-        {
-          "id": "anastasya.c4.accolades-honor-share",
-          "priority": 2,
-          "activation": {
-            "ascension": 1
-          },
-          "stacking": {
-            "group": "anastasya.accolades-honor-share",
-            "retain": "highest-priority"
-          },
-          "condition": {
-            "call": "condition.all",
-            "inputs": {
-              "term0": {
-                "fact": "anastasya.accolades"
-              },
-              "term1": {
-                "call": "anastasya.sealed-teammates",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.sealedMode"
-                  }
-                },
-                "output": "active"
-              }
-            },
-            "output": "active"
-          },
-          "modifiers": [
-            {
-              "target": "attribute.critDamage",
-              "value": {
-                "call": "anastasya.accolade-cd-c4",
-                "inputs": {
-                  "input": {
-                    "teamCount": {
-                      "elements": [
-                        "pyro",
-                        "hydro",
-                        "electro",
-                        "cryo",
-                        "anemo",
-                        "geo",
-                        "dendro"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "target": "attribute.attackPercent",
-              "value": {
-                "call": "anastasya.accolade-atk-c4",
-                "inputs": {
-                  "input": {
-                    "teamCount": {
-                      "elements": [
-                        "cryo"
-                      ],
-                      "match": "include",
-                      "excludeOwner": true
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "target": "attribute.elementalMastery",
-              "value": {
-                "call": "anastasya.accolade-em-c4",
-                "inputs": {
-                  "input": {
-                    "teamCount": {
-                      "elements": [
-                        "cryo"
-                      ],
-                      "match": "exclude",
-                      "excludeOwner": true
-                    }
-                  }
-                }
               }
             }
           ]
@@ -4088,8 +4397,8 @@
         "kind": "enum",
         "values": [
           "none",
-          "love",
-          "honor"
+          "慈爱",
+          "荣耀"
         ]
       },
       "label": "极星圣裁加护形态（无 / 慈爱 / 荣耀）"
@@ -4108,17 +4417,12 @@
       },
       "label": "队伍持有「荣勋」（极星圣裁后20秒）"
     },
-    "anastasya.sealedMode": {
+    "anastasya.sealed": {
       "scope": "owner",
       "type": {
-        "kind": "enum",
-        "values": [
-          "none",
-          "self",
-          "teammates"
-        ]
+        "kind": "boolean"
       },
-      "label": "封存均分状态（未封存 / 慈爱封存自身 / 荣耀封存队友）"
+      "label": "处于封存期（含解封后8秒；慈爱封存自身，荣耀封存队友）"
     },
     "anastasya.c2Window": {
       "scope": "owner",
@@ -4143,10 +4447,10 @@
         "input": "mode",
         "values": [
           "none",
-          "love",
-          "honor"
+          "慈爱",
+          "荣耀"
         ],
-        "equals": "love"
+        "equals": "慈爱"
       }
     },
     {
@@ -4156,10 +4460,10 @@
         "input": "mode",
         "values": [
           "none",
-          "love",
-          "honor"
+          "慈爱",
+          "荣耀"
         ],
-        "equals": "honor"
+        "equals": "荣耀"
       }
     },
     {
@@ -4186,32 +4490,6 @@
           "stellar-swirl"
         ],
         "equals": "stellar-swirl"
-      }
-    },
-    {
-      "id": "anastasya.sealed-self",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "self",
-          "teammates"
-        ],
-        "equals": "self"
-      }
-    },
-    {
-      "id": "anastasya.sealed-teammates",
-      "template": {
-        "id": "enum-condition",
-        "input": "mode",
-        "values": [
-          "none",
-          "self",
-          "teammates"
-        ],
-        "equals": "teammates"
       }
     },
     {
@@ -4541,65 +4819,49 @@
       "anastasya.c6.doom-conduct": {
         "code": "6命裁超",
         "alias": "六命点按裁灭超导",
-        "note": "<b>六命</b>，<b>荣耀</b>下点按战技触发<b>250%</b>倍率的<b>裁灭3段星超导</b>冰伤"
+        "note": "<b>六命</b>，<b>荣耀</b>下点按战技触发<b>250%</b>倍率的<b>裁灭3段星超导</b>冰伤（未封存队友时亦视为拥有全队荣勋，可同步开启荣耀封存汇集）"
       },
       "anastasya.c6.doom-swirl": {
         "code": "6命裁扩",
         "alias": "六命点按裁灭扩散",
-        "note": "<b>六命</b>，<b>荣耀</b>且<b>辉映星扩散</b>下点按战技触发<b>250%</b>倍率的<b>裁灭3段星扩散</b>冰伤"
+        "note": "<b>六命</b>，<b>荣耀</b>且<b>辉映星扩散</b>下点按战技触发<b>250%</b>倍率的<b>裁灭3段星扩散</b>冰伤（未封存队友时亦视为拥有全队荣勋，可同步开启荣耀封存汇集）"
       }
     },
     "buffs": {
       "anastasya.burst.new-world-stellar": {
         "alias": "致新世界全队星烁",
-        "note": "<b>慈爱</b>下施放<b>致新世界</b>期间（<b>20秒</b>），全队<b>星烁反应</b>伤害提升（10级<b>30%</b>）"
+        "note": "<b>慈爱</b>下施放<b>元素爆发</b>期间（<b>20秒</b>），全队<b>星烁反应</b>伤害提升（10级<b>30%</b>）"
       },
       "anastasya.a1.accolades-self": {
-        "alias": "荣勋自身暴伤",
-        "note": "施放<b>战技</b>后20秒获得<b>荣勋</b>，暴击伤害提升<b>12%</b>（零命被封存时暂转给队友）"
+        "alias": "荣勋",
+        "note": "施放<b>战技</b>后<b>20秒</b>获得<b>荣勋</b>：常规暴伤<b>+12%</b>，<b>荣耀</b>封存队友至解封后<b>8秒</b>内汇集全队荣勋（零命慈爱封存自身时暂转给队友）"
       },
       "anastasya.a1.accolades-team": {
-        "alias": "荣勋队友暴伤",
-        "note": "施放<b>战技</b>后20秒全队获得<b>荣勋</b>，暴击伤害提升<b>12%</b>（零命被封存时暂转给安娜丝塔夏）"
-      },
-      "anastasya.a1.accolades-love-share": {
-        "alias": "慈爱封存均分荣勋",
-        "note": "<b>慈爱</b>封存自身时至封存结束后8秒，将自身<b>荣勋</b>均分给其余未封存队友（4人队每人<b>+4%</b>暴伤）"
-      },
-      "anastasya.a1.accolades-honor-share": {
-        "alias": "荣耀封存汇集荣勋",
-        "note": "<b>荣耀</b>封存其余队友时至封存结束后8秒，安娜丝塔夏汇总获得全部队友的<b>荣勋</b>（每名<b>+12%</b>暴伤）"
+        "alias": "荣勋",
+        "note": "施放<b>战技</b>后<b>20秒</b>获得<b>荣勋</b>：常规暴伤<b>+12%</b>，<b>慈爱</b>封存自身至解封后<b>8秒</b>内均分安娜丝塔夏的荣勋给其余队友"
       },
       "anastasya.a4.stellar-swirl-coeff": {
-        "alias": "星扩散基础系数+10%",
+        "alias": "星扩散系数+10%",
         "note": "安娜丝塔夏在队时，全队<b>星扩散</b>基础反应系数提升<b>10%</b>（并直接升至二级风旋，极星辉域增益同步提升）"
       },
       "anastasya.reaction-blessing": {
         "alias": "安娜丝塔夏星耀祝礼",
-        "note": "每<b>100</b>点攻击力提升队伍<b>0.7%星超导/星扩散基础伤害</b>，2000攻吃满<b>14%</b>"
+        "note": "每<b>100</b>点攻击力提升全队<b>0.7%星超导/星扩散基础伤害</b>，2000攻吃满<b>14%</b>"
       },
       "anastasya.c1.accolades-self": {
-        "alias": "一命荣勋自身攻暴",
-        "note": "<b>一命</b>，<b>荣勋</b>使自身暴伤+<b>12%</b>且攻击+<b>15%</b>，封存均分不再失去自身荣勋"
+        "alias": "一命荣勋",
+        "note": "<b>一命</b>，常规提供暴伤<b>+12%</b>与攻击<b>+15%</b>，<b>荣耀</b>封存队友至解封后<b>8秒</b>内按原持有者元素汇集全队荣勋，封存均分时不再失去自身荣勋"
       },
       "anastasya.c1.accolades-team": {
-        "alias": "一命荣勋队友攻精暴",
-        "note": "<b>一命</b>，<b>荣勋</b>使冰队友攻击+<b>15%</b>、非冰队友精通+<b>60</b>、全员暴伤+<b>12%</b>，封存不再消失"
-      },
-      "anastasya.c1.accolades-love-share": {
-        "alias": "一命慈爱三倍均分",
-        "note": "<b>一命</b>，<b>慈爱</b>封存自身时均分给队友的<b>荣勋</b>提升至<b>300%</b>（4人队每人额外<b>+12%</b>暴伤与<b>+15%</b>攻击）"
-      },
-      "anastasya.c1.accolades-honor-share": {
-        "alias": "一命荣耀汇集攻精暴",
-        "note": "<b>一命</b>，<b>荣耀</b>封存队友时按队友元素汇总获得其<b>荣勋</b>（每名+12%暴伤，冰队友+15%攻，非冰队友+60精通）"
+        "alias": "一命荣勋",
+        "note": "<b>一命</b>，常规提供暴伤<b>+12%</b>（冰队友攻击<b>+15%</b>，非冰队友精通<b>+60</b>），<b>慈爱</b>封存自身至解封后<b>8秒</b>内按<b>300%</b>均分安娜丝塔夏的冰荣勋"
       },
       "anastasya.c2.stellar-elevation": {
         "alias": "二命全队星烁擢升",
         "note": "<b>二命</b>，全队造成的<b>星超导</b>与<b>星扩散</b>反应伤害常驻<b>擢升5%</b>"
       },
       "anastasya.c2.love-crit": {
-        "alias": "二命慈爱全队星烁暴伤",
+        "alias": "二命慈爱星烁暴伤",
         "note": "<b>二命</b>，<b>慈爱</b>下施放<b>战技</b>后<b>30秒</b>，全队<b>星烁反应</b>伤害暴击伤害提升<b>50%</b>"
       },
       "anastasya.c2.honor-multiplier": {
@@ -4607,20 +4869,12 @@
         "note": "<b>二命</b>，<b>荣耀</b>下施放<b>战技</b>后<b>15秒</b>，普攻、<b>永夜将明</b>与<b>裁灭</b>造成原本<b>130%</b>伤害"
       },
       "anastasya.c4.accolades-self": {
-        "alias": "四命荣勋自身130%",
-        "note": "<b>四命</b>，<b>荣勋</b>效果变为原本<b>130%</b>，自身暴伤+<b>15.6%</b>、攻击+<b>19.5%</b>"
+        "alias": "四命荣勋",
+        "note": "<b>四命</b>，全队<b>荣勋</b>效果强化至<b>130%</b>：常规暴伤<b>+15.6%</b>、攻击<b>+19.5%</b>，<b>荣耀</b>封存队友至解封后<b>8秒</b>内汇集全队荣勋（六命点按裁灭未封存时亦同享）"
       },
       "anastasya.c4.accolades-team": {
-        "alias": "四命荣勋队友130%",
-        "note": "<b>四命</b>，<b>荣勋</b>效果变为原本<b>130%</b>，队友暴伤+<b>15.6%</b>、冰队友攻击+<b>19.5%</b>、非冰队友精通+<b>78</b>"
-      },
-      "anastasya.c4.accolades-love-share": {
-        "alias": "四命慈爱均分130%",
-        "note": "<b>四命</b>，<b>慈爱</b>封存均分的<b>荣勋</b>同步提升至<b>130%</b>（4人队每人额外<b>+15.6%</b>暴伤与<b>+19.5%</b>攻击）"
-      },
-      "anastasya.c4.accolades-honor-share": {
-        "alias": "四命荣耀汇集130%",
-        "note": "<b>四命</b>，<b>荣耀</b>汇集队友的<b>荣勋</b>同步提升至<b>130%</b>（每名+15.6%暴伤，冰+19.5%攻，非冰+78精通）"
+        "alias": "四命荣勋",
+        "note": "<b>四命</b>，全队<b>荣勋</b>效果强化至<b>130%</b>：常规暴伤<b>+15.6%</b>（冰队友攻击<b>+19.5%</b>，非冰队友精通<b>+78</b>），<b>慈爱</b>封存自身至解封后<b>8秒</b>内按<b>300%</b>均分安娜丝塔夏的冰荣勋"
       },
       "anastasya.c6.love-elevation": {
         "alias": "六命慈爱全队擢升",

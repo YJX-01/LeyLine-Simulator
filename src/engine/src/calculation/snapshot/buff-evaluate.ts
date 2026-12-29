@@ -30,6 +30,7 @@ import {
   hitPremiseFacts,
   reduceConditionGroup,
   selectedHitBranchPredicate,
+  selectionFacts,
   type CalculatorFactField,
   type CalculatorFactSetting,
 } from '../runtime/condition-presets';
@@ -153,6 +154,22 @@ function collectHitFactValues(
   return values;
 }
 
+function collectHitPremiseValues(
+  selected: NonNullable<ReturnType<typeof findBuildHit>>,
+  sourceId: string,
+): Map<string, boolean | number | string> {
+  const values = new Map<string, boolean | number | string>();
+  const branchPredicate = selectedHitBranchPredicate(selected);
+  if (!branchPredicate) return values;
+  const actorSubject = { kind: 'actor', id: sourceId } as const;
+  for (const setting of selectionFacts(branchPredicate, selected.entity.calculation.bundle, true, sourceId)) {
+    if (setting.value.value != null && typeof setting.value.value !== 'object') {
+      values.set(JSON.stringify([setting.subject ?? actorSubject, setting.key]), setting.value.value as boolean | number | string);
+    }
+  }
+  return values;
+}
+
 function collectHitTargets(
   hit: NonNullable<ReturnType<typeof findBuildHit>>['hit'] | undefined,
   family: string | undefined,
@@ -194,6 +211,7 @@ function collectHitTargets(
       targets.add('attribute.critDamage');
       targets.add(`attribute.reaction.${group}.baseBonus`);
       targets.add(`attribute.reaction.${group}.elevation`);
+      if (reaction.family === 'stellar-swirl') targets.add('attribute.reaction.stellar-swirl.coefficientBonus');
     }
   }
   expandStatTargets(targets);
@@ -332,6 +350,7 @@ function resolveBuffQueryState(
     };
   }
   const hitFactValues = selected && hit ? collectHitFactValues(selected, sourceId, builds.get(sourceId), current) : new Map<string, boolean | number | string>();
+  const hitPremiseValues = selected && hit ? collectHitPremiseValues(selected, sourceId) : new Map<string, boolean | number | string>();
   const order = project.timeline.find(r => r.id === recordId)?.order ?? Infinity;
   const skillRankActors = new Set<string>();
   const readTalentParameter = (binding: TalentParam, ownerId = recipientId) => {
@@ -358,7 +377,7 @@ function resolveBuffQueryState(
   };
   return {
     sourceId, recipientId, selected, reaction, hasQueryTarget: Boolean(selected || reaction), skill, hit, family, frame,
-    targets, skillRankActors, hitFactValues, derived, inherited, readTalentParameter, hasExplicitFact,
+    targets, skillRankActors, hitFactValues, hitPremiseValues, derived, inherited, readTalentParameter, hasExplicitFact,
     members, builds, rank, context, current, timeMs, recordId, order, disabled, applications,
   };
 }
@@ -545,23 +564,28 @@ function resolveGrantPremise(
     || (target === 'attribute.skillTalentLevelBonus' && query.skillRankActors.has(query.recipientId));
   if (query.hasQueryTarget && isDamageConditionalTarget(target, entity.calculation.bundle.attributes) && !relevant) return undefined;
 
+  const nonDerivedPredicateFields = bindingFactFields(effect.predicate, ownerId, query.recipientId, sourceId).filter(isNonDerivedPredicateField);
+  const teammate = ownerId !== sourceId;
+  if (!teammate && query.hitPremiseValues.size > 0 && nonDerivedPredicateFields.length > 0
+    && evalHitPredicate(effect.predicate, entity.calculation.bundle, ownerId, query.recipientId, sourceId, build, query.hitPremiseValues, {}) === false) {
+    return undefined;
+  }
+
   const rawControls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, query.recipientId, sourceId, build.constellation);
   const declarations = scene ? interval?.definition.facts : entity.metadata.facts;
   const controls: BuffControlSpec = {
     ...rawControls,
     fields: rawControls.fields
-      .filter(f => f.key !== scene?.id)
+      .filter(f => f.key !== scene?.id && !query.hitPremiseValues.has(JSON.stringify([f.subject ?? { kind: 'actor', id: ownerId }, f.key])))
       .map(f => ({ ...f, label: declarations?.[f.key]?.label, inherited: query.inherited.get(JSON.stringify(f.subject))?.[f.key]?.value ?? undefined })),
   };
-  const nonDerivedPredicateFields = bindingFactFields(effect.predicate, ownerId, query.recipientId, sourceId).filter(isNonDerivedPredicateField);
   const valueFields = bindingFactFields(effect.value, ownerId, query.recipientId, sourceId).filter(isValueFactField);
   const hasPredicateFact = nonDerivedPredicateFields.length > 0 || Boolean(controls.hp);
   const hasValueFact = valueFields.length > 0;
-  const teammate = ownerId !== sourceId;
   const sources = selectActiveEffectSources(query.context, ownerId, effect, query.recipientId, position, query.disabled, query.applications);
   const hitSatisfied = Boolean(
-    !teammate && effect.trigger.kind === 'permanent' && nonDerivedPredicateFields.length > 0
-    && effect.application !== 'explicit' && !controls.hp && !controls.stacks && !hasValueFact
+    !teammate && effect.trigger.kind === 'permanent' && effect.application !== 'explicit'
+    && !controls.hp && !controls.stacks && !hasValueFact && nonDerivedPredicateFields.length > 0
     && evalHitPredicate(effect.predicate, entity.calculation.bundle, ownerId, query.recipientId, sourceId, build, query.hitFactValues, query.context.teamFacts) === true,
   );
   const predicateFactsExplicit = (!nonDerivedPredicateFields.length || hitSatisfied || nonDerivedPredicateFields.some(f => query.hasExplicitFact(f.key, ownerId, f.subject)))

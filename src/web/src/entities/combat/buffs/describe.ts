@@ -1,6 +1,7 @@
 import {
   calculatorIntervals,
   classifyEffectRecipientScope,
+  compareNumericRelation,
   mergeEvaluationChoices,
   resolveEvaluatedGrantChoices,
   staticRankSatisfied,
@@ -26,6 +27,54 @@ import type { BuffAutoScale, BuffEffectPart, CalculatorBuff } from './labels';
 type FormulaTemplate = BuffEntity['calculation']['bundle']['formulas'][number]['template'];
 type FormulaBinding = Extract<CalculationBinding, { kind: 'formula' }>;
 type RankReader = ReturnType<typeof createTalentRankReader>;
+type TeamActor = Project['candidate']['actors'][number];
+type TeamContext = { ownerId: string; members: readonly TeamActor[] };
+
+function evalTeamCount(
+  binding: Extract<CalculationBinding, { kind: 'team-count' }>,
+  ownerId: string,
+  members: readonly TeamActor[],
+): number | undefined {
+  if (!members.length) return undefined;
+  const resolved = members.map(actor => ({
+    id: actor.id,
+    element: actor.build?.character.identity.element ?? actor.element,
+  }));
+  if (resolved.some(actor => !actor.element)) return undefined;
+  const ownerEl = resolved.find(actor => actor.id === ownerId)?.element;
+  if (binding.elements === 'owner' && !ownerEl) return undefined;
+  const allowed = binding.elements === 'owner' ? [ownerEl!] : binding.elements;
+  const matched = resolved
+    .filter(actor => !binding.excludeOwner || actor.id !== ownerId)
+    .filter(actor => (binding.match === 'include') === allowed.includes(actor.element!));
+  const raw = binding.distinctElements ? new Set(matched.map(actor => actor.element)).size : matched.length;
+  return binding.cap !== undefined ? Math.min(raw, binding.cap) : raw;
+}
+
+function evalTeamCountPredicate(
+  binding: CalculationBinding | undefined,
+  bundle: BuffEntity['calculation']['bundle'],
+  ownerId: string,
+  members: readonly TeamActor[],
+): boolean | undefined {
+  if (!binding || binding.kind !== 'formula') return undefined;
+  const tpl = bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(binding.formula))?.template;
+  if (!tpl) return undefined;
+  if (tpl.id === 'condition-group') {
+    const values = Object.values(binding.inputs).map(term => evalTeamCountPredicate(term, bundle, ownerId, members));
+    const reduced = tpl.operator === 'all'
+      ? (values.includes(false) ? false : values.every(v => v === true) ? true : undefined)
+      : (values.includes(true) ? true : values.every(v => v === false) ? false : undefined);
+    return reduced === undefined ? undefined : tpl.negate ? !reduced : reduced;
+  }
+  if ((tpl.id === 'quantity-condition' || tpl.id === 'threshold-condition') && tpl.threshold !== undefined) {
+    const input = binding.inputs[tpl.input];
+    if (input?.kind !== 'team-count') return undefined;
+    const count = evalTeamCount(input, ownerId, members);
+    return count === undefined ? undefined : compareNumericRelation(count, tpl.relation, tpl.threshold);
+  }
+  return undefined;
+}
 
 const PANEL_AUTO_SCALE_KEYS = new Set<BuffAutoScale['statKey']>([
   'attack', 'whiteAttack', 'hp', 'whiteHp', 'defense', 'whiteDefense', 'elementalMastery', 'energyRecharge',
@@ -140,9 +189,14 @@ function bindingInputs(binding: CalculationBinding, entity: BuffEntity): string[
   }
   if (binding.kind === 'team-count') {
     if (binding.elements === 'owner') {
-      return [`${binding.match === 'include' ? '同元素' : '异元素'}队员人数${binding.excludeOwner ? '（除装备者外）' : ''}`];
+      return [`${binding.match === 'include' ? '同元素' : '异元素'}${binding.excludeOwner ? '队友' : '队员'}人数`];
     }
-    return [`${binding.match === 'exclude' ? '非' : ''}${binding.elements.map(realElementLabel).join('、')}${binding.distinctElements ? '元素种数' : '元素队员人数'}`];
+    if (binding.match === 'include' && binding.elements.length >= 7) {
+      return [binding.distinctElements ? '不同元素种数' : binding.excludeOwner ? '其他队员人数' : '队员人数'];
+    }
+    const prefix = `${binding.match === 'exclude' ? '非' : ''}${binding.elements.map(realElementLabel).join('、')}`;
+    const role = binding.distinctElements ? '元素种数' : binding.excludeOwner ? '元素队友人数' : '元素队员人数';
+    return [`${prefix}${role}`];
   }
   if (binding.kind === 'team-region') return [`${binding.match === 'exclude' ? '非' : ''}${binding.region}队员人数`];
   return binding.kind === 'formula' ? Object.values(binding.inputs).flatMap(input => bindingInputs(input, entity)) : [];
@@ -278,6 +332,7 @@ function describeLinearBonus(
   build: Build,
   entity: BuffEntity,
   rank: RankReader,
+  teamContext?: TeamContext,
 ): BuffEffectPart {
   const inputBinding = binding.inputs[tpl.input];
   if (tpl.inputUnit === 'count') {
@@ -288,14 +343,36 @@ function describeLinearBonus(
       rate = -rate;
       if (cap !== undefined) cap = -cap;
     }
+    const pct = tpl.outputUnit === 'scalar' && !isMultiplier;
     let stepPrefix = '每层';
     if (inputBinding?.kind === 'team-count') {
       const inputLabel = bindingInputs(inputBinding, entity)[0] ?? '';
       stepPrefix = inputLabel.endsWith('种数')
         ? `每种${inputLabel.replace(/种数$/, '')}`
-        : `每名${inputLabel.replace(/队员人数/, '队员')}`;
+        : `每名${inputLabel.replace(/人数$/, '')}`;
+      if (teamContext && teamContext.members.length >= 2) {
+        const count = evalTeamCount(inputBinding, teamContext.ownerId, teamContext.members);
+        if (count !== undefined && count > 0) {
+          const effective = tpl.maxInput !== undefined ? Math.min(count, tpl.maxInput) : count;
+          const rawTotal = tpl.offset + rate * effective;
+          const total = cap !== undefined ? (rate >= 0 ? Math.min(rawTotal, cap) : Math.max(rawTotal, cap)) : rawTotal;
+          const countLabel = inputLabel.endsWith('种数')
+            ? `${effective}种${inputLabel.replace(/种数$/, '')}`
+            : `${effective}名${inputLabel.replace(/人数$/, '')}`;
+          return {
+            target: rawTarget,
+            scope,
+            kind: 'linearCount',
+            unit: tpl.outputUnit,
+            rateValue: rate,
+            maxCount: tpl.maxInput,
+            capValue: cap,
+            numericValue: total,
+            text: `${label} ${total >= 0 ? '+' : '-'}${pct ? fmtPct(total) : fmtNum(Math.abs(total))}（${countLabel}）`,
+          };
+        }
+      }
     }
-    const pct = tpl.outputUnit === 'scalar' && !isMultiplier;
     const capStr = cap !== undefined ? `（上限 ${fmtCapValue(Math.abs(cap), pct, isMultiplier)}）` : '';
     return {
       target: rawTarget,
@@ -330,6 +407,7 @@ function describeAttributeConversion(
   build: Build,
   entity: BuffEntity,
   rank: RankReader,
+  teamContext?: TeamContext,
 ): BuffEffectPart | undefined {
   const rate = magnitude(binding.inputs[tpl.rate], build, entity, rank);
   const basis = binding.inputs[tpl.attribute];
@@ -382,6 +460,7 @@ function describeFormulaTemplate(
   build: Build,
   entity: BuffEntity,
   rank: RankReader,
+  teamContext?: TeamContext,
 ): BuffEffectPart | undefined {
   if (tpl.id === 'stat-product') {
     const rate = magnitude(binding.inputs.rate, build, entity, rank);
@@ -435,7 +514,7 @@ function describeFormulaTemplate(
     return { target: rawTarget, scope, kind: 'other', text: `${displayLabel}${rangeText}` };
   }
   if (tpl.id === 'linear-bonus') {
-    return describeLinearBonus(tpl, binding, rawTarget, target, label, scope, isMultiplier, build, entity, rank);
+    return describeLinearBonus(tpl, binding, rawTarget, target, label, scope, isMultiplier, build, entity, rank, teamContext);
   }
   if (tpl.id === 'capped-conversion') {
     const rate = magnitude(binding.inputs.rate, build, entity, rank);
@@ -477,6 +556,7 @@ export function describeBuffEffectPart(
   build: Build,
   entity: BuffEntity,
   rank: RankReader,
+  teamContext?: TeamContext,
 ): BuffEffectPart {
   const scope = classifyEffectRecipientScope(effect, entity.calculation.bundle);
   const rawTarget = effect.target.kind === 'port' ? effect.target.port : effect.target.attribute.id;
@@ -486,7 +566,7 @@ export function describeBuffEffectPart(
   if (effect.value.kind === 'formula') {
     const formulas = new Map(entity.calculation.bundle.formulas.map(entry => [definitionKey(entry.identity), entry.template]));
     const tpl = formulas.get(definitionKey(effect.value.formula));
-    const described = tpl && describeFormulaTemplate(tpl, effect.value, effect, rawTarget, target, label, scope, isMultiplier, formulas, build, entity, rank);
+    const described = tpl && describeFormulaTemplate(tpl, effect.value, effect, rawTarget, target, label, scope, isMultiplier, formulas, build, entity, rank, teamContext);
     if (described) return described;
   }
   const amount = magnitude(effect.value, build, entity, rank);
@@ -517,27 +597,65 @@ export function describeBuffEffectPart(
   return { target: rawTarget, scope, kind: 'other', text: inputs.length ? `${label}（按${inputs.join('、')}计算）` : label };
 }
 
-export function formatMergedEffectParts(parts: readonly BuffEffectPart[]): string {
+export function formatMergedEffectParts(parts: readonly BuffEffectPart[], options: { sumAdditive?: boolean } = {}): string {
   if (!parts.length) return '';
+  const { sumAdditive = false } = options;
   const resistanceGroups = new Map<number, string[]>();
   const elementBonusGroups = new Map<number, string[]>();
+  const resistanceByEl = new Map<string, number>();
+  const elementBonusByEl = new Map<string, number>();
   const statProducts = new Map<string, { target: string; basisKey: string; rate: number }>();
-  const others: string[] = [];
+  const additiveGroups = new Map<string, { target: string; unit: string; sum: number; count: number; firstText: string }>();
+  const orderedOthers: ({ kind: 'text'; text: string } | { kind: 'additive'; key: string })[] = [];
+  const seenTexts = new Set<string>();
   const pushEl = (map: Map<number, string[]>, val: number, el: string) => {
     const list = map.get(val) ?? [];
     if (!list.includes(el)) list.push(el);
     map.set(val, list);
   };
   for (const part of parts) {
-    if (part.kind === 'resistance' && part.element && part.numericValue !== undefined) pushEl(resistanceGroups, part.numericValue, part.element);
-    else if (part.kind === 'elementBonus' && part.element && part.numericValue !== undefined) pushEl(elementBonusGroups, part.numericValue, part.element);
-    else if (part.kind === 'statProduct' && part.basisKey && part.rateValue !== undefined) {
+    if (part.kind === 'resistance' && part.element && part.numericValue !== undefined) {
+      if (sumAdditive) resistanceByEl.set(part.element, (resistanceByEl.get(part.element) ?? 0) + part.numericValue);
+      else pushEl(resistanceGroups, part.numericValue, part.element);
+    } else if (part.kind === 'elementBonus' && part.element && part.numericValue !== undefined) {
+      if (sumAdditive) elementBonusByEl.set(part.element, (elementBonusByEl.get(part.element) ?? 0) + part.numericValue);
+      else pushEl(elementBonusGroups, part.numericValue, part.element);
+    } else if (part.kind === 'statProduct' && part.basisKey && part.rateValue !== undefined) {
       const key = `${part.target}|${part.basisKey}`;
       const existing = statProducts.get(key);
       if (existing) existing.rate += part.rateValue;
       else statProducts.set(key, { target: part.target, basisKey: part.basisKey, rate: part.rateValue });
-    } else if (!others.includes(part.text)) others.push(part.text);
+    } else if (
+      sumAdditive
+      && (part.kind === 'constant' || part.kind === 'linearCount')
+      && part.numericValue !== undefined
+      && part.unit !== undefined
+      && !isMultiplierTarget(stripAttr(part.target))
+      && stripAttr(part.target) !== 'target.ordinaryDamageReduction'
+    ) {
+      const key = `${part.target}|${part.unit}`;
+      const existing = additiveGroups.get(key);
+      if (existing) {
+        existing.sum += part.numericValue;
+        existing.count += 1;
+      } else {
+        additiveGroups.set(key, { target: part.target, unit: part.unit, sum: part.numericValue, count: 1, firstText: part.text });
+        orderedOthers.push({ kind: 'additive', key });
+      }
+    } else if (!seenTexts.has(part.text)) {
+      seenTexts.add(part.text);
+      orderedOthers.push({ kind: 'text', text: part.text });
+    }
   }
+  if (sumAdditive) {
+    for (const [el, val] of resistanceByEl) pushEl(resistanceGroups, val, el);
+    for (const [el, val] of elementBonusByEl) pushEl(elementBonusGroups, val, el);
+  }
+  const others = orderedOthers.map(entry => {
+    if (entry.kind === 'text') return entry.text;
+    const g = additiveGroups.get(entry.key)!;
+    return g.count > 1 ? formatBuffTargetAmount(g.target, g.sum, g.unit) : g.firstText;
+  });
   const lines = [
     ...[...statProducts.values()].map(({ target, basisKey, rate }) =>
       `${buffStatLabel(target)}${rate >= 0 ? ' +' : ' -'}${buffTargetLabel(basisKey)} × ${fmtPct(rate, 4)}`),
@@ -703,6 +821,22 @@ function resolveGrantMeta(grant: ReturnType<typeof grantedBuildEffects>[number] 
   };
 }
 
+function isZeroTeamCountContribution(
+  effect: EffectDefinition,
+  entity: BuffEntity,
+  teamContext: TeamContext,
+): boolean {
+  const value = effect.value;
+  if (teamContext.members.length < 2 || value.kind !== 'formula') return false;
+  const tpl = entity.calculation.bundle.formulas.find(
+    entry => definitionKey(entry.identity) === definitionKey(value.formula),
+  )?.template;
+  if (tpl?.id !== 'linear-bonus' || tpl.inputUnit !== 'count' || tpl.offset !== 0) return false;
+  const input = value.inputs[tpl.input];
+  if (input?.kind !== 'team-count') return false;
+  return evalTeamCount(input, teamContext.ownerId, teamContext.members) === 0;
+}
+
 function buildGrantPresentation(
   grant: ReturnType<typeof grantedBuildEffects>[number] & { build: Build },
   rank: RankReader,
@@ -711,10 +845,11 @@ function buildGrantPresentation(
     castCategoryLabels?: readonly string[];
     hp?: CalculatorBuff['controls']['hp'];
     hasStacks?: boolean;
+    teamContext?: TeamContext;
   } = {},
 ) {
   const meta = resolveGrantMeta(grant);
-  const effectPart = describeBuffEffectPart(grant.effect, grant.build, grant.entity, rank);
+  const effectPart = describeBuffEffectPart(grant.effect, grant.build, grant.entity, rank, options.teamContext);
   const matchedCastSkills = options.matchedCastSkills ?? [];
   const autoNoteBase = describeBuffAutoNote(grant.effect, grant.entity, {
     castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
@@ -768,14 +903,21 @@ export function calculatorBuffChoices(
   const batch = resolveEvaluatedGrantChoices(project, sourceId, damage, timeMs, recordId, intervals);
   if (!batch) return [];
   const choices: CalculatorBuff[] = [];
+  const teamFilteredIds = new Set<string>();
+  const members = project.candidate.actors;
   for (const evaluated of batch.grants) {
     const { grant, controls, castContext, items } = evaluated;
     if (!items.length) continue;
+    const teamContext: TeamContext = { ownerId: grant.ownerId, members };
+    const teamPredicateFalse = evalTeamCountPredicate(grant.effect.predicate, grant.entity.calculation.bundle, grant.ownerId, members) === false;
+    const zeroTeamCount = isZeroTeamCountContribution(grant.effect, grant.entity, teamContext);
+    if (teamPredicateFalse || zeroTeamCount) teamFilteredIds.add(grant.effect.identity.id);
     const presentation = buildGrantPresentation(grant, batch.rank, {
       matchedCastSkills: castContext.matchedCastSkills,
       castCategoryLabels: castContext.castCategories.map(category => CATEGORY_LABELS[category]),
       hp: controls.hp,
       hasStacks: Boolean(controls.stacks),
+      teamContext,
     });
     const modifierSpec = { id: grant.effect.identity.id, target: grant.target, requirements: [...controls.requirements], part: presentation.effectPart };
     for (const item of items) {
@@ -799,7 +941,7 @@ export function calculatorBuffChoices(
       });
     }
   }
-  return mergeEvaluationChoices(choices, (previous, choice) => {
+  const merged = mergeEvaluationChoices(choices, (previous, choice) => {
     if (choice.modifierSpecs?.length) previous.modifierSpecs = [...(previous.modifierSpecs ?? []), ...choice.modifierSpecs];
     if (previous.effectParts && choice.effectParts) {
       previous.effectParts.push(...choice.effectParts);
@@ -812,4 +954,14 @@ export function calculatorBuffChoices(
       previous.recipientScope = choice.recipientScope;
     }
   });
+  for (const choice of merged) {
+    if (!choice.modifierSpecs || choice.modifierSpecs.length < 2) continue;
+    const activeSpecs = choice.modifierSpecs.filter(spec => !teamFilteredIds.has(spec.id));
+    if (activeSpecs.length > 0 && activeSpecs.length < choice.modifierSpecs.length) {
+      choice.modifierSpecs = activeSpecs;
+      choice.effectParts = activeSpecs.map(spec => spec.part);
+      choice.description = formatMergedEffectParts(choice.effectParts);
+    }
+  }
+  return merged;
 }

@@ -1234,12 +1234,12 @@
         "kind": "enum",
         "values": [
           "none",
-          "level-1",
-          "level-2",
-          "level-3"
+          "一级",
+          "二级",
+          "三级"
         ]
       },
-      "label": "当前场上角色的热情拂扫护盾等级（level-1 一级、level-2 二级、level-3 三级）"
+      "label": "当前场上角色的热情拂扫护盾等级"
     },
     "xinyan.fatalAccelerationWindow": {
       "scope": "owner",
@@ -1270,11 +1270,11 @@
         "input": "mode",
         "values": [
           "none",
-          "level-1",
-          "level-2",
-          "level-3"
+          "一级",
+          "二级",
+          "三级"
         ],
-        "equals": "level-1"
+        "equals": "一级"
       }
     },
     {
@@ -1284,11 +1284,11 @@
         "input": "mode",
         "values": [
           "none",
-          "level-1",
-          "level-2",
-          "level-3"
+          "一级",
+          "二级",
+          "三级"
         ],
-        "equals": "level-2"
+        "equals": "二级"
       }
     },
     {
@@ -1298,11 +1298,11 @@
         "input": "mode",
         "values": [
           "none",
-          "level-1",
-          "level-2",
-          "level-3"
+          "一级",
+          "二级",
+          "三级"
         ],
-        "equals": "level-3"
+        "equals": "三级"
       }
     }
   ],

@@ -16,8 +16,9 @@ import {
 } from '@leyline/engine';
 import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, FactSubject, Value } from '@leyline/schema';
 import { stripRichText } from '../../../shared/lib/rich-text';
+import { buffEnumLabel } from '../../../shared/lib/workbench-labels';
 import { formatBuffTargetAmount, formatMergedEffectParts } from './describe';
-import { buffDisplayName, buffStatLabel } from './labels';
+import { buffDisplayName, buffFactNames, buffStatLabel } from './labels';
 import type { BuffAutoScale, CalculatorBuff } from './labels';
 
 type BuffFieldWithLabel = CalculatorFactField & { label: string };
@@ -237,10 +238,10 @@ function resolveCardFields(
   fieldLookup: ReadonlyMap<string, BuffFieldWithLabel>,
   ownerId: string,
   ownerName: string,
-  excludedFieldId?: string,
+  excludedFieldIds?: ReadonlySet<string>,
 ) {
   return [...new Map(items.flatMap(i => i.controls.fields).map(f => [fieldId(f), f])).values()]
-    .filter(f => !f.fromTrigger && fieldId(f) !== excludedFieldId && !(f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key)) && items.every(i => !isFieldControlledByToggle(i, f)))
+    .filter(f => !f.fromTrigger && !excludedFieldIds?.has(fieldId(f)) && !(f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key)) && items.every(i => !isFieldControlledByToggle(i, f)))
     .map(f => fieldLookup.get(fieldId(f)))
     .filter((f): f is BuffFieldWithLabel => Boolean(f))
     .map(f => ({ ...f, displayLabel: cleanCardFieldLabel(f, ownerId, ownerName) }));
@@ -285,7 +286,74 @@ function buildSingleCardTiers(item: CalculatorBuff, current: DamageRequest, chec
           activeTierId: activeTier?.id,
           defaultTierId: fullTier.id,
           valueText: activeTier ? activeTier.summary : fallbackTierText([baseTier, fullTier], true),
-          excludedFieldId: JSON.stringify([reqSubject, countReq.key]),
+          excludedFieldIds: new Set([JSON.stringify([reqSubject, countReq.key])]),
+        };
+      }
+    }
+  }
+
+  const isSpecialOptKey = (key: string) => ['onField', 'shielded', 'hpRatio', 'radiance'].includes(key);
+  const normReqSig = (r: CalculatorFactSetting) => JSON.stringify([subjectKey(r.subject, item.ownerId), r.key, r.value]);
+  if (
+    optReqs?.length
+    && optReqs.some(r => r.value.kind === 'boolean')
+    && optReqs.every(r =>
+      (r.value.kind === 'boolean' || r.value.kind === 'enum')
+      && !(r.subject?.kind === 'team' && derivedTeamFactKeys.has(r.key))
+      && !isSpecialOptKey(r.key),
+    )
+    && optReqs
+      .filter(r => r.value.kind === 'boolean')
+      .every(r => item.controls.fields.some(f => !f.fromTrigger && f.key === r.key && subjectKey(f.subject, item.ownerId) === subjectKey(r.subject, item.ownerId)))
+  ) {
+    const commonNormSigs = new Set(item.controls.requirements.map(normReqSig));
+    const optNormSigs = new Set(optReqs.map(normReqSig));
+    const baseSpecs = specs.filter(s => !s.requirements.some(r => optNormSigs.has(normReqSig(r))));
+    const extraSpecs = specs.filter(s => s.requirements.some(r => optNormSigs.has(normReqSig(r))));
+    const extraClean = extraSpecs.every(s => s.requirements.every(r => commonNormSigs.has(normReqSig(r)) || optNormSigs.has(normReqSig(r))));
+    if (baseSpecs.length && extraSpecs.length && extraClean) {
+      const baseSummary = formatMergedEffectParts(baseSpecs.map(s => s.part), { sumAdditive: true });
+      const fullSummary = formatMergedEffectParts([...baseSpecs, ...extraSpecs].map(s => s.part), { sumAdditive: true });
+      if (baseSummary && fullSummary && baseSummary !== fullSummary) {
+        const sameTarget = new Set(specs.map(s => s.target)).size === 1;
+        const enumReq = optReqs.find(r => r.value.kind === 'enum');
+        const boolReq = optReqs.find(r => r.value.kind === 'boolean')!;
+        const boolRaw = buffFactNames[boolReq.key] ?? item.controls.fields.find(f => f.key === boolReq.key)?.label ?? '';
+        const boolShort = boolRaw.replace(/（[^）]*）/g, '').trim();
+        const enumLabel = enumReq ? buffEnumLabel(String(enumReq.value.value)) : '';
+        const fullLabel = enumLabel
+          ? (boolShort.length >= 1 && boolShort.length <= 4 ? `${enumLabel}${boolShort}` : `${enumLabel}强化`)
+          : (boolShort.length >= 1 && boolShort.length <= 4 ? boolShort : '强化');
+        const compactBase = compactTierValue(baseSummary);
+        const compactFull = compactTierValue(fullSummary);
+        const baseTier: BuffCardTier = {
+          id: `${item.id}:tier:base`,
+          label: sameTarget && compactBase !== baseSummary ? `常规 ${compactBase}` : '常规',
+          summary: baseSummary,
+          activeItems: [item],
+          inactiveItems: [],
+          facts: optReqs
+            .filter(r => r.value.kind === 'boolean')
+            .map(r => ({ key: r.key, subject: r.subject ?? { kind: 'actor' as const, id: item.ownerId }, value: { kind: 'boolean' as const, value: !r.value.value } })),
+        };
+        const fullTier: BuffCardTier = {
+          id: `${item.id}:tier:full`,
+          label: sameTarget && compactFull !== fullSummary ? `${fullLabel} ${compactFull}` : fullLabel,
+          summary: fullSummary,
+          activeItems: [item],
+          inactiveItems: [],
+          facts: optReqs.map(r => ({ key: r.key, subject: r.subject ?? { kind: 'actor' as const, id: item.ownerId }, value: r.value })),
+        };
+        const fullActive = optReqs.every(r => buffFactValue(item, current, r.key, r.subject ?? { kind: 'actor', id: item.ownerId }) === r.value.value);
+        const activeTier = checked ? (fullActive ? fullTier : baseTier) : undefined;
+        return {
+          tiers: [baseTier, fullTier],
+          activeTierId: activeTier?.id,
+          defaultTierId: fullTier.id,
+          valueText: activeTier
+            ? activeTier.summary
+            : sameTarget ? fallbackTierText([baseTier, fullTier], true, fullLabel) : `${baseSummary} / ${fullLabel}：${fullSummary}`,
+          excludedFieldIds: new Set(optReqs.map(r => JSON.stringify([r.subject ?? { kind: 'actor', id: item.ownerId }, r.key]))),
         };
       }
     }
@@ -321,7 +389,7 @@ function buildSingleCardTiers(item: CalculatorBuff, current: DamageRequest, chec
     activeTierId: activeTier?.id,
     defaultTierId: tiers.at(-1)!.id,
     valueText: activeTier ? activeTier.summary : fallbackTierText(tiers, sameTarget, unitWord === '阶' ? '满阶' : '满层'),
-    excludedFieldId: JSON.stringify([reqSubject, firstReq.key]),
+    excludedFieldIds: new Set([JSON.stringify([reqSubject, firstReq.key])]),
   };
 }
 
@@ -414,14 +482,14 @@ function buildMultiEntryTierCards(
     });
     const activeEntry = entries.find(({ item }) => isChecked(item));
     const checked = Boolean(activeEntry);
-    const excludedFieldId = JSON.stringify([entries[0].req.subject ?? { kind: 'actor', id: primary.ownerId }, entries[0].req.key]);
+    const excludedFieldIds = new Set([JSON.stringify([entries[0].req.subject ?? { kind: 'actor', id: primary.ownerId }, entries[0].req.key])]);
     cards.push(createCard({
       key: `tier:${groupKey}`, primary, items: entries.map(e => e.item),
       relevant: entries.some(e => e.item.relevant), checked, inherent: false, note: primary.intro || primary.autoNote,
       valueText: activeEntry ? activeEntry.item.description : fallbackTierText(tiers, sameTarget),
       tiers, activeTierId: activeEntry?.item.id,
       defaultTierId: ([...entries].reverse().find(({ item }) => item.relevant) ?? entries.at(-1))!.item.id,
-      fields: checked ? resolveCardFields(entries.map(e => e.item), fieldLookup, primary.ownerId, actorNames.get(primary.ownerId) ?? primary.source, excludedFieldId) : [],
+      fields: checked ? resolveCardFields(entries.map(e => e.item), fieldLookup, primary.ownerId, actorNames.get(primary.ownerId) ?? primary.source, excludedFieldIds) : [],
     }));
   }
 }
@@ -450,8 +518,12 @@ export function buildCalculatorBuffCards(options: {
   buildMultiEntryTierCards(choices, isChecked, fieldLookup, actorNames, usedIds, cards);
 
   const condSig = (item: CalculatorBuff) => JSON.stringify([
-    item.controls.toggleFact ?? null, item.controls.toggleSubject ?? null, item.controls.requirements,
-    item.controls.anyRequirements ?? null, item.trigger?.skill ?? null, Boolean(item.trigger?.confirm),
+    item.trigger?.skill ?? null,
+    Boolean(item.trigger?.confirm),
+    item.controls.requirements.map(r => [r.subject ?? { kind: 'actor', id: item.ownerId }, r.key, r.value]),
+    item.controls.anyRequirements ?? null,
+    item.controls.hp ?? null,
+    item.controls.stacks ?? null,
   ]);
   const priorityGroups = new Map<string, CalculatorBuff[]>();
   for (const item of choices) {
@@ -470,7 +542,7 @@ export function buildCalculatorBuffCards(options: {
     }
     const checked = isChecked(item);
     const singleTiers = buildSingleCardTiers(item, current, checked);
-    const cardFields = checked ? resolveCardFields([item], fieldLookup, item.ownerId, actorNames.get(item.ownerId) ?? item.source, singleTiers?.excludedFieldId) : [];
+    const cardFields = checked ? resolveCardFields([item], fieldLookup, item.ownerId, actorNames.get(item.ownerId) ?? item.source, singleTiers?.excludedFieldIds) : [];
     const auto = resolveAutoValue(item, realResult, actorPanels?.get(item.ownerId), current);
     cards.push(createCard({
       key: item.id, primary: item, items: [item], relevant: Boolean(item.relevant), checked,

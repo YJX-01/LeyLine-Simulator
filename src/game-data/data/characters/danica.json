@@ -2134,8 +2134,8 @@
         "kind": "enum",
         "values": [
           "none",
-          "guard",
-          "cleaner"
+          "御前护卫",
+          "清扫者"
         ]
       },
       "label": "侍者形态（无 / 御前护卫 / 清扫者）"
@@ -2205,10 +2205,10 @@
         "input": "mode",
         "values": [
           "none",
-          "guard",
-          "cleaner"
+          "御前护卫",
+          "清扫者"
         ],
-        "equals": "guard"
+        "equals": "御前护卫"
       }
     },
     {
@@ -2218,10 +2218,10 @@
         "input": "mode",
         "values": [
           "none",
-          "guard",
-          "cleaner"
+          "御前护卫",
+          "清扫者"
         ],
-        "equals": "cleaner"
+        "equals": "清扫者"
       }
     },
     {

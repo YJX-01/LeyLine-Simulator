@@ -460,7 +460,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           <div :id="`${idPrefix}-record-info-body`" v-show="recordInfoExpanded" class="ui-stack" data-gap="md">
             <div class="ui-cluster record-title-row" data-gap="sm">
               <strong class="record-body-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
-              <span v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</span>
+              <span v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(selected.definition)) }}</span>
             </div>
             <div v-if="recordMetaItems.length" class="inspector-meta-grid">
               <div v-for="item in recordMetaItems" :key="item.label" class="inspector-meta-item ui-tabular">

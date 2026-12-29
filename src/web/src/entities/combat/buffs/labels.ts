@@ -178,7 +178,7 @@ export const buffFactNames: Record<string, string> = {
   'anastasya.blessing': '极星圣裁加护形态',
   'anastasya.newWorldActive': '致新世界持续中',
   'anastasya.accolades': '持有荣勋状态',
-  'anastasya.sealedMode': '封存均分状态',
+  'anastasya.sealed': '封存',
   'anastasya.c2Window': '二命战技加护窗口',
   'anastasya.c6Window': '六命战技擢升窗口',
   'silverdawn.whiteCrownBequest': '银昼 / 白冕的遗礼',

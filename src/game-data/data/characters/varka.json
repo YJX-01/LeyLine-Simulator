@@ -2853,8 +2853,8 @@
         "kind": "enum",
         "values": [
           "none",
-          "four-winds",
-          "azure-fang"
+          "四风将起",
+          "苍噬"
         ]
       }
     },
@@ -2943,10 +2943,10 @@
         "input": "mode",
         "values": [
           "none",
-          "four-winds",
-          "azure-fang"
+          "四风将起",
+          "苍噬"
         ],
-        "equals": "four-winds"
+        "equals": "四风将起"
       }
     },
     {
@@ -2956,10 +2956,10 @@
         "input": "mode",
         "values": [
           "none",
-          "four-winds",
-          "azure-fang"
+          "四风将起",
+          "苍噬"
         ],
-        "equals": "azure-fang"
+        "equals": "苍噬"
       }
     },
     {

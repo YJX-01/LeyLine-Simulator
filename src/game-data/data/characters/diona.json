@@ -1559,11 +1559,11 @@
         "kind": "enum",
         "values": [
           "none",
-          "tap",
-          "hold"
+          "点按",
+          "长按"
         ]
       },
-      "label": "当前E护盾方式（tap 点按 / hold 长按）"
+      "label": "当前E护盾方式"
     },
     "diona.directEnergy.c1": {
       "scope": "owner",
@@ -1600,10 +1600,10 @@
         "input": "mode",
         "values": [
           "none",
-          "tap",
-          "hold"
+          "点按",
+          "长按"
         ],
-        "equals": "tap"
+        "equals": "点按"
       }
     },
     {
@@ -1613,10 +1613,10 @@
         "input": "mode",
         "values": [
           "none",
-          "tap",
-          "hold"
+          "点按",
+          "长按"
         ],
-        "equals": "hold"
+        "equals": "长按"
       }
     },
     {

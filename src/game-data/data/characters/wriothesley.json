@@ -1924,8 +1924,8 @@
         "kind": "enum",
         "values": [
           "none",
-          "on-field",
-          "off-field"
+          "站场",
+          "后台"
         ]
       },
       "label": "四命非星超导下溢出治疗攻速状态（站场4秒／后台6秒）"
@@ -2012,10 +2012,10 @@
         "input": "mode",
         "values": [
           "none",
-          "on-field",
-          "off-field"
+          "站场",
+          "后台"
         ],
-        "equals": "on-field"
+        "equals": "站场"
       }
     },
     {
@@ -2025,10 +2025,10 @@
         "input": "mode",
         "values": [
           "none",
-          "on-field",
-          "off-field"
+          "站场",
+          "后台"
         ],
-        "equals": "off-field"
+        "equals": "后台"
       }
     },
     {

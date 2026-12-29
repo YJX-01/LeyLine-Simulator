@@ -25,7 +25,7 @@ import {
   reactionNames,
   stellarStages,
 } from '..';
-import { realElementLabel } from '../../../shared/lib/workbench-labels';
+import { buffEnumLabel, realElementLabel } from '../../../shared/lib/workbench-labels';
 import GameIcon from '../../../shared/game/GameIcon.vue';
 import UiNumberStepper from '../../../shared/ui/UiNumberStepper.vue';
 import SingleSelectPicker from '../../../shared/workbench/SingleSelectPicker.vue';
@@ -72,16 +72,6 @@ const emit = defineEmits<{
 }>();
 
 const idPrefix = useId();
-
-const eventEnumLabels: Record<string, string> = {
-  none: '无',
-  skill: '元素战技',
-  burst: '元素爆发',
-  'stellar-conduct': '星超导',
-  'stellar-swirl': '星扩散',
-  'four-winds': '四风将起',
-  'azure-fang': '苍噬',
-};
 
 const counterChargeOptions = [
   { id: '0', name: '0 档（无反击加成）' },
@@ -163,7 +153,7 @@ function extraFieldLabel(field: CalculatorMainPageEventField): string {
 
 function extraFieldEnumOptions(field: CalculatorMainPageEventField) {
   if (field.type.kind !== 'enum') return [];
-  return field.type.values.map(val => ({ id: val, name: eventEnumLabels[val] ?? val }));
+  return field.type.values.map(val => ({ id: val, name: buffEnumLabel(val) }));
 }
 
 function extraFieldNumericValue(field: CalculatorMainPageEventField): number {

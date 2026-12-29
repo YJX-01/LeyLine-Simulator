@@ -804,7 +804,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const c0Transfer = Math.min(paramAt(burst, 'param7', 10), guardPreAtk * paramAt(burst, 'param6', 10));
     const c1Transfer = Math.min(2 * paramAt(burst, 'param7', 10), guardPreAtk * 2 * paramAt(burst, 'param6', 10));
     const guardOverrides: Record<string, Value> = {
-      'danica.form': { kind: 'enum', value: 'guard' },
+      'danica.form': { kind: 'enum', value: '御前护卫' },
       'danica.burstActive': { kind: 'boolean', value: true },
     };
     expect(evalAttr(teamC0, 'danica', 'attack', guardOverrides)).toBeCloseTo(guardPreAtk + c0Transfer, 6);
@@ -874,7 +874,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const purgeCoeffL10 = paramAt(skill, 'param3', 10);
     const qBoostL10 = paramAt(burst, 'param8', 10);
     const cleanerOn: Record<string, Value> = {
-      'danica.form': { kind: 'enum', value: 'cleaner' },
+      'danica.form': { kind: 'enum', value: '清扫者' },
       'danica.burstActive': { kind: 'boolean', value: true },
     };
     const expectedC0Purge = cleanerAtk * purgeCoeffL10 * (1 + qBoostL10) * (1 + blessingBonus) * 0.9;
@@ -955,7 +955,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
                 'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
                 'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
                 'anastasya.accolades': fact({ kind: 'boolean', value: false }),
-                'anastasya.sealedMode': fact({ kind: 'enum', value: 'none' }),
+                'anastasya.sealed': fact({ kind: 'boolean', value: false }),
                 'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
                 'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
               },
@@ -1000,7 +1000,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
       'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
       'anastasya.accolades': fact({ kind: 'boolean', value: false }),
-      'anastasya.sealedMode': fact({ kind: 'enum', value: 'none' }),
+      'anastasya.sealed': fact({ kind: 'boolean', value: false }),
       'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
       'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
       ...Object.fromEntries(Object.entries(overrides).map(([key, value]) => [key, fact(value)])),
@@ -1057,19 +1057,22 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const teamC4 = makeAnaTeam(4);
     const loveSealed: Record<string, Value> = {
       'anastasya.accolades': { kind: 'boolean', value: true },
-      'anastasya.blessing': { kind: 'enum', value: 'love' },
-      'anastasya.sealedMode': { kind: 'enum', value: 'self' },
+      'anastasya.blessing': { kind: 'enum', value: '慈爱' },
+      'anastasya.sealed': { kind: 'boolean', value: true },
     };
     const honorSealed: Record<string, Value> = {
       'anastasya.accolades': { kind: 'boolean', value: true },
-      'anastasya.blessing': { kind: 'enum', value: 'honor' },
-      'anastasya.sealedMode': { kind: 'enum', value: 'teammates' },
+      'anastasya.blessing': { kind: 'enum', value: '荣耀' },
+      'anastasya.sealed': { kind: 'boolean', value: true },
     };
 
     // C0 Love sealed (3 others): Anastasya loses own 12% CD; teammates get 12% + 4% = 16% CD.
+    // C0 Honor sealed (3 others): teammates lose own 12% CD; Anastasya gets 12% + 36% = 48% CD.
     expect(readMemberAttr(teamC0, 'anastasya', 'critDamage', loveSealed)).toBeCloseTo(anaBaseCd, 8);
     expect(readMemberAttr(teamC0, 'kaeya', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.16, 8);
     expect(readMemberAttr(teamC0, 'vesna', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.16, 8);
+    expect(readMemberAttr(teamC0, 'anastasya', 'critDamage', honorSealed)).toBeCloseTo(anaBaseCd + 0.48, 8);
+    expect(readMemberAttr(teamC0, 'kaeya', 'critDamage', honorSealed)).toBeCloseTo(0.5, 8);
 
     // C1 Love sealed: Anastasya keeps own +12% CD & +15% ATK; Cryo teammate +24% CD & +30% ATK; non-Cryo +24% CD, +60 EM, +15% ATK (donor-element retained).
     expect(readMemberAttr(teamC1, 'anastasya', 'critDamage', loveSealed)).toBeCloseTo(anaBaseCd + 0.12, 8);
@@ -1144,7 +1147,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     };
 
     const honorState: Record<string, Value> = {
-      'anastasya.blessing': { kind: 'enum', value: 'honor' },
+      'anastasya.blessing': { kind: 'enum', value: '荣耀' },
       'anastasya.c2Window': { kind: 'boolean', value: true },
       'anastasya.c6Window': { kind: 'boolean', value: true },
     };
@@ -1207,10 +1210,10 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
           facts: {
             onField: fact({ kind: 'boolean', value: true }),
             radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
-            'anastasya.blessing': fact({ kind: 'enum', value: 'honor' }),
+            'anastasya.blessing': fact({ kind: 'enum', value: '荣耀' }),
             'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
             'anastasya.accolades': fact({ kind: 'boolean', value: false }),
-            'anastasya.sealedMode': fact({ kind: 'enum', value: 'none' }),
+            'anastasya.sealed': fact({ kind: 'boolean', value: false }),
             'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
             'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
             'silverdawn.whiteCrownBequest': fact({ kind: 'boolean', value: true }),

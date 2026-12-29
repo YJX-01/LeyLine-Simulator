@@ -78,7 +78,7 @@ export function buildActionGroupInspection(
       const ownerName = buffOwner?.name ?? buffOwner?.build?.character.identity.name ?? actorLabel(project, buff.actorId);
       const label = resolved?.grants[0]
         ? stripSeparatorDot(resolveBuildBuffDisplayName(resolved.grants[0], ownerName).label)
-        : stripSeparatorDot(definitionLabel(project, buff.buff.id));
+        : stripSeparatorDot(definitionLabel(buff.buff.id));
       return {
         id: buff.id,
         startMs: buff.startMs,

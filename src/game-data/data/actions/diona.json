@@ -763,8 +763,8 @@
                 "kind": "enum",
                 "values": [
                   "none",
-                  "tap",
-                  "hold"
+                  "点按",
+                  "长按"
                 ]
               },
               "kind": "value",
@@ -862,7 +862,7 @@
                     "kind": "literal",
                     "value": {
                       "kind": "enum",
-                      "value": "tap"
+                      "value": "点按"
                     }
                   }
                 }
@@ -901,7 +901,7 @@
                     "kind": "literal",
                     "value": {
                       "kind": "enum",
-                      "value": "hold"
+                      "value": "长按"
                     }
                   }
                 }

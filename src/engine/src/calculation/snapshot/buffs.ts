@@ -218,9 +218,15 @@ export function calculatorBuffChecked(item: BuffSelection, damage: DamageRequest
   return Boolean(enabled) && buffConditionsMet(item, damage);
 }
 
-function addUniqueBooleanRequirement(requirements: CalculatorFactSetting[], key: string, subject: CalculatorFactSetting['subject']) {
-  const subjectSig = JSON.stringify(subject);
-  if (!requirements.some(entry => entry.key === key && JSON.stringify(entry.subject) === subjectSig)) {
+function addUniqueBooleanRequirement(
+  requirements: CalculatorFactSetting[],
+  key: string,
+  subject: CalculatorFactSetting['subject'],
+  owner: string,
+) {
+  const normalize = (value: CalculatorFactSetting['subject']) => JSON.stringify(value ?? { kind: 'actor', id: owner });
+  const subjectSig = normalize(subject);
+  if (!requirements.some(entry => entry.key === key && normalize(entry.subject) === subjectSig)) {
     requirements.push({ key, subject, value: { kind: 'boolean', value: true } });
   }
 }
@@ -250,7 +256,7 @@ export function calculatorEffectControls(
     ...bindingFactFields(effect.value, owner, recipient, contributor),
   ];
   const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
-  if (toggleFact && toggleSubject) addUniqueBooleanRequirement(requirements, toggleFact, toggleSubject);
+  if (toggleFact && toggleSubject) addUniqueBooleanRequirement(requirements, toggleFact, toggleSubject, owner);
   if (
     (target.startsWith('attribute.aimCharge') || effect.buff?.id === 'chasca.c6.fatal-round-crit')
     && predicate?.kind === 'fact'
@@ -258,7 +264,7 @@ export function calculatorEffectControls(
     && (predicate.scope === 'query' || predicate.scope === 'recipient')
   ) {
     const field = fields.find(entry => entry.key === predicate.key);
-    if (field?.subject) addUniqueBooleanRequirement(requirements, field.key, field.subject);
+    if (field?.subject) addUniqueBooleanRequirement(requirements, field.key, field.subject, owner);
   }
   if (effect.windowFact) {
     fields.push({

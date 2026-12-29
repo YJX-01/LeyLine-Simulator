@@ -1,5 +1,6 @@
 import {
   calculationJsonPointer,
+  definitionKey,
   subjectFacts,
   type AttributeDefinition,
   type CalculationBinding,
@@ -914,7 +915,38 @@ function stackContributions(
 ): RuntimeEffectContribution[] {
   const { stacking } = group[0].instance.definition;
   const { session } = host;
-  if (group.length > stacking.maxStacks && stacking.retain === 'unverified') {
+  const compare = (a: RuntimeEffectContribution, b: RuntimeEffectContribution): number | null => {
+    if (stacking.retain === 'highest-priority') return a.instance.definition.priority === b.instance.definition.priority ? null : b.instance.definition.priority - a.instance.definition.priority;
+    const ta = a.instance.source?.timeMs ?? a.instance.buffInterval?.startMs;
+    const tb = b.instance.source?.timeMs ?? b.instance.buffInterval?.startMs;
+    if (ta === undefined || tb === undefined) return ta !== undefined ? 1 : tb !== undefined ? -1 : null;
+    if (a.instance.source && b.instance.source) {
+      const order = eventOrder(a.instance.source, b.instance.source);
+      return stacking.retain === 'earliest' ? order : -order;
+    }
+    const diff = ta - tb;
+    if (diff === 0) return null;
+    return stacking.retain === 'earliest' ? Math.sign(diff) : -Math.sign(diff);
+  };
+  if (group.length > stacking.maxStacks && stacking.policy === 'add') {
+    const byActivation = new Map<string, RuntimeEffectContribution[]>();
+    for (const item of group) {
+      const def = item.instance.definition;
+      const key = def.buff
+        ? `${part(item.instance.owner.id)}|${part(definitionKey(def.buff))}|${part(item.instance.buffInterval?.id ?? item.instance.source?.id ?? '')}`
+        : item.instance.id;
+      const list = byActivation.get(key);
+      if (list) list.push(item);
+      else byActivation.set(key, [item]);
+    }
+    if (byActivation.size > stacking.maxStacks) {
+      const stacks = [...byActivation.values()];
+      const hasTie = stacks.some((a, i) => stacks.slice(i + 1).some(b => compare(a[0], b[0]) === null));
+      const kept = stacks.sort((a, b) => compare(a[0], b[0]) ?? compareContribution(a[0], b[0])).slice(0, stacking.maxStacks);
+      if (hasTie) assumeStackingOrderFallback(session, stacking.group, kept[0][0].instance.id, false);
+      group = kept.flat();
+    }
+  } else if (group.length > stacking.maxStacks && stacking.retain === 'unverified') {
     const [first, ...rest] = group;
     const value = first.value.state === 'known' ? first.value.value : undefined;
     if (stacking.maxStacks === 1 && value?.kind === 'quantity' && rest.every(({ value: read }) =>
@@ -922,19 +954,6 @@ function stackContributions(
     group = [...group].sort(compareContribution).slice(0, stacking.maxStacks);
     assumeStackingOrderFallback(session, stacking.group, group[0].instance.id, true);
   } else if (group.length > stacking.maxStacks) {
-    const compare = (a: RuntimeEffectContribution, b: RuntimeEffectContribution): number | null => {
-      if (stacking.retain === 'highest-priority') return a.instance.definition.priority === b.instance.definition.priority ? null : b.instance.definition.priority - a.instance.definition.priority;
-      const ta = a.instance.source?.timeMs ?? a.instance.buffInterval?.startMs;
-      const tb = b.instance.source?.timeMs ?? b.instance.buffInterval?.startMs;
-      if (ta === undefined || tb === undefined) return ta !== undefined ? 1 : tb !== undefined ? -1 : null;
-      if (a.instance.source && b.instance.source) {
-        const order = eventOrder(a.instance.source, b.instance.source);
-        return stacking.retain === 'earliest' ? order : -order;
-      }
-      const diff = ta - tb;
-      if (diff === 0) return null;
-      return stacking.retain === 'earliest' ? Math.sign(diff) : -Math.sign(diff);
-    };
     const hasTie = group.some((a, i) => group.slice(i + 1).some(b => compare(a, b) === null));
     group = [...group].sort((a, b) => compare(a, b) ?? compareContribution(a, b)).slice(0, stacking.maxStacks);
     if (hasTie) assumeStackingOrderFallback(session, stacking.group, group[0].instance.id, false);
