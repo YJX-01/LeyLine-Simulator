@@ -1,5 +1,5 @@
 import type { ComputedRef } from 'vue';
-import type { Enemy, ProjectTimingSettings, Value } from '@leyline/schema';
+import type { Enemy, Project, ProjectTimingSettings, Value } from '@leyline/schema';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
   defaultOverrideValueForVariable,
@@ -110,6 +110,16 @@ function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEdit
   };
 }
 
+function resolveOrderedRangeSelection(
+  primaryIds: readonly string[],
+  timeline: Project['timeline'],
+  anchorId: string,
+  targetId: string,
+): string[] | null {
+  return resolveRangeSelectionIds(primaryIds, anchorId, targetId)
+    ?? resolveRangeSelectionIds(sortTimelineRecords(timeline).map(entry => entry.id), anchorId, targetId);
+}
+
 export function createTimelineEditorStateBuffActions(ctx: {
   session: TimelineEditorSession;
   projection: ComputedRef<TimelineProjection>;
@@ -165,7 +175,10 @@ export function createTimelineEditorStateBuffActions(ctx: {
     if (additive) {
       editor.toggleSelection(bar.recordId);
     } else if (range && axis.selectedId) {
-      const rangeIds = resolveRangeSelectionIds(sortTimelineRecords(axis.project.timeline).map(item => item.id), axis.selectedId, bar.recordId);
+      const orderedBuffIds = [...(axis.project.buffs ?? [])]
+        .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs || a.id.localeCompare(b.id))
+        .map(entry => entry.id);
+      const rangeIds = resolveOrderedRangeSelection(orderedBuffIds, axis.project.timeline, axis.selectedId, bar.recordId);
       if (rangeIds) editor.setSelection(rangeIds);
       else editor.selectBuffBar(bar.id, [bar.recordId]);
     } else {
@@ -228,7 +241,17 @@ export function createTimelineEditorStateBuffActions(ctx: {
       return;
     }
     if (range && axis.selectedId) {
-      const rangeIds = resolveRangeSelectionIds(sortTimelineRecords(axis.project.timeline).map(entry => entry.id), axis.selectedId, stateId);
+      const orderedStateIds = [...(axis.project.stateOverrides ?? [])]
+        .sort((a, b) => {
+          const endA = a.endMs ?? Infinity;
+          const endB = b.endMs ?? Infinity;
+          return a.startMs - b.startMs
+            || (endA === endB ? 0 : endA - endB)
+            || a.stateKey.localeCompare(b.stateKey)
+            || a.id.localeCompare(b.id);
+        })
+        .map(entry => entry.id);
+      const rangeIds = resolveOrderedRangeSelection(orderedStateIds, axis.project.timeline, axis.selectedId, stateId);
       if (rangeIds) editor.setSelection(rangeIds);
       else editor.selectStateItem(stateId, [stateId]);
     } else {

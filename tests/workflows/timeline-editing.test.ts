@@ -61,6 +61,7 @@ import {
 } from '../../src/web/src/entities/project/timeline';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import { createTimelineEditorRecordActions } from '../../src/web/src/features/timeline/composables/editor-record-actions';
+import { createTimelineEditorStateBuffActions } from '../../src/web/src/features/timeline/composables/editor-state-buff-actions';
 import { hydrateProjectActorActions } from '../../src/web/src/entities/combat/project/hydration';
 import { setDamageSelected } from '../../src/web/src/entities/combat/project/mutations';
 import type { AxisRequest, AxisResponse } from '../../src/web/src/entities/project/timeline/timeline-task';
@@ -866,6 +867,90 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     const highDmg = evaluateTimeline(furinaProj).points.find(p => p.id === furinaHitId)?.value ?? 0;
     expect(lowDmg).toBeGreaterThan(0);
     expect(highDmg).toBeGreaterThan(lowDmg);
+  });
+
+  it('supports Shift-click range selection across state bars and buff bars with fallback', () => {
+    const project = createEmptyProject('range-select-axis', newTimelineTiming());
+    project.enemy = createDefaultEnemy();
+    const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    const actId = addSkillAction(project, kid, 'kaeya.skill', 0);
+
+    project.stateOverrides = [
+      { id: 'st-open', actor: kid, stateKey: 'test.open', startMs: 1000, value: { kind: 'boolean', value: true } },
+      { id: 'st-b', actor: kid, stateKey: 'test.b', startMs: 1000, endMs: 3000, value: { kind: 'boolean', value: true } },
+      { id: 'st-a', actor: kid, stateKey: 'test.a', startMs: 1000, endMs: 3000, value: { kind: 'boolean', value: true } },
+      { id: 'st-late', actor: kid, stateKey: 'test.late', startMs: 4000, endMs: 5000, value: { kind: 'boolean', value: true } },
+    ];
+
+    const buffRef = grantedBuildEffects(kaeya)[0].effect.buff ?? grantedBuildEffects(kaeya)[0].effect.identity;
+    const bEarly = addTimelineBuff(project, { actorId: kid, ref: buffRef, startMs: 500, durationMs: 2000 });
+    const bMid = addTimelineBuff(project, { actorId: kid, ref: buffRef, startMs: 1000, durationMs: 2000 });
+    const bLate = addTimelineBuff(project, { actorId: kid, ref: buffRef, startMs: 2000, durationMs: 3000 });
+
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    const preferences = useTimelinePreferencesStore();
+    store.replaceProject(project);
+
+    const statusHint = ref('');
+    const projection = computed(() => projectTimelineView(store.project, store.result));
+    const actions = createTimelineEditorStateBuffActions({
+      session: {
+        axis: store,
+        editor,
+        preferences,
+        feedback: {
+          error: ref(''),
+          statusHint: computed({ get: () => statusHint.value, set: value => { statusHint.value = value; } }),
+        },
+      },
+      projection,
+    });
+
+    const states = projection.value.byActor.get(kid)!.states;
+    const stA = states.find(item => item.overrideId === 'st-a')!;
+    const stLate = states.find(item => item.overrideId === 'st-late')!;
+    const stOpen = states.find(item => item.overrideId === 'st-open')!;
+
+    // Forward Shift-range sorts by (startMs, endMs ?? Infinity, stateKey, id).
+    actions.handleSelectStateItem(stA, false, false);
+    expect(editor.selectedStateItemId).toBe('st-a');
+    actions.handleSelectStateItem(stLate, false, true);
+    expect(editor.selectedIds).toEqual(['st-a', 'st-b', 'st-open', 'st-late']);
+    expect(editor.selectedStateItemId).toBe('');
+    expect(store.selectedId).toBe('st-late');
+
+    // Reverse Shift-range across open-ended bar works identically.
+    actions.handleSelectStateItem(stOpen, false, true);
+    expect(editor.selectedIds).toEqual(['st-open', 'st-late']);
+
+    // Fallback to single select when anchor is a timeline record (not a state bar).
+    store.selectedId = actId;
+    actions.handleSelectStateItem(stA, false, true);
+    expect(editor.selectedIds).toEqual(['st-a']);
+    expect(editor.selectedStateItemId).toBe('st-a');
+
+    const buffs = projection.value.byActor.get(kid)!.buffs;
+    const barEarly = buffs.find(bar => bar.recordId === bEarly)!;
+    const barMid = buffs.find(bar => bar.recordId === bMid)!;
+    const barLate = buffs.find(bar => bar.recordId === bLate)!;
+
+    // Forward and reverse Shift-range across buff bars ordered by (startMs, endMs, id).
+    actions.handleSelectBuffBar(barEarly, false, false);
+    expect(editor.selectedBuffBarId).toBe(barEarly.id);
+    actions.handleSelectBuffBar(barLate, false, true);
+    expect(editor.selectedIds).toEqual([bEarly, bMid, bLate]);
+    expect(editor.selectedBuffBarId).toBe('');
+    expect(store.selectedId).toBe(bLate);
+
+    actions.handleSelectBuffBar(barMid, false, true);
+    expect(editor.selectedIds).toEqual([bMid, bLate]);
+
+    // Fallback to single select when anchor is a state bar (not a buff bar).
+    store.selectedId = 'st-a';
+    actions.handleSelectBuffBar(barEarly, false, true);
+    expect(editor.selectedIds).toEqual([bEarly]);
+    expect(editor.selectedBuffBarId).toBe(barEarly.id);
   });
 });
 

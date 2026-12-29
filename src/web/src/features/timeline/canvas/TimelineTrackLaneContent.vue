@@ -55,6 +55,7 @@ const {
 const { trackLengthPx, damageLayoutByActor, pxAt, spanPx } = viewport;
 
 const hoveredActionId = ref<string | null>(null);
+const liveSelectedIds = computed(() => [...selectedSet.value]);
 const damageLayout = computed(() => damageLayoutByActor.value.get(props.actorId));
 
 function rangePx(startMs: number, endMs: number): number {
@@ -349,7 +350,7 @@ const actionCooldownBands = computed<CooldownBand[]>(() => {
       :time-unit="canvasProps.timeUnit"
       :fps="canvasProps.fps"
       :locked="canvasProps.lockedLayers.buffs"
-      :selected-ids="canvasProps.selectedIds"
+      :selected-ids="liveSelectedIds"
       :selected-buff-bar-id="canvasProps.selectedBuffBarId"
       :energy-curve="[]"
       :energy-warnings="[]"
@@ -370,7 +371,7 @@ const actionCooldownBands = computed<CooldownBand[]>(() => {
       :actor-name="actorName"
       :element="element"
       :items="lane?.states ?? []"
-      :selected-ids="canvasProps.selectedIds"
+      :selected-ids="liveSelectedIds"
       :selected-state-item-id="canvasProps.selectedStateItemId"
       :locked="canvasProps.lockedLayers.state"
       :time-unit="canvasProps.timeUnit"

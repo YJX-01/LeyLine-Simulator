@@ -27,11 +27,13 @@ const VERTICAL_RULER_HEAD_PX = 56;
 const ctx = useTimelineCanvasContext();
 const { props: canvasProps, interaction, viewport, host } = ctx;
 const {
+  selectedSet,
   rulerGhost, snapGuides, effectiveTimeRange, previewBuffRange,
   handleRulerPointerDown, handleRulerMove, clearRulerGhost, handleRulerContext,
   startTimeRangeResize, handleLanePointerDown, handleLaneContext,
   handleBuffClick, startBuffDrag, startBuffResize,
 } = interaction;
+const liveSelectedIds = computed(() => [...selectedSet.value]);
 const {
   displayDurationMs, trackLengthPx, cursorPx, ticks, gridTicks,
   monsterLaneInfo, globalBuffLaneStyle, globalBuffVerticalWidth, pxAt, spanPx,
@@ -216,7 +218,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
         :fps="canvasProps.fps"
         :col-width-px="isHorizontal ? undefined : globalBuffVerticalWidth"
         :locked="canvasProps.lockedLayers.buffs"
-        :selected-ids="canvasProps.selectedIds"
+        :selected-ids="liveSelectedIds"
         :selected-buff-bar-id="canvasProps.selectedBuffBarId"
         :energy-curve="[]"
         :energy-warnings="[]"

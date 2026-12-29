@@ -53,7 +53,7 @@ const emit = defineEmits<{
 const selectedSet = computed(() => new Set(props.selectedIds));
 
 function isBuffSelected(bar: ProjectedBuffBar): boolean {
-  if (props.selectedBuffBarId) return props.selectedBuffBarId === bar.id;
+  if (props.selectedBuffBarId && props.selectedBuffBarId === bar.id) return true;
   return Boolean(bar.meta.isConfirmedRecord && bar.recordId && selectedSet.value.has(bar.recordId));
 }
 
