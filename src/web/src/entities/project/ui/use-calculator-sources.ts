@@ -142,9 +142,22 @@ export function useCalculatorSources(options: {
     clearActorLink();
   }
 
-  function installTeamActor(team: { id: string; name: string }, project: Project, actorId: string) {
-    const record = project.timeline.find(entry => entry.actor === actorId && entry.damage);
-    install({ kind: 'damage-calculator', team: { id: team.id, name: team.name }, project, actorId, recordId: record?.id });
+  function installTeamActor(team: { id: string; name: string }, project: Project, actorId: string, resetTransient = false) {
+    const hasTimelineHistory = project.timeline.some(entry => entry.kind !== 'damage');
+    const cleanProject: Project = resetTransient && !hasTimelineHistory
+      ? {
+        ...project,
+        timeline: [],
+        buffs: [],
+        effectRevisions: undefined,
+        stateOverrides: undefined,
+        objective: {},
+      }
+      : project;
+    const record = hasTimelineHistory || !resetTransient
+      ? cleanProject.timeline.find(entry => entry.actor === actorId && (entry.damage || entry.reactionEvent))
+      : undefined;
+    install({ kind: 'damage-calculator', team: { id: team.id, name: team.name }, project: cleanProject, actorId, recordId: record?.id });
     if (record) void calculate();
   }
 
@@ -191,7 +204,7 @@ export function useCalculatorSources(options: {
         project.buffs ??= [];
         if (project.timing) project.timing.autoExpand = false;
         const member = project.candidate.actors.find(entry => entry.build && entry.build.character.id === role);
-        if (member) installTeamActor(team, project, member.id);
+        if (member) installTeamActor(team, project, member.id, false);
         else pendingTeam.value = { id: team.id, name: team.name, project };
       } catch (cause) {
         if (read === getSourceRead()) showError(cause);
@@ -213,7 +226,7 @@ export function useCalculatorSources(options: {
       try {
         const current = document.value ? prepareDocument() : undefined;
         if (document.value && !current) return;
-        installTeamActor(team, current?.project ?? roster, id);
+        installTeamActor(team, current?.project ?? roster, id, Boolean(current));
       } catch (cause) {
         showError(cause);
       }

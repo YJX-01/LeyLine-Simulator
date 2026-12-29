@@ -15,6 +15,7 @@ import {
   evaluateCalculatorBuffChoices,
   evaluateCalculatorSingleHit,
   evaluateDamage,
+  evaluateSingleHit,
   evaluateTimeline,
   nextTimelineRecordId,
   prepareCalculatorEvaluationProject,
@@ -22,6 +23,7 @@ import {
   reconcileCalculatorHitState,
   resolveBuffSelection,
   setCalculatorCondition,
+  spawnBuffsForRecords,
 } from '@leyline/engine';
 import {
   DATA_VERSION,
@@ -63,6 +65,7 @@ import {
   applyBuffCardTier,
   applyCalculatorBuffs,
   buildCalculatorBuffCards,
+  buildDamageFormulaTree,
   calculatorBuffChoices,
   calculatorHitChoices,
   calculatorRequest,
@@ -71,10 +74,16 @@ import {
   parseDamageCalculator,
 } from '../../src/web/src/entities/combat';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
-import { hydrateProjectActionStates, openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../src/web/src/entities/combat/project/hydration';
+import {
+  hydrateProjectActionStates,
+  openDamageCalculatorFile,
+  syncCalculatorDocumentBuiltins,
+} from '../../src/web/src/entities/combat/project/hydration';
+import { useCalculatorSources } from '../../src/web/src/entities/project/ui/use-calculator-sources';
 import type { AxisRequest } from '../../src/web/src/entities/project/timeline/timeline-task';
 import {
   addActorFromBuild,
+  addSelectedHit,
   addSingleContributorReaction,
   addSkillHit,
   createEmptyProject,
@@ -664,6 +673,22 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     expect(afterBase.valueText).toBe('暴击伤害 +15.6%；攻击力 +19.5%');
     expect(afterBase.fields).toEqual([]);
 
+    // Applying event-triggered Accolades creates a timed buff interval, and base tier stays unsealed (regular) without forcing sealed = true.
+    const appliedBase = applyCalculatorBuffs(t6.project, draft, honorChoices, changes, 0);
+    expect(appliedBase.project.buffs?.some(b => b.buff.id === 'anastasya.c4.accolades-self' && b.startMs === 0 && b.endMs - b.startMs === 20000)).toBe(true);
+    const persistedBaseDraft: DamageRequest = { ...honorDamage, effectApplications: appliedBase.applications };
+    const persistedBaseCards = buildCardsFor(appliedBase.project, t6.anaId, t6.anaId, persistedBaseDraft).cards;
+    const persistedC4 = persistedBaseCards.find(c => c.primary.effect.id === 'anastasya.c4.accolades-self')!;
+    expect(persistedC4.checked).toBe(true);
+    expect(persistedC4.activeTierId).toBe(persistedC4.tiers![0].id);
+    const sealedRecId = addSelectedHit(appliedBase.project, t6.anaId, characterHitRef(anaC6.character, 'anastasya.burst.param14'), 0);
+    const baseEval = evaluateCalculatorSingleHit(appliedBase.project, t6.anaId, sealedRecId);
+    const sealedProj = structuredClone(appliedBase.project);
+    putHitFact(sealedProj.timeline[0].damage!.facts ??= [], { kind: 'actor', id: t6.anaId }, 'anastasya.sealed', { kind: 'boolean', value: true });
+    const sealedEval = evaluateCalculatorSingleHit(sealedProj, t6.anaId, sealedRecId);
+    expect(baseEval.value).toBeGreaterThan(0);
+    expect(sealedEval.value).toBeGreaterThan(baseEval.value!);
+
     // 2. C6 direct stellar-swirl talent hit (param15): A4 reaction-only coefficient buff is omitted.
     const directSwirlCards = buildCardsFor(
       t6.project,
@@ -735,17 +760,15 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       ['慈爱封存 +16%', '暴击伤害 +16%'],
     ]);
 
-    // 5. Standalone stellar-swirl reaction: A4 stellar-swirl coefficient buff is present AND relevant (not muted/gray).
-    const rxId = addSingleContributorReaction(t6.project, t6.anaId, 'stellar-swirl', 'cryo', 0, reactionRules);
-    const rxCards = buildCardsFor(
-      t6.project,
-      t6.anaId,
-      t6.anaId,
-      { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId: '' }, crit: 'expected', reaction: 'none' },
-      rxId,
-    ).cards;
+    // 5. Standalone stellar-swirl reaction: A4 stellar-swirl coefficient buff is present and relevant.
+    const rxId = addSingleContributorReaction(t6.project, t6.anaId, 'stellar-swirl', 'cryo', 0, reactionRules, undefined, stellarSwirlCoefficients.initialAnemo);
+    const rxDamage: DamageRequest = { hit: { definition: { group: 'characters', namespace: 'builtin', id: 'anastasya' }, hitId: '' }, crit: 'expected', reaction: 'none' };
+    const { cards: rxCards } = buildCardsFor(t6.project, t6.anaId, t6.anaId, rxDamage, rxId);
     const coeffCard = rxCards.find(c => c.primary.effect.id === 'anastasya.a4.stellar-swirl-coeff');
     expect(coeffCard?.relevant).toBe(true);
+    const rxEval = evaluateCalculatorSingleHit(t6.project, t6.anaId, rxId);
+    expect(rxEval.status).toBe('complete');
+    expect(rxEval.value).toBeGreaterThan(0);
 
     // 6. General boolean-tier & hit-premise behavior on other characters (zero character-specific glue).
     const [aetherCryo, aetherPyro, ventiC2] = await Promise.all([
@@ -782,6 +805,275 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const gildedText = gChoices.find(c => c.effect.id === 'gildeddreams.gilded')?.description ?? '';
     expect(gildedText).not.toContain('（除装备者外）');
     expect(gildedText).toContain('异元素队友');
+  });
+
+  it('keeps Anastasya and Danica action state machines minimal and spawns priority-deduplicated timed buffs', async () => {
+    const [anaActions, danicaActions, ifaActions, anaC0, anaC1, anaC6, danicaC0, danicaC6, ifaC2] = await Promise.all([
+      getCharacterActions({ namespace: 'builtin', id: 'anastasya' }),
+      getCharacterActions({ namespace: 'builtin', id: 'danica' }),
+      getCharacterActions({ namespace: 'builtin', id: 'ifa' }),
+      cachedBuild('anastasya', 'favoniuswarbow', { constellation: 0 }),
+      cachedBuild('anastasya', 'favoniuswarbow', { constellation: 1 }),
+      cachedBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
+      cachedBuild('danica', 'favoniusgreatsword', { constellation: 0 }),
+      cachedBuild('danica', 'favoniusgreatsword', { constellation: 6 }),
+      cachedBuild('ifa', 'favoniuscodex', { constellation: 2 }),
+    ]);
+
+    const anaSm = anaActions?.calculation.bundle.stateMachines[0];
+    const danicaSm = danicaActions?.calculation.bundle.stateMachines[0];
+    expect(anaSm?.states.map(s => s.key)).toEqual(['anastasya.blessing']);
+    expect(anaSm?.transitions.map(t => t.id)).toEqual(['enter-love', 'enter-honor']);
+    expect(anaSm?.transitions.find(t => t.id === 'enter-honor')?.updates.map(u => u.state)).toEqual(['anastasya.blessing']);
+    expect(danicaSm?.states.map(s => s.key)).toEqual(['danica.shieldActive', 'danica.form', 'danica.purgeStacks']);
+    expect(danicaSm?.transitions.map(t => t.id)).toEqual(['enter-guard', 'enter-cleaner', 'enter-cleaner-shield-c4']);
+    expect(danicaSm?.transitions.find(t => t.id === 'enter-guard')?.updates.map(u => u.state)).toEqual([
+      'danica.shieldActive',
+      'danica.form',
+      'danica.purgeStacks',
+    ]);
+
+    const spawnIds = (build: Build, actions: NonNullable<typeof anaActions>, actionId: string) => {
+      const p = createEmptyProject();
+      const actorId = addActorFromBuild(p, build);
+      p.actionStates = [{ actorId, actions, startMs: 0, initial: {} }];
+      const actionDef = actions.actions.find(a => a.id === actionId)!;
+      const record: Project['timeline'][number] = {
+        id: 'act-1',
+        actor: actorId,
+        timeMs: 1000,
+        order: 0,
+        kind: 'action',
+        actionId,
+        ...(actionDef.skillId ? { skillId: actionDef.skillId } : {}),
+      };
+      p.timeline.push(record);
+      return spawnBuffsForRecords(p, [record.id]).map(b => [b.buff.id, b.endMs - b.startMs]);
+    };
+
+    expect(spawnIds(anaC0, anaActions!, 'anastasya.skill.hold')).toEqual([
+      ['anastasya.a1.accolades-self', 20000],
+      ['anastasya.a1.accolades-team', 20000],
+    ]);
+    expect(spawnIds(anaC1, anaActions!, 'anastasya.skill.hold')).toEqual([
+      ['anastasya.c1.accolades-self', 20000],
+      ['anastasya.c1.accolades-team', 20000],
+    ]);
+    expect(spawnIds(anaC6, anaActions!, 'anastasya.skill.hold')).toEqual([
+      ['anastasya.c4.accolades-self', 20000],
+      ['anastasya.c4.accolades-team', 20000],
+      ['anastasya.c2.honor-multiplier', 15000],
+      ['anastasya.c6.honor-elevation', 30000],
+    ]);
+    expect(spawnIds(anaC6, anaActions!, 'anastasya.skill.tap')).toEqual([
+      ['anastasya.c4.accolades-self', 20000],
+      ['anastasya.c4.accolades-team', 20000],
+      ['anastasya.c2.love-crit', 30000],
+      ['anastasya.c6.love-elevation', 30000],
+    ]);
+    expect(spawnIds(anaC6, anaActions!, 'anastasya.burst.love')).toEqual([
+      ['anastasya.burst.new-world-stellar', 20000],
+    ]);
+
+    expect(spawnIds(danicaC0, danicaActions!, 'danica.skill')).toEqual([
+      ['danica.a1.electro-shred', 25000],
+      ['danica.a1.radiance-shred', 25000],
+    ]);
+    expect(spawnIds(danicaC6, danicaActions!, 'danica.skill')).toEqual([
+      ['danica.a1.electro-shred', 25000],
+      ['danica.a1.radiance-shred', 25000],
+      ['danica.c6.anchor-elevation', 25000],
+    ]);
+    expect(spawnIds(danicaC0, danicaActions!, 'danica.burst')).toEqual([
+      ['danica.burst.guard-attack', 20000],
+      ['danica.burst.cleaner-purge', 20000],
+    ]);
+    expect(spawnIds(danicaC6, danicaActions!, 'danica.burst')).toEqual([
+      ['danica.c1.guard-attack', 20000],
+      ['danica.c1.cleaner-purge', 20000],
+    ]);
+
+    // Ifa C2 regression: spawning ifa.skill must retain BOTH base A1 and C2 Rescue Essentials buffs.
+    expect(spawnIds(ifaC2, ifaActions!, 'ifa.skill')).toEqual([
+      ['ifa.rescue-essentials', 10000],
+      ['ifa.c2.rescue-essentials', 10000],
+    ]);
+  });
+
+  it('resets transient hit state on team actor switches and never zeroes damage from inactive default actionStates', async () => {
+    const [anaC6, danicaC0] = await Promise.all([
+      cachedBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
+      cachedBuild('danica', 'favoniusgreatsword', { constellation: 0 }),
+    ]);
+
+    // 1. Engine safeguard: actionStates remain preserved intact while evaluateProjectStates skips untouched default machines.
+    const teamProj = createEmptyProject('team-switch-engine');
+    const anaId = addActorFromBuild(teamProj, anaC6);
+    const danicaId = addActorFromBuild(teamProj, danicaC0);
+    await hydrateProjectActionStates(teamProj);
+    const defaultActionStateCount = teamProj.actionStates?.length ?? 0;
+    expect(defaultActionStateCount).toBeGreaterThan(0);
+
+    const anaHitRef = characterHitRef(anaC6.character, 'anastasya.burst.param14');
+    const danicaHitRef = characterHitRef(danicaC0.character, 'danica.skill.param3');
+    const anaRecId = addSelectedHit(teamProj, anaId, anaHitRef, 0);
+    addSelectedHit(teamProj, danicaId, danicaHitRef, 0);
+    const reconciled = reconcileCalculatorHitState(teamProj, anaId, teamProj.timeline[0].damage!, 0, anaRecId);
+    expect(reconciled.project.actionStates?.length).toBe(defaultActionStateCount);
+    expect(subjectFacts(reconciled.project.timeline[0].damage?.facts, { kind: 'actor', id: anaId })?.['anastasya.blessing']).toMatchObject({
+      value: { kind: 'enum', value: '荣耀' },
+      provenance: 'preset',
+    });
+    const directEval = evaluateSingleHit({ project: reconciled.project, actorId: anaId, recordId: anaRecId });
+    expect(directEval.status).toBe('complete');
+    expect(directEval.value).toBeGreaterThan(0);
+    expect(directEval.real.structured?.outputs.length).toBeGreaterThan(0);
+    const evalMulti = evaluateCalculatorSingleHit(teamProj, anaId, anaRecId);
+    expect(evalMulti.status).toBe('complete');
+    expect(evalMulti.value).toBeGreaterThan(0);
+    expect(evalMulti.real.structured?.outputs.length).toBeGreaterThan(0);
+
+    // 2. Source coordinator A -> B -> A switching in team mode clears transient hit/buff state while keeping actionStates, builds & enemy.
+    const savedTeamProject = createEmptyProject('saved-team-switch');
+    const teamAnaId = addActorFromBuild(savedTeamProject, anaC6);
+    const teamDanicaId = addActorFromBuild(savedTeamProject, danicaC0);
+    await hydrateProjectActionStates(savedTeamProject);
+    const savedActionStateCount = savedTeamProject.actionStates?.length ?? 0;
+    expect(savedActionStateCount).toBeGreaterThan(0);
+    savedTeamProject.enemy = createDefaultEnemy(100);
+
+    const scope = effectScope();
+    try {
+      const { computed, ref, shallowRef } = await import('vue');
+      const docRef = shallowRef<DamageCalculatorDocument>();
+      const damageRef = ref<DamageRequest>({
+        hit: { definition: { group: 'characters', namespace: 'builtin', id: '' }, hitId: '' },
+        crit: 'critical',
+        reaction: 'none',
+      });
+      const hitTimeRef = ref(0);
+      const errorRef = ref('');
+      const pickerRef = ref<'team' | 'character' | 'candidate' | 'damage' | 'buff' | 'list' | undefined>();
+      const actor = computed(() => docRef.value?.project.candidate.actors.find(a => a.id === docRef.value?.actorId));
+      const queryCharacter = computed(() => actor.value?.build?.character);
+      const account = { account: createAccount('Test'), loadouts: [] };
+      const loadouts = { loadouts: [], effectiveStats: () => [] };
+      let readSeq = 0;
+
+      const sources = scope.run(() => useCalculatorSources({
+        stores: {
+          account: account as unknown as Parameters<typeof useCalculatorSources>[0]['stores']['account'],
+          loadouts: loadouts as unknown as Parameters<typeof useCalculatorSources>[0]['stores']['loadouts'],
+        },
+        draft: { document: docRef, damage: damageRef, hitTime: hitTimeRef },
+        feedback: { error: errorRef, picker: pickerRef },
+        target: {
+          actor,
+          hitOwner: actor,
+          queryCharacter,
+          selectedLabel: computed(() => damageRef.value.hit.hitId),
+        },
+        persistence: {
+          requestLeave: fn => { void fn(); },
+          bumpSourceRead: () => ++readSeq,
+          getSourceRead: () => readSeq,
+        },
+        actions: {
+          prepareDocument: () => docRef.value,
+          install: next => {
+            docRef.value = next;
+            damageRef.value = {
+              hit: { definition: { group: 'characters', namespace: 'builtin', id: '' }, hitId: '' },
+              crit: 'critical',
+              reaction: 'none',
+            };
+          },
+          clearCalculation: () => { docRef.value = undefined; },
+          calculate: async () => {},
+          showError: cause => { errorRef.value = String(cause); },
+        },
+      }))!;
+
+      sources.chooseTeam({ id: 'team-1', name: '雪国队', project: savedTeamProject } as Parameters<typeof sources.chooseTeam>[0]);
+      await vi.waitFor(() => expect(sources.teamProject.value).toBeDefined());
+      expect(sources.teamProject.value?.actionStates?.length).toBe(savedActionStateCount);
+
+      // Pick A (Anastasya), select Honor hit, apply a buff, and customize enemy level.
+      sources.chooseCharacter(teamAnaId);
+      expect(docRef.value?.actorId).toBe(teamAnaId);
+      expect(docRef.value?.project.actionStates?.length).toBe(savedActionStateCount);
+      const anaDoc1Base = structuredClone(docRef.value!);
+      anaDoc1Base.project.enemy = createDefaultEnemy(95);
+      const anaHit1BaseId = addSelectedHit(anaDoc1Base.project, teamAnaId, anaHitRef, 0);
+      const firstAnaUnbuffedEval = evaluateCalculatorSingleHit(anaDoc1Base.project, teamAnaId, anaHit1BaseId);
+      expect(firstAnaUnbuffedEval.value).toBeGreaterThan(0);
+
+      const anaDoc1 = structuredClone(anaDoc1Base);
+      anaDoc1.project.buffs = [{
+        id: 'buff-ana-1',
+        actorId: teamAnaId,
+        buff: { namespace: 'builtin', id: 'anastasya.c2.honor-multiplier' },
+        startMs: 0,
+        endMs: 15000,
+      }];
+      anaDoc1.project.effectRevisions = [{ instanceId: 'stale-rev', disabled: true }];
+      anaDoc1.recordId = anaHit1BaseId;
+      docRef.value = anaDoc1;
+      const firstAnaEval = evaluateCalculatorSingleHit(anaDoc1.project, teamAnaId, anaHit1BaseId);
+      expect(firstAnaEval.value).toBeGreaterThan(firstAnaUnbuffedEval.value!);
+
+      // Switch to B (Danica): A's record, buffs & revisions must be cleared while actionStates, enemy & team builds are preserved.
+      sources.chooseCharacter(teamDanicaId);
+      expect(docRef.value?.actorId).toBe(teamDanicaId);
+      expect(docRef.value?.recordId).toBeUndefined();
+      expect(docRef.value?.project.timeline).toEqual([]);
+      expect(docRef.value?.project.buffs).toEqual([]);
+      expect(docRef.value?.project.effectRevisions).toBeUndefined();
+      expect(docRef.value?.project.actionStates?.length).toBe(savedActionStateCount);
+      expect(docRef.value?.project.enemy?.level).toBe(95);
+      expect(docRef.value?.project.candidate.actors).toHaveLength(2);
+
+      // Pick a hit & buff on B.
+      const danicaDoc = structuredClone(docRef.value!);
+      const danicaHitId = addSelectedHit(danicaDoc.project, teamDanicaId, danicaHitRef, 0);
+      danicaDoc.project.buffs = [{
+        id: 'buff-danica-1',
+        actorId: teamDanicaId,
+        buff: { namespace: 'builtin', id: 'danica.a1.electro-shred' },
+        startMs: 0,
+        endMs: 25000,
+      }];
+      danicaDoc.recordId = danicaHitId;
+      docRef.value = danicaDoc;
+      expect(evaluateCalculatorSingleHit(danicaDoc.project, teamDanicaId, danicaHitId).value).toBeGreaterThan(0);
+
+      // Switch back to A (Anastasya): B's state is cleared, actionStates preserved, and re-selecting A's Honor hit evaluates identically & with full breakdown.
+      sources.chooseCharacter(teamAnaId);
+      expect(docRef.value?.actorId).toBe(teamAnaId);
+      expect(docRef.value?.recordId).toBeUndefined();
+      expect(docRef.value?.project.timeline).toEqual([]);
+      expect(docRef.value?.project.buffs).toEqual([]);
+      expect(docRef.value?.project.effectRevisions).toBeUndefined();
+      expect(docRef.value?.project.actionStates?.length).toBe(savedActionStateCount);
+
+      const anaDoc2 = structuredClone(docRef.value!);
+      const anaHit2Id = addSelectedHit(anaDoc2.project, teamAnaId, anaHitRef, 0);
+      const secondAnaEval = evaluateCalculatorSingleHit(anaDoc2.project, teamAnaId, anaHit2Id);
+      expect(secondAnaEval.status).toBe('complete');
+      expect(secondAnaEval.value).toBeCloseTo(firstAnaUnbuffedEval.value!, 6);
+      expect(secondAnaEval.value).toBeLessThan(firstAnaEval.value!);
+      expect(secondAnaEval.real.structured?.outputs.length).toBeGreaterThan(0);
+      const tree = buildDamageFormulaTree({
+        real: secondAnaEval.real,
+        damage: anaDoc2.project.timeline[0].damage!,
+        buffs: calculatorBuffChoices(anaDoc2.project, teamAnaId, anaDoc2.project.timeline[0].damage!, 0, anaHit2Id),
+        build: anaC6,
+        actors: anaDoc2.project.candidate.actors,
+      });
+      expect(tree?.children?.length).toBeGreaterThan(0);
+    } finally {
+      scope.stop();
+    }
   });
 });
 

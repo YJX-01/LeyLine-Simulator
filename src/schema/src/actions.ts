@@ -136,7 +136,12 @@ const actionBuffSpawnSchema = z.object({
   activation: z.object({
     ascension: z.number().int().min(0).max(6).optional(),
     constellation: z.number().int().min(0).max(6).optional(),
-  }).strict().optional(),
+    maxConstellation: z.number().int().min(0).max(6).optional(),
+  }).strict().superRefine((activation, validation) => {
+    if (activation.constellation !== undefined && activation.maxConstellation !== undefined && activation.maxConstellation < activation.constellation) {
+      validation.addIssue({ code: 'custom', path: ['maxConstellation'], message: '最高命座要求不得低于最低命座要求。' });
+    }
+  }).optional(),
 }).strict();
 export type ActionBuffSpawn = z.infer<typeof actionBuffSpawnSchema>;
 

@@ -56,7 +56,7 @@ import {
   type ProjectRuntime,
 } from './project-eval';
 import { checkHitOutcome, compareTimelineRecords } from './project-primitives';
-import { evaluateStateMachinePrepared } from './state-machine';
+import { evaluateStateMachinePrepared, hasDefaultActionState } from './state-machine';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'stateOverrides' | 'buffs' | 'enemy' | 'enemySegments' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
@@ -335,9 +335,24 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
 }
 
 export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullable<Project['actionStates']>): NonNullable<EvaluationResult['actionStateRuns']> {
+  const hasTimelineHistory = runtime.context.events.some(
+    event => event.kind === 'action' || event.kind === 'capture' || event.kind === 'state-change',
+  );
   const frames: NonNullable<CombatContext['stateFrames']> = [];
   const prepared = runtimePreparedContext(runtime);
-  const runs = actionStates.map(({ actorId, actions, startMs, initial }, index) => {
+  const runs = actionStates.map((entry, index) => {
+    const { actorId, actions, startMs, initial } = entry;
+    // Without non-damage timeline history, untouched default machines must not emit derived frames that override hit premises.
+    if (!hasTimelineHistory && hasDefaultActionState(entry)) {
+      return {
+        actorId,
+        status: 'complete' as const,
+        diagnostics: [],
+        requiredInputs: [],
+        variables: [],
+        segments: [],
+      };
+    }
     const state = evaluateStateMachinePrepared(prepared, {
       id: 'project-state-' + index,
       definition: actions.calculation.stateMachine,
@@ -356,10 +371,12 @@ export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullabl
       segments: state.segments,
     };
   });
-  const nextContext = { ...runtime.context, stateFrames: [...runtime.context.stateFrames ?? [], ...frames] };
-  const stateError = validatePostContextMutations(nextContext);
-  if (stateError) throw new Error(stateError);
-  runtime.context = nextContext;
+  if (frames.length) {
+    const nextContext = { ...runtime.context, stateFrames: [...runtime.context.stateFrames ?? [], ...frames] };
+    const stateError = validatePostContextMutations(nextContext);
+    if (stateError) throw new Error(stateError);
+    runtime.context = nextContext;
+  }
   return runs;
 }
 

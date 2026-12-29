@@ -33,6 +33,7 @@ import {
   part,
   readScopedFact,
   readTargetInputAt,
+  recipientBucketKey,
   resolveSourceTime,
   stateFrameKey,
   subjectKey,
@@ -410,7 +411,7 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
 
   confirmedPredicateDefaults(instance: RuntimeEffectInstance): ReadonlyMap<string, Value> {
     const buffKey = fastDefinitionKey(instance.definition.buff ?? instance.definition.identity);
-    const cacheKey = `${part(instance.owner.id)}|${part(buffKey)}`;
+    const cacheKey = `${part(instance.owner.id)}|${part(buffKey)}|${part(recipientBucketKey(instance.definition.recipient))}`;
     const cached = this.confirmedPredicateCache.get(cacheKey);
     if (cached) return cached;
     const merged = computeConfirmedPredicateDefaults(this.instances, instance, buffKey, this.templateOf, fastDefinitionKey);

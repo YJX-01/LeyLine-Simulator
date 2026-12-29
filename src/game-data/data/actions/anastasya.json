@@ -377,7 +377,89 @@
         "hitId": "anastasya.skill.param3",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "anastasya.a1.accolades-self"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "maxConstellation": 0
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.a1.accolades-team"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "maxConstellation": 0
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c1.accolades-self"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1,
+            "maxConstellation": 3
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c1.accolades-team"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1,
+            "maxConstellation": 3
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c4.accolades-self"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c4.accolades-team"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c2.love-crit"
+          },
+          "durationMs": 30000,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c6.love-elevation"
+          },
+          "durationMs": 30000,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
     },
     {
       "id": "anastasya.skill.hold",
@@ -407,6 +489,88 @@
           "spawnOffsetMs": null,
           "travelMs": null,
           "sourceKind": "hit"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "anastasya.a1.accolades-self"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "maxConstellation": 0
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.a1.accolades-team"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "maxConstellation": 0
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c1.accolades-self"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1,
+            "maxConstellation": 3
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c1.accolades-team"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 1,
+            "maxConstellation": 3
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c4.accolades-self"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c4.accolades-team"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "ascension": 1,
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c2.honor-multiplier"
+          },
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "anastasya.c6.honor-elevation"
+          },
+          "durationMs": 30000,
+          "activation": {
+            "constellation": 6
+          }
         }
       ]
     },
@@ -512,6 +676,14 @@
             null
           ]
         }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "anastasya.burst.new-world-stellar"
+          },
+          "durationMs": 20000
+        }
       ]
     },
     {
@@ -580,94 +752,6 @@
                   "value": 20000
                 }
               }
-            },
-            {
-              "key": "anastasya.accolades",
-              "label": "荣勋",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 20000
-                }
-              }
-            },
-            {
-              "key": "anastasya.newWorldActive",
-              "label": "致新世界",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 20000
-                }
-              }
-            },
-            {
-              "key": "anastasya.c2Window",
-              "label": "二命加护强化",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 30000
-                }
-              }
-            },
-            {
-              "key": "anastasya.c6Window",
-              "label": "六命星烁擢升",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 30000
-                }
-              }
             }
           ],
           "transitions": [
@@ -696,39 +780,6 @@
                       "value": "慈爱"
                     }
                   }
-                },
-                {
-                  "state": "anastasya.accolades",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "anastasya.c2Window",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "anastasya.c6Window",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
                 }
               ]
             },
@@ -755,67 +806,6 @@
                     "value": {
                       "kind": "enum",
                       "value": "荣耀"
-                    }
-                  }
-                },
-                {
-                  "state": "anastasya.accolades",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "anastasya.c2Window",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "anastasya.c6Window",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-new-world",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "anastasya.burst.love"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "anastasya.newWorldActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
                     }
                   }
                 }

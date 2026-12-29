@@ -2495,6 +2495,10 @@
       "buffs": [
         {
           "id": "anastasya.burst.new-world-stellar",
+          "trigger": "cast",
+          "duration": {
+            "parameter": "param16"
+          },
           "recipient": "team",
           "appliesTo": {
             "families": [
@@ -2503,19 +2507,10 @@
             ]
           },
           "condition": {
-            "call": "condition.all",
+            "call": "anastasya.blessing-love",
             "inputs": {
-              "term0": {
-                "call": "anastasya.blessing-love",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.blessing"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "anastasya.newWorldActive"
+              "mode": {
+                "fact": "anastasya.blessing"
               }
             },
             "output": "active"
@@ -2549,13 +2544,28 @@
       "buffs": [
         {
           "id": "anastasya.a1.accolades-self",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          },
           "priority": 0,
           "stacking": {
             "group": "anastasya.accolades-self",
             "retain": "highest-priority"
-          },
-          "condition": {
-            "fact": "anastasya.accolades"
           },
           "modifiers": [
             {
@@ -2634,15 +2644,30 @@
         },
         {
           "id": "anastasya.a1.accolades-team",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          },
           "recipient": "team",
           "excludeOwner": true,
           "priority": 0,
           "stacking": {
             "group": "anastasya.accolades-team",
             "retain": "highest-priority"
-          },
-          "condition": {
-            "fact": "anastasya.accolades"
           },
           "modifiers": [
             {
@@ -2919,6 +2944,24 @@
       "buffs": [
         {
           "id": "anastasya.c1.accolades-self",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          },
           "priority": 1,
           "activation": {
             "ascension": 1
@@ -2926,9 +2969,6 @@
           "stacking": {
             "group": "anastasya.accolades-self",
             "retain": "highest-priority"
-          },
-          "condition": {
-            "fact": "anastasya.accolades"
           },
           "modifiers": [
             {
@@ -3060,6 +3100,24 @@
         },
         {
           "id": "anastasya.c1.accolades-team",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          },
           "recipient": "team",
           "excludeOwner": true,
           "priority": 1,
@@ -3069,9 +3127,6 @@
           "stacking": {
             "group": "anastasya.accolades-team",
             "retain": "highest-priority"
-          },
-          "condition": {
-            "fact": "anastasya.accolades"
           },
           "modifiers": [
             {
@@ -3449,6 +3504,24 @@
         },
         {
           "id": "anastasya.c2.love-crit",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 30000,
+            "phase": "after"
+          },
           "recipient": "team",
           "appliesTo": {
             "families": [
@@ -3457,19 +3530,10 @@
             ]
           },
           "condition": {
-            "call": "condition.all",
+            "call": "anastasya.blessing-love",
             "inputs": {
-              "term0": {
-                "call": "anastasya.blessing-love",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.blessing"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "anastasya.c2Window"
+              "mode": {
+                "fact": "anastasya.blessing"
               }
             },
             "output": "active"
@@ -3486,20 +3550,29 @@
         },
         {
           "id": "anastasya.c2.honor-multiplier",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 15000,
+            "phase": "after"
+          },
           "condition": {
-            "call": "condition.all",
+            "call": "anastasya.blessing-honor",
             "inputs": {
-              "term0": {
-                "call": "anastasya.blessing-honor",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.blessing"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "anastasya.c2Window"
+              "mode": {
+                "fact": "anastasya.blessing"
               }
             },
             "output": "active"
@@ -3591,6 +3664,24 @@
       "buffs": [
         {
           "id": "anastasya.c4.accolades-self",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          },
           "priority": 2,
           "activation": {
             "ascension": 1
@@ -3598,9 +3689,6 @@
           "stacking": {
             "group": "anastasya.accolades-self",
             "retain": "highest-priority"
-          },
-          "condition": {
-            "fact": "anastasya.accolades"
           },
           "modifiers": [
             {
@@ -3732,6 +3820,24 @@
         },
         {
           "id": "anastasya.c4.accolades-team",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 20000,
+            "phase": "after"
+          },
           "recipient": "team",
           "excludeOwner": true,
           "priority": 2,
@@ -3741,9 +3847,6 @@
           "stacking": {
             "group": "anastasya.accolades-team",
             "retain": "highest-priority"
-          },
-          "condition": {
-            "fact": "anastasya.accolades"
           },
           "modifiers": [
             {
@@ -4314,6 +4417,24 @@
       "buffs": [
         {
           "id": "anastasya.c6.love-elevation",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 30000,
+            "phase": "after"
+          },
           "recipient": "team",
           "appliesTo": {
             "families": [
@@ -4322,19 +4443,10 @@
             ]
           },
           "condition": {
-            "call": "condition.all",
+            "call": "anastasya.blessing-love",
             "inputs": {
-              "term0": {
-                "call": "anastasya.blessing-love",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.blessing"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "anastasya.c6Window"
+              "mode": {
+                "fact": "anastasya.blessing"
               }
             },
             "output": "active"
@@ -4352,6 +4464,24 @@
         },
         {
           "id": "anastasya.c6.honor-elevation",
+          "trigger": {
+            "kind": "event",
+            "selector": {
+              "kinds": [
+                "action"
+              ],
+              "actor": "owner",
+              "target": "any",
+              "skillIds": [
+                "anastasya.skill"
+              ]
+            }
+          },
+          "lifetime": {
+            "kind": "interval",
+            "durationMs": 30000,
+            "phase": "after"
+          },
           "appliesTo": {
             "families": [
               "stellar-conduct",
@@ -4359,19 +4489,10 @@
             ]
           },
           "condition": {
-            "call": "condition.all",
+            "call": "anastasya.blessing-honor",
             "inputs": {
-              "term0": {
-                "call": "anastasya.blessing-honor",
-                "inputs": {
-                  "mode": {
-                    "fact": "anastasya.blessing"
-                  }
-                },
-                "output": "active"
-              },
-              "term1": {
-                "fact": "anastasya.c6Window"
+              "mode": {
+                "fact": "anastasya.blessing"
               }
             },
             "output": "active"
@@ -4403,40 +4524,12 @@
       },
       "label": "极星圣裁加护形态（无 / 慈爱 / 荣耀）"
     },
-    "anastasya.newWorldActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "致新世界持续中（20秒，全队星烁增伤）"
-    },
-    "anastasya.accolades": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "队伍持有「荣勋」（极星圣裁后20秒）"
-    },
     "anastasya.sealed": {
       "scope": "owner",
       "type": {
         "kind": "boolean"
       },
       "label": "处于封存期（含解封后8秒；慈爱封存自身，荣耀封存队友）"
-    },
-    "anastasya.c2Window": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "二命战技后加护强化窗口（慈爱30秒 / 荣耀15秒）"
-    },
-    "anastasya.c6Window": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "六命战技后星烁擢升窗口（30秒）"
     }
   },
   "formulas": [

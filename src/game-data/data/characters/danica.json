@@ -1357,6 +1357,10 @@
       "buffs": [
         {
           "id": "danica.burst.guard-attack",
+          "trigger": "cast",
+          "duration": {
+            "parameter": "param9"
+          },
           "recipient": "team",
           "priority": 0,
           "stacking": {
@@ -1376,19 +1380,10 @@
                 "output": "active"
               },
               "term1": {
-                "call": "condition.all",
+                "call": "danica.form-guard",
                 "inputs": {
-                  "term0": {
-                    "fact": "danica.burstActive"
-                  },
-                  "term1": {
-                    "call": "danica.form-guard",
-                    "inputs": {
-                      "mode": {
-                        "fact": "danica.form"
-                      }
-                    },
-                    "output": "active"
+                  "mode": {
+                    "fact": "danica.form"
                   }
                 },
                 "output": "active"
@@ -1423,6 +1418,10 @@
         },
         {
           "id": "danica.burst.cleaner-purge",
+          "trigger": "cast",
+          "duration": {
+            "parameter": "param9"
+          },
           "priority": 0,
           "stacking": {
             "group": "danica.burst.cleaner-purge",
@@ -1441,19 +1440,10 @@
                 "output": "active"
               },
               "term1": {
-                "call": "condition.all",
+                "call": "danica.form-cleaner",
                 "inputs": {
-                  "term0": {
-                    "fact": "danica.burstActive"
-                  },
-                  "term1": {
-                    "call": "danica.form-cleaner",
-                    "inputs": {
-                      "mode": {
-                        "fact": "danica.form"
-                      }
-                    },
-                    "output": "active"
+                  "mode": {
+                    "fact": "danica.form"
                   }
                 },
                 "output": "active"
@@ -1496,10 +1486,13 @@
       "buffs": [
         {
           "id": "danica.a1.electro-shred",
-          "recipient": "target",
-          "condition": {
-            "fact": "danica.anchorActive"
+          "trigger": {
+            "cast": "danica.skill"
           },
+          "duration": {
+            "parameter": "param11"
+          },
+          "recipient": "target",
           "modifiers": [
             {
               "target": "target.resistance.electro",
@@ -1512,21 +1505,18 @@
         },
         {
           "id": "danica.a1.radiance-shred",
+          "trigger": {
+            "cast": "danica.skill"
+          },
+          "duration": {
+            "parameter": "param11"
+          },
           "recipient": "target",
           "condition": {
-            "call": "condition.all",
+            "call": "danica.radiance-conduct",
             "inputs": {
-              "term0": {
-                "fact": "danica.anchorActive"
-              },
-              "term1": {
-                "call": "danica.radiance-conduct",
-                "inputs": {
-                  "value": {
-                    "fact": "radiance"
-                  }
-                },
-                "output": "active"
+              "value": {
+                "fact": "radiance"
               }
             },
             "output": "active"
@@ -1665,6 +1655,12 @@
         },
         {
           "id": "danica.c1.guard-attack",
+          "trigger": {
+            "cast": "danica.burst"
+          },
+          "duration": {
+            "parameter": "param9"
+          },
           "recipient": "team",
           "priority": 1,
           "stacking": {
@@ -1684,19 +1680,10 @@
                 "output": "active"
               },
               "term1": {
-                "call": "condition.all",
+                "call": "danica.form-guard",
                 "inputs": {
-                  "term0": {
-                    "fact": "danica.burstActive"
-                  },
-                  "term1": {
-                    "call": "danica.form-guard",
-                    "inputs": {
-                      "mode": {
-                        "fact": "danica.form"
-                      }
-                    },
-                    "output": "active"
+                  "mode": {
+                    "fact": "danica.form"
                   }
                 },
                 "output": "active"
@@ -1743,6 +1730,12 @@
         },
         {
           "id": "danica.c1.cleaner-purge",
+          "trigger": {
+            "cast": "danica.burst"
+          },
+          "duration": {
+            "parameter": "param9"
+          },
           "priority": 1,
           "stacking": {
             "group": "danica.burst.cleaner-purge",
@@ -1761,19 +1754,10 @@
                 "output": "active"
               },
               "term1": {
-                "call": "condition.all",
+                "call": "danica.form-cleaner",
                 "inputs": {
-                  "term0": {
-                    "fact": "danica.burstActive"
-                  },
-                  "term1": {
-                    "call": "danica.form-cleaner",
-                    "inputs": {
-                      "mode": {
-                        "fact": "danica.form"
-                      }
-                    },
-                    "output": "active"
+                  "mode": {
+                    "fact": "danica.form"
                   }
                 },
                 "output": "active"
@@ -2003,14 +1987,17 @@
       "buffs": [
         {
           "id": "danica.c6.anchor-elevation",
+          "trigger": {
+            "cast": "danica.skill"
+          },
+          "duration": {
+            "parameter": "param11"
+          },
           "recipient": "team",
           "appliesTo": {
             "families": [
               "stellar-conduct"
             ]
-          },
-          "condition": {
-            "fact": "danica.anchorActive"
           },
           "modifiers": [
             {
@@ -2114,13 +2101,6 @@
     }
   ],
   "facts": {
-    "danica.anchorActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "准雷定锚在场"
-    },
     "danica.shieldActive": {
       "scope": "owner",
       "type": {
@@ -2139,13 +2119,6 @@
         ]
       },
       "label": "侍者形态（无 / 御前护卫 / 清扫者）"
-    },
-    "danica.burstActive": {
-      "scope": "owner",
-      "type": {
-        "kind": "boolean"
-      },
-      "label": "净世卫仪强化持续中（20秒内）"
     },
     "danica.purgeStacks": {
       "scope": "owner",

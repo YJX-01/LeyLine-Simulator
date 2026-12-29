@@ -39,6 +39,7 @@ import {
   prepareCalculatorEvaluationProject,
   prepareStructuredBuilds,
   resolveBuild,
+  resolveConfirmedBuffPredicateDefaults,
   resolveEvaluatedGrantChoices,
   resolveEquipmentPanel,
   spawnBuffsForRecords,
@@ -278,11 +279,16 @@ describe('buffs, condition grants, default resolution, and content rules', () =>
 
     const defaults = new Map<string, Value>();
     const conflicts = new Set<string>();
-    const lookup = (r: DefinitionRef) => (r.id === 'neg-group' ? { id: 'condition-group' as const, revision: '1' as const, operator: 'all' as const, terms: 3, negate: true } : undefined);
+    const groupLookup = (r: DefinitionRef) => {
+      if (r.id === 'not-any-3') return { id: 'condition-group' as const, revision: '1' as const, operator: 'any' as const, terms: 3, negate: true };
+      if (r.id === 'not-all-2') return { id: 'condition-group' as const, revision: '1' as const, operator: 'all' as const, terms: 2, negate: true };
+      if (r.id === 'any-2') return { id: 'condition-group' as const, revision: '1' as const, operator: 'any' as const, terms: 2, negate: false };
+      return undefined;
+    };
     collectConfirmedPredicateDefaults(
       {
         kind: 'formula',
-        formula: ref('neg-group'),
+        formula: ref('not-any-3'),
         output: 'active',
         inputs: {
           a: { kind: 'fact', key: 'stance', scope: 'owner', type: { kind: 'boolean' } },
@@ -290,7 +296,7 @@ describe('buffs, condition grants, default resolution, and content rules', () =>
           c: { kind: 'fact', key: 'castFlag', scope: 'owner', at: 'source-event', type: { kind: 'boolean' } },
         },
       },
-      lookup,
+      groupLookup,
       true,
       defaults,
       conflicts,
@@ -298,8 +304,29 @@ describe('buffs, condition grants, default resolution, and content rules', () =>
     expect(defaults.get('stance')).toEqual({ kind: 'boolean', value: false });
     expect(defaults.get('source:castFlag')).toEqual({ kind: 'boolean', value: false });
     expect(defaults.has('onField')).toBe(false);
-    collectConfirmedPredicateDefaults({ kind: 'fact', key: 'stance', scope: 'owner', type: { kind: 'boolean' } }, lookup, true, defaults, conflicts);
+    collectConfirmedPredicateDefaults({ kind: 'fact', key: 'stance', scope: 'owner', type: { kind: 'boolean' } }, groupLookup, true, defaults, conflicts);
     expect(conflicts.has('stance')).toBe(true);
+
+    for (const formulaId of ['not-all-2', 'any-2'] as const) {
+      const disjDefaults = new Map<string, Value>();
+      const disjConflicts = new Set<string>();
+      collectConfirmedPredicateDefaults(
+        {
+          kind: 'formula',
+          formula: ref(formulaId),
+          output: 'active',
+          inputs: {
+            a: { kind: 'fact', key: 'stance', scope: 'owner', type: { kind: 'boolean' } },
+            b: { kind: 'fact', key: 'castFlag', scope: 'owner', at: 'source-event', type: { kind: 'boolean' } },
+          },
+        },
+        groupLookup,
+        true,
+        disjDefaults,
+        disjConflicts,
+      );
+      expect(disjDefaults.size).toBe(0);
+    }
 
     const owner = { id: 'a', inputs: {}, facts: {}, actorFacts: {}, ascension: 6, constellation: 0, refinement: 1, setCounts: {}, effects: [], talents: [] } as CombatActor;
     const val = { state: 'known' as const, value: quantity('attack', 10), traceId: '' };
@@ -319,6 +346,81 @@ describe('buffs, condition grants, default resolution, and content rules', () =>
       'early',
       'untimed',
     ]);
+  });
+
+  it('resolves confirmed buff predicate defaults without cross-branch or cross-recipient leakage', () => {
+    const keyOf = (r: DefinitionRef) => `${r.namespace}:${r.id}`;
+    const lookup = (r: DefinitionRef) => {
+      if (r.id === 'all-2') return { id: 'condition-group' as const, revision: '1' as const, operator: 'all' as const, terms: 2, negate: false };
+      if (r.id === 'mode-a') return { id: 'enum-condition' as const, revision: '1' as const, input: 'mode', values: ['A', 'B'], equals: 'A' };
+      if (r.id === 'mode-b') return { id: 'enum-condition' as const, revision: '1' as const, input: 'mode', values: ['A', 'B'], equals: 'B' };
+      return undefined;
+    };
+    const withBuff = (
+      id: string,
+      recipient: EffectDefinition['recipient'],
+      predicate: EffectDefinition['predicate'],
+    ): EffectDefinition => ({
+      ...makeEffect(id, 1),
+      buff: ref('shared-buff'),
+      recipient,
+      predicate,
+    });
+
+    const modeFact = { kind: 'fact' as const, key: 'mode', scope: 'owner' as const, type: { kind: 'enum' as const, values: ['A', 'B'] } };
+    const bonusFact = { kind: 'fact' as const, key: 'bonus', scope: 'owner' as const, type: { kind: 'boolean' as const } };
+    const ownerFlag = { kind: 'fact' as const, key: 'ownerFlag', scope: 'owner' as const, type: { kind: 'boolean' as const } };
+    const teamFlag = { kind: 'fact' as const, key: 'teamFlag', scope: 'owner' as const, type: { kind: 'boolean' as const } };
+
+    // Mutually exclusive enum branches in the same recipient bucket must yield an empty default map.
+    const branchEffects = [
+      withBuff('branch-a', { role: 'owner' }, {
+        kind: 'formula',
+        formula: ref('all-2'),
+        output: 'active',
+        inputs: {
+          mode: { kind: 'formula', formula: ref('mode-a'), output: 'matched', inputs: { mode: modeFact } },
+          bonus: bonusFact,
+        },
+      }),
+      withBuff('branch-b', { role: 'owner' }, {
+        kind: 'formula',
+        formula: ref('mode-b'),
+        output: 'matched',
+        inputs: { mode: modeFact },
+      }),
+    ];
+    expect(resolveConfirmedBuffPredicateDefaults(branchEffects, keyOf(ref('shared-buff')), lookup, keyOf, { role: 'owner' }).size).toBe(0);
+
+    // Cross-recipient split (owner vs team:excludeOwner, like Kazuha C2) isolates each bucket cleanly.
+    const splitEffects = [
+      withBuff('owner-eff', { role: 'owner' }, {
+        kind: 'formula',
+        formula: ref('all-2'),
+        output: 'active',
+        inputs: {
+          ownerFlag,
+          mode: { kind: 'formula', formula: ref('mode-a'), output: 'matched', inputs: { mode: modeFact } },
+        },
+      }),
+      withBuff('teammate-eff', { role: 'team', excludeOwner: true }, teamFlag),
+    ];
+    const ownerDefaults = resolveConfirmedBuffPredicateDefaults(splitEffects, keyOf(ref('shared-buff')), lookup, keyOf, { role: 'owner' });
+    expect([...ownerDefaults.entries()]).toEqual([
+      ['ownerFlag', { kind: 'boolean', value: true }],
+      ['mode', { kind: 'enum', value: 'A' }],
+    ]);
+    const teammateDefaults = resolveConfirmedBuffPredicateDefaults(
+      splitEffects,
+      keyOf(ref('shared-buff')),
+      lookup,
+      keyOf,
+      { role: 'team', excludeOwner: true },
+    );
+    expect([...teammateDefaults.entries()]).toEqual([
+      ['teamFlag', { kind: 'boolean', value: true }],
+    ]);
+    expect(resolveConfirmedBuffPredicateDefaults(splitEffects, keyOf(ref('shared-buff')), lookup, keyOf, { role: 'team', excludeOwner: false }).size).toBe(0);
   });
 
   it('evaluates bound formulas with default predicate assumptions and project runtime readiness', () => {

@@ -234,6 +234,7 @@ export function spawnBuffsForRecords(
       for (const spec of merged.spawnsBuffs) {
         if (spec.activation?.ascension !== undefined && build.ascension < spec.activation.ascension) continue;
         if (spec.activation?.constellation !== undefined && build.constellation < spec.activation.constellation) continue;
+        if (spec.activation?.maxConstellation !== undefined && build.constellation > spec.activation.maxConstellation) continue;
         addDraft(record.actor, record.id, spec.buff, record.timeMs + (spec.offsetMs ?? 0), spec.durationMs);
       }
     } else if (!actionDefs) {

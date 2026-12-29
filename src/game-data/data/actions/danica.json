@@ -264,7 +264,36 @@
         "hitId": "danica.skill.param4",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "danica.a1.electro-shred"
+          },
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "danica.a1.radiance-shred"
+          },
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "danica.c6.anchor-elevation"
+          },
+          "durationMs": 25000,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
     },
     {
       "id": "danica.skill.protect",
@@ -291,6 +320,35 @@
           "spawnOffsetMs": null,
           "travelMs": null,
           "sourceKind": "hit"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "danica.a1.electro-shred"
+          },
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "danica.a1.radiance-shred"
+          },
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "danica.c6.anchor-elevation"
+          },
+          "durationMs": 25000,
+          "activation": {
+            "constellation": 6
+          }
         }
       ]
     },
@@ -357,6 +415,44 @@
             null
           ]
         }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "danica.burst.guard-attack"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "maxConstellation": 0
+          }
+        },
+        {
+          "buff": {
+            "id": "danica.c1.guard-attack"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "danica.burst.cleaner-purge"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "maxConstellation": 0
+          }
+        },
+        {
+          "buff": {
+            "id": "danica.c1.cleaner-purge"
+          },
+          "durationMs": 20000,
+          "activation": {
+            "constellation": 1
+          }
+        }
       ]
     }
   ],
@@ -371,28 +467,6 @@
             "id": "event-state"
           },
           "states": [
-            {
-              "key": "danica.anchorActive",
-              "label": "准雷定锚",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 25000
-                }
-              }
-            },
             {
               "key": "danica.shieldActive",
               "label": "御卫护盾",
@@ -443,28 +517,6 @@
               }
             },
             {
-              "key": "danica.burstActive",
-              "label": "净世卫仪强化",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 20000
-                }
-              }
-            },
-            {
               "key": "danica.purgeStacks",
               "label": "荡除攻速层数",
               "type": {
@@ -478,38 +530,18 @@
                 "value": 0
               },
               "capacity": 3,
-              "overflow": "retain-latest"
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
             }
           ],
           "transitions": [
-            {
-              "id": "enter-anchor",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "danica.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "danica.anchorActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-guard",
               "selector": {
@@ -523,19 +555,8 @@
                 ]
               },
               "phase": "after",
-              "priority": 2,
+              "priority": 1,
               "updates": [
-                {
-                  "state": "danica.anchorActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
                 {
                   "state": "danica.shieldActive",
                   "operation": "set",
@@ -577,19 +598,8 @@
                 ]
               },
               "phase": "after",
-              "priority": 3,
+              "priority": 2,
               "updates": [
-                {
-                  "state": "danica.anchorActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
                 {
                   "state": "danica.form",
                   "operation": "set",
@@ -616,7 +626,7 @@
               ]
             },
             {
-              "id": "enter-burst",
+              "id": "enter-cleaner-shield-c4",
               "selector": {
                 "kinds": [
                   "action"
@@ -624,14 +634,17 @@
                 "actor": "owner",
                 "target": "any",
                 "actionIds": [
-                  "danica.burst"
+                  "danica.skill.purge"
                 ]
               },
               "phase": "after",
-              "priority": 4,
+              "priority": 3,
+              "activation": {
+                "constellation": 4
+              },
               "updates": [
                 {
-                  "state": "danica.burstActive",
+                  "state": "danica.shieldActive",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

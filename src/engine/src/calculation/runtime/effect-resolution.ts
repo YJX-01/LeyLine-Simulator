@@ -211,9 +211,17 @@ export function collectConfirmedPredicateDefaults(
   const template = lookup(binding.formula);
   if (!template) return;
   if (template.id === 'condition-group') {
+    const terms = Object.values(binding.inputs);
     const required = active !== template.negate;
-    for (const term of Object.values(binding.inputs)) {
-      collectConfirmedPredicateDefaults(term, lookup, required, target, conflicts);
+    // By De Morgan's law, only a 1-term group or a conjunction guarantees every term.
+    if (
+      terms.length === 1
+      || (template.operator === 'all' && required)
+      || (template.operator === 'any' && !required)
+    ) {
+      for (const term of terms) {
+        collectConfirmedPredicateDefaults(term, lookup, required, target, conflicts);
+      }
     }
     return;
   }
@@ -249,6 +257,40 @@ export function collectConfirmedPredicateDefaults(
   }
 }
 
+const sameDefaultValue = (a: Value | undefined, b: Value | undefined): boolean =>
+  a !== undefined && b !== undefined && a.kind === b.kind && a.value === b.value
+  && (a.kind !== 'quantity' || (b.kind === 'quantity' && a.unit === b.unit));
+
+export const recipientBucketKey = (recipient: EffectDefinition['recipient']): string =>
+  recipient.role === 'team' ? (recipient.excludeOwner ? 'team:excludeOwner' : 'team')
+    : recipient.role === 'fact-actor' ? `fact-actor:${recipient.input}` : recipient.role;
+
+function intersectConfirmedDefaults(
+  effects: readonly EffectDefinition[],
+  lookup: FormulaTemplateLookup,
+  targetRecipient?: EffectDefinition['recipient'],
+): ReadonlyMap<string, Value> {
+  const bucket = targetRecipient ? recipientBucketKey(targetRecipient) : undefined;
+  const scoped = bucket ? effects.filter(effect => recipientBucketKey(effect.recipient) === bucket) : effects;
+  if (!scoped.length) return new Map();
+  let common: Map<string, Value> | undefined;
+  for (const effect of scoped) {
+    const map = new Map<string, Value>();
+    const conflicts = new Set<string>();
+    collectConfirmedPredicateDefaults(effect.predicate, lookup, true, map, conflicts);
+    for (const key of conflicts) map.delete(key);
+    if (!common) {
+      common = map;
+    } else {
+      for (const [key, value] of common) {
+        if (!sameDefaultValue(map.get(key), value)) common.delete(key);
+      }
+    }
+    if (!common.size) return common;
+  }
+  return common ?? new Map();
+}
+
 export function computeConfirmedPredicateDefaults(
   instances: readonly RuntimeEffectInstance[],
   instance: RuntimeEffectInstance,
@@ -256,25 +298,16 @@ export function computeConfirmedPredicateDefaults(
   lookup: FormulaTemplateLookup,
   keyOf: (ref: DefinitionRef) => string,
 ): ReadonlyMap<string, Value> {
-  const merged = new Map<string, Value>();
-  const conflicts = new Set<string>();
   const seenDefs = new Set<EffectDefinition>();
+  const effects: EffectDefinition[] = [];
   for (const candidate of instances) {
     if (candidate.owner.id !== instance.owner.id) continue;
     if (keyOf(candidate.definition.buff ?? candidate.definition.identity) !== buffKey) continue;
     if (seenDefs.has(candidate.definition)) continue;
     seenDefs.add(candidate.definition);
-    collectConfirmedPredicateDefaults(candidate.definition.predicate, lookup, true, merged, conflicts);
+    effects.push(candidate.definition);
   }
-  for (const key of conflicts) {
-    const existing = merged.get(key);
-    if (key === 'recipient:onField' || existing?.kind !== 'boolean') {
-      merged.delete(key);
-    } else {
-      merged.set(key, { kind: 'boolean', value: false });
-    }
-  }
-  return merged;
+  return intersectConfirmedDefaults(effects, lookup, instance.definition.recipient);
 }
 
 export function resolveConfirmedBuffPredicateDefaults(
@@ -282,22 +315,13 @@ export function resolveConfirmedBuffPredicateDefaults(
   buffKey: string,
   lookup: FormulaTemplateLookup,
   keyOf: (ref: DefinitionRef) => string,
+  targetRecipient?: EffectDefinition['recipient'],
 ): ReadonlyMap<string, Value> {
-  const merged = new Map<string, Value>();
-  const conflicts = new Set<string>();
-  for (const effect of effects) {
-    if (keyOf(effect.buff ?? effect.identity) !== buffKey) continue;
-    collectConfirmedPredicateDefaults(effect.predicate, lookup, true, merged, conflicts);
-  }
-  for (const key of conflicts) {
-    const existing = merged.get(key);
-    if (key === 'recipient:onField' || existing?.kind !== 'boolean') {
-      merged.delete(key);
-    } else {
-      merged.set(key, { kind: 'boolean', value: false });
-    }
-  }
-  return merged;
+  return intersectConfirmedDefaults(
+    effects.filter(effect => keyOf(effect.buff ?? effect.identity) === buffKey),
+    lookup,
+    targetRecipient,
+  );
 }
 
 function resolveOptionalActivationFallback(

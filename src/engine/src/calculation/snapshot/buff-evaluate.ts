@@ -651,7 +651,7 @@ function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffec
   const isDisabled = query.disabled.has(id) || Boolean(buffInterval?.disabled);
   const intervalFacts = buffInterval?.facts;
   const confirmedDefaults = buffInterval
-    ? resolveConfirmedBuffPredicateDefaults(entity.calculation.bundle.effects, definitionKey(effect.buff ?? effect.identity), ref => formulaTemplateOf(entity.calculation.bundle, ref), definitionKey)
+    ? resolveConfirmedBuffPredicateDefaults(entity.calculation.bundle.effects, definitionKey(effect.buff ?? effect.identity), ref => formulaTemplateOf(entity.calculation.bundle, ref), definitionKey, effect.recipient)
     : undefined;
   const instanceCurrent = buffInterval
     ? materializeIntervalCurrent(query.current, buffInterval, ownerId, query.recipientId, controls.fields, confirmedDefaults)

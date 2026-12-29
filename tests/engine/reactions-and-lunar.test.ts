@@ -725,10 +725,8 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const danicaFacts = (overrides: Record<string, Value> = {}) => ({
       onField: fact({ kind: 'boolean', value: true }),
       radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
-      'danica.anchorActive': fact({ kind: 'boolean', value: false }),
       'danica.shieldActive': fact({ kind: 'boolean', value: false }),
       'danica.form': fact({ kind: 'enum', value: 'none' }),
-      'danica.burstActive': fact({ kind: 'boolean', value: false }),
       'danica.purgeStacks': fact(quantity('count', 0)),
       'danica.directEnergy.c1': fact({ kind: 'boolean', value: false }),
       'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
@@ -739,12 +737,21 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       ...Object.fromEntries(Object.entries(overrides).map(([key, value]) => [key, fact(value)])),
     });
 
+    const danicaBuffIntervals = (ids: readonly string[]) => ids.map((id, index) => ({
+      id: `d-buff-${index}`,
+      actorId: 'danica',
+      buff: ref(id),
+      startMs: 0,
+      endMs: 25000,
+    }));
+
     const evalAttr = (
       team: ReturnType<typeof makeDanicaTeam>,
       actorId: 'danica' | 'kaeya',
       attrId: string,
       overrides: Record<string, Value>,
       eventFacts: Record<string, Value> = {},
+      buffIds: readonly string[] = [],
     ) => {
       const setup = {
         targets: [{
@@ -760,6 +767,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
         }],
         team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
         sources: [],
+        buffs: danicaBuffIntervals(buffIds),
         factIntervals: [
           { id: 'd-facts', subject: { kind: 'actor' as const, id: 'danica' }, startMs: 0, endMs: 5000, facts: danicaFacts(overrides) },
           { id: 'k-facts', subject: { kind: 'actor' as const, id: 'kaeya' }, startMs: 0, endMs: 5000, facts: { onField: fact({ kind: 'boolean', value: false }) } },
@@ -805,12 +813,12 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const c1Transfer = Math.min(2 * paramAt(burst, 'param7', 10), guardPreAtk * 2 * paramAt(burst, 'param6', 10));
     const guardOverrides: Record<string, Value> = {
       'danica.form': { kind: 'enum', value: '御前护卫' },
-      'danica.burstActive': { kind: 'boolean', value: true },
     };
-    expect(evalAttr(teamC0, 'danica', 'attack', guardOverrides)).toBeCloseTo(guardPreAtk + c0Transfer, 6);
-    expect(evalAttr(teamC0, 'kaeya', 'attack', guardOverrides)).toBeCloseTo(kaeyaWhite + c0Transfer, 6);
-    expect(evalAttr(teamC1, 'danica', 'attack', guardOverrides)).toBeCloseTo(guardPreAtk + c1Transfer, 6);
-    expect(evalAttr(teamC1, 'kaeya', 'attack', guardOverrides)).toBeCloseTo(kaeyaWhite + c1Transfer, 6);
+    const guardBuffs = ['danica.burst.guard-attack', 'danica.c1.guard-attack'];
+    expect(evalAttr(teamC0, 'danica', 'attack', guardOverrides, {}, guardBuffs)).toBeCloseTo(guardPreAtk + c0Transfer, 6);
+    expect(evalAttr(teamC0, 'kaeya', 'attack', guardOverrides, {}, guardBuffs)).toBeCloseTo(kaeyaWhite + c0Transfer, 6);
+    expect(evalAttr(teamC1, 'danica', 'attack', guardOverrides, {}, guardBuffs)).toBeCloseTo(guardPreAtk + c1Transfer, 6);
+    expect(evalAttr(teamC1, 'kaeya', 'attack', guardOverrides, {}, guardBuffs)).toBeCloseTo(kaeyaWhite + c1Transfer, 6);
 
     // Skill shield absorption: normal vs 2.5x Electro absorption.
     const shieldBaseAtk = danicaWhite * (1 + danicaAscAtkPct + springSubAtkPct + 0.16);
@@ -826,6 +834,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       team: ReturnType<typeof makeDanicaTeam>,
       overrides: Record<string, Value>,
       critMode: 'noncritical' | 'critical' | 'expected' = 'noncritical',
+      buffIds: readonly string[] = [],
     ) => {
       const setup = {
         targets: [{
@@ -840,6 +849,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
         }],
         team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
         sources: [],
+        buffs: danicaBuffIntervals(buffIds),
         factIntervals: [
           { id: 'd-facts', subject: { kind: 'actor' as const, id: 'danica' }, startMs: 0, endMs: 5000, facts: danicaFacts(overrides) },
           { id: 'k-facts', subject: { kind: 'actor' as const, id: 'kaeya' }, startMs: 0, endMs: 5000, facts: { onField: fact({ kind: 'boolean', value: false }) } },
@@ -875,13 +885,13 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const qBoostL10 = paramAt(burst, 'param8', 10);
     const cleanerOn: Record<string, Value> = {
       'danica.form': { kind: 'enum', value: '清扫者' },
-      'danica.burstActive': { kind: 'boolean', value: true },
     };
+    const cleanerBuffs = ['danica.burst.cleaner-purge', 'danica.c1.cleaner-purge'];
     const expectedC0Purge = cleanerAtk * purgeCoeffL10 * (1 + qBoostL10) * (1 + blessingBonus) * 0.9;
-    expect(evalPurge(teamC0, cleanerOn)).toBeCloseTo(expectedC0Purge, 6);
+    expect(evalPurge(teamC0, cleanerOn, 'noncritical', cleanerBuffs)).toBeCloseTo(expectedC0Purge, 6);
 
     const expectedC1Purge = cleanerAtk * purgeCoeffL10 * (1 + 2.2 * qBoostL10) * (1 + blessingBonus) * 0.9;
-    expect(evalPurge(teamC1, cleanerOn)).toBeCloseTo(expectedC1Purge, 6);
+    expect(evalPurge(teamC1, cleanerOn, 'noncritical', cleanerBuffs)).toBeCloseTo(expectedC1Purge, 6);
 
     const teamC2 = makeDanicaTeam(2);
     const expectedC2Purge = (cleanerAtk * purgeCoeffL10 * (1 + 2.2 * qBoostL10) * 1.5 * (1 + blessingBonus) + 5 * cleanerAtk) * 0.9;
@@ -889,7 +899,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       ...cleanerOn,
       'danica.c2CleansingEdict': { kind: 'boolean', value: true },
       'danica.c2ChorusActive': { kind: 'boolean', value: true },
-    })).toBeCloseTo(expectedC2Purge, 6);
+    }, 'noncritical', cleanerBuffs)).toBeCloseTo(expectedC2Purge, 6);
 
     // C6: C3 (+3 burst -> L13) & C5 (+3 skill -> L13) + anchor shred (-30% electro res -> -0.2 -> 1.1x) + 15% elevation + C6 Cleaner crit.
     const teamC6 = makeDanicaTeam(6);
@@ -898,8 +908,12 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const c6Cr = 0.05 + Math.min(0.1, (cleanerAtk / 500) * 0.025);
     const c6Cd = 0.5 + Math.min(1, (cleanerAtk / 500) * 0.25);
     const expectedC6Expected = cleanerAtk * purgeCoeffL13 * (1 + 2.2 * qBoostL13) * (1 + blessingBonus) * (1 + c6Cr * c6Cd) * 1.1 * 1.15;
-    expect(evalPurge(teamC6, { ...cleanerOn, 'danica.anchorActive': { kind: 'boolean', value: true } }, 'expected'))
-      .toBeCloseTo(expectedC6Expected, 6);
+    expect(evalPurge(teamC6, cleanerOn, 'expected', [
+      ...cleanerBuffs,
+      'danica.a1.electro-shred',
+      'danica.a1.radiance-shred',
+      'danica.c6.anchor-elevation',
+    ])).toBeCloseTo(expectedC6Expected, 6);
   });
 
   it('evaluates Anastasya 7.3 A4 stellar-swirl coefficient bonus, Accolades shares (C0/C1/C4), C2 Honor, and C6', async () => {
@@ -953,11 +967,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
               values: {
                 radiance: fact({ kind: 'enum', value: 'none' }),
                 'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
-                'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
-                'anastasya.accolades': fact({ kind: 'boolean', value: false }),
                 'anastasya.sealed': fact({ kind: 'boolean', value: false }),
-                'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
-                'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
               },
             }] : []),
           ],
@@ -998,24 +1008,30 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
       onField: fact({ kind: 'boolean', value: true }),
       radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
       'anastasya.blessing': fact({ kind: 'enum', value: 'none' }),
-      'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
-      'anastasya.accolades': fact({ kind: 'boolean', value: false }),
       'anastasya.sealed': fact({ kind: 'boolean', value: false }),
-      'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
-      'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
       ...Object.fromEntries(Object.entries(overrides).map(([key, value]) => [key, fact(value)])),
     });
+
+    const anaBuffIntervals = (ids: readonly string[]) => ids.map((id, index) => ({
+      id: `a-buff-${index}`,
+      actorId: 'anastasya',
+      buff: ref(id),
+      startMs: 0,
+      endMs: 30000,
+    }));
 
     const readMemberAttr = (
       team: ReturnType<typeof makeAnaTeam>,
       actorId: 'anastasya' | 'kaeya' | 'vesna',
       attrId: string,
       overrides: Record<string, Value>,
+      buffIds: readonly string[],
     ) => {
       const setup = {
         targets: [{ id: 'enemy', inputs: { level: fact(quantity('count', 90)), 'resistance.cryo': fact(quantity('scalar', 0.1)) }, facts: {} }],
         team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
         sources: [],
+        buffs: anaBuffIntervals(buffIds),
         factIntervals: [
           { id: 'a-facts', subject: { kind: 'actor' as const, id: 'anastasya' }, startMs: 0, endMs: 5000, facts: anaFacts(overrides) },
         ],
@@ -1055,43 +1071,54 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     const teamC0 = makeAnaTeam(0);
     const teamC1 = makeAnaTeam(1);
     const teamC4 = makeAnaTeam(4);
+    const accoladesBuffs = [
+      'anastasya.a1.accolades-self',
+      'anastasya.a1.accolades-team',
+      'anastasya.c1.accolades-self',
+      'anastasya.c1.accolades-team',
+      'anastasya.c4.accolades-self',
+      'anastasya.c4.accolades-team',
+    ];
     const loveSealed: Record<string, Value> = {
-      'anastasya.accolades': { kind: 'boolean', value: true },
       'anastasya.blessing': { kind: 'enum', value: '慈爱' },
       'anastasya.sealed': { kind: 'boolean', value: true },
     };
     const honorSealed: Record<string, Value> = {
-      'anastasya.accolades': { kind: 'boolean', value: true },
       'anastasya.blessing': { kind: 'enum', value: '荣耀' },
       'anastasya.sealed': { kind: 'boolean', value: true },
     };
 
     // C0 Love sealed (3 others): Anastasya loses own 12% CD; teammates get 12% + 4% = 16% CD.
     // C0 Honor sealed (3 others): teammates lose own 12% CD; Anastasya gets 12% + 36% = 48% CD.
-    expect(readMemberAttr(teamC0, 'anastasya', 'critDamage', loveSealed)).toBeCloseTo(anaBaseCd, 8);
-    expect(readMemberAttr(teamC0, 'kaeya', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.16, 8);
-    expect(readMemberAttr(teamC0, 'vesna', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.16, 8);
-    expect(readMemberAttr(teamC0, 'anastasya', 'critDamage', honorSealed)).toBeCloseTo(anaBaseCd + 0.48, 8);
-    expect(readMemberAttr(teamC0, 'kaeya', 'critDamage', honorSealed)).toBeCloseTo(0.5, 8);
+    expect(readMemberAttr(teamC0, 'anastasya', 'critDamage', loveSealed, accoladesBuffs)).toBeCloseTo(anaBaseCd, 8);
+    expect(readMemberAttr(teamC0, 'kaeya', 'critDamage', loveSealed, accoladesBuffs)).toBeCloseTo(0.5 + 0.16, 8);
+    expect(readMemberAttr(teamC0, 'vesna', 'critDamage', loveSealed, accoladesBuffs)).toBeCloseTo(0.5 + 0.16, 8);
+    expect(readMemberAttr(teamC0, 'anastasya', 'critDamage', honorSealed, accoladesBuffs)).toBeCloseTo(anaBaseCd + 0.48, 8);
+    expect(readMemberAttr(teamC0, 'kaeya', 'critDamage', honorSealed, accoladesBuffs)).toBeCloseTo(0.5, 8);
 
     // C1 Love sealed: Anastasya keeps own +12% CD & +15% ATK; Cryo teammate +24% CD & +30% ATK; non-Cryo +24% CD, +60 EM, +15% ATK (donor-element retained).
-    expect(readMemberAttr(teamC1, 'anastasya', 'critDamage', loveSealed)).toBeCloseTo(anaBaseCd + 0.12, 8);
-    expect(readMemberAttr(teamC1, 'anastasya', 'attackPercent', loveSealed)).toBeCloseTo(0.15, 8);
-    expect(readMemberAttr(teamC1, 'kaeya', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.24, 8);
-    expect(readMemberAttr(teamC1, 'kaeya', 'attackPercent', loveSealed)).toBeCloseTo(0.3, 8);
-    expect(readMemberAttr(teamC1, 'vesna', 'critDamage', loveSealed)).toBeCloseTo(0.5 + 0.24, 8);
-    expect(readMemberAttr(teamC1, 'vesna', 'attackPercent', loveSealed)).toBeCloseTo(0.15, 8);
-    expect(readMemberAttr(teamC1, 'vesna', 'elementalMastery', loveSealed)).toBeCloseTo(60, 8);
+    expect(readMemberAttr(teamC1, 'anastasya', 'critDamage', loveSealed, accoladesBuffs)).toBeCloseTo(anaBaseCd + 0.12, 8);
+    expect(readMemberAttr(teamC1, 'anastasya', 'attackPercent', loveSealed, accoladesBuffs)).toBeCloseTo(0.15, 8);
+    expect(readMemberAttr(teamC1, 'kaeya', 'critDamage', loveSealed, accoladesBuffs)).toBeCloseTo(0.5 + 0.24, 8);
+    expect(readMemberAttr(teamC1, 'kaeya', 'attackPercent', loveSealed, accoladesBuffs)).toBeCloseTo(0.3, 8);
+    expect(readMemberAttr(teamC1, 'vesna', 'critDamage', loveSealed, accoladesBuffs)).toBeCloseTo(0.5 + 0.24, 8);
+    expect(readMemberAttr(teamC1, 'vesna', 'attackPercent', loveSealed, accoladesBuffs)).toBeCloseTo(0.15, 8);
+    expect(readMemberAttr(teamC1, 'vesna', 'elementalMastery', loveSealed, accoladesBuffs)).toBeCloseTo(60, 8);
 
     // C4 Honor sealed (1 Cryo + 2 non-Cryo teammates): 1.3x all Accolades -> Anastasya gets 4*15.6% CD, 2*19.5% ATK, 2*78 EM.
-    expect(readMemberAttr(teamC4, 'anastasya', 'critDamage', honorSealed)).toBeCloseTo(anaBaseCd + 0.624, 8);
-    expect(readMemberAttr(teamC4, 'anastasya', 'attackPercent', honorSealed)).toBeCloseTo(0.39, 8);
-    expect(readMemberAttr(teamC4, 'anastasya', 'elementalMastery', honorSealed)).toBeCloseTo(156, 8);
+    expect(readMemberAttr(teamC4, 'anastasya', 'critDamage', honorSealed, accoladesBuffs)).toBeCloseTo(anaBaseCd + 0.624, 8);
+    expect(readMemberAttr(teamC4, 'anastasya', 'attackPercent', honorSealed, accoladesBuffs)).toBeCloseTo(0.39, 8);
+    expect(readMemberAttr(teamC4, 'anastasya', 'elementalMastery', honorSealed, accoladesBuffs)).toBeCloseTo(156, 8);
 
     // 3. C2 Honor 1.3x baseMultiplier (no double-multiply on stellar-conduct-direct) + 5% elevation; C6 Doom III 250% + 20% elevation.
     const teamC2 = makeAnaTeam(2);
     const teamC6 = makeAnaTeam(6);
-    const evalAnaHit = (team: ReturnType<typeof makeAnaTeam>, hitId: string, overrides: Record<string, Value>) => {
+    const evalAnaHit = (
+      team: ReturnType<typeof makeAnaTeam>,
+      hitId: string,
+      overrides: Record<string, Value>,
+      buffIds: readonly string[],
+    ) => {
       const setup = {
         targets: [{
           id: 'enemy',
@@ -1105,6 +1132,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
         }],
         team: { inputs: {}, facts: { polarFieldActive: fact({ kind: 'boolean', value: false }) }, actorFacts: {} },
         sources: [],
+        buffs: anaBuffIntervals(buffIds),
         factIntervals: [
           { id: 'a-facts', subject: { kind: 'actor' as const, id: 'anastasya' }, startMs: 0, endMs: 5000, facts: anaFacts(overrides) },
           {
@@ -1113,9 +1141,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
             startMs: 0,
             endMs: 5000,
             facts: {
-              'danica.anchorActive': fact({ kind: 'boolean', value: false }),
               'danica.form': fact({ kind: 'enum', value: 'none' }),
-              'danica.burstActive': fact({ kind: 'boolean', value: false }),
               'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
               'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
             },
@@ -1148,15 +1174,14 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
 
     const honorState: Record<string, Value> = {
       'anastasya.blessing': { kind: 'enum', value: '荣耀' },
-      'anastasya.c2Window': { kind: 'boolean', value: true },
-      'anastasya.c6Window': { kind: 'boolean', value: true },
     };
-    const doomC0 = evalAnaHit(teamC0, 'anastasya.burst.param14', honorState);
-    const doomC2 = evalAnaHit(teamC2, 'anastasya.burst.param14', honorState);
+    const honorBuffs = ['anastasya.c2.honor-multiplier', 'anastasya.c6.honor-elevation'];
+    const doomC0 = evalAnaHit(teamC0, 'anastasya.burst.param14', honorState, honorBuffs);
+    const doomC2 = evalAnaHit(teamC2, 'anastasya.burst.param14', honorState, honorBuffs);
     expect(doomC2 / doomC0).toBeCloseTo(1.3 * 1.05, 7);
 
-    const doomC6Regular = evalAnaHit(teamC6, 'anastasya.burst.param14', honorState);
-    const doomC6Special = evalAnaHit(teamC6, 'anastasya.c6.doom-conduct', honorState);
+    const doomC6Regular = evalAnaHit(teamC6, 'anastasya.burst.param14', honorState, honorBuffs);
+    const doomC6Special = evalAnaHit(teamC6, 'anastasya.c6.doom-conduct', honorState, honorBuffs);
     // C6 Doom III is 250% of Doom III base ratio; C6 Honor gives 1.25x elevation vs C2's 1.05x (and C3 +3 burst levels).
     expect(doomC6Special / doomC6Regular).toBeCloseTo(2.5, 7);
     const burstTalent = anaChar.talents.find(t => t.id === 'anastasya.burst')!;
@@ -1211,11 +1236,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
             onField: fact({ kind: 'boolean', value: true }),
             radiance: fact({ kind: 'enum', value: 'stellar-conduct' }),
             'anastasya.blessing': fact({ kind: 'enum', value: '荣耀' }),
-            'anastasya.newWorldActive': fact({ kind: 'boolean', value: false }),
-            'anastasya.accolades': fact({ kind: 'boolean', value: false }),
             'anastasya.sealed': fact({ kind: 'boolean', value: false }),
-            'anastasya.c2Window': fact({ kind: 'boolean', value: false }),
-            'anastasya.c6Window': fact({ kind: 'boolean', value: false }),
             'silverdawn.whiteCrownBequest': fact({ kind: 'boolean', value: true }),
             'silverdawn.energyReady': fact({ kind: 'boolean', value: false }),
             'epochaladvent.undyingRadiance': fact({ kind: 'boolean', value: true }),
@@ -1281,9 +1302,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
           facts: {
             onField: fact({ kind: 'boolean', value: true }),
             radiance: fact({ kind: 'enum', value: 'none' }),
-            'danica.anchorActive': fact({ kind: 'boolean', value: false }),
             'danica.form': fact({ kind: 'enum', value: 'none' }),
-            'danica.burstActive': fact({ kind: 'boolean', value: false }),
             'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
             'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
             'torrentsofspring.measure': fact({ kind: 'boolean', value: measure }),
@@ -1366,9 +1385,7 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
           facts: {
             onField: fact({ kind: 'boolean', value: true }),
             radiance: fact({ kind: 'enum', value: 'none' }),
-            'danica.anchorActive': fact({ kind: 'boolean', value: false }),
             'danica.form': fact({ kind: 'enum', value: 'none' }),
-            'danica.burstActive': fact({ kind: 'boolean', value: false }),
             'danica.c2CleansingEdict': fact({ kind: 'boolean', value: false }),
             'danica.c2ChorusActive': fact({ kind: 'boolean', value: false }),
             'blazinglionfang.spark': fact({ kind: 'boolean', value: true }),
