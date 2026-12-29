@@ -18,9 +18,15 @@ export {
   evaluateNativeTimeline,
   evaluateTimeline,
 } from './timeline/evaluate';
+export {
+  isMultiInstanceAdditiveBuff,
+  splitTimelineBuffInterval,
+  upsertTimelineBuffInterval,
+} from './timeline/buff-intervals';
 export { spawnBuffsForRecords } from './timeline/buff-spawner';
 export {
   spawnStatesForRecords,
+  splitStateOverrideAt,
   upsertStateOverrideInterval,
 } from './timeline/state-spawner';
 export {

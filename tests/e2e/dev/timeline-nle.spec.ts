@@ -320,3 +320,100 @@ test('projects boolean state bar for Barbara skill, supports grouping, toggle di
 
   expect(errors).toEqual([]);
 });
+
+test('splits a state bar on the same row, repeats the round, and round-trips a snippet with zero toasts', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.getByTestId('workspace-nav-timeline').click();
+  const timeline = page.getByRole('region', { name: '时间轴', exact: true });
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  await expect(editor).toBeVisible({ timeout: 25000 });
+
+  const loadBarbaraTeam = async () => {
+    await timeline.getByRole('button', { name: '从队伍载入', exact: true }).first().click();
+    const picker = page.getByRole('dialog', { name: '从队伍载入', exact: true });
+    await picker.getByRole('button', { name: '选择队伍 芭芭拉状态示例队', exact: true }).click();
+    await expect(picker).toHaveCount(0);
+    await expect(editor.getByTestId('timeline-actor-header')).toHaveCount(1);
+  };
+  await loadBarbaraTeam();
+
+  const canvas = editor.getByTestId('timeline-canvas-scroll');
+  const actions = editor.locator('[data-testid="timeline-record"][data-record-kind="action"]');
+  const stateBars = editor.locator('.state-bar[data-record-id]');
+  await canvas.focus();
+  await page.keyboard.press('e');
+  await expect(actions).toHaveCount(1);
+
+  const ensureStateLayer = async () => {
+    const toggle = editor.getByRole('button', { name: '状态层', exact: true });
+    if ((await toggle.getAttribute('aria-pressed')) !== 'true') {
+      await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  };
+  await ensureStateLayer();
+
+  const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
+  await inspector.getByRole('button', { name: '定位子状态 歌声之环', exact: true }).click();
+  const cursorInput = editor.getByLabel('标注光标时间', { exact: true });
+  await cursorInput.fill('5');
+  await cursorInput.press('Enter');
+  await expect(cursorInput).toHaveValue('5.00');
+  await canvas.focus();
+  await page.keyboard.press('s');
+
+  await expect(stateBars).toHaveCount(2);
+  await expect(inspector.getByRole('button', { name: '移出组', exact: true })).toHaveCount(0);
+  const bars = await stateBars.evaluateAll(els =>
+    els.map(el => ({ left: parseFloat(getComputedStyle(el).left), top: parseFloat(getComputedStyle(el).top), selected: el.classList.contains('selected') }))
+      .sort((a, b) => a.left - b.left),
+  );
+  expect(Math.abs(bars[0].top - bars[1].top)).toBeLessThan(0.5);
+  expect(bars.map(bar => bar.selected)).toEqual([false, true]);
+
+  // Clear selection so Repeat Rounds duplicates the full axis (1 -> 2 actions, 2 -> 4 state bars).
+  await canvas.focus();
+  await page.keyboard.press('Escape');
+  await expect(editor.locator('.state-bar.selected')).toHaveCount(0);
+  await editor.getByRole('button', { name: '重复轮次', exact: true }).click();
+  const repeatDialog = page.getByRole('dialog', { name: '重复轮次', exact: true });
+  await expect(repeatDialog.getByText(/整轴内容/)).toBeVisible();
+  await repeatDialog.getByRole('button', { name: '重复 1 轮', exact: true }).click();
+  await expect(repeatDialog).toHaveCount(0);
+  await expect(actions).toHaveCount(2);
+  await expect(stateBars).toHaveCount(4);
+
+  // Save the second round via context menu, reset the axis, reload the team, and insert at playhead.
+  await editor.getByRole('button', { name: '全览', exact: true }).click();
+  const secondActionId = await actions.evaluateAll(els =>
+    els.map(el => ({ id: el.getAttribute('data-record-id') ?? '', left: el.getBoundingClientRect().left })).sort((a, b) => a.left - b.left)[1]?.id ?? '');
+  expect(secondActionId).toBeTruthy();
+  await editor.locator(`[data-testid="timeline-record"][data-record-id="${secondActionId}"]`).click({ button: 'right' });
+  await page.getByRole('menu', { name: '记录快捷操作', exact: true }).getByRole('menuitem', { name: '存为轴片段', exact: true }).click();
+  const saveDialog = page.getByRole('dialog', { name: '保存轴片段', exact: true });
+  await expect(saveDialog.getByText('2 条状态', { exact: true })).toBeVisible();
+  await saveDialog.getByLabel('片段名称', { exact: true }).fill('芭芭拉拆分测试片段');
+  await saveDialog.getByRole('button', { name: '保存片段', exact: true }).click();
+  await expect(saveDialog).toHaveCount(0);
+
+  await timeline.getByRole('button', { name: '新建轴', exact: true }).click();
+  const confirmNew = page.getByRole('dialog', { name: '有未保存的修改', exact: true });
+  if (await confirmNew.count()) {
+    await confirmNew.getByRole('button', { name: '放弃修改', exact: true }).click();
+  }
+  await expect(actions).toHaveCount(0);
+  await loadBarbaraTeam();
+  await expect(actions).toHaveCount(0);
+
+  await editor.getByRole('button', { name: '轴片段', exact: true }).click();
+  const libraryDialog = page.getByRole('dialog', { name: '轴片段库', exact: true });
+  await libraryDialog.locator('li', { hasText: '芭芭拉拆分测试片段' }).getByRole('button', { name: '插入到播放头', exact: true }).click();
+  await expect(libraryDialog).toHaveCount(0);
+  await ensureStateLayer();
+  await expect(actions).toHaveCount(1);
+  await expect(stateBars).toHaveCount(2);
+  await expect(page.locator('[data-testid="toast-item"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

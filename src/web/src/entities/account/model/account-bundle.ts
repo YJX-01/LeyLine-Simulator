@@ -2,9 +2,11 @@ import { pruneObsoleteProjectFacts } from '@leyline/engine';
 import {
   damageCalculatorSchema,
   projectSchema,
+  timelineSnippetSchema,
   type DamageCalculatorDocument,
   type Project,
   type StatKey,
+  type TimelineSnippet,
 } from '@leyline/schema';
 import { parseAccount, type LocalAccount } from './account';
 import {
@@ -248,6 +250,26 @@ function parseImportedExtras(rawExtras: unknown, accountId: string): AccountExtr
     }
   }
 
+  let savedTimelineSnippets: TimelineSnippet[] | undefined;
+  if (rawExtras.savedTimelineSnippets !== undefined) {
+    if (!Array.isArray(rawExtras.savedTimelineSnippets) || rawExtras.savedTimelineSnippets.length > 500) {
+      throw new Error('轴片段列表无效。');
+    }
+    const seen = new Set<string>();
+    savedTimelineSnippets = [];
+    for (const entry of rawExtras.savedTimelineSnippets) {
+      if (!isPlainObject(entry)) {
+        throw new Error('轴片段条目无效。');
+      }
+      const snippet = timelineSnippetSchema.parse({ ...entry, accountId });
+      if (seen.has(snippet.id)) {
+        throw new Error('轴片段标识重复。');
+      }
+      seen.add(snippet.id);
+      savedTimelineSnippets.push(snippet);
+    }
+  }
+
   let savedDamages: StoredDamageEntry[] | undefined;
   if (rawExtras.savedDamages !== undefined) {
     if (!Array.isArray(rawExtras.savedDamages) || rawExtras.savedDamages.length > 500) {
@@ -321,6 +343,7 @@ function parseImportedExtras(rawExtras: unknown, accountId: string): AccountExtr
     artifactFavorites,
     effectiveStats,
     ...(savedTimelines ? { savedTimelines } : {}),
+    ...(savedTimelineSnippets ? { savedTimelineSnippets } : {}),
     ...(savedDamages ? { savedDamages } : {}),
     ...(drafts ? { drafts } : {}),
   };

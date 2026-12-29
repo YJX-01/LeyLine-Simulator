@@ -1,5 +1,5 @@
 import { clonePlain } from '@leyline/engine';
-import type { DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
+import type { DamageCalculatorDocument, Project, StatKey, TimelineSnippet } from '@leyline/schema';
 import { createAccount, parseAccount, type LocalAccount } from './account';
 import { hasCharacterInformation, hasLocalConfiguration } from './loadouts';
 import type { ArtifactCombination } from './artifact-combinations';
@@ -68,6 +68,7 @@ export interface AccountExtras {
   artifactFavorites: Record<string, number>;
   effectiveStats: Record<string, StatKey[]>;
   savedTimelines?: StoredTimelineEntry[];
+  savedTimelineSnippets?: TimelineSnippet[];
   savedDamages?: StoredDamageEntry[];
   drafts?: AccountWorkDrafts;
 }
@@ -86,6 +87,7 @@ export interface AccountSummaryCounts {
   combinations: number;
   teams: number;
   timelines?: number;
+  snippets?: number;
   damages?: number;
   pendingMonaSets: number;
   detachedReferences: number;
@@ -158,6 +160,7 @@ export function summarizeAccountRecord(record: {
     artifactFavorites: Readonly<Record<string, number>>;
     effectiveStats: Readonly<Record<string, readonly StatKey[]>>;
     savedTimelines?: readonly StoredTimelineEntry[];
+    savedTimelineSnippets?: readonly TimelineSnippet[];
     savedDamages?: readonly StoredDamageEntry[];
   };
 }): AccountSummaryCounts {
@@ -219,6 +222,7 @@ export function summarizeAccountRecord(record: {
     combinations: extras.combinations.length,
     teams: extras.teams.length,
     ...(extras.savedTimelines ? { timelines: extras.savedTimelines.length } : {}),
+    ...(extras.savedTimelineSnippets ? { snippets: extras.savedTimelineSnippets.length } : {}),
     ...(extras.savedDamages ? { damages: extras.savedDamages.length } : {}),
     pendingMonaSets,
     detachedReferences,
@@ -359,6 +363,12 @@ function remapAccountRecordId(
     };
   });
 
+  const savedTimelineSnippets = source.extras.savedTimelineSnippets?.map(entry => ({
+    ...clonePlain(entry),
+    id: crypto.randomUUID(),
+    accountId: newId,
+  }));
+
   const damageIdMap = new Map<string, string>();
   const savedDamages = source.extras.savedDamages?.map(entry => {
     const nextDamageId = crypto.randomUUID();
@@ -419,6 +429,7 @@ function remapAccountRecordId(
       artifactFavorites,
       effectiveStats,
       ...(savedTimelines ? { savedTimelines } : {}),
+      ...(savedTimelineSnippets ? { savedTimelineSnippets } : {}),
       ...(savedDamages ? { savedDamages } : {}),
       ...(drafts ? { drafts } : {}),
     },
@@ -463,7 +474,12 @@ export function clearAccountRecord(record: FullAccountRecord, scope: ClearAccoun
     return {
       meta: { ...record.meta, updatedAt: now },
       account: empty,
-      extras: emptyAccountExtras(),
+      extras: {
+        ...emptyAccountExtras(),
+        ...(record.extras.savedTimelineSnippets && !scope.timelines
+          ? { savedTimelineSnippets: clonePlain(record.extras.savedTimelineSnippets) }
+          : {}),
+      },
     };
   }
 
@@ -475,6 +491,9 @@ export function clearAccountRecord(record: FullAccountRecord, scope: ClearAccoun
     characterFavorites: { ...record.extras.characterFavorites },
     artifactFavorites: { ...record.extras.artifactFavorites },
     effectiveStats: Object.fromEntries(Object.entries(record.extras.effectiveStats).map(([k, v]) => [k, [...v]])),
+    ...(record.extras.savedTimelineSnippets && !scope.timelines
+      ? { savedTimelineSnippets: clonePlain(record.extras.savedTimelineSnippets) }
+      : {}),
   };
 
   if (scope.combinations) extras.combinations = [];

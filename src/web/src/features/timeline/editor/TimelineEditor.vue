@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { createDefaultEnemy, createOnFieldResolver } from '@leyline/engine';
+import { createDefaultEnemy, createOnFieldResolver, estimateActionTiming } from '@leyline/engine';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings } from '@leyline/schema';
+import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings, type TimelineSnippet } from '@leyline/schema';
 import { createTimelineContextMenuHandlers, type ActiveContextMenu } from '../composables/context-menu-handlers';
 import { createTimelineEditorRecordActions } from '../composables/editor-record-actions';
 import { createTimelineEditorStateBuffActions } from '../composables/editor-state-buff-actions';
@@ -16,10 +16,22 @@ import {
   buildActorActionPalette,
   buildTimelineBuffChoices,
   buildTimelineDamageChoices,
+  cloneTimelineMutableProject,
+  copyTimelineRecords,
   listActorStateVariables,
+  pasteTimelineSnippet,
   projectTimelineView,
+  runRepeatTimelineSelection,
 } from '../domain';
-import type { TimelineTimeRange } from '../../../entities/project/timeline';
+import {
+  collectTimelineDiffAgainstLocks,
+  emptyImpact,
+  formatLockedLayerMessage,
+  recordLayerOf,
+  type TimelineClipboard,
+  type TimelineTimeRange,
+} from '../../../entities/project/timeline';
+import { useAccountStore } from '../../../entities/account/stores/account';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
@@ -32,7 +44,9 @@ import UiButton from '../../../shared/ui/UiButton.vue';
 import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import TimelineCanvas from '../canvas/TimelineCanvas.vue';
 import TimelineQuickBar from '../toolbar/TimelineQuickBar.vue';
+import TimelineRepeatDialog from '../toolbar/TimelineRepeatDialog.vue';
 import TimelineSettingsDialog from '../toolbar/TimelineSettingsDialog.vue';
+import TimelineSnippetDialog from '../toolbar/TimelineSnippetDialog.vue';
 import TimelineStateOverrideDialog from '../toolbar/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../toolbar/TimelineTeamPickerDialog.vue';
 
@@ -42,6 +56,7 @@ const emit = defineEmits<{
   'open-analysis': [target: 'analysis' | 'optimizer', payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange }];
 }>();
 
+const accountStore = useAccountStore();
 const axis = useTimelineProjectStore();
 const editor = useTimelineEditorStore();
 const preferences = useTimelinePreferencesStore();
@@ -240,9 +255,169 @@ const {
 const {
   handleRecordBuffChoice, handleUpdateEnemy, openMonsterEditor, handleParticlePickup, handleEnergyReading,
   handleSelectBuffBar, handleSelectStateItem, handleQuickStateChoice,
-  handleMoveBuffToActor, handleResizeInterval, handleResizeBuff, handleSaveProjectTiming,
-  handleSaveDefaultTiming, handleResetDefaultTiming, loadSavedTeam,
+  handleMoveBuffToActor, handleResizeInterval, handleResizeBuff,
+  handleSplitAtCursor, handleSplitStateAtCursor, handleSplitBuffAtCursor, handleTrimStateToCursor,
+  handleSaveProjectTiming, handleSaveDefaultTiming, handleResetDefaultTiming, loadSavedTeam,
 } = stateBuffActions;
+
+const ACTION_KIND_LABELS: Record<string, string> = {
+  normal: '普攻',
+  charged: '重击',
+  plunge: '下落',
+  skill: '战技',
+  burst: '爆发',
+  switch: '切人',
+  dash: '闪避',
+  jump: '跳跃',
+  entry: '入场',
+};
+
+const repeatDialogOpen = ref(false);
+const repeatSourceIds = shallowRef<ReadonlySet<string>>(new Set());
+const repeatOriginMs = ref(0);
+const repeatSpanMs = ref(1000);
+const repeatDefaultCycleMs = ref(1000);
+const repeatSourceLabel = ref('整轴内容');
+
+const snippetDialogOpen = ref(false);
+const snippetDialogMode = ref<'save' | 'library'>('library');
+const snippetSourceIds = shallowRef<string[]>([]);
+const snippetTargetTimeMs = ref(0);
+const snippetDefaultName = ref('');
+
+function collectAllTimelineItemIds(project: Project): Set<string> {
+  const ids = new Set<string>();
+  for (const record of project.timeline) ids.add(record.id);
+  for (const buff of project.buffs ?? []) ids.add(buff.id);
+  for (const state of project.stateOverrides ?? []) ids.add(state.id);
+  return ids;
+}
+
+function computeClipboardSpan(project: Project, clipboard: TimelineClipboard): { originMs: number; spanMs: number } {
+  let maxEndMs = clipboard.originMs;
+  for (const entry of clipboard.records) {
+    const duration = recordLayerOf(entry) === 'action'
+      ? estimateActionTiming(project, entry, editor.customDurations).windupMs
+      : 100;
+    maxEndMs = Math.max(maxEndMs, entry.timeMs + duration);
+  }
+  for (const buff of clipboard.buffs ?? []) {
+    maxEndMs = Math.max(maxEndMs, buff.endMs);
+  }
+  for (const state of clipboard.stateOverrides ?? []) {
+    maxEndMs = Math.max(maxEndMs, state.endMs ?? state.startMs + 100);
+  }
+  return { originMs: clipboard.originMs, spanMs: Math.max(100, Math.round(maxEndMs - clipboard.originMs)) };
+}
+
+function openRepeatDialog(ids?: ReadonlySet<string>) {
+  const candidateIds = ids && ids.size > 0
+    ? new Set(ids)
+    : editor.selectedIds.length > 0
+      ? new Set(editor.selectedIds)
+      : new Set<string>();
+  const targetIds = candidateIds.size > 0 ? candidateIds : collectAllTimelineItemIds(axis.project);
+  const clipboard = copyTimelineRecords(axis.project, targetIds);
+  if (!clipboard) {
+    statusHint.value = '当前没有可重复的时间轴记录';
+    return;
+  }
+  const { originMs, spanMs } = computeClipboardSpan(axis.project, clipboard);
+  repeatSourceIds.value = candidateIds;
+  repeatOriginMs.value = originMs;
+  repeatSpanMs.value = spanMs;
+  repeatDefaultCycleMs.value = spanMs;
+  const totalItems = clipboard.records.length + (clipboard.buffs?.length ?? 0) + (clipboard.stateOverrides?.length ?? 0);
+  repeatSourceLabel.value = candidateIds.size > 0 ? `当前选区（${totalItems} 项）` : `整轴内容（${totalItems} 项）`;
+  repeatDialogOpen.value = true;
+}
+
+function handleConfirmRepeat(payload: { count: number; cycleMs: number }) {
+  try {
+    const outcome = runRepeatTimelineSelection(batchContext(), {
+      ids: repeatSourceIds.value.size > 0 ? repeatSourceIds.value : undefined,
+      count: payload.count,
+      cycleMs: payload.cycleMs,
+    });
+    if (outcome.message) statusHint.value = outcome.message;
+    if (outcome.status === 'applied') error.value = '';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '重复轮次失败。';
+  } finally {
+    repeatDialogOpen.value = false;
+  }
+}
+
+function buildDefaultSnippetName(clipboard: TimelineClipboard): string {
+  const actorIds = new Set<string>();
+  for (const record of clipboard.records) actorIds.add(record.actor);
+  for (const buff of clipboard.buffs ?? []) actorIds.add(buff.actorId);
+  for (const state of clipboard.stateOverrides ?? []) actorIds.add(state.actor);
+  const { spanMs } = computeClipboardSpan(axis.project, clipboard);
+  const durationLabel = `${(spanMs / 1000).toFixed(1)}s`;
+  if (actorIds.size === 1) {
+    const [onlyActorId] = actorIds;
+    const actor = axis.project.candidate.actors.find(entry => entry.id === onlyActorId);
+    const actorName = actor?.name ?? actor?.build?.character.identity.name ?? onlyActorId;
+    if (clipboard.records.length === 1 && clipboard.records[0].actionKind) {
+      const actionText = ACTION_KIND_LABELS[clipboard.records[0].actionKind] ?? clipboard.records[0].actionKind;
+      return `${actorName} ${actionText}`.slice(0, 60);
+    }
+    return `${actorName} ${durationLabel} 片段`.slice(0, 60);
+  }
+  return `${actorIds.size}人 ${durationLabel} 片段`.slice(0, 60);
+}
+
+function openSaveSnippetDialog(ids: ReadonlySet<string>) {
+  const targetIds = ids.size > 0 ? ids : collectAllTimelineItemIds(axis.project);
+  const clipboard = copyTimelineRecords(axis.project, targetIds);
+  if (!clipboard) {
+    statusHint.value = '当前没有可保存的时间轴记录';
+    return;
+  }
+  snippetSourceIds.value = [...ids];
+  snippetDefaultName.value = buildDefaultSnippetName(clipboard);
+  snippetTargetTimeMs.value = editor.cursorMs;
+  snippetDialogMode.value = 'save';
+  snippetDialogOpen.value = true;
+}
+
+function openInsertSnippetDialog(targetMs?: number) {
+  snippetTargetTimeMs.value = targetMs ?? editor.cursorMs;
+  snippetSourceIds.value = [];
+  snippetDefaultName.value = '';
+  snippetDialogMode.value = 'library';
+  snippetDialogOpen.value = true;
+}
+
+function handleSnippetSaved(summary: { name: string }) {
+  statusHint.value = `已保存轴片段「${summary.name}」`;
+}
+
+function handleInsertSnippet(payload: { snippet: TimelineSnippet; targetTimeMs: number }) {
+  const scratch = cloneTimelineMutableProject(axis.project);
+  const dryInserted = pasteTimelineSnippet(scratch, payload.snippet, payload.targetTimeMs, { skipValidate: true });
+  if (!dryInserted.length) {
+    snippetDialogOpen.value = false;
+    return;
+  }
+  const impact = emptyImpact();
+  collectTimelineDiffAgainstLocks(axis.project, scratch, editor.lockedLayers, impact);
+  if (impact.blockedIds.size > 0) {
+    statusHint.value = formatLockedLayerMessage(impact.blockedLayers, true);
+    snippetDialogOpen.value = false;
+    return;
+  }
+  let inserted: string[] = [];
+  axis.command(draft => {
+    inserted = pasteTimelineSnippet(draft, payload.snippet, payload.targetTimeMs, { skipValidate: true });
+  }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+  if (inserted.length) {
+    editor.setSelection(inserted);
+    axis.selectedId = inserted[0];
+  }
+  snippetDialogOpen.value = false;
+}
 
 function locateRecord(targetId: string, fallbackActorId: string) {
   const targetRecord = axis.project.timeline.find(entry => entry.id === targetId);
@@ -281,6 +456,7 @@ const commandActions = {
     copySelection: copyActiveSelection,
     pasteClipboard,
     cloneSelection: cloneActiveSelection,
+    splitAtCursor: handleSplitAtCursor,
   },
 };
 
@@ -297,6 +473,14 @@ const {
   contextMenu,
   transport: { pause, fitScale, locateRecord },
   actions: commandActions,
+  nleActions: {
+    onOpenRepeatDialog: openRepeatDialog,
+    onOpenSaveSnippetDialog: openSaveSnippetDialog,
+    onOpenInsertSnippetDialog: openInsertSnippetDialog,
+    onSplitStateAtCursor: handleSplitStateAtCursor,
+    onSplitBuffAtCursor: handleSplitBuffAtCursor,
+    onTrimStateToCursor: handleTrimStateToCursor,
+  },
   onOpenAnalysis: (target, payload) => emit('open-analysis', target, payload),
 });
 
@@ -365,6 +549,8 @@ onBeforeUnmount(() => {
       @focus-layer="editor.setFocusLayer($event)"
       @toggle-cycle-mode="editor.toggleCycleInputMode($event)"
       @toggle-permanent-buffs="editor.toggleShowPermanentBuffs()"
+      @open-repeat="openRepeatDialog()"
+      @open-snippets="openInsertSnippetDialog()"
       @update-orientation="editor.setOrientation($event)"
       @update-time-unit="editor.setTimeUnit($event)"
       @update-fps="editor.setFps($event)"
@@ -509,6 +695,34 @@ onBeforeUnmount(() => {
       @load="loadSavedTeam"
       @navigate-team="emit('navigate-team')"
       @close="editor.teamPickerOpen = false"
+    />
+
+    <TimelineRepeatDialog
+      :open="repeatDialogOpen"
+      :source-label="repeatSourceLabel"
+      :origin-ms="repeatOriginMs"
+      :span-ms="repeatSpanMs"
+      :default-cycle-ms="repeatDefaultCycleMs"
+      :time-unit="editor.timeUnit"
+      :fps="editor.fps"
+      @close="repeatDialogOpen = false"
+      @confirm="handleConfirmRepeat"
+    />
+
+    <TimelineSnippetDialog
+      :open="snippetDialogOpen"
+      :mode="snippetDialogMode"
+      :account-id="accountStore.account.id"
+      :project="axis.project"
+      :target-time-ms="snippetTargetTimeMs"
+      :default-save-name="snippetDefaultName"
+      :source-ids="snippetSourceIds"
+      :active-actor-id="axis.actorId"
+      :time-unit="editor.timeUnit"
+      :fps="editor.fps"
+      @close="snippetDialogOpen = false"
+      @saved="handleSnippetSaved"
+      @insert="handleInsertSnippet"
     />
 
     <TimelineSettingsDialog

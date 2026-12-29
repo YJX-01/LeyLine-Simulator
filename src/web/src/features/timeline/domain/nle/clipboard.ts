@@ -1,9 +1,11 @@
 import { clonePlain, estimateActionTiming, nextTimelineRecordId } from '@leyline/engine';
 import {
   safeParseProjectEdit,
+  timelineSnippetSchema,
   type Project,
   type StateOverride,
   type TimelineBuff,
+  type TimelineSnippet,
 } from '@leyline/schema';
 import {
   clampBuffWindow,
@@ -17,6 +19,7 @@ import {
   recordLayerOf,
   resolveUnlockedSelectionIds,
   sortTimelineRecords,
+  TIMELINE_MAX_MS,
   type BatchCommandStatus,
   type EditableLayerId,
   type TimelineBatchContext,
@@ -29,7 +32,23 @@ import {
   enforceDependentOrder,
   shiftStateOverrideByDelta,
   upsertStateOverrideBatch,
+  upsertTimelineBuffBatch,
 } from './grouping';
+
+interface BatchCommandOutcome {
+  status: BatchCommandStatus;
+  createdIds: string[];
+  blockedLayers: EditableLayerId[];
+  message: string;
+}
+
+function collectAllProjectRecordIds(project: Project): Set<string> {
+  const ids = new Set<string>();
+  for (const record of project.timeline) ids.add(record.id);
+  for (const buff of project.buffs ?? []) ids.add(buff.id);
+  for (const state of project.stateOverrides ?? []) ids.add(state.id);
+  return ids;
+}
 
 function hasClipboardLayer(
   clipboard: TimelineClipboard,
@@ -224,9 +243,6 @@ export function pasteTimelineRecords(
 
   if (!clones.length && !buffClones.length && !stateClones.length) return [];
   const nextTimeline = [...project.timeline.map(record => ({ ...record })), ...clones];
-  const nextBuffs = buffClones.length
-    ? [...(project.buffs ?? []), ...buffClones]
-    : project.buffs;
   const objective = { ...project.objective };
   if (objective.damageIds) {
     const included = clipboard.objectiveSelectedIds && new Set(clipboard.objectiveSelectedIds);
@@ -237,9 +253,10 @@ export function pasteTimelineRecords(
     ...project,
     objective,
     timeline: nextTimeline,
-    ...(nextBuffs !== undefined ? { buffs: nextBuffs } : {}),
+    ...(project.buffs !== undefined ? { buffs: clonePlain(project.buffs) } : {}),
     ...(project.stateOverrides !== undefined ? { stateOverrides: clonePlain(project.stateOverrides) } : {}),
   };
+  if (buffClones.length) upsertTimelineBuffBatch(candidate, buffClones);
   if (stateClones.length) upsertStateOverrideBatch(candidate, stateClones);
   if (clones.length) enforceDependentOrder(candidate);
   if (options?.skipValidate) {
@@ -387,5 +404,244 @@ export function runPasteClipboard(
     pastedIds,
     blockedLayers: [] as EditableLayerId[],
     message: `已粘贴 ${pastedIds.length} 条记录`,
+  };
+}
+
+/**
+ * Packages the selected records (or the entire axis when `recordIds` is empty) into a
+ * normalized, build-free `TimelineSnippet` anchored at `originMs = 0`.
+ */
+export function buildTimelineSnippetFromSelection(
+  project: Project,
+  recordIds: ReadonlySet<string>,
+  meta: { id: string; accountId: string; name: string; createdAt?: number },
+): TimelineSnippet | null {
+  const targetIds = recordIds.size > 0 ? recordIds : collectAllProjectRecordIds(project);
+  if (!targetIds.size) return null;
+  const clipboard = copyTimelineRecords(project, targetIds);
+  if (!clipboard) return null;
+
+  const originMs = clipboard.originMs;
+  let maxEndMs = 0;
+  for (const entry of clipboard.records) {
+    const duration = recordLayerOf(entry) === 'action'
+      ? estimateActionTiming(project, entry).windupMs
+      : 100;
+    maxEndMs = Math.max(maxEndMs, entry.timeMs - originMs + duration);
+  }
+  for (const buff of clipboard.buffs ?? []) {
+    maxEndMs = Math.max(maxEndMs, buff.endMs - originMs);
+  }
+  for (const state of clipboard.stateOverrides ?? []) {
+    maxEndMs = Math.max(maxEndMs, (state.endMs ?? state.startMs) - originMs);
+  }
+  const durationMs = Math.max(100, Math.min(TIMELINE_MAX_MS, Math.round(maxEndMs)));
+
+  const records = clipboard.records.map(entry => {
+    const shifted = clonePlain(entry);
+    shifted.timeMs = clampTimeMs(entry.timeMs - originMs);
+    if (entry.timeOverrideMs !== undefined) {
+      shifted.timeOverrideMs = clampTimeMs(entry.timeOverrideMs - originMs);
+    }
+    if (shifted.derivedParticle) {
+      shifted.derivedParticle = {
+        ...shifted.derivedParticle,
+        spawnMs: clampTimeMs(shifted.derivedParticle.spawnMs - originMs),
+      };
+    }
+    return shifted;
+  });
+
+  const buffs = (clipboard.buffs ?? []).map(entry => {
+    const shifted = clonePlain(entry);
+    shifted.startMs = clampTimeMs(entry.startMs - originMs);
+    shifted.endMs = clampTimeMs(Math.max(shifted.startMs + 1, entry.endMs - originMs));
+    return shifted;
+  });
+
+  const stateOverrides = (clipboard.stateOverrides ?? []).map(entry => {
+    const shifted = clonePlain(entry);
+    shifted.startMs = clampTimeMs(entry.startMs - originMs);
+    if (entry.endMs !== undefined) {
+      shifted.endMs = clampTimeMs(Math.max(shifted.startMs + 1, entry.endMs - originMs));
+    }
+    return shifted;
+  });
+
+  const referencedActorIds = new Set<string>();
+  for (const record of records) referencedActorIds.add(record.actor);
+  for (const buff of buffs) {
+    referencedActorIds.add(buff.actorId);
+    if (buff.recipientId !== undefined) referencedActorIds.add(buff.recipientId);
+  }
+  for (const state of stateOverrides) referencedActorIds.add(state.actor);
+
+  const actors = project.candidate.actors
+    .filter(actor => actor.build && referencedActorIds.has(actor.id))
+    .map(actor => ({
+      actorId: actor.id,
+      characterId: actor.build!.character.id,
+      name: (actor.name?.trim() || actor.build!.character.identity.name).slice(0, 80),
+    }));
+
+  return timelineSnippetSchema.parse({
+    id: meta.id,
+    accountId: meta.accountId,
+    name: meta.name.trim(),
+    createdAt: meta.createdAt ?? Date.now(),
+    durationMs,
+    actors,
+    records,
+    ...(buffs.length ? { buffs } : {}),
+    ...(stateOverrides.length ? { stateOverrides } : {}),
+    objectiveSelectedIds: [...(clipboard.objectiveSelectedIds ?? [])],
+  });
+}
+
+/**
+ * Silently inserts a snippet at `targetTimeMs`, remapping actor IDs by exact `(actorId, characterId)`
+ * match first and then by `characterId`. Entries referencing absent actors (including buff `recipientId`)
+ * are skipped so nothing is applied to the wrong character.
+ */
+export function pasteTimelineSnippet(
+  project: Project,
+  snippet: TimelineSnippet,
+  targetTimeMs: number,
+  options?: { skipValidate?: boolean },
+): string[] {
+  const actorIdMap = new Map<string, string>();
+  const claimedTargetIds = new Set<string>();
+
+  for (const sa of snippet.actors) {
+    const exact = project.candidate.actors.find(
+      target => target.id === sa.actorId && target.build?.character.id === sa.characterId,
+    );
+    if (exact) {
+      actorIdMap.set(sa.actorId, exact.id);
+      claimedTargetIds.add(exact.id);
+    }
+  }
+  for (const sa of snippet.actors) {
+    if (actorIdMap.has(sa.actorId)) continue;
+    const unclaimed = project.candidate.actors.find(
+      target => target.build?.character.id === sa.characterId && !claimedTargetIds.has(target.id),
+    );
+    if (unclaimed) {
+      actorIdMap.set(sa.actorId, unclaimed.id);
+      claimedTargetIds.add(unclaimed.id);
+      continue;
+    }
+    const fallback = project.candidate.actors.find(
+      target => target.build?.character.id === sa.characterId,
+    );
+    if (fallback) {
+      actorIdMap.set(sa.actorId, fallback.id);
+    }
+  }
+
+  const mappedRecords = snippet.records
+    .filter(record => actorIdMap.has(record.actor))
+    .map(record => ({ ...clonePlain(record), actor: actorIdMap.get(record.actor)! }));
+  const survivingRecordIds = new Set(mappedRecords.map(record => record.id));
+
+  const mappedBuffs = (snippet.buffs ?? [])
+    .filter(buff => actorIdMap.has(buff.actorId) && (buff.recipientId === undefined || actorIdMap.has(buff.recipientId)))
+    .map(buff => {
+      const cloned = clonePlain(buff);
+      cloned.actorId = actorIdMap.get(buff.actorId)!;
+      if (cloned.recipientId !== undefined) {
+        cloned.recipientId = actorIdMap.get(cloned.recipientId)!;
+      }
+      return cloned;
+    });
+
+  const mappedStates = (snippet.stateOverrides ?? [])
+    .filter(state => actorIdMap.has(state.actor))
+    .map(state => ({ ...clonePlain(state), actor: actorIdMap.get(state.actor)! }));
+
+  const mappedClipboard: TimelineClipboard = {
+    originMs: 0,
+    records: mappedRecords,
+    ...(mappedBuffs.length ? { buffs: mappedBuffs } : {}),
+    ...(mappedStates.length ? { stateOverrides: mappedStates } : {}),
+    objectiveSelectedIds: snippet.objectiveSelectedIds.filter(id => survivingRecordIds.has(id)),
+  };
+
+  return pasteTimelineRecords(project, mappedClipboard, targetTimeMs, options);
+}
+
+/**
+ * Repeats the selected records (or the entire axis when `options.ids` is empty/omitted)
+ * for `count` cycles spaced by `cycleMs` in a single undoable command.
+ */
+export function runRepeatTimelineSelection(
+  ctx: TimelineBatchContext,
+  options: { ids?: ReadonlySet<string>; count: number; cycleMs: number },
+): BatchCommandOutcome {
+  if (!Number.isFinite(options.count) || !Number.isFinite(options.cycleMs)) {
+    return { status: 'noop', createdIds: [], blockedLayers: [], message: '' };
+  }
+  const targetIds = options.ids && options.ids.size > 0
+    ? options.ids
+    : collectAllProjectRecordIds(ctx.project);
+  if (!targetIds.size) {
+    return { status: 'noop', createdIds: [], blockedLayers: [], message: '' };
+  }
+  const clipboard = copyTimelineRecords(ctx.project, targetIds);
+  if (!clipboard) {
+    return { status: 'noop', createdIds: [], blockedLayers: [], message: '' };
+  }
+  const lockedRepeatLayers = editableLayerOrder.filter(layer =>
+    ctx.lockedLayers[layer] && hasClipboardLayer(clipboard, layer),
+  );
+  if (lockedRepeatLayers.length > 0) {
+    const allLocked = clipboard.records.every(rec => isRecordOnLockedLayer(rec, ctx.lockedLayers))
+      && (!clipboard.buffs?.length || ctx.lockedLayers.buffs)
+      && (!clipboard.stateOverrides?.length || ctx.lockedLayers.state);
+    return {
+      status: 'locked',
+      createdIds: [],
+      blockedLayers: lockedRepeatLayers,
+      message: formatLockedLayerMessage(lockedRepeatLayers, !allLocked),
+    };
+  }
+  const count = Math.max(1, Math.min(10, Math.round(options.count)));
+  const cycleMs = Math.max(100, Math.round(options.cycleMs));
+  const scratch = cloneTimelineMutableProject(ctx.project);
+  const createdIds: string[] = [];
+  for (let k = 1; k <= count; k++) {
+    createdIds.push(
+      ...pasteTimelineRecords(scratch, clipboard, clipboard.originMs + k * cycleMs, { skipValidate: true }),
+    );
+  }
+  if (!createdIds.length) {
+    return { status: 'noop', createdIds: [], blockedLayers: [], message: '' };
+  }
+  const parsed = safeParseProjectEdit(ctx.project, scratch);
+  if (!parsed.success) throw parsed.error;
+  applyTimelineSnapshot(scratch, parsed.data);
+  const impact = emptyImpact();
+  collectTimelineDiffAgainstLocks(ctx.project, scratch, ctx.lockedLayers, impact);
+  if (impact.blockedIds.size > 0) {
+    return {
+      status: 'locked',
+      createdIds: [],
+      blockedLayers: impact.blockedLayers,
+      message: formatLockedLayerMessage(impact.blockedLayers, true),
+    };
+  }
+  const survivingIds = collectAllProjectRecordIds(scratch);
+  const liveCreatedIds = createdIds.filter(id => survivingIds.has(id));
+  ctx.command(draft => applyTimelineSnapshot(draft, scratch), {
+    skipSpawn: true,
+    skipBuffSpawn: true,
+    skipStateSpawn: true,
+  });
+  ctx.applySelection(liveCreatedIds, liveCreatedIds[0]);
+  return {
+    status: 'applied',
+    createdIds: liveCreatedIds,
+    blockedLayers: [],
+    message: `已重复 ${count} 轮（新增 ${liveCreatedIds.length} 条记录）`,
   };
 }

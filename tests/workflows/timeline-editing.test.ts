@@ -12,6 +12,7 @@ import {
   spawnActionChildren,
   spawnBuffsForRecords,
   spawnStatesForRecords,
+  splitTimelineBuffInterval,
 } from '@leyline/engine';
 import { getCharacterActions, getReactionCalculationBundle } from '@leyline/game-data';
 import {
@@ -31,6 +32,7 @@ import {
   buildActorActionPalette,
   buildTimelineBuffChoices,
   buildTimelineBuffInspection,
+  buildTimelineSnippetFromSelection,
   buildTimelineStateCardView,
   collectActiveBuffSnapshotsAt,
   copyTimelineRecords,
@@ -40,6 +42,7 @@ import {
   listActorStateVariables,
   moveTimelineRecord,
   pasteTimelineRecords,
+  pasteTimelineSnippet,
   projectTimelineBuffBars,
   projectTimelineView,
   runBatchCloneSelection,
@@ -48,6 +51,7 @@ import {
   runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
+  runRepeatTimelineSelection,
   shiftSelectionRecords,
   ungroupTimelineRecord,
 } from '../../src/web/src/features/timeline/domain';
@@ -1062,5 +1066,119 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     expect(store.runState).toBe('计算中');
     store.cancelRun();
     expect(store.runState).toBe('已取消');
+  });
+});
+
+describe('timeline NLE v2 row locking, manual stacks, repeat rounds, and snippets', () => {
+  it('defaults manual addTimelineBuff to full maxStacks, clamps inspector set-stacks, and locks same-buff segments to one row', async () => {
+    const kaeyaMh = await attachFourPieceSet(kaeya, 'marechausseehunter');
+    const project = createEmptyProject('same-row-and-stacks-axis', newTimelineTiming());
+    project.enemy = createDefaultEnemy();
+    const kid = addActorFromBuild(project, kaeyaMh, '凯亚');
+    const mhRef = { namespace: 'builtin' as const, id: 'marechausseehunter.hp-change' };
+    const fillerRef = grantedBuildEffects(kaeya)[0].effect.buff ?? grantedBuildEffects(kaeya)[0].effect.identity;
+
+    const firstId = addTimelineBuff(project, { actorId: kid, ref: mhRef, startMs: 0, durationMs: 3000 });
+    expect(project.buffs!.find(entry => entry.id === firstId)?.stacks).toBe(3);
+
+    const fullEval = evaluateTimeline(project);
+    const fullBar = projectTimelineBuffBars(project, fullEval).byActor.get(kid)!.find(bar => bar.recordId === firstId)!;
+    expect(buildTimelineBuffInspection(project, fullEval, fullBar).stackSpec).toMatchObject({
+      mode: 'stacks',
+      max: 3,
+      value: 3,
+      label: '层数',
+    });
+
+    editProjectBuff(project, { kind: 'set-stacks', id: firstId, stacks: 99 });
+    expect(project.buffs!.find(entry => entry.id === firstId)?.stacks).toBe(3);
+    editProjectBuff(project, { kind: 'set-stacks', id: firstId, stacks: 0 });
+    expect(project.buffs!.find(entry => entry.id === firstId)?.stacks).toBe(1);
+
+    const tail = splitTimelineBuffInterval(project, firstId, 1500)!;
+    editProjectBuff(project, { kind: 'set-stacks', id: tail.id, stacks: 2 });
+    editProjectBuff(project, { kind: 'toggle-revision', instanceIds: [], disabled: true, recordId: tail.id });
+    const fillerId = addTimelineBuff(project, { actorId: kid, ref: fillerRef, startMs: 2500, endMs: 5500 });
+    const recastId = addTimelineBuff(project, { actorId: kid, ref: mhRef, startMs: 5000, endMs: 8000, stacks: 3 });
+
+    const evaluated = evaluateTimeline(project);
+    const bars = projectTimelineBuffBars(project, evaluated).byActor.get(kid)!;
+    const mhBars = bars.filter(bar => bar.recordId === firstId || bar.recordId === tail.id || bar.recordId === recastId);
+    expect(buildTimelineBuffInspection(project, evaluated, mhBars.find(bar => bar.recordId === firstId)!).stackSpec).toMatchObject({ mode: 'stacks', max: 3, value: 1 });
+    expect(mhBars).toHaveLength(3);
+    expect(new Set(mhBars.map(bar => bar.row))).toEqual(new Set([0]));
+    expect(bars.find(bar => bar.recordId === fillerId)!.row).toBeGreaterThan(0);
+    expect(mhBars.some(bar => bar.disabled)).toBe(true);
+    expect(mhBars.map(bar => bar.meta.stacks).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual([1, 2, 3]);
+  });
+
+  it('repeats rounds in one undo with lock guards and builds/pastes relative snippets across teams by characterId', () => {
+    const src = createEmptyProject('repeat-and-snippet-src', newTimelineTiming());
+    src.enemy = createDefaultEnemy();
+    const srcKaeya = addActorFromBuild(src, structuredClone(kaeya), '凯亚');
+    const srcBennett = addActorFromBuild(src, structuredClone(bennettNoblesse), '班尼特');
+    const srcBarbara = addActorFromBuild(src, structuredClone(barbaraTtds), '芭芭拉');
+
+    const benQ = addSkillAction(src, srcBennett, 'bennett.burst', 2000);
+    const barbE = addSkillAction(src, srcBarbara, 'barbara.skill', 2500);
+    const kaeyaE = addSkillAction(src, srcKaeya, 'kaeya.skill', 3000);
+    const kaeyaHit = addSkillHit(src, srcKaeya, 'kaeya.skill', 0, 3300, { crit: 'expected', reaction: 'none' });
+    const hitRec = src.timeline.find(entry => entry.id === kaeyaHit)!;
+    hitRec.provenance = 'derived';
+    hitRec.derivedFrom = { actionRecordId: kaeyaE, slotKey: 'hit:0', ordinal: 0 };
+    setDamageSelected(src, kaeyaHit, true);
+
+    const ttdsRef = { namespace: 'builtin' as const, id: 'thrillingtalesofdragonslayers.handoff-attack' };
+    addTimelineBuff(src, { actorId: srcBarbara, recipientId: srcKaeya, ref: ttdsRef, startMs: 2500, endMs: 14500, parentId: barbE });
+    addTimelineBuff(src, { actorId: srcBarbara, recipientId: srcBennett, ref: ttdsRef, startMs: 3000, endMs: 8000 });
+    src.stateOverrides = [{ id: 'st-k', actor: srcKaeya, stateKey: 'test.flag', startMs: 3000, endMs: 15000, parentId: kaeyaE, value: { kind: 'boolean', value: true } }];
+
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    store.replaceProject(src);
+    const ctx = makeStoreCtx(store, editor);
+
+    editor.lockedLayers.buffs = true;
+    const beforeLocked = clonePlain(store.project);
+    expect(runRepeatTimelineSelection(ctx(), { ids: new Set([barbE, kaeyaE]), count: 2, cycleMs: 10000 })).toMatchObject({ status: 'locked', blockedLayers: ['buffs'] });
+    expect(store.project.timeline).toEqual(beforeLocked.timeline);
+    editor.lockedLayers.buffs = false;
+
+    expect(runRepeatTimelineSelection(ctx(), { ids: new Set([barbE, kaeyaE]), count: 2, cycleMs: 10000 }).status).toBe('applied');
+    expect(store.project.timeline.filter(entry => entry.actor === srcKaeya && entry.kind === 'action').map(entry => entry.timeMs)).toEqual([3000, 13000, 23000]);
+    expect(store.project.timeline.filter(entry => entry.actor === srcKaeya && entry.kind === 'damage').map(entry => entry.timeMs)).toEqual([3300, 13300, 23300]);
+    expect(store.project.buffs!.filter(entry => entry.recipientId === srcKaeya).map(entry => [entry.startMs, entry.endMs])).toEqual([[2500, 12500], [12500, 22500], [22500, 34500]]);
+    expect(store.project.stateOverrides!.map(entry => [entry.startMs, entry.endMs])).toEqual([[3000, 13000], [13000, 23000], [23000, 35000]]);
+
+    store.undo();
+    expect(store.project.timeline).toHaveLength(4);
+    expect(store.project.buffs).toHaveLength(2);
+    expect(store.project.buffs!.find(entry => entry.recipientId === srcKaeya)).toMatchObject({ startMs: 2500, endMs: 14500 });
+    expect(store.project.stateOverrides).toMatchObject([{ startMs: 3000, endMs: 15000 }]);
+
+    const snippet = buildTimelineSnippetFromSelection(store.project, new Set([benQ, barbE, kaeyaE, ...store.project.buffs!.map(b => b.id)]), { id: 'snip-1', accountId: 'acc-1', name: '接力开轴', createdAt: 1000 })!;
+    expect(snippet.actors.every(actor => !('build' in actor))).toBe(true);
+    expect(snippet.actors.map(actor => actor.characterId).sort()).toEqual(['barbara', 'bennett', 'kaeya']);
+    expect(snippet.records.map(entry => entry.timeMs)).toEqual([0, 500, 1000, 1300]);
+    expect(snippet.objectiveSelectedIds).toEqual([kaeyaHit]);
+    expect(snippet.stateOverrides![0]).toMatchObject({ startMs: 1000, endMs: 13000 });
+
+    const dst = createEmptyProject('snippet-dst', newTimelineTiming());
+    dst.enemy = createDefaultEnemy();
+    dst.objective.damageIds = [];
+    dst.candidate.actors.push(
+      { id: 'barbara-new', name: '新芭芭拉', character: 'c-b', weapon: 'w-b', element: barbaraTtds.character.identity.element, inputs: {}, build: structuredClone(barbaraTtds) },
+      { id: 'kaeya-new', name: '新凯亚', character: 'c-k', weapon: 'w-k', element: kaeya.character.identity.element, inputs: {}, build: structuredClone(kaeya) },
+    );
+    expect(pasteTimelineSnippet(dst, snippet, 4000).length).toBeGreaterThan(0);
+    expect(dst.timeline.some(entry => entry.actor === srcBennett)).toBe(false);
+    const pastedBarb = dst.timeline.find(entry => entry.actor === 'barbara-new' && entry.kind === 'action')!;
+    const pastedKaeyaAct = dst.timeline.find(entry => entry.actor === 'kaeya-new' && entry.kind === 'action')!;
+    const pastedKaeyaHit = dst.timeline.find(entry => entry.actor === 'kaeya-new' && entry.kind === 'damage')!;
+    expect([pastedBarb.timeMs, pastedKaeyaAct.timeMs, pastedKaeyaHit.timeMs]).toEqual([4500, 5000, 5300]);
+    expect(pastedKaeyaHit.derivedFrom?.actionRecordId).toBe(pastedKaeyaAct.id);
+    expect(dst.objective.damageIds).toContain(pastedKaeyaHit.id);
+    expect(dst.buffs).toMatchObject([{ actorId: 'barbara-new', recipientId: 'kaeya-new', parentId: pastedBarb.id, startMs: 4500, endMs: 16500 }]);
+    expect(dst.stateOverrides).toMatchObject([{ actor: 'kaeya-new', parentId: pastedKaeyaAct.id, startMs: 5000, endMs: 17000 }]);
   });
 });

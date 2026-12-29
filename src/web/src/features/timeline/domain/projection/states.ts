@@ -30,6 +30,7 @@ export interface ProjectedStateItem {
   startMs: number;
   endMs: number;
   openEnded?: boolean;
+  disabled?: boolean;
   row: number;
 }
 
@@ -244,7 +245,7 @@ export function projectActorStates(
   const variableByKey = new Map(variables.map(entry => [entry.key, entry]));
 
   const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === actorId);
-  const resolvedOverrides = resolveStateOverrideSpans(actorOverrides, durationMs);
+  const resolvedOverrides = resolveStateOverrideSpans(actorOverrides, durationMs, { includeDisabled: true });
   const activeKeys = new Set(resolvedOverrides.map(span => span.override.stateKey));
 
   // Row order follows declared variable order, keeping only keys that actually have visible items.
@@ -295,6 +296,7 @@ export function projectActorStates(
       startMs,
       endMs,
       openEnded: span.openEnded,
+      ...(span.disabled ? { disabled: true } : {}),
       row,
     });
   }

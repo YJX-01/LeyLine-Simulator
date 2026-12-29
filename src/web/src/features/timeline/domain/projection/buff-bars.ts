@@ -109,6 +109,19 @@ function resolveSpanDisplay(
   };
 }
 
+interface TimeInterval {
+  startMs: number;
+  endMs: number;
+}
+
+function intervalsOverlap(a: TimeInterval, b: TimeInterval): boolean {
+  return a.startMs < b.endMs && b.startMs < a.endMs;
+}
+
+function fitsInRow(candidate: TimeInterval, existing: readonly TimeInterval[]): boolean {
+  return !existing.some(interval => intervalsOverlap(candidate, interval));
+}
+
 function packBuffBarRows(bars: ProjectedBuffBar[]): { bars: ProjectedBuffBar[]; rowCount: number } {
   const timed = bars
     .filter(bar => !bar.meta.permanent)
@@ -116,25 +129,62 @@ function packBuffBarRows(bars: ProjectedBuffBar[]): { bars: ProjectedBuffBar[]; 
   const permanent = bars
     .filter(bar => bar.meta.permanent)
     .sort((a, b) => a.category.localeCompare(b.category) || a.label.localeCompare(b.label));
-  const rowEnds: number[] = [];
-  const preferredRowByBuffKey = new Map<string, number>();
 
+  const groupsByKey = new Map<string, ProjectedBuffBar[]>();
   for (const bar of timed) {
     const buffKey = `${bar.ownerId}|${bar.recipientId}|${bar.meta.effectRef ? definitionKey(bar.meta.effectRef) : bar.label}`;
-    const preferred = preferredRowByBuffKey.get(buffKey);
-    let row = preferred !== undefined && rowEnds[preferred] <= bar.startMs
-      ? preferred
-      : rowEnds.findIndex(end => end <= bar.startMs);
-    if (row === -1) {
-      row = rowEnds.length;
-      rowEnds.push(bar.endMs);
-    } else {
-      rowEnds[row] = bar.endMs;
-    }
-    bar.row = row;
-    preferredRowByBuffKey.set(buffKey, row);
+    const list = groupsByKey.get(buffKey);
+    if (list) list.push(bar);
+    else groupsByKey.set(buffKey, [bar]);
   }
-  let nextPermanentRow = rowEnds.length;
+
+  const groups = [...groupsByKey.entries()]
+    .map(([buffKey, groupBars]) => ({
+      buffKey,
+      bars: groupBars,
+      startMs: groupBars[0].startMs,
+      endMs: Math.max(...groupBars.map(bar => bar.endMs)),
+    }))
+    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.buffKey.localeCompare(b.buffKey));
+
+  const rowIntervals: TimeInterval[][] = [];
+  for (const group of groups) {
+    let selfOverlaps = false;
+    for (let i = 1; i < group.bars.length && !selfOverlaps; i++) {
+      for (let j = 0; j < i; j++) {
+        if (intervalsOverlap(group.bars[i], group.bars[j])) {
+          selfOverlaps = true;
+          break;
+        }
+      }
+    }
+
+    if (!selfOverlaps) {
+      let row = rowIntervals.findIndex(existing => group.bars.every(bar => fitsInRow(bar, existing)));
+      if (row === -1) {
+        row = rowIntervals.length;
+        rowIntervals.push([]);
+      }
+      for (const bar of group.bars) {
+        bar.row = row;
+        rowIntervals[row].push({ startMs: bar.startMs, endMs: bar.endMs });
+      }
+      continue;
+    }
+
+    // Fallback when a group contains internally overlapping bars (e.g., legacy/calculator snapshots).
+    for (const bar of group.bars) {
+      let row = rowIntervals.findIndex(existing => fitsInRow(bar, existing));
+      if (row === -1) {
+        row = rowIntervals.length;
+        rowIntervals.push([]);
+      }
+      bar.row = row;
+      rowIntervals[row].push({ startMs: bar.startMs, endMs: bar.endMs });
+    }
+  }
+
+  let nextPermanentRow = rowIntervals.length;
   for (const bar of permanent) bar.row = nextPermanentRow++;
   return { bars: [...timed, ...permanent], rowCount: Math.max(1, nextPermanentRow) };
 }

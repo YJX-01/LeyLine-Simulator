@@ -24,6 +24,7 @@ import UiField from '../../../shared/ui/UiField.vue';
 import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 type TimelineBuffTierSpec = NonNullable<TimelineBuffInspection['tierSpec']>;
+type TimelineBuffStackSpec = NonNullable<TimelineBuffInspection['stackSpec']>;
 type TimelineBuffFactSpec = NonNullable<TimelineBuffInspection['factSpecs']>[number];
 
 const props = withDefaults(defineProps<{
@@ -107,15 +108,24 @@ function updateBuffDuration(event: Event) {
   });
 }
 
-function commitBuffStack(key: string, max: number, raw: number) {
+function commitBuffStack(spec: TimelineBuffStackSpec, raw: number) {
   if (props.locked) return;
   const bar = props.inspection.bar;
   if (!bar.meta.isConfirmedRecord || !bar.recordId || !Number.isFinite(raw)) return;
-  const clamped = Math.max(0, Math.min(max, Math.round(raw)));
+  if (spec.mode === 'stacks') {
+    const clamped = Math.max(1, Math.min(spec.max, Math.round(raw)));
+    emit('buff-edit', {
+      kind: 'set-stacks',
+      id: bar.recordId,
+      stacks: clamped,
+    });
+    return;
+  }
+  const clamped = Math.max(0, Math.min(spec.max, Math.round(raw)));
   emit('buff-edit', {
     kind: 'set-fact',
     id: bar.recordId,
-    key,
+    key: spec.key,
     value: { kind: 'quantity', unit: 'count', value: clamped },
   });
 }
@@ -398,11 +408,11 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
                   :input-id="factFieldId(inspection.stackSpec.key)"
                   :label="inspection.stackSpec.label"
                   :model-value="inspection.stackSpec.value"
-                  :minimum="0"
+                  :minimum="inspection.stackSpec.mode === 'stacks' ? 1 : 0"
                   :maximum="inspection.stackSpec.max"
                   :step="1"
                   :disabled="locked"
-                  @update:model-value="commitBuffStack(inspection.stackSpec.key, inspection.stackSpec.max, $event)"
+                  @update:model-value="commitBuffStack(inspection.stackSpec, $event)"
                 />
               </UiField>
 

@@ -13,6 +13,7 @@ import {
   mergeActionVariantSpec,
   resolveRecordedAction,
 } from '../calculation/project/actions';
+import { compareTimelineRecords } from '../calculation/project/project-primitives';
 import { stackChoice } from '../calculation/runtime/condition-presets';
 import {
   buildRecipientIdentity,
@@ -24,11 +25,14 @@ import {
   isBuffVisibleInView,
   isFieldHandoff,
 } from '../calculation/runtime/effects';
+import {
+  isMultiInstanceAdditiveBuff,
+  upsertTimelineBuffInterval,
+} from './buff-intervals';
 
 const TIMELINE_BUFF_MAX_MS = 3_600_000;
 const PERMANENT_EVENT_BUFF_DURATION_MS = 10_000;
 
-const tripleKey = (a: string, b: string, c: string): string => `${a.length}:${a}|${b.length}:${b}|${c}`;
 const quadKey = (a: string, b: string, c: string, d: string): string => `${a.length}:${a}|${b.length}:${b}|${c.length}:${c}|${d}`;
 
 function resolveSpawnRecipients(
@@ -144,6 +148,7 @@ function durationFromEffects(effects: readonly EffectDefinition[], buffKey: stri
 export function spawnBuffsForRecords(
   project: Project,
   parentRecordIds: readonly string[],
+  options?: { filterBuffKey?: (buffKey: string) => boolean },
 ): TimelineBuff[] {
   if (!parentRecordIds.length) return [];
   const parentSet = new Set(parentRecordIds);
@@ -157,6 +162,7 @@ export function spawnBuffsForRecords(
   const usedIds = new Set<string>([
     ...project.timeline.map(record => record.id),
     ...(project.buffs ?? []).map(interval => interval.id),
+    ...(project.stateOverrides ?? []).map(entry => entry.id),
   ]);
   let nextIndex = 1;
   const allocateId = (): string => {
@@ -169,16 +175,22 @@ export function spawnBuffsForRecords(
   const existingKeys = new Set<string>();
   for (const interval of project.buffs ?? []) {
     if (interval.parentId !== undefined) {
-      existingKeys.add(tripleKey(interval.actorId, definitionKey(interval.buff), interval.parentId));
+      existingKeys.add(quadKey(interval.actorId, definitionKey(interval.buff), interval.parentId, interval.recipientId ?? ''));
     }
   }
 
-  const drafts = new Map<string, TimelineBuff>();
+  interface BuffDraft {
+    buff: TimelineBuff;
+    buffKey: string;
+    multiMaxStacks?: number;
+  }
+
+  const filterBuffKey = options?.filterBuffKey;
+  const drafts = new Map<string, BuffDraft>();
   const addDraft = (actorId: string, parentId: string, buffRef: DefinitionRef, startMs: number, durationMs: number) => {
     if (startMs >= TIMELINE_BUFF_MAX_MS) return;
     const buffKey = definitionKey(buffRef);
-    const parentBuffKey = tripleKey(actorId, buffKey, parentId);
-    if (existingKeys.has(parentBuffKey)) return;
+    if (filterBuffKey && !filterBuffKey(buffKey)) return;
     const ownerBuild = actorsById.get(actorId)?.build;
     const matchingGrants = ownerBuild
       ? (grantsByActor.get(actorId) ?? []).filter(
@@ -188,31 +200,40 @@ export function spawnBuffsForRecords(
     if (ownerBuild && matchingGrants.length > 0 && !isBuffVisibleInView(matchingGrants, 'timeline-combat', consumedConditionalTargets)) {
       return;
     }
+    const multiInfo = ownerBuild ? isMultiInstanceAdditiveBuff(matchingGrants, actorId) : { multi: false as const };
     const defaultFacts = ownerBuild ? resolveSpawnDefaultFacts(matchingGrants, actorId, ownerBuild) : undefined;
     const recipients = ownerBuild ? resolveSpawnRecipients(project, actorId, ownerBuild, buffKey) : [undefined];
     const endMs = Math.min(TIMELINE_BUFF_MAX_MS, Math.max(startMs + 1, Math.round(startMs + durationMs)));
     for (const recipientId of recipients) {
       const key = quadKey(actorId, buffKey, parentId, recipientId ?? '');
+      if (existingKeys.has(key)) continue;
       const existing = drafts.get(key);
       if (existing) {
-        if (endMs > existing.endMs) existing.endMs = endMs;
+        if (endMs > existing.buff.endMs) existing.buff.endMs = endMs;
       } else {
         drafts.set(key, {
-          id: allocateId(),
-          actorId,
-          buff: { namespace: buffRef.namespace, id: buffRef.id },
-          startMs,
-          endMs,
-          parentId,
-          ...(recipientId ? { recipientId } : {}),
-          ...(defaultFacts ? { facts: { ...defaultFacts } } : {}),
+          buff: {
+            id: '',
+            actorId,
+            buff: { namespace: buffRef.namespace, id: buffRef.id },
+            startMs,
+            endMs,
+            parentId,
+            ...(recipientId ? { recipientId } : {}),
+            ...(defaultFacts ? { facts: { ...defaultFacts } } : {}),
+          },
+          buffKey,
+          ...(multiInfo.multi ? { multiMaxStacks: multiInfo.maxStacks } : {}),
         });
       }
     }
   };
 
-  for (const record of project.timeline) {
-    if (record.kind !== 'action' || !parentSet.has(record.id)) continue;
+  const targetRecords = project.timeline
+    .filter(record => record.kind === 'action' && parentSet.has(record.id))
+    .sort(compareTimelineRecords);
+
+  for (const record of targetRecords) {
     const actor = actorsById.get(record.actor);
     const build = actor?.build;
     if (!build) continue;
@@ -293,8 +314,29 @@ export function spawnBuffsForRecords(
     }
   }
 
-  const spawned = [...drafts.values()];
+  const orderedDrafts = [...drafts.values()].sort((a, b) => a.buff.startMs - b.buff.startMs);
+  const spawnedIds = new Set<string>();
+  for (const draft of orderedDrafts) {
+    if (project.buffs) {
+      for (const item of project.buffs) usedIds.add(item.id);
+    }
+    draft.buff.id = allocateId();
+    if (draft.multiMaxStacks !== undefined) {
+      const targetRecipient = draft.buff.recipientId ?? '';
+      const active = (project.buffs ?? []).find(
+        ex =>
+          !ex.disabled
+          && ex.actorId === draft.buff.actorId
+          && definitionKey(ex.buff) === draft.buffKey
+          && (ex.recipientId ?? '') === targetRecipient
+          && ex.startMs <= draft.buff.startMs
+          && draft.buff.startMs < ex.endMs,
+      );
+      draft.buff.stacks = Math.min(draft.multiMaxStacks, (active ? (active.stacks ?? 1) : 0) + 1);
+    }
+    const inserted = upsertTimelineBuffInterval(project, draft.buff);
+    spawnedIds.add(inserted.id);
+  }
   if (!project.buffs) project.buffs = [];
-  project.buffs.push(...spawned);
-  return spawned;
+  return project.buffs.filter(entry => spawnedIds.has(entry.id));
 }

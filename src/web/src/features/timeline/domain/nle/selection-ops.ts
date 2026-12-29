@@ -1,5 +1,5 @@
 import { clonePlain, spawnActionChildren, spawnBuffsForRecords, spawnStatesForRecords } from '@leyline/engine';
-import type { Project, StateOverride } from '@leyline/schema';
+import type { Project, StateOverride, TimelineBuff } from '@leyline/schema';
 import { removeTimelineRecord } from '../../../../entities/combat/project/mutations';
 import {
   addQuickAction,
@@ -9,7 +9,6 @@ import {
   emptyImpact,
   formatLockedLayerMessage,
   isRecordOnLockedLayer,
-  moveTimelineBuff,
   recordLayerOf,
   removeTimelineBuff,
   resolveUnlockedSelectionIds,
@@ -27,11 +26,16 @@ import {
   enforceDependentOrder,
   planDeleteRecordsImpact,
   planMoveOrShiftImpact,
-  shiftBuffByDelta,
   shiftStateOverrideByDelta,
   stripInvalidatedParentCaptures,
   upsertStateOverrideBatch,
+  upsertTimelineBuffBatch,
 } from './grouping';
+
+function shiftBuffCopy(buff: TimelineBuff, deltaMs: number): TimelineBuff {
+  const { startMs, endMs } = clampBuffWindow(buff.startMs + deltaMs, buff.endMs - buff.startMs);
+  return { ...buff, startMs, endMs };
+}
 
 function shiftDerivedParticle(record: Project['timeline'][number], deltaMs: number): void {
   if (!record.derivedParticle) return;
@@ -97,8 +101,12 @@ function deleteResult(
 }
 
 export function moveTimelineRecord(project: Project, params: { recordId: string; nextTimeMs: number }): boolean {
-  if (project.buffs?.some(entry => entry.id === params.recordId)) {
-    return moveTimelineBuff(project, params.recordId, params.nextTimeMs);
+  const buffTarget = project.buffs?.find(entry => entry.id === params.recordId);
+  if (buffTarget) {
+    const shifted = shiftBuffCopy(buffTarget, params.nextTimeMs - buffTarget.startMs);
+    if (shifted.startMs === buffTarget.startMs && shifted.endMs === buffTarget.endMs) return false;
+    upsertTimelineBuffBatch(project, [shifted], new Set([buffTarget.id]));
+    return true;
   }
   const stateTarget = project.stateOverrides?.find(entry => entry.id === params.recordId);
   if (stateTarget) {
@@ -130,10 +138,15 @@ export function moveTimelineRecord(project: Project, params: { recordId: string;
     shiftDerivedParticle(child, deltaMs);
   }
 
-  for (const buff of project.buffs ?? []) {
-    if (buff.parentId !== undefined && groupRecordIds.has(buff.parentId)) {
-      shiftBuffByDelta(buff, deltaMs);
-    }
+  const movingBuffs = (project.buffs ?? []).filter(
+    entry => entry.parentId !== undefined && groupRecordIds.has(entry.parentId),
+  );
+  if (movingBuffs.length) {
+    upsertTimelineBuffBatch(
+      project,
+      movingBuffs.map(entry => shiftBuffCopy(entry, deltaMs)),
+      new Set(movingBuffs.map(entry => entry.id)),
+    );
   }
 
   const movingStates = (project.stateOverrides ?? []).filter(
@@ -174,10 +187,13 @@ export function shiftSelectionRecords(
     project.timeline,
     new Set(targets.map(entry => entry.id)),
   );
+  const movingBuffs = (project.buffs ?? []).filter(
+    entry => recordIds.has(entry.id) || (entry.parentId !== undefined && movedRecordIds.has(entry.parentId)),
+  );
   const movingStates = (project.stateOverrides ?? []).filter(
     entry => recordIds.has(entry.id) || (entry.parentId !== undefined && movedRecordIds.has(entry.parentId)),
   );
-  const clampedDelta = clampSelectionDelta(targets, directBuffTargets, movingStates, deltaMs);
+  const clampedDelta = clampSelectionDelta(targets, movingBuffs, movingStates, deltaMs);
   if (clampedDelta === 0) return false;
   const touchedParentIds = new Set<string>();
 
@@ -202,10 +218,12 @@ export function shiftSelectionRecords(
     }
   }
 
-  for (const buff of project.buffs ?? []) {
-    if (recordIds.has(buff.id) || (buff.parentId !== undefined && movedRecordIds.has(buff.parentId))) {
-      shiftBuffByDelta(buff, clampedDelta);
-    }
+  if (movingBuffs.length) {
+    upsertTimelineBuffBatch(
+      project,
+      movingBuffs.map(entry => shiftBuffCopy(entry, clampedDelta)),
+      new Set(movingBuffs.map(entry => entry.id)),
+    );
   }
 
   if (movingStates.length) {
@@ -253,7 +271,7 @@ export function runMoveRecord(
     const { startMs: clampedStart } = clampBuffWindow(nextTimeMs, buffTarget.endMs - buffTarget.startMs);
     if (clampedStart === buffTarget.startMs) return moveResult('noop');
     ctx.command(draft => {
-      moveTimelineBuff(draft, recordId, clampedStart);
+      moveTimelineRecord(draft, { recordId, nextTimeMs: clampedStart });
     }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
     return moveResult('applied', 1);
   }

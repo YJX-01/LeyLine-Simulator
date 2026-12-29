@@ -76,7 +76,7 @@ function isSelected(item: ProjectedStateItem): boolean {
 }
 
 function isDisabledState(item: ProjectedStateItem): boolean {
-  return item.variable.type.kind === 'boolean' && item.value?.kind === 'boolean' && !item.value.value;
+  return Boolean(item.disabled);
 }
 
 function showValueBadge(item: ProjectedStateItem): boolean {

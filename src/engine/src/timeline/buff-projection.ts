@@ -41,6 +41,7 @@ import {
   type BuffControlSpec,
   type BuffRecipientScope,
 } from '../calculation/snapshot';
+import { isMultiInstanceAdditiveBuff } from './buff-intervals';
 import { readActorEnergyCapacity } from './projection';
 
 const TIMELINE_MAX_MS = 3600000;
@@ -210,6 +211,7 @@ interface ResolvedTimelineBuffCore {
   disabled: boolean;
   instanceIds: string[];
   stackControl?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
+  multiMaxStacks?: number;
   factControls: TimelineBuffFactControl[];
   recipientId?: string;
 }
@@ -340,11 +342,21 @@ export function resolveTimelineBuffCore(
   const endMs = clampTimelineMs(Math.max(startMs + 1, buff.endMs));
 
   const instanceIds: string[] = [];
+  const intervalInstanceIds: string[] = [];
   for (const grant of grants) {
     const buffRef = grant.effect.buff ?? grant.effect.identity;
-    const id = calculationEffectInstanceId(buff.actorId, buffRef, buff.id);
-    if (!instanceIds.includes(id)) {
-      instanceIds.push(id);
+    const count = grant.effect.stacking.policy === 'add' && grant.effect.stacking.maxStacks > 1
+      ? Math.min(grant.effect.stacking.maxStacks, Math.max(1, buff.stacks ?? 1))
+      : 1;
+    for (let idx = 0; idx < count; idx++) {
+      const sourceId = idx === 0 ? buff.id : `${buff.id}#${idx + 1}`;
+      const id = calculationEffectInstanceId(buff.actorId, buffRef, sourceId);
+      if (!instanceIds.includes(id)) {
+        instanceIds.push(id);
+      }
+      if (!intervalInstanceIds.includes(id)) {
+        intervalInstanceIds.push(id);
+      }
     }
     if (isPermanent || (isHandoff && grant.effect.windowFact)) {
       const nullId = calculationEffectInstanceId(buff.actorId, buffRef, null);
@@ -355,9 +367,6 @@ export function resolveTimelineBuffCore(
   }
 
   const revisionsById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev]));
-  const intervalInstanceIds = grants.map(grant =>
-    calculationEffectInstanceId(buff.actorId, grant.effect.buff ?? grant.effect.identity, buff.id),
-  );
   const revisionDisabled = intervalInstanceIds.length > 0
     && intervalInstanceIds.every(id => revisionsById.get(id)?.disabled === true);
   const disabled = Boolean(buff.disabled || revisionDisabled);
@@ -384,6 +393,8 @@ export function resolveTimelineBuffCore(
     }
     return { grant, controls, globalKind: entryGlobalKind };
   });
+  const multiAdditive = !stackControl ? isMultiInstanceAdditiveBuff(grants, buff.actorId) : { multi: false as const };
+  const multiMaxStacks = multiAdditive.multi ? multiAdditive.maxStacks : undefined;
   const factControls = collectTimelineBuffFactControls(
     project,
     buff,
@@ -408,6 +419,7 @@ export function resolveTimelineBuffCore(
     disabled,
     instanceIds,
     stackControl,
+    ...(multiMaxStacks !== undefined ? { multiMaxStacks } : {}),
     factControls,
     recipientId,
   };
@@ -641,12 +653,20 @@ function isGlobalInstanceCombatVisible(
 }
 
 function readBuffStacks(resolved: ResolvedTimelineBuffCore | null, buffEntry?: TimelineBuff) {
-  if (!resolved?.stackControl) return { stacks: undefined, maxStacks: undefined };
-  const stored = buffEntry?.facts?.[resolved.stackControl.key];
-  return {
-    stacks: stored?.kind === 'quantity' ? stored.value : (resolved.stackControl.defaultValue ?? resolved.stackControl.max),
-    maxStacks: resolved.stackControl.max,
-  };
+  if (resolved?.stackControl) {
+    const stored = buffEntry?.facts?.[resolved.stackControl.key];
+    return {
+      stacks: stored?.kind === 'quantity' ? stored.value : (resolved.stackControl.defaultValue ?? resolved.stackControl.max),
+      maxStacks: resolved.stackControl.max,
+    };
+  }
+  if (resolved?.multiMaxStacks !== undefined) {
+    return {
+      stacks: Math.min(resolved.multiMaxStacks, Math.max(1, buffEntry?.stacks ?? 1)),
+      maxStacks: resolved.multiMaxStacks,
+    };
+  }
+  return { stacks: undefined, maxStacks: undefined };
 }
 
 function compareEffectInstances(a: EffectInstance, b: EffectInstance): number {
@@ -1031,7 +1051,10 @@ export function projectActorBuffSpans(
 
     const list = grouped.get(key) ?? [];
     const last = list[list.length - 1];
-    if (last && (state.isPermanent || (state.startMs <= last.endMs + 20 && last.recordId === sourceRecordId))) {
+    if (
+      last
+      && (state.isPermanent || (buffEntry && last.recordId === buffEntry.id) || (!buffEntry && state.startMs <= last.endMs + 20 && last.recordId === sourceRecordId))
+    ) {
       mergeIntoExistingSpan(last, state.endMs, instance, state.disabled);
     } else {
       const explicitRecipientId = buffMeta?.recipientId ?? buffEntry?.recipientId;

@@ -409,12 +409,13 @@ export function compareTimelineLoadouts(input: Project, candidates: LoadoutCandi
       replacedActorIds.add(actor.id);
     }
     if (next.buffs !== undefined && candidate.replacements.length) {
-      const recordIds = next.timeline.map(record => record.id);
-      if (recordIds.length) {
+      const replacedRecordIds = next.timeline
+        .filter(record => replacedActorIds.has(record.actor))
+        .map(record => record.id);
+      if (replacedRecordIds.length) {
         const scratch: Project = { ...next, buffs: [...next.buffs] };
-        const spawned = spawnBuffsForRecords(scratch, recordIds)
-          .filter(interval => replacedActorIds.has(interval.actorId));
-        next.buffs.push(...spawned);
+        spawnBuffsForRecords(scratch, replacedRecordIds);
+        next.buffs = scratch.buffs;
       }
     }
     if (replacedActorIds.size) assertCandidateBuildCompatibility(next, replacedActorIds);

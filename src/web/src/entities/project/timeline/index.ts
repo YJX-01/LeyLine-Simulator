@@ -83,7 +83,6 @@ export {
   collectActorTimelineGrants,
   DEFAULT_CONDITIONAL_BUFF_DURATION_MS,
   editProjectBuff,
-  moveTimelineBuff,
   nextTimelineBuffId,
   removeTimelineBuff,
   removeTimelineBuffsForActor,

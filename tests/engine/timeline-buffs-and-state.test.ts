@@ -22,8 +22,11 @@ import {
   spawnActionChildren,
   spawnBuffsForRecords,
   spawnStatesForRecords,
+  splitStateOverrideAt,
+  splitTimelineBuffInterval,
   summarizeTimelineDamageCore,
   upsertStateOverrideInterval,
+  upsertTimelineBuffInterval,
 } from '@leyline/engine';
 import { evaluateNativeTimeline } from '../../src/engine/src/timeline/evaluate';
 import { prepareProjectRuntime } from '../../src/engine/src/calculation/project/project';
@@ -33,6 +36,7 @@ import {
   DEFAULT_COMBAT_BASELINE,
   projectSchema,
   putHitFact,
+  resolveStateOverrideSpans,
   type ArtifactSetDefinition,
   type Build,
   type Project,
@@ -615,5 +619,163 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     expect(summary.totalExpectedDamage).toBeGreaterThan(0);
     expect(summary.dps).toBeGreaterThan(0);
     expect(computeDamageHeadlineTotals(full.points[0], undefined).expectedDamage).toBeCloseTo(full.points[0].value!, 6);
+  });
+
+  it('treats disabled stateOverrides as absent across evaluation and clips/splits buff and state intervals', async () => {
+    const anastasyaC6 = await loadTestBuild('anastasya', 'favoniuswarbow', { constellation: 6 });
+
+    // Alhaitham: disabling chiselLightMirror reverts Dendro infusion to Physical damage.
+    const alProj = createTimelineProject('disabled-alhaitham');
+    Object.assign(alProj.enemy!.resistances, { dendro: -0.5, physical: 0.7 });
+    addTimelineActor(alProj, alhaitham, 'alhaitham');
+    await attachOfficialActions(alProj, 'alhaitham');
+    spawnStatesForRecords(alProj, [addTimelineAction(alProj, 'alhaitham', 'alhaitham.skill', 0, { actionId: 'alhaitham.skill' })]);
+    const naId = addTimelineHit(alProj, 'alhaitham', 'alhaitham.normal.param1', 2000);
+    const mirror = alProj.stateOverrides!.find(entry => entry.stateKey === 'alhaitham.chiselLightMirror')!;
+    const physBase = structuredClone(alProj);
+    physBase.stateOverrides = [];
+    const physVal = hitValue(physBase, naId);
+    expect(hitValue(alProj, naId)).toBeGreaterThan(physVal);
+    mirror.disabled = true;
+    expect(hitValue(alProj, naId)).toBeCloseTo(physVal, 6);
+    expect(readStateTrackBooleanAt(alProj, 'alhaitham', 'alhaitham.chiselLightMirror', 2000)).toBeUndefined();
+
+    // Numeric add stacking skips disabled base while { includeDisabled: true } retains value.
+    const numProj = createTimelineProject('disabled-numeric-danica');
+    addTimelineActor(numProj, danica, 'danica');
+    await attachOfficialActions(numProj, 'danica');
+    spawnStatesForRecords(numProj, [addTimelineAction(numProj, 'danica', 'danica.skill', 0, { actionId: 'danica.skill.purge' })]);
+    const purge1 = numProj.stateOverrides!.find(entry => entry.stateKey === 'danica.purgeStacks')!;
+    purge1.disabled = true;
+    expect(resolveStateOverrideSpans([purge1], 30000)).toEqual([]);
+    expect(resolveStateOverrideSpans([purge1], 30000, { includeDisabled: true })).toMatchObject([
+      { disabled: true, startMs: 0, endMs: 25000, override: { value: { kind: 'quantity', unit: 'count', value: 1 } } },
+    ]);
+    const p2 = addTimelineAction(numProj, 'danica', 'danica.skill', 3000, { actionId: 'danica.skill.purge' });
+    spawnStatesForRecords(numProj, [p2]);
+    expect(numProj.stateOverrides!.filter(entry => entry.stateKey === 'danica.purgeStacks')).toMatchObject([
+      { id: purge1.id, startMs: 0, endMs: 3000, disabled: true, value: { value: 1 } },
+      { startMs: 3000, endMs: 28000, parentId: p2, value: { value: 1 } },
+    ]);
+
+    // Anastasya C6: disabled honorBlessing matches absent state (positive, drops sealed-honor tier); false stays 0.
+    const anaProj = createTimelineProject('disabled-anastasya');
+    addTimelineActor(anaProj, anastasyaC6, 'anastasya');
+    addTimelineActor(anaProj, kaeya, 'kaeya');
+    await attachOfficialActions(anaProj, 'anastasya');
+    const holdId = addTimelineAction(anaProj, 'anastasya', 'anastasya.skill', 0, { actionId: 'anastasya.skill.hold' });
+    spawnStatesForRecords(anaProj, [holdId]);
+    spawnBuffsForRecords(anaProj, [holdId]);
+    upsertStateOverrideInterval(anaProj, { id: 'state-sealed', actor: 'anastasya', stateKey: 'anastasya.sealed', startMs: 0, endMs: 20000, value: { kind: 'boolean', value: true } });
+    const param7Id = addTimelineHit(anaProj, 'anastasya', 'anastasya.burst.param7', 2000);
+    const honor = anaProj.stateOverrides!.find(entry => entry.stateKey === 'anastasya.honorBlessing')!;
+    const enabledVal = hitValue(anaProj, param7Id);
+    honor.disabled = true;
+    const disabledVal = hitValue(anaProj, param7Id);
+    const noHonor = structuredClone(anaProj);
+    noHonor.stateOverrides = noHonor.stateOverrides!.filter(entry => entry.id !== honor.id);
+    expect(disabledVal).toBeGreaterThan(0);
+    expect(disabledVal).toBeLessThan(enabledVal);
+    expect(disabledVal).toBeCloseTo(hitValue(noHonor, param7Id), 6);
+    delete honor.disabled;
+    honor.value = { kind: 'boolean', value: false };
+    expect(hitValue(anaProj, param7Id)).toBe(0);
+
+    // Buff interval straddle, disabled clipping, and same/cross-recipient splits.
+    const ops = createTimelineProject('interval-ops');
+    addTimelineActor(ops, kaeya, 'kaeya');
+    addTimelineActor(ops, bennettC1, 'bennett');
+    const ref = { namespace: 'builtin' as const, id: 'bennett.inspiration' };
+    const facts = { demo: { kind: 'boolean' as const, value: true } };
+    const lane = (recipientId: string) => ops.buffs!.filter(entry => entry.recipientId === recipientId);
+    upsertTimelineBuffInterval(ops, { id: 'b-orig', actorId: 'bennett', recipientId: 'kaeya', buff: ref, startMs: 1000, endMs: 9000, parentId: 'act-q', stacks: 2, disabled: true, facts });
+    upsertTimelineBuffInterval(ops, { id: 'b-ben', actorId: 'bennett', recipientId: 'bennett', buff: ref, startMs: 1000, endMs: 12000, parentId: 'act-b' });
+    upsertTimelineBuffInterval(ops, { id: 'b-mid', actorId: 'bennett', recipientId: 'kaeya', buff: ref, startMs: 3000, endMs: 5000, stacks: 3 });
+    expect(lane('kaeya')).toMatchObject([
+      { id: 'b-orig', startMs: 1000, endMs: 3000, parentId: 'act-q', stacks: 2, disabled: true },
+      { id: 'b-mid', startMs: 3000, endMs: 5000, stacks: 3 },
+      { startMs: 5000, endMs: 9000, stacks: 2, disabled: true, facts },
+    ]);
+    expect(lane('kaeya')[1].disabled).toBeUndefined();
+    expect(lane('kaeya')[2].parentId).toBeUndefined();
+    upsertTimelineBuffInterval(ops, { id: 'b-cover', actorId: 'bennett', recipientId: 'kaeya', buff: ref, startMs: 0, endMs: 10000, parentId: 'act-q', stacks: 2, disabled: true, facts });
+    expect(lane('kaeya').map(entry => entry.id)).toEqual(['b-cover']);
+    expect(splitTimelineBuffInterval(ops, 'b-cover', 0)).toBeNull();
+    expect(splitTimelineBuffInterval(ops, 'b-cover', 5000, { recipientId: 'missing' })).toBeNull();
+    const sameTail = splitTimelineBuffInterval(ops, 'b-cover', 3000)!;
+    expect(sameTail).toMatchObject({ startMs: 3000, endMs: 10000, recipientId: 'kaeya', stacks: 2, disabled: true, facts });
+    expect(sameTail.parentId).toBeUndefined();
+    expect(splitTimelineBuffInterval(ops, sameTail.id, 4500, { recipientId: 'bennett' })).toMatchObject({ startMs: 4500, endMs: 10000, recipientId: 'bennett' });
+    expect(lane('bennett').map(entry => [entry.startMs, entry.endMs])).toEqual([[1000, 4500], [4500, 10000], [10000, 12000]]);
+    expect(lane('bennett')[2].parentId).toBeUndefined();
+
+    // State override split: finite, open-ended endMs: undefined, and reject cutMs >= nextStart.
+    ops.stateOverrides = [
+      { id: 'st-fin', actor: 'kaeya', stateKey: 'test.fin', startMs: 1000, endMs: 5000, parentId: 'act-1', disabled: true, value: { kind: 'quantity', unit: 'count', value: 2 } },
+      { id: 'st-open', actor: 'kaeya', stateKey: 'test.open', startMs: 1000, parentId: 'act-1', disabled: true, value: { kind: 'boolean', value: true } },
+      { id: 'st-next', actor: 'kaeya', stateKey: 'test.open', startMs: 6000, value: { kind: 'boolean', value: false } },
+    ];
+    const finTail = splitStateOverrideAt(ops, 'st-fin', 2500)!;
+    expect(finTail).toMatchObject({ startMs: 2500, endMs: 5000, disabled: true, value: { value: 2 } });
+    expect(finTail.parentId).toBeUndefined();
+    expect(splitStateOverrideAt(ops, 'st-open', 6000)).toBeNull();
+    expect(splitStateOverrideAt(ops, 'st-open', 7000)).toBeNull();
+    const openTail = splitStateOverrideAt(ops, 'st-open', 3500)!;
+    expect(openTail).toMatchObject({ startMs: 3500, disabled: true, value: { value: true } });
+    expect(openTail.endMs).toBeUndefined();
+    expect(openTail.parentId).toBeUndefined();
+  });
+
+  it('expands TimelineBuff.stacks, enforces maxStacks caps, and steps auto-spawns idempotently', async () => {
+    const [mh, cw, rawDilucWb] = await Promise.all([
+      getArtifactSet('marechausseehunter'),
+      getArtifactSet('crimsonwitchofflames'),
+      loadTestBuild('diluc', 'whiteblind', { refinement: 1 }),
+    ]);
+    const [kaeyaMh, dilucCwWb] = await Promise.all([attachFourPieceSet(kaeya, mh), attachFourPieceSet(rawDilucWb, cw)]);
+
+    // 4pc Marechaussee: stacks 1/3 equal 1/3 separate instances, stacks: 5 clamps to 3.
+    const mhRef = { namespace: 'builtin' as const, id: 'marechausseehunter.hp-change' };
+    const mhProj = createTimelineProject('mh');
+    addTimelineActor(mhProj, kaeyaMh, 'kaeya');
+    const mhHit = addTimelineHit(mhProj, 'kaeya', 'kaeya.normal.param1', 2000, { crit: 'expected' });
+    const evalMh = (buffs: NonNullable<Project['buffs']>) => ((mhProj.buffs = buffs), hitValue(mhProj, mhHit));
+    const sep = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `mh-${i}`, actorId: 'kaeya', buff: mhRef, startMs: 0, endMs: 5000 }));
+    const mh1 = evalMh([{ id: 'mh', actorId: 'kaeya', buff: mhRef, startMs: 0, endMs: 5000, stacks: 1 }]);
+    const mh3 = evalMh([{ id: 'mh', actorId: 'kaeya', buff: mhRef, startMs: 0, endMs: 5000, stacks: 3 }]);
+    expect(mh1).toBeCloseTo(evalMh(sep(1)), 6);
+    expect(mh3).toBeCloseTo(evalMh(sep(3)), 6);
+    expect(mh3).toBeGreaterThan(mh1);
+    expect(evalMh([{ id: 'mh', actorId: 'kaeya', buff: mhRef, startMs: 0, endMs: 5000, stacks: 5 }])).toBeCloseTo(mh3, 6);
+
+    // One project for Whiteblind overflow cap (3 + 2 -> 4) and stepped Crimson Witch auto-spawn.
+    const p = createTimelineProject('stack-cap-and-spawn');
+    addTimelineActor(p, dilucCwWb, 'diluc');
+    const hit = addTimelineHit(p, 'diluc', 'diluc.normal.param1', 2000, { crit: 'expected' });
+    const wbRef = { namespace: 'builtin' as const, id: 'whiteblind.normal-charged-stacks' };
+    const cwRef = { namespace: 'builtin' as const, id: 'crimsonwitchofflames.skill-pyro' };
+    const evalWb = (buffs: NonNullable<Project['buffs']>) => ((p.buffs = buffs), hitValue(p, hit));
+    const wb3 = evalWb([{ id: 'wb', actorId: 'diluc', buff: wbRef, startMs: 0, endMs: 6000, stacks: 3 }]);
+    const wb4 = evalWb([{ id: 'wb', actorId: 'diluc', buff: wbRef, startMs: 0, endMs: 6000, stacks: 4 }]);
+    expect(wb4).toBeGreaterThan(wb3);
+    expect(evalWb([{ id: 'wb-a', actorId: 'diluc', buff: wbRef, startMs: 0, endMs: 6000, stacks: 3 }, { id: 'wb-b', actorId: 'diluc', buff: wbRef, startMs: 1000, endMs: 7000, stacks: 2 }])).toBeCloseTo(wb4, 6);
+
+    p.buffs = [];
+    const skills = [0, 2000, 4000].map(t => addTimelineAction(p, 'diluc', 'diluc.skill', t, { actionKind: 'skill' }));
+    spawnBuffsForRecords(p, skills);
+    expect(p.buffs.filter(entry => entry.buff.id === cwRef.id)).toMatchObject([
+      { startMs: 0, endMs: 2000, parentId: skills[0], stacks: 1 },
+      { startMs: 2000, endMs: 4000, parentId: skills[1], stacks: 2 },
+      { startMs: 4000, endMs: 14000, parentId: skills[2], stacks: 3 },
+    ]);
+    const snapshot = structuredClone(p.buffs);
+    spawnBuffsForRecords(p, skills);
+    expect(p.buffs).toEqual(snapshot);
+    p.buffs = [{ id: 'cw-legacy', actorId: 'diluc', buff: cwRef, startMs: 0, endMs: 10000 }];
+    spawnBuffsForRecords(p, [skills[1]]);
+    expect(p.buffs.filter(entry => entry.buff.id === cwRef.id)).toMatchObject([
+      { id: 'cw-legacy', startMs: 0, endMs: 2000 },
+      { startMs: 2000, endMs: 12000, parentId: skills[1], stacks: 2 },
+    ]);
   });
 });

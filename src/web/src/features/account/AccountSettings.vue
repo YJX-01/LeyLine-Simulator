@@ -470,7 +470,7 @@ function confirmRepairSets() {
       @cancel="deleteTargetId = ''"
       @confirm="confirmDeleteAccount"
     >
-      <p>永久删除「{{ deleteTarget.meta.name }}」及其角色、圣遗物、配置、组合、队伍、时间轴、伤害记录与本地暂存。</p>
+      <p>永久删除「{{ deleteTarget.meta.name }}」及其角色、圣遗物、配置、组合、队伍、时间轴、轴片段、伤害记录与本地暂存。</p>
     </ConfirmationDialog>
 
     <ConfirmationDialog
@@ -482,7 +482,7 @@ function confirmRepairSets() {
       @confirm="confirmClearAll"
     >
       <p>清空全部 {{ accountStore.sortedProfiles.length }} 个账号（{{ allTotals.characters }} 位角色、{{ allTotals.artifacts }} 件圣遗物、{{ allTotals.teams }} 支队伍）并重置为空白账号。</p>
-      <p>所有账号的时间轴、伤害记录与本地暂存将一并清空，仅界面设置保持不变。</p>
+      <p>所有账号的时间轴、轴片段、伤害记录与本地暂存将一并清空，仅界面设置保持不变。</p>
     </ConfirmationDialog>
   </WorkspacePageLayout>
 </template>

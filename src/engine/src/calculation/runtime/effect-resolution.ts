@@ -1,6 +1,5 @@
 import {
   calculationJsonPointer,
-  definitionKey,
   subjectFacts,
   type AttributeDefinition,
   type CalculationBinding,
@@ -950,10 +949,7 @@ function stackContributions(
   if (group.length > stacking.maxStacks && stacking.policy === 'add') {
     const byActivation = new Map<string, RuntimeEffectContribution[]>();
     for (const item of group) {
-      const def = item.instance.definition;
-      const key = def.buff
-        ? `${part(item.instance.owner.id)}|${part(definitionKey(def.buff))}|${part(item.instance.buffInterval?.id ?? item.instance.source?.id ?? '')}`
-        : item.instance.id;
+      const key = item.instance.id;
       const list = byActivation.get(key);
       if (list) list.push(item);
       else byActivation.set(key, [item]);

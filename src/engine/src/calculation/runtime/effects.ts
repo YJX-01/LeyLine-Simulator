@@ -291,15 +291,23 @@ function collectBuffIntervalInstances(
   for (const interval of intervals) {
     if (!visit()) return false;
     const sourceEvent = interval.parentId ? eventsById?.get(interval.parentId) : undefined;
-    result.push({
-      id: calculationEffectInstanceId(owner.id, buffRef, interval.id),
-      owner,
-      definition,
-      source: null,
-      buffInterval: interval,
-      ...(sourceEvent && sourceEvent.timeMs === interval.startMs ? { afterSource: sourceEvent } : {}),
-      triggerKnown: true,
-    });
+    const afterSource = sourceEvent && sourceEvent.timeMs === interval.startMs ? { afterSource: sourceEvent } : {};
+    const count = definition.stacking.policy === 'add' && definition.stacking.maxStacks > 1
+      ? Math.min(definition.stacking.maxStacks, Math.max(1, interval.stacks ?? 1))
+      : 1;
+    for (let idx = 0; idx < count; idx++) {
+      if (idx > 0 && !visit()) return false;
+      const instanceSourceId = idx === 0 ? interval.id : `${interval.id}#${idx + 1}`;
+      result.push({
+        id: calculationEffectInstanceId(owner.id, buffRef, instanceSourceId),
+        owner,
+        definition,
+        source: null,
+        buffInterval: interval,
+        ...afterSource,
+        triggerKnown: true,
+      });
+    }
   }
   return true;
 }

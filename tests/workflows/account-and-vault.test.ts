@@ -1,9 +1,17 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { storageKeyFor, APP_VERSION } from '@leyline/schema/version';
-import type { Build } from '@leyline/schema';
+import type { Build, TimelineSnippet } from '@leyline/schema';
 import type { DesktopBridge } from '../../src/web/src/shared/platform/desktop';
 import { resetMemoryVaultForTests } from '../../src/web/src/entities/account/storage/account-vault';
+import {
+  deleteTimelineSnippet,
+  listTimelineSnippets,
+  loadTimelineSnippet,
+  renameTimelineSnippet,
+  resetMemoryTimelineSnippetsForTests,
+  saveTimelineSnippet,
+} from '../../src/web/src/entities/account/storage/saved-timeline-snippets';
 import {
   isCurrentVersionStorageKey,
   purgeStaleIndexedDatabases,
@@ -64,6 +72,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetMemoryVaultForTests();
+  resetMemoryTimelineSnippetsForTests();
   adapters.bridge = undefined;
   adapters.download.mockReset();
   pinia = createPinia();
@@ -516,5 +525,60 @@ describe('vault helpers, project isolation, and stale cache cleanup', () => {
     const prefs = useLibraryPreferencesStore();
     expect(prefs.rows.characters).toBe(5);
     expect(storage.getItem(currentRowsKey)).toBeNull();
+  });
+});
+
+describe('timeline snippet storage and account backup round-trip', () => {
+  it('persists snippets through CRUD, backup round-trip, clear scope, profile delete, and legacy imports', async () => {
+    const makeSnippet = (id: string, accountId: string, name: string, createdAt: number): TimelineSnippet => ({
+      id, accountId, name, createdAt, durationMs: 2000,
+      actors: [{ actorId: 'kaeya', characterId: 'kaeya', name: '凯亚' }],
+      records: [{ id: 'rec-1', actor: 'kaeya', kind: 'action', skillId: 'kaeya.skill', timeMs: 0, order: 0 }],
+      objectiveSelectedIds: [],
+    });
+    const store = useAccountStore();
+    await store.hydrate();
+    const firstId = store.activeAccountId;
+    const secondId = await store.createProfile({ name: '二号' });
+    const oldFirst = makeSnippet('snip-old', firstId, '旧片段', 1000);
+    const newFirst = makeSnippet('snip-new', firstId, '新片段', 2000);
+    const second = makeSnippet('snip-second', secondId, '二号片段', 3000);
+    await Promise.all([saveTimelineSnippet(oldFirst), saveTimelineSnippet(newFirst), saveTimelineSnippet(second)]);
+
+    const listed = await listTimelineSnippets(firstId);
+    expect(listed.map(entry => entry.id)).toEqual(['snip-new', 'snip-old']);
+    expect(listed[0]).toMatchObject({ name: '新片段', actorCount: 1, characterIds: ['kaeya'], recordCount: 1 });
+    expect(await loadTimelineSnippet('snip-new')).toEqual(newFirst);
+    await renameTimelineSnippet('snip-new', '重命名片段');
+    expect((await loadTimelineSnippet('snip-new')).name).toBe('重命名片段');
+    await deleteTimelineSnippet('snip-old');
+    await expect(loadTimelineSnippet('snip-old')).rejects.toThrow('已');
+
+    expect(await store.exportAllAccounts()).toBe(true);
+    const exportedJson = JSON.stringify(adapters.download.mock.calls[0][0]);
+    const bundle = JSON.parse(exportedJson) as {
+      document: { accounts: { meta: { id: string }; extras: Record<string, unknown> }[] };
+    };
+    expect((bundle.document.accounts.find(a => a.meta.id === firstId)!.extras.savedTimelineSnippets as TimelineSnippet[]).map(s => s.id)).toEqual(['snip-new']);
+
+    await store.clearCurrentAccount({ artifacts: false, characters: false, showcase: false, combinations: false, teams: false, timelines: false });
+    expect((await listTimelineSnippets(secondId)).map(entry => entry.id)).toEqual(['snip-second']);
+    await store.clearCurrentAccount({ artifacts: false, characters: false, showcase: false, combinations: false, teams: false, timelines: true });
+    expect(await listTimelineSnippets(secondId)).toEqual([]);
+    await saveTimelineSnippet(second);
+    await store.deleteProfile(secondId);
+    expect(await listTimelineSnippets(secondId)).toEqual([]);
+    expect((await listTimelineSnippets(firstId)).map(entry => entry.id)).toEqual(['snip-new']);
+
+    await store.clearAllAccounts();
+    await store.applyImport(await store.previewImport(exportedJson), { conflictMode: 'overwrite', replaceAll: true });
+    expect((await listTimelineSnippets(firstId)).map(entry => entry.id)).toEqual(['snip-new']);
+    expect((await listTimelineSnippets(secondId)).map(entry => entry.id)).toEqual(['snip-second']);
+    for (const acc of bundle.document.accounts) delete acc.extras.savedTimelineSnippets;
+    const legacyPreview = await store.previewImport(JSON.stringify(bundle));
+    expect(legacyPreview.entries).toHaveLength(2);
+    await store.applyImport(legacyPreview, { conflictMode: 'overwrite', replaceAll: true });
+    expect(await listTimelineSnippets(firstId)).toEqual([]);
+    expect(await listTimelineSnippets(secondId)).toEqual([]);
   });
 });

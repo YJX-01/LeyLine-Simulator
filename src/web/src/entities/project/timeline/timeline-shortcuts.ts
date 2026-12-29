@@ -45,6 +45,7 @@ export type TimelineShortcutActionId =
   | 'paste'
   | 'clone'
   | 'delete'
+  | 'splitAtCursor'
   | 'stepBack'
   | 'stepForward'
   | 'jumpStart'
@@ -120,6 +121,7 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'paste', group: 'editing', label: '粘贴至播放头', defaultKey: 'Ctrl+V', scope: 'global' },
   { id: 'clone', group: 'editing', label: '紧接末尾克隆', defaultKey: 'Ctrl+D', scope: 'global' },
   { id: 'delete', group: 'editing', label: '删除选中记录', defaultKey: 'Delete', scope: 'global' },
+  { id: 'splitAtCursor', group: 'editing', label: '在播放头拆分选中条', defaultKey: 'S', scope: 'global' },
   { id: 'stepBack', group: 'editing', label: '光标后退一格', defaultKey: 'ArrowLeft', scope: 'global' },
   { id: 'stepForward', group: 'editing', label: '光标前进一格', defaultKey: 'ArrowRight', scope: 'global' },
   { id: 'jumpStart', group: 'editing', label: '跳至轴起点', defaultKey: 'Home', scope: 'global' },

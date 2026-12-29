@@ -133,7 +133,7 @@ export function buildActionGroupInspection(
         openEnded: entry.endMs === undefined,
         label: variable?.label ?? entry.stateKey,
         valueText,
-        disabled: entry.value.kind === 'boolean' && !entry.value.value,
+        disabled: Boolean(entry.disabled),
       };
     });
 

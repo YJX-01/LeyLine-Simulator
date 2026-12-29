@@ -63,6 +63,12 @@ import {
   exportAccountTimelines,
   restoreAccountTimelines,
 } from '../storage/saved-timeline';
+import {
+  clearAllTimelineSnippets,
+  deleteTimelineSnippetsByAccount,
+  exportAccountTimelineSnippets,
+  importAccountTimelineSnippets,
+} from '../storage/saved-timeline-snippets';
 import { useArtifactCombinationsStore } from './artifact-combinations';
 import { useCharacterLoadoutsStore } from './character-loadouts';
 import { useSavedTeamsStore } from './saved-teams';
@@ -333,14 +339,15 @@ function createVaultSync(s: VaultState) {
 type VaultSync = ReturnType<typeof createVaultSync>;
 
 function stripSidecarExtras(record: FullAccountRecord): FullAccountRecord {
-  if (!record.extras.savedTimelines && !record.extras.savedDamages && !record.extras.drafts) return record;
-  const { savedTimelines: _t, savedDamages: _d, drafts: _w, ...coreExtras } = record.extras;
+  if (!record.extras.savedTimelines && !record.extras.savedTimelineSnippets && !record.extras.savedDamages && !record.extras.drafts) return record;
+  const { savedTimelines: _t, savedTimelineSnippets: _s, savedDamages: _d, drafts: _w, ...coreExtras } = record.extras;
   return { ...record, extras: coreExtras };
 }
 
 async function attachSidecarForExport(record: FullAccountRecord, includeDrafts = true): Promise<FullAccountRecord> {
-  const [timelines, damages] = await Promise.all([
+  const [timelines, snippets, damages] = await Promise.all([
     exportAccountTimelines(record.meta.id, includeDrafts),
+    exportAccountTimelineSnippets(record.meta.id),
     exportAccountDamages(record.meta.id, includeDrafts),
   ]);
   const drafts = timelines.draft || damages.draft
@@ -351,6 +358,7 @@ async function attachSidecarForExport(record: FullAccountRecord, includeDrafts =
     extras: {
       ...record.extras,
       ...(timelines.saved.length ? { savedTimelines: timelines.saved } : {}),
+      ...(snippets.length ? { savedTimelineSnippets: snippets } : {}),
       ...(damages.saved.length ? { savedDamages: damages.saved } : {}),
       ...(drafts ? { drafts } : {}),
     },
@@ -361,6 +369,7 @@ async function persistImportedSidecars(records: readonly FullAccountRecord[]): P
   for (const record of records) {
     await Promise.all([
       restoreAccountTimelines(record.meta.id, record.extras.savedTimelines ?? [], record.extras.drafts?.timeline),
+      importAccountTimelineSnippets(record.meta.id, record.extras.savedTimelineSnippets ?? []),
       restoreAccountDamages(record.meta.id, record.extras.savedDamages ?? [], record.extras.drafts?.calculator),
     ]);
   }
@@ -440,7 +449,10 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
         const activeMeta = s.profiles.value.find(p => p.meta.id === activeId)?.meta;
         const cleared = clearAccountRecord(s.captureActive(activeMeta), scope);
         if (scope.timelines) {
-          await deleteSavedTimelinesByAccount(activeId).catch(() => {});
+          await Promise.all([
+            deleteSavedTimelinesByAccount(activeId).catch(() => {}),
+            deleteTimelineSnippetsByAccount(activeId).catch(() => {}),
+          ]);
           deleteAxisRecovery(activeId);
         }
         if (scope.damages) {
@@ -472,6 +484,7 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
         await Promise.all([
           deleteSavedDamageByAccount(targetId).catch(() => {}),
           deleteSavedTimelinesByAccount(targetId).catch(() => {}),
+          deleteTimelineSnippetsByAccount(targetId).catch(() => {}),
         ]);
         deleteAxisRecovery(targetId);
         deleteCalculatorDraft(targetId);
@@ -487,6 +500,7 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
           clearVault(),
           clearAllSavedDamages().catch(() => {}),
           clearAllSavedTimelines().catch(() => {}),
+          clearAllTimelineSnippets().catch(() => {}),
         ]);
         s.accountLifecycle.notifyAllEvicted();
         const fresh = createFreshDefaultAccountRecord();
@@ -564,6 +578,7 @@ function createTransferActions(s: VaultState, sync: VaultSync) {
           const plan = planImportReplaceAll(preview, s.profiles.value);
           await Promise.all([
             clearAllSavedTimelines().catch(() => {}),
+            clearAllTimelineSnippets().catch(() => {}),
             clearAllSavedDamages().catch(() => {}),
           ]);
           clearAxisRecoveries();

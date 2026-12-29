@@ -1,8 +1,10 @@
-import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@leyline/engine';
+import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds, splitTimelineBuffInterval } from '@leyline/engine';
+import type { StateOverride, TimelineBuff } from '@leyline/schema';
 import type { Ref } from 'vue';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
   editTimelineRecord,
+  isBuffBarEditable,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineRecordEdit,
@@ -32,6 +34,15 @@ export type ActiveContextMenu = {
   label: string;
   options: ContextMenuOption[];
   onSelect: (actionId: string) => void;
+};
+
+type TimelineContextMenuNleActions = {
+  onOpenRepeatDialog: (ids?: ReadonlySet<string>) => void;
+  onOpenSaveSnippetDialog: (ids: ReadonlySet<string>) => void;
+  onOpenInsertSnippetDialog: (targetMs: number) => void;
+  onSplitStateAtCursor: (item: ProjectedStateItem) => void;
+  onSplitBuffAtCursor: (bar: ProjectedBuffBar, recipientId?: string) => void;
+  onTrimStateToCursor: (item: ProjectedStateItem) => void;
 };
 
 type TimeRangeContextHandlers = {
@@ -103,15 +114,31 @@ function buildRecordContextMenu(
     inObjective: boolean;
     selectedDamageIds: string[];
     hasOpenAnalysis: boolean;
+    hasNleActions: boolean;
   },
   onSelect: (actionId: string) => void,
 ): ActiveContextMenu {
-  const { locked, hasDerivedFrom, hasParentRecord, hasDamage, inObjective, selectedDamageIds, hasOpenAnalysis } = state;
+  const {
+    locked,
+    hasDerivedFrom,
+    hasParentRecord,
+    hasDamage,
+    inObjective,
+    selectedDamageIds,
+    hasOpenAnalysis,
+    hasNleActions,
+  } = state;
   const options: ContextMenuOption[] = [
     { id: 'copy', label: '复制' },
     { id: 'clone', label: '紧接末尾克隆', tone: 'primary', disabled: locked },
     { id: 'align', label: '对齐至播放头', disabled: locked },
   ];
+  if (hasNleActions) {
+    options.push(
+      { id: 'repeat-selection', label: '重复轮次…', disabled: locked },
+      { id: 'save-snippet', label: '存为轴片段' },
+    );
+  }
   if (hasDerivedFrom) {
     if (hasParentRecord) options.push({ id: 'jump-parent', label: '定位父动作' });
     options.push({ id: 'ungroup', label: '解除组合', disabled: locked });
@@ -136,10 +163,16 @@ function buildRecordContextMenu(
 
 function buildBuffContextMenu(
   pos: { x: number; y: number },
-  state: { bar: ProjectedBuffBar; locked: boolean; splitTargets: readonly { id: string; name: string }[] },
+  state: {
+    bar: ProjectedBuffBar;
+    locked: boolean;
+    canSplitAtCursor: boolean;
+    splitTargets: readonly { id: string; name: string }[];
+    hasSaveSnippet: boolean;
+  },
   onSelect: (actionId: string) => void,
 ): ActiveContextMenu {
-  const { bar, locked, splitTargets } = state;
+  const { bar, locked, canSplitAtCursor, splitTargets, hasSaveSnippet } = state;
   const options: ContextMenuOption[] = [{
     id: 'toggle-disable',
     label: bar.disabled ? '启用此增益' : '禁用此增益',
@@ -153,8 +186,12 @@ function buildBuffContextMenu(
     options.push({ id: 'jump-trigger', label: '定位触发动作' });
   }
   if (bar.meta.isConfirmedRecord && bar.recordId) {
+    options.push({ id: 'split-at-cursor', label: '在播放头拆分（S）', tone: 'primary', disabled: !canSplitAtCursor });
     for (const target of splitTargets) {
       options.push({ id: `split:${target.id}`, label: `拆分后半段给 ${target.name}`, tone: 'primary', disabled: locked });
+    }
+    if (hasSaveSnippet) {
+      options.push({ id: 'save-snippet', label: '存为轴片段' });
     }
     options.push(
       { id: 'align', label: '对齐至播放头', disabled: locked },
@@ -166,14 +203,27 @@ function buildBuffContextMenu(
 
 function buildStateContextMenu(
   pos: { x: number; y: number },
-  state: { item: ProjectedStateItem; locked: boolean },
+  state: {
+    item: ProjectedStateItem;
+    locked: boolean;
+    canSplitAtCursor: boolean;
+    canTrimEnd: boolean;
+    hasSaveSnippet: boolean;
+  },
   onSelect: (actionId: string) => void,
 ): ActiveContextMenu {
-  const { item, locked } = state;
+  const { item, locked, canSplitAtCursor, canTrimEnd, hasSaveSnippet } = state;
   const options: ContextMenuOption[] = [
     { id: 'copy', label: '复制' },
-    { id: 'align', label: '对齐至播放头', disabled: locked },
+    { id: 'split-at-cursor', label: '在播放头拆分（S）', tone: 'primary', disabled: locked || !canSplitAtCursor },
   ];
+  if (canTrimEnd) {
+    options.push({ id: 'trim-end', label: '右边界截断至播放头', disabled: locked });
+  }
+  options.push({ id: 'align', label: '对齐至播放头', disabled: locked });
+  if (hasSaveSnippet) {
+    options.push({ id: 'save-snippet', label: '存为轴片段' });
+  }
   if (item.parentId) {
     options.push(
       { id: 'jump-parent', label: '定位父动作' },
@@ -187,17 +237,17 @@ function buildStateContextMenu(
     label: item.variable.label,
     options,
     onSelect: actionId => {
-      if (actionId === 'copy' || actionId === 'jump-parent' || !locked) onSelect(actionId);
+      if (actionId === 'copy' || actionId === 'save-snippet' || actionId === 'jump-parent' || !locked) onSelect(actionId);
     },
   };
 }
 
 function buildGlobalBuffLaneContextMenu(
   pos: { x: number; y: number },
-  state: { locked: boolean; canPaste: boolean; globalOptions: readonly QuickBuffOption[]; range: MenuRangeState },
+  state: { locked: boolean; canPaste: boolean; hasInsertSnippet: boolean; globalOptions: readonly QuickBuffOption[]; range: MenuRangeState },
   onSelect: (actionId: string) => void,
 ): ActiveContextMenu {
-  const { locked, canPaste, globalOptions, range } = state;
+  const { locked, canPaste, hasInsertSnippet, globalOptions, range } = state;
   const options: ContextMenuOption[] = [
     { id: 'seek', label: '定位播放头至此' },
     ...globalOptions.slice(0, 6).map((option, index) => ({
@@ -208,6 +258,7 @@ function buildGlobalBuffLaneContextMenu(
     })),
     { id: 'open-global-picker', label: '选择更多全局增益…', tone: 'primary', disabled: locked },
     { id: 'paste', label: '在此粘贴', disabled: !canPaste },
+    ...(hasInsertSnippet ? [{ id: 'insert-snippet', label: '在此处插入片段…' }] : []),
     { id: 'marker', label: '在此添加时间标记' },
     { id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' },
   ];
@@ -226,10 +277,10 @@ function buildGlobalBuffLaneContextMenu(
 
 function buildActorLaneContextMenu(
   pos: { x: number; y: number },
-  state: { actorId: string; layer: TimelineLayerId; editableLayer: EditableLayerId | null; locked: boolean; canPaste: boolean; range: MenuRangeState },
+  state: { actorId: string; layer: TimelineLayerId; editableLayer: EditableLayerId | null; locked: boolean; canPaste: boolean; hasInsertSnippet: boolean; range: MenuRangeState },
   onSelect: (actionId: string) => void,
 ): ActiveContextMenu {
-  const { actorId, layer, editableLayer, locked, canPaste, range } = state;
+  const { actorId, layer, editableLayer, locked, canPaste, hasInsertSnippet, range } = state;
   const options: ContextMenuOption[] = [
     { id: 'seek', label: '定位播放头至此' },
     ...(layer === 'buffs' ? [{ id: 'open-buff-picker', label: '在此添加增益…', tone: 'primary' as const, disabled: locked || !actorId }] : []),
@@ -239,6 +290,7 @@ function buildActorLaneContextMenu(
     { id: 'add-normal', label: '在此插入普攻 A', tone: 'primary', disabled: !actorId },
     { id: 'add-swap', label: '在此插入切人', disabled: !actorId },
     { id: 'paste', label: '在此粘贴', disabled: !canPaste },
+    ...(hasInsertSnippet ? [{ id: 'insert-snippet', label: '在此处插入片段…' }] : []),
     { id: 'marker', label: '在此添加时间标记' },
   ];
   if (editableLayer) options.push({ id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' });
@@ -285,22 +337,78 @@ function buildRulerContextMenu(
   };
 }
 
+function findNextStateStartMs(
+  overrides: readonly StateOverride[] | undefined,
+  entry: StateOverride,
+): number | undefined {
+  let nextStart: number | undefined;
+  for (const item of overrides ?? []) {
+    if (item.actor !== entry.actor || item.stateKey !== entry.stateKey || item.startMs <= entry.startMs) continue;
+    if (nextStart === undefined || item.startMs < nextStart) nextStart = item.startMs;
+  }
+  return nextStart;
+}
+
+function splitBuffAtCursorFallback(
+  ctx: Parameters<typeof createTimelineContextMenuHandlers>[0],
+  bar: ProjectedBuffBar,
+): void {
+  const { axis, editor, feedback } = ctx.session;
+  if (editor.lockedLayers.buffs || !bar.meta.isConfirmedRecord || !bar.recordId) return;
+  const existing = axis.project.buffs?.find(entry => entry.id === bar.recordId);
+  if (!existing) return;
+  const cutMs = Math.round(editor.cursorMs);
+  if (!(cutMs > existing.startMs && cutMs < existing.endMs)) return;
+  try {
+    let created = null as TimelineBuff | null;
+    axis.command(draft => {
+      created = splitTimelineBuffInterval(draft, existing.id, cutMs);
+    }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+    const createdBuff = created as TimelineBuff | null;
+    if (createdBuff) {
+      const targetLaneId = createdBuff.recipientId ?? createdBuff.actorId;
+      const createdBar = bar.globalKind
+        ? ctx.choices.projection.value.globalBuffs.find(b => b.recordId === createdBuff.id)
+        : ctx.choices.projection.value.byActor.get(targetLaneId)?.buffs.find(b => b.recordId === createdBuff.id);
+      if (createdBar) editor.selectBuffBar(createdBar.id, [createdBuff.id]);
+      else editor.setSelection([createdBuff.id]);
+      axis.selectedId = createdBuff.id;
+      feedback.statusHint.value = '已拆分增益条';
+      feedback.error.value = '';
+    }
+  } catch (cause) {
+    feedback.error.value = cause instanceof Error ? cause.message : '拆分增益失败。';
+  }
+}
+
 function splitBuffToActor(ctx: Parameters<typeof createTimelineContextMenuHandlers>[0], bar: ProjectedBuffBar, targetRecipientId: string): void {
   const { axis, editor, feedback } = ctx.session;
-  const splitMs = editor.cursorMs > bar.startMs && editor.cursorMs < bar.endMs
-    ? editor.cursorMs
-    : Math.round((bar.startMs + bar.endMs) / 2);
+  if (editor.lockedLayers.buffs) {
+    feedback.statusHint.value = '已取消操作：增益层已锁定';
+    return;
+  }
+  if (!bar.meta.isConfirmedRecord || !bar.recordId) return;
+  const existing = axis.project.buffs?.find(entry => entry.id === bar.recordId);
+  if (!existing) return;
+  const cutMs = Math.round(editor.cursorMs);
+  const cursorInside = cutMs > existing.startMs && cutMs < existing.endMs;
+  if (cursorInside && ctx.nleActions?.onSplitBuffAtCursor) {
+    ctx.nleActions.onSplitBuffAtCursor(bar, targetRecipientId);
+    return;
+  }
+  const splitMs = cursorInside ? cutMs : Math.round((existing.startMs + existing.endMs) / 2);
   try {
-    const beforeIds = new Set((axis.project.buffs ?? []).map(entry => entry.id));
-    axis.command(draft => editProjectBuff(draft, { kind: 'split', id: bar.recordId!, splitMs, recipientId: targetRecipientId }));
-    const created = (axis.project.buffs ?? []).find(entry => !beforeIds.has(entry.id));
-    if (created) {
-      axis.actorId = targetRecipientId;
-      const createdBar = ctx.choices.projection.value.byActor.get(targetRecipientId)?.buffs.find(b => b.recordId === created.id);
-      if (createdBar) editor.selectBuffBar(createdBar.id, [created.id]);
-      else editor.setSelection([created.id]);
-      axis.selectedId = created.id;
-    }
+    let created = null as TimelineBuff | null;
+    axis.command(draft => {
+      created = splitTimelineBuffInterval(draft, existing.id, splitMs, { recipientId: targetRecipientId });
+    }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+    const createdBuff = created as TimelineBuff | null;
+    if (!createdBuff) return;
+    axis.actorId = targetRecipientId;
+    const createdBar = ctx.choices.projection.value.byActor.get(targetRecipientId)?.buffs.find(b => b.recordId === createdBuff.id);
+    if (createdBar) editor.selectBuffBar(createdBar.id, [createdBuff.id]);
+    else editor.setSelection([createdBuff.id]);
+    axis.selectedId = createdBuff.id;
     const targetActor = axis.project.candidate.actors.find(a => a.id === targetRecipientId);
     const targetName = targetActor?.name ?? targetActor?.build?.character.identity.name ?? targetRecipientId;
     feedback.statusHint.value = `已于 ${formatTimelineTime(splitMs, editor.timeUnit, editor.fps)} 拆出后半段至 ${targetName} 轨`;
@@ -350,7 +458,13 @@ function createLaneContextMenu(
 
   if (actorId === '__global__' && layer === 'buffs') {
     const globalOptions = ctx.choices.buffChoices.value.all.filter(option => Boolean(option.globalKind));
-    return buildGlobalBuffLaneContextMenu(pos, { locked, canPaste: Boolean(editor.clipboard), globalOptions, range }, actionId => {
+    return buildGlobalBuffLaneContextMenu(pos, {
+      locked,
+      canPaste: Boolean(editor.clipboard),
+      hasInsertSnippet: Boolean(ctx.nleActions),
+      globalOptions,
+      range,
+    }, actionId => {
       if (actionId === 'seek') {
         pause();
         editor.setCursor(timeMs);
@@ -364,6 +478,8 @@ function createLaneContextMenu(
         editor.buffPickerOpen = true;
       } else if (actionId === 'paste') {
         clipboard.pasteClipboard(timeMs);
+      } else if (actionId === 'insert-snippet') {
+        ctx.nleActions?.onOpenInsertSnippetDialog(Number.isFinite(timeMs) ? timeMs : editor.cursorMs);
       } else if (actionId === 'marker') {
         editor.setCursor(timeMs);
         editor.addOrJumpMarker();
@@ -372,7 +488,15 @@ function createLaneContextMenu(
       }
     });
   }
-  return buildActorLaneContextMenu(pos, { actorId, layer, editableLayer, locked, canPaste: Boolean(editor.clipboard), range }, actionId => {
+  return buildActorLaneContextMenu(pos, {
+    actorId,
+    layer,
+    editableLayer,
+    locked,
+    canPaste: Boolean(editor.clipboard),
+    hasInsertSnippet: Boolean(ctx.nleActions),
+    range,
+  }, actionId => {
     if (actionId === 'seek') {
       pause();
       editor.setCursor(timeMs);
@@ -398,6 +522,8 @@ function createLaneContextMenu(
       records.handleQuickAction('switch', timeMs, actorId);
     } else if (actionId === 'paste') {
       clipboard.pasteClipboard(timeMs);
+    } else if (actionId === 'insert-snippet') {
+      ctx.nleActions?.onOpenInsertSnippetDialog(Number.isFinite(timeMs) ? timeMs : editor.cursorMs);
     } else if (actionId === 'marker') {
       editor.setCursor(timeMs);
       editor.addOrJumpMarker();
@@ -417,10 +543,11 @@ export function createTimelineContextMenuHandlers(ctx: {
     target: 'analysis' | 'optimizer',
     payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange },
   ) => void;
+  nleActions?: TimelineContextMenuNleActions;
 }) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
-  const { contextMenu, transport, actions, onOpenAnalysis } = ctx;
+  const { contextMenu, transport, actions, onOpenAnalysis, nleActions } = ctx;
   const { fitScale, locateRecord } = transport;
   const { records, inserts, clipboard } = actions;
 
@@ -469,12 +596,17 @@ export function createTimelineContextMenuHandlers(ctx: {
         inObjective,
         selectedDamageIds,
         hasOpenAnalysis: Boolean(onOpenAnalysis),
+        hasNleActions: Boolean(nleActions),
       },
       actionId => {
         if (actionId === 'copy') {
           clipboard.copySelection();
         } else if (actionId === 'clone') {
           clipboard.cloneSelection();
+        } else if (actionId === 'repeat-selection') {
+          nleActions?.onOpenRepeatDialog(new Set(activeSelectionIds));
+        } else if (actionId === 'save-snippet') {
+          nleActions?.onOpenSaveSnippetDialog(new Set(activeSelectionIds));
         } else if (actionId === 'align') {
           records.handleMoveRecord(id, editor.cursorMs);
         } else if (actionId === 'jump-parent' && parentRecord) {
@@ -506,6 +638,10 @@ export function createTimelineContextMenuHandlers(ctx: {
 
   function openBuffContextMenu(event: MouseEvent, bar: ProjectedBuffBar) {
     inserts.selectBuffBar(bar, false, false);
+    const existing = bar.recordId ? axis.project.buffs?.find(entry => entry.id === bar.recordId) : undefined;
+    const cutMs = Math.round(editor.cursorMs);
+    const editable = isBuffBarEditable(bar, editor.lockedLayers.buffs);
+    const canSplitAtCursor = Boolean(editable && existing && cutMs > existing.startMs && cutMs < existing.endMs);
     const canSplit = Boolean(bar.meta.isConfirmedRecord && bar.recordId && bar.meta.supportsRecipient && bar.endMs - bar.startMs >= 2);
     const splitTargets = canSplit
       ? axis.project.candidate.actors
@@ -515,7 +651,13 @@ export function createTimelineContextMenuHandlers(ctx: {
 
     contextMenu.value = buildBuffContextMenu(
       { x: event.clientX, y: event.clientY },
-      { bar, locked: editor.lockedLayers.buffs, splitTargets },
+      {
+        bar,
+        locked: editor.lockedLayers.buffs,
+        canSplitAtCursor,
+        splitTargets,
+        hasSaveSnippet: Boolean(nleActions),
+      },
       actionId => {
         if (actionId === 'toggle-disable') {
           try {
@@ -537,8 +679,14 @@ export function createTimelineContextMenuHandlers(ctx: {
           } catch (cause) {
             error.value = cause instanceof Error ? cause.message : '解组失败。';
           }
+        } else if (actionId === 'split-at-cursor' && bar.recordId) {
+          if (nleActions) nleActions.onSplitBuffAtCursor(bar);
+          else splitBuffAtCursorFallback(ctx, bar);
         } else if (actionId.startsWith('split:') && bar.recordId) {
           splitBuffToActor(ctx, bar, actionId.slice('split:'.length));
+        } else if (actionId === 'save-snippet' && bar.recordId) {
+          const ids = editor.selectedIds.includes(bar.recordId) ? editor.selectedIds : [bar.recordId];
+          nleActions?.onOpenSaveSnippetDialog(new Set(ids));
         } else if (actionId === 'align' && bar.recordId) {
           records.handleMoveRecord(bar.recordId, editor.cursorMs);
         } else if (actionId === 'delete' && bar.recordId) {
@@ -555,12 +703,56 @@ export function createTimelineContextMenuHandlers(ctx: {
       axis.selectedId = stateId;
       editor.selectStateItem(stateId, [stateId]);
     }
+    const existing = axis.project.stateOverrides?.find(entry => entry.id === stateId);
+    const cutMs = Math.round(editor.cursorMs);
+    const nextStart = existing?.endMs === undefined
+      ? (existing ? findNextStateStartMs(axis.project.stateOverrides, existing) : undefined)
+      : existing.endMs;
+    const canSplitAtCursor = Boolean(existing && cutMs > existing.startMs && cutMs < (nextStart ?? TIMELINE_MAX_MS));
+    const canTrimEnd = Boolean(existing && cutMs > existing.startMs && (existing.endMs === undefined || cutMs < existing.endMs));
     contextMenu.value = buildStateContextMenu(
       { x: event.clientX, y: event.clientY },
-      { item, locked: editor.lockedLayers.state },
+      {
+        item,
+        locked: editor.lockedLayers.state,
+        canSplitAtCursor,
+        canTrimEnd,
+        hasSaveSnippet: Boolean(nleActions),
+      },
       actionId => {
         if (actionId === 'copy') {
           clipboard.copySelection();
+        } else if (actionId === 'split-at-cursor') {
+          if (nleActions) nleActions.onSplitStateAtCursor(item);
+          else if (canSplitAtCursor) {
+            try {
+              const outcome = applyTimelineStateOverrideEdit(axis, editor, {
+                kind: 'split',
+                id: stateId,
+                splitMs: cutMs,
+              });
+              if (outcome.status === 'applied' && outcome.createdId) error.value = '';
+            } catch (cause) {
+              error.value = cause instanceof Error ? cause.message : '拆分状态条失败。';
+            }
+          }
+        } else if (actionId === 'trim-end') {
+          if (nleActions) nleActions.onTrimStateToCursor(item);
+          else if (canTrimEnd) {
+            try {
+              const outcome = applyTimelineStateOverrideEdit(axis, editor, {
+                kind: 'trim-end',
+                id: stateId,
+                endMs: cutMs,
+              });
+              if (outcome.status === 'applied' && outcome.changed !== false) error.value = '';
+            } catch (cause) {
+              error.value = cause instanceof Error ? cause.message : '截断状态条失败。';
+            }
+          }
+        } else if (actionId === 'save-snippet') {
+          const ids = editor.selectedIds.includes(stateId) ? editor.selectedIds : [stateId];
+          nleActions?.onOpenSaveSnippetDialog(new Set(ids));
         } else if (actionId === 'align') {
           alignStateItemToCursor(ctx, item);
         } else if (actionId === 'jump-parent' && item.parentId) {

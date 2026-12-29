@@ -86,6 +86,7 @@ function handleConfirm() {
             <span>{{ entry.summary.combinations }} 个组合</span>
             <span>{{ entry.summary.teams }} 支队伍</span>
             <span v-if="entry.summary.timelines">{{ entry.summary.timelines }} 条时间轴</span>
+            <span v-if="entry.summary.snippets">{{ entry.summary.snippets }} 个轴片段</span>
             <span v-if="entry.summary.damages">{{ entry.summary.damages }} 条伤害记录</span>
           </div>
         </UiCard>

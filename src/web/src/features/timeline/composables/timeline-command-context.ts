@@ -18,7 +18,7 @@ interface TimelineStateOverrideEditOptions {
 
 type TimelineStateOverrideEditResult =
   | { status: 'locked'; message: string }
-  | { status: 'applied'; createdId?: string; message?: string };
+  | { status: 'applied'; createdId?: string; changed?: boolean; message?: string };
 
 export function createTimelineBatchContext(
   axis: TimelineProjectStore,
@@ -53,50 +53,93 @@ export function applyTimelineStateOverrideEdit(
     return { status: 'locked', message };
   }
   const cmdOptions = { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true };
-  if (edit.kind === 'create') {
-    let createdId = '';
-    axis.command(draft => {
-      createdId = applyStateOverrideEdit(draft, edit).createdId ?? '';
-    }, cmdOptions);
-    if (options.focusStateLayer) {
-      editor.setLayerVisible('state', true);
-      editor.setFocusLayer('state');
-    }
-    if (createdId) {
-      if (options.selectActor !== false) {
-        axis.actorId = edit.actor;
+  switch (edit.kind) {
+    case 'create': {
+      let createdId = '';
+      axis.command(draft => {
+        createdId = applyStateOverrideEdit(draft, edit).createdId ?? '';
+      }, cmdOptions);
+      if (options.focusStateLayer) {
+        editor.setLayerVisible('state', true);
+        editor.setFocusLayer('state');
       }
-      axis.selectedId = createdId;
-      editor.selectStateItem(createdId, [createdId]);
+      if (createdId) {
+        if (options.selectActor !== false) {
+          axis.actorId = edit.actor;
+        }
+        axis.selectedId = createdId;
+        editor.selectStateItem(createdId, [createdId]);
+      }
+      if (options.createdMessage !== undefined) editor.statusHint = options.createdMessage;
+      return { status: 'applied', createdId: createdId || undefined, changed: Boolean(createdId), message: options.createdMessage };
     }
-    if (options.createdMessage !== undefined) editor.statusHint = options.createdMessage;
-    return { status: 'applied', createdId: createdId || undefined, message: options.createdMessage };
-  }
-  if (edit.kind === 'update' || edit.kind === 'ungroup') {
-    axis.command(draft => {
-      applyStateOverrideEdit(draft, edit);
-    }, cmdOptions);
-    return { status: 'applied' };
-  }
-  axis.command(draft => {
-    applyStateOverrideEdit(draft, edit);
-  }, cmdOptions);
-  if (options.clearSelection === 'if-selected') {
-    if (editor.selectedStateItemId === edit.id) editor.clearStateItemSelection();
-    if (editor.selectedIds.includes(edit.id)) {
-      editor.setSelection(
-        editor.selectedIds.filter(id => id !== edit.id),
-        { preserveStateItem: editor.selectedStateItemId !== edit.id },
-      );
+    case 'split': {
+      let createdId = '';
+      axis.command(draft => {
+        createdId = applyStateOverrideEdit(draft, edit).createdId ?? '';
+      }, cmdOptions);
+      if (createdId) {
+        axis.selectedId = createdId;
+        editor.selectStateItem(createdId, [createdId]);
+        editor.statusHint = '已拆分状态条';
+        return { status: 'applied', createdId, changed: true, message: '已拆分状态条' };
+      }
+      return { status: 'applied', changed: false };
     }
-    if (axis.selectedId === edit.id) axis.selectedId = '';
-  } else {
-    editor.clearStateItemSelection();
-    if (editor.selectedIds.includes(edit.id)) {
-      editor.setSelection(editor.selectedIds.filter(id => id !== edit.id));
+    case 'toggle-disabled': {
+      let changed = false;
+      axis.command(draft => {
+        changed = applyStateOverrideEdit(draft, edit).changed;
+      }, cmdOptions);
+      if (changed) {
+        const message = edit.disabled ? '已禁用状态' : '已启用状态';
+        editor.statusHint = message;
+        return { status: 'applied', changed: true, message };
+      }
+      return { status: 'applied', changed: false };
     }
-    if (axis.selectedId === edit.id) axis.selectedId = '';
+    case 'trim-end': {
+      let changed = false;
+      axis.command(draft => {
+        changed = applyStateOverrideEdit(draft, edit).changed;
+      }, cmdOptions);
+      if (changed) {
+        editor.statusHint = '已截断状态条';
+        return { status: 'applied', changed: true, message: '已截断状态条' };
+      }
+      return { status: 'applied', changed: false };
+    }
+    case 'update':
+    case 'ungroup': {
+      let changed = false;
+      axis.command(draft => {
+        changed = applyStateOverrideEdit(draft, edit).changed;
+      }, cmdOptions);
+      return { status: 'applied', changed };
+    }
+    case 'delete': {
+      let changed = false;
+      axis.command(draft => {
+        changed = applyStateOverrideEdit(draft, edit).changed;
+      }, cmdOptions);
+      if (options.clearSelection === 'if-selected') {
+        if (editor.selectedStateItemId === edit.id) editor.clearStateItemSelection();
+        if (editor.selectedIds.includes(edit.id)) {
+          editor.setSelection(
+            editor.selectedIds.filter(id => id !== edit.id),
+            { preserveStateItem: editor.selectedStateItemId !== edit.id },
+          );
+        }
+        if (axis.selectedId === edit.id) axis.selectedId = '';
+      } else {
+        editor.clearStateItemSelection();
+        if (editor.selectedIds.includes(edit.id)) {
+          editor.setSelection(editor.selectedIds.filter(id => id !== edit.id));
+        }
+        if (axis.selectedId === edit.id) axis.selectedId = '';
+      }
+      if (options.deletedMessage !== undefined) editor.statusHint = options.deletedMessage;
+      return { status: 'applied', changed, message: options.deletedMessage };
+    }
   }
-  if (options.deletedMessage !== undefined) editor.statusHint = options.deletedMessage;
-  return { status: 'applied', message: options.deletedMessage };
 }

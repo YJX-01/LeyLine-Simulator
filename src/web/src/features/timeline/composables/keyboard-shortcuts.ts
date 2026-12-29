@@ -48,6 +48,7 @@ export type TimelineEditorCommandActions = {
     copySelection: () => boolean;
     pasteClipboard: (targetMs?: number) => void;
     cloneSelection: () => void;
+    splitAtCursor?: () => boolean;
   };
 };
 
@@ -189,6 +190,14 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
     }
     if (match('clone')) {
       run(() => clipboard.cloneSelection());
+      return;
+    }
+    if (match('splitAtCursor')) {
+      if (event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      if (clipboard.splitAtCursor?.()) event.preventDefault();
       return;
     }
     if (match('openShortcuts')) {

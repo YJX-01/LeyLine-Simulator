@@ -71,6 +71,8 @@ const emit = defineEmits<{
   'focus-layer': [layer: FocusLayerId];
   'toggle-cycle-mode': [layer: FocusLayerId];
   'toggle-permanent-buffs': [];
+  'open-repeat': [];
+  'open-snippets': [];
   'update-orientation': [orientation: TimelineOrientation];
   'update-time-unit': [unit: TimeUnit];
   'update-fps': [fps: number];
@@ -213,6 +215,8 @@ defineExpose({
       @toggle-layer="emit('toggle-layer', $event)"
       @add-marker="emit('add-marker')"
       @toggle-permanent-buffs="emit('toggle-permanent-buffs')"
+      @open-repeat="emit('open-repeat')"
+      @open-snippets="emit('open-snippets')"
       @fit-scale="emit('fit-scale')"
       @open-settings="emit('open-settings')"
     />

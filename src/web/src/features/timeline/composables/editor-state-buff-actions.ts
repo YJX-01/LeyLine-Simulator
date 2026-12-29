@@ -1,5 +1,6 @@
+import { splitTimelineBuffInterval } from '@leyline/engine';
 import type { ComputedRef } from 'vue';
-import type { Enemy, Project, ProjectTimingSettings, Value } from '@leyline/schema';
+import type { Enemy, Project, ProjectTimingSettings, TimelineBuff, Value } from '@leyline/schema';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
   defaultOverrideValueForVariable,
@@ -12,7 +13,9 @@ import {
 import {
   addTimelineBuff,
   editProjectBuff,
+  formatTimelineTime,
   sortTimelineRecords,
+  TIMELINE_MAX_MS,
 } from '../../../entities/project/timeline';
 import { applyTimelineStateOverrideEdit } from './timeline-command-context';
 import { addFieldChange, addParticlePickup } from '../../../entities/combat/project/mutations';
@@ -328,6 +331,140 @@ export function createTimelineEditorStateBuffActions(ctx: {
     if (range) patchStateOverride(item, range, '状态时长调整失败。');
   }
 
+  function handleSplitStateAtCursor(item: ProjectedStateItem): boolean {
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return false;
+    }
+    const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
+    if (!existing) return false;
+    const cutMs = Math.round(editor.cursorMs);
+    if (!(cutMs > existing.startMs && cutMs < (existing.endMs ?? TIMELINE_MAX_MS))) {
+      return false;
+    }
+    try {
+      const outcome = applyTimelineStateOverrideEdit(axis, editor, {
+        kind: 'split',
+        id: existing.id,
+        splitMs: cutMs,
+      });
+      if (outcome.status === 'applied' && outcome.createdId) {
+        error.value = '';
+        return true;
+      }
+      return false;
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '拆分状态条失败。';
+      return false;
+    }
+  }
+
+  function handleTrimStateToCursor(item: ProjectedStateItem): boolean {
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return false;
+    }
+    const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
+    if (!existing) return false;
+    const cutMs = Math.round(editor.cursorMs);
+    if (!(cutMs > existing.startMs && (existing.endMs === undefined || cutMs < existing.endMs))) {
+      return false;
+    }
+    try {
+      const outcome = applyTimelineStateOverrideEdit(axis, editor, {
+        kind: 'trim-end',
+        id: existing.id,
+        endMs: cutMs,
+      });
+      if (outcome.status === 'applied' && outcome.changed !== false) {
+        error.value = '';
+        return true;
+      }
+      return false;
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '截断状态条失败。';
+      return false;
+    }
+  }
+
+  function handleSplitBuffAtCursor(bar: ProjectedBuffBar, recipientId?: string): boolean {
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = '已取消操作：增益层已锁定';
+      return false;
+    }
+    if (!bar.meta.isConfirmedRecord || !bar.recordId) return false;
+    const existing = axis.project.buffs?.find(entry => entry.id === bar.recordId);
+    if (!existing) return false;
+    const cutMs = Math.round(editor.cursorMs);
+    if (!(cutMs > existing.startMs && cutMs < existing.endMs)) return false;
+    try {
+      let created = null as TimelineBuff | null;
+      axis.command(draft => {
+        created = splitTimelineBuffInterval(
+          draft,
+          existing.id,
+          cutMs,
+          recipientId !== undefined ? { recipientId } : undefined,
+        );
+      }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+      const createdBuff = created as TimelineBuff | null;
+      if (!createdBuff) return false;
+      if (recipientId !== undefined) axis.actorId = recipientId;
+      const preferredLaneId = recipientId ?? createdBuff.recipientId ?? createdBuff.actorId;
+      const createdBar = findProjectedBuffBarByRecordId(
+        projection.value,
+        preferredLaneId,
+        createdBuff.id,
+        Boolean(bar.globalKind),
+      );
+      if (createdBar) editor.selectBuffBar(createdBar.id, [createdBuff.id]);
+      else editor.setSelection([createdBuff.id]);
+      axis.selectedId = createdBuff.id;
+      const timeText = formatTimelineTime(cutMs, editor.timeUnit, editor.fps);
+      statusHint.value = recipientId !== undefined
+        ? `已于 ${timeText} 拆出后半段至 ${resolveRecordDisplayName(axis.project.candidate.actors, recipientId)} 轨`
+        : '已拆分增益条';
+      error.value = '';
+      return true;
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '拆分增益条失败。';
+      return false;
+    }
+  }
+
+  function handleSplitAtCursor(): boolean {
+    if (editor.selectedIds.length > 1) return false;
+    const singleId = editor.selectedIds.length === 1 ? editor.selectedIds[0] : '';
+    const stateId = editor.selectedStateItemId
+      || (singleId && axis.project.stateOverrides?.some(entry => entry.id === singleId) ? singleId : '');
+    if (stateId) {
+      for (const lane of projection.value.byActor.values()) {
+        const item = lane.states.find(entry => entry.overrideId === stateId);
+        if (item) return handleSplitStateAtCursor(item);
+      }
+      return false;
+    }
+    let buffBar: ProjectedBuffBar | undefined;
+    if (editor.selectedBuffBarId) {
+      for (const lane of projection.value.byActor.values()) {
+        const match = lane.buffs.find(bar => bar.id === editor.selectedBuffBarId);
+        if (match) {
+          buffBar = match;
+          break;
+        }
+      }
+      buffBar ??= projection.value.globalBuffs.find(bar => bar.id === editor.selectedBuffBarId);
+    } else if (singleId && axis.project.buffs?.some(entry => entry.id === singleId)) {
+      buffBar = findProjectedBuffBarByRecordId(
+        projection.value,
+        axis.actorId,
+        singleId,
+        editor.focusGlobalBuffs,
+      );
+    }
+    return buffBar ? handleSplitBuffAtCursor(buffBar) : false;
+  }
+
   return {
     handleRecordBuffChoice,
     handleSelectBuffBar,
@@ -337,6 +474,10 @@ export function createTimelineEditorStateBuffActions(ctx: {
     handleCreateStateOverride,
     handleQuickStateChoice,
     handleResizeInterval,
+    handleSplitAtCursor,
+    handleSplitStateAtCursor,
+    handleSplitBuffAtCursor,
+    handleTrimStateToCursor,
     handleUpdateEnemy: (nextEnemy: Enemy) => {
       axis.command(draft => {
         draft.enemy = nextEnemy;

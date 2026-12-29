@@ -540,6 +540,7 @@ export const timelineBuffSchema = z.object({
   parentId: idSchema.optional(),
   recipientId: idSchema.optional(),
   disabled: z.boolean().optional(),
+  stacks: z.number().int().min(1).max(10000).optional(),
   facts: z.record(idSchema, calculationValueSchema).optional(),
 }).strict().refine(interval => interval.endMs > interval.startMs, '增益区间必须为非空左闭右开区间。');
 

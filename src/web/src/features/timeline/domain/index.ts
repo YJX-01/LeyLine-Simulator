@@ -22,15 +22,19 @@ export {
   type TimelineCursorBuffEntry,
 } from './inspector/cursor-snapshot';
 export {
+  cloneTimelineMutableProject,
   createProjectFromTeam,
   planMoveOrShiftImpact,
   prepareProjectFromTeam,
 } from './nle/grouping';
 export {
+  buildTimelineSnippetFromSelection,
   copyTimelineRecords,
   pasteTimelineRecords,
+  pasteTimelineSnippet,
   runBatchCloneSelection,
   runPasteClipboard,
+  runRepeatTimelineSelection,
 } from './nle/clipboard';
 export {
   deleteTimelineRecords,

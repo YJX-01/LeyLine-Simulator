@@ -16,7 +16,7 @@ import {
   type Value,
 } from '@leyline/schema';
 import { resolveRecordedAction, type CharacterActionEntry } from '../calculation/project/actions';
-import { compareTimelineRecords } from '../calculation/project/project-primitives';
+import { clonePlain, compareTimelineRecords } from '../calculation/project/project-primitives';
 import {
   compareNumericRelation,
   formulaTemplateOf,
@@ -46,8 +46,19 @@ function normalizeStateOverride(entry: StateOverride): StateOverride {
     startMs: entry.startMs,
     ...(entry.endMs !== undefined ? { endMs: entry.endMs } : {}),
     ...(entry.parentId !== undefined ? { parentId: entry.parentId } : {}),
+    ...(entry.disabled === true ? { disabled: true } : {}),
     value: entry.value,
   };
+}
+
+function collectProjectIds(project: Project, extraId?: string): Set<string> {
+  const usedIds = new Set<string>([
+    ...project.timeline.map(record => record.id),
+    ...(project.buffs ?? []).map(interval => interval.id),
+    ...(project.stateOverrides ?? []).map(entry => entry.id),
+  ]);
+  if (extraId !== undefined) usedIds.add(extraId);
+  return usedIds;
 }
 
 function compareStateOverrides(a: StateOverride, b: StateOverride): number {
@@ -85,8 +96,7 @@ export function upsertStateOverrideInterval(project: Project, entry: StateOverri
   }
   const normalized = normalizeStateOverride(entry);
   const existing = project.stateOverrides ?? [];
-  const usedIds = new Set<string>(existing.map(item => item.id));
-  usedIds.add(normalized.id);
+  const usedIds = collectProjectIds(project, normalized.id);
   const newStart = normalized.startMs;
   const newEnd = normalized.endMs;
   const next: StateOverride[] = [];
@@ -128,6 +138,49 @@ export function upsertStateOverrideInterval(project: Project, entry: StateOverri
   next.sort(compareStateOverrides);
   project.stateOverrides = next;
   return normalized;
+}
+
+/**
+ * Split a finite or open-ended state override at `splitMs`.
+ * The left segment keeps its `id`, `parentId`, `value`, and `disabled` flag with `endMs = cutMs`.
+ * The newly created right tail receives a fresh ID, clones `value` and `disabled`, and omits `parentId`.
+ */
+export function splitStateOverrideAt(project: Project, id: string, splitMs: number): StateOverride | null {
+  const overrides = project.stateOverrides;
+  const entry = overrides?.find(item => item.id === id);
+  if (!overrides || !entry) return null;
+  const cutMs = Math.round(splitMs);
+  const originalEndMs = entry.endMs;
+  if (
+    !Number.isFinite(cutMs)
+    || cutMs <= entry.startMs
+    || cutMs >= MAX_TIMELINE_MS
+    || (originalEndMs !== undefined && cutMs >= originalEndMs)
+  ) {
+    return null;
+  }
+  if (originalEndMs === undefined) {
+    let nextStart: number | undefined;
+    for (const item of overrides) {
+      if (item.actor !== entry.actor || item.stateKey !== entry.stateKey || item.startMs <= entry.startMs) continue;
+      if (nextStart === undefined || item.startMs < nextStart) nextStart = item.startMs;
+    }
+    if (nextStart !== undefined && cutMs >= nextStart) return null;
+  }
+  entry.endMs = cutMs;
+  const usedIds = collectProjectIds(project);
+  const rightTail: StateOverride = {
+    id: allocateStateOverrideId(usedIds),
+    actor: entry.actor,
+    stateKey: entry.stateKey,
+    startMs: cutMs,
+    ...(originalEndMs !== undefined ? { endMs: originalEndMs } : {}),
+    ...(entry.disabled === true ? { disabled: true } : {}),
+    value: clonePlain(entry.value),
+  };
+  overrides.push(rightTail);
+  overrides.sort(compareStateOverrides);
+  return rightTail;
 }
 
 /**
@@ -415,11 +468,7 @@ export function spawnStatesForRecords(
     .sort(compareTimelineRecords);
   const switchIndexById = new Map(sortedSwitches.map((record, index) => [record.id, index]));
 
-  const usedIds = new Set<string>([
-    ...project.timeline.map(record => record.id),
-    ...(project.buffs ?? []).map(interval => interval.id),
-    ...(project.stateOverrides ?? []).map(entry => entry.id),
-  ]);
+  const usedIds = collectProjectIds(project);
 
   const existingSetKeys = new Set<string>();
   const existingNumericKeys = new Set<string>();

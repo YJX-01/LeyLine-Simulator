@@ -1,10 +1,12 @@
 import {
   aggregateGrantScope,
   calculatorEffectControls,
-  clonePlain,
   collectActorTimelineGrantsCore,
   isFieldHandoff,
+  isMultiInstanceAdditiveBuff,
   resolveTimelineBuffCore,
+  splitTimelineBuffInterval,
+  upsertTimelineBuffInterval,
   type TimelineBuildGrant,
 } from '@leyline/engine';
 import {
@@ -55,13 +57,15 @@ export type TimelineProjectBuffEdit =
   | { kind: 'set-facts'; id: string; facts: readonly { key: string; value: Value | undefined }[] }
   | { kind: 'set-recipient'; id: string; recipientId: string | undefined }
   | { kind: 'move-recipient'; id: string; startMs: number; recipientId: string }
-  | { kind: 'split'; id: string; splitMs: number; recipientId: string }
+  | { kind: 'set-stacks'; id: string; stacks: number }
+  | { kind: 'split'; id: string; splitMs: number; recipientId?: string }
   | { kind: 'ungroup'; id: string };
 
 export function nextTimelineBuffId(project: Project): string {
   const used = new Set<string>([
     ...project.timeline.map(record => record.id),
     ...(project.buffs ?? []).map(buff => buff.id),
+    ...(project.stateOverrides ?? []).map(item => item.id),
   ]);
   let index = (project.buffs?.length ?? 0) + 1;
   while (used.has(`buff-${index}`)) index++;
@@ -131,6 +135,7 @@ export function addTimelineBuff(
   }
 
   const facts: Record<string, Value> = {};
+  let hasFactStacks = false;
   for (const grant of grants) {
     const controls = calculatorEffectControls(
       grant.effect,
@@ -141,6 +146,7 @@ export function addTimelineBuff(
       actor.build.constellation,
     );
     if (controls.stacks) {
+      hasFactStacks = true;
       const count = params.stacks !== undefined
         ? Math.max(0, Math.min(controls.stacks.max, Math.round(params.stacks)))
         : (controls.stacks.defaultValue ?? controls.stacks.max);
@@ -156,6 +162,13 @@ export function addTimelineBuff(
     Object.assign(facts, params.facts);
   }
 
+  const multiInfo = !hasFactStacks ? isMultiInstanceAdditiveBuff(grants, actor.id) : { multi: false as const };
+  const stacks = multiInfo.multi
+    ? (params.stacks !== undefined
+      ? Math.max(1, Math.min(multiInfo.maxStacks, Math.round(params.stacks)))
+      : multiInfo.maxStacks)
+    : undefined;
+
   const candidateRecipientId = params.recipientId
     ?? (isHandoff
       ? (project.candidate.actors.find(member => member.id !== actor.id)?.id ?? actor.id)
@@ -169,33 +182,6 @@ export function addTimelineBuff(
     ? params.parentId
     : undefined;
 
-  const buffs = (project.buffs ??= []);
-  const shadowedIds = new Set<string>();
-  let nextLaterStartMs: number | undefined;
-
-  for (const existing of buffs) {
-    if (existing.disabled) continue;
-    if (existing.actorId !== actor.id || definitionKey(existing.buff) !== targetKey) continue;
-    if ((existing.recipientId ?? '') !== (recipientId ?? '')) continue;
-    if (existing.startMs === startMs) {
-      shadowedIds.add(existing.id);
-    } else if (existing.startMs < startMs && existing.endMs > startMs) {
-      // Refreshing the same buff truncates the preceding interval cleanly at the new startMs.
-      existing.endMs = Math.max(existing.startMs + 1, startMs);
-    } else if (existing.startMs > startMs && existing.startMs < endMs) {
-      if (nextLaterStartMs === undefined || existing.startMs < nextLaterStartMs) {
-        nextLaterStartMs = existing.startMs;
-      }
-    }
-  }
-
-  if (shadowedIds.size) {
-    project.buffs = buffs.filter(existing => !shadowedIds.has(existing.id));
-  }
-  if (nextLaterStartMs !== undefined) {
-    endMs = Math.max(startMs + 1, nextLaterStartMs);
-  }
-
   const id = nextTimelineBuffId(project);
   const entry: TimelineBuff = {
     id,
@@ -205,50 +191,20 @@ export function addTimelineBuff(
     endMs,
     ...(parentId ? { parentId } : {}),
     ...(recipientId ? { recipientId } : {}),
+    ...(stacks !== undefined ? { stacks } : {}),
     ...(Object.keys(facts).length ? { facts } : {}),
   };
 
-  (project.buffs ??= []).push(timelineBuffSchema.parse(entry));
+  upsertTimelineBuffInterval(project, timelineBuffSchema.parse(entry));
   return id;
 }
 
-function splitTimelineBuff(
-  project: Project,
-  id: string,
-  splitMs: number,
-  recipientId: string,
-): string | null {
-  const entry = project.buffs?.find(item => item.id === id);
-  if (!entry) return null;
-  if (!project.candidate.actors.some(actor => actor.id === recipientId)) return null;
-  const durationMs = entry.endMs - entry.startMs;
-  if (durationMs < 2) return null;
-  const cutMs = Math.max(entry.startMs + 1, Math.min(entry.endMs - 1, Math.round(splitMs)));
-  const originalEndMs = entry.endMs;
-  entry.endMs = cutMs;
-  const nextId = nextTimelineBuffId(project);
-  const tail: TimelineBuff = {
-    id: nextId,
-    actorId: entry.actorId,
-    buff: { ...entry.buff },
-    startMs: cutMs,
-    endMs: originalEndMs,
-    recipientId,
-    ...(entry.parentId ? { parentId: entry.parentId } : {}),
-    ...(entry.disabled ? { disabled: true } : {}),
-    ...(entry.facts ? { facts: clonePlain(entry.facts) } : {}),
-  };
-  (project.buffs ??= []).push(timelineBuffSchema.parse(tail));
-  return nextId;
-}
-
-export function moveTimelineBuff(project: Project, id: string, nextStartMs: number): boolean {
+function moveTimelineBuff(project: Project, id: string, nextStartMs: number): boolean {
   const entry = project.buffs?.find(item => item.id === id);
   if (!entry) return false;
   const { startMs, endMs } = clampBuffWindow(nextStartMs, entry.endMs - entry.startMs);
   if (startMs === entry.startMs && endMs === entry.endMs) return false;
-  entry.startMs = startMs;
-  entry.endMs = endMs;
+  upsertTimelineBuffInterval(project, { ...entry, startMs, endMs });
   return true;
 }
 
@@ -372,8 +328,7 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
       nextEndMs = Math.max(nextStartMs + 1, nextEndMs);
     }
 
-    buff.startMs = nextStartMs;
-    buff.endMs = nextEndMs;
+    upsertTimelineBuffInterval(project, { ...buff, startMs: nextStartMs, endMs: nextEndMs });
     return;
   }
 
@@ -409,9 +364,11 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
     const buff = project.buffs?.find(entry => entry.id === edit.id);
     if (!buff) return;
     if (!edit.recipientId) {
-      delete buff.recipientId;
+      const updated: TimelineBuff = { ...buff };
+      delete updated.recipientId;
+      upsertTimelineBuffInterval(project, updated);
     } else if (project.candidate.actors.some(actor => actor.id === edit.recipientId)) {
-      buff.recipientId = edit.recipientId;
+      upsertTimelineBuffInterval(project, { ...buff, recipientId: edit.recipientId });
     }
     return;
   }
@@ -419,14 +376,34 @@ export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit)
   if (edit.kind === 'move-recipient') {
     const buff = project.buffs?.find(entry => entry.id === edit.id);
     if (!buff) return;
-    moveTimelineBuff(project, edit.id, edit.startMs);
-    if (project.candidate.actors.some(actor => actor.id === edit.recipientId)) {
-      buff.recipientId = edit.recipientId;
-    }
+    const { startMs, endMs } = clampBuffWindow(edit.startMs, buff.endMs - buff.startMs);
+    const nextRecipientId = project.candidate.actors.some(actor => actor.id === edit.recipientId)
+      ? edit.recipientId
+      : buff.recipientId;
+    const updated: TimelineBuff = { ...buff, startMs, endMs };
+    if (nextRecipientId !== undefined) updated.recipientId = nextRecipientId;
+    else delete updated.recipientId;
+    upsertTimelineBuffInterval(project, updated);
+    return;
+  }
+
+  if (edit.kind === 'set-stacks') {
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff || !Number.isFinite(edit.stacks)) return;
+    const resolved = resolveTimelineBuff(project, buff);
+    if (!resolved || resolved.stackControl) return;
+    const multiInfo = isMultiInstanceAdditiveBuff(resolved.grants, buff.actorId);
+    if (!multiInfo.multi) return;
+    buff.stacks = Math.max(1, Math.min(multiInfo.maxStacks, Math.round(edit.stacks)));
     return;
   }
 
   if (edit.kind === 'split') {
-    splitTimelineBuff(project, edit.id, edit.splitMs, edit.recipientId);
+    splitTimelineBuffInterval(
+      project,
+      edit.id,
+      edit.splitMs,
+      edit.recipientId !== undefined ? { recipientId: edit.recipientId } : undefined,
+    );
   }
 }

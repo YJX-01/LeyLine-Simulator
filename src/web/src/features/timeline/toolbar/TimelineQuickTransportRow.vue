@@ -15,6 +15,8 @@ const emit = defineEmits<{
   'toggle-layer': [layer: TimelineLayerId];
   'add-marker': [];
   'toggle-permanent-buffs': [];
+  'open-repeat': [];
+  'open-snippets': [];
   'fit-scale': [];
   'open-settings': [];
 }>();
@@ -98,6 +100,37 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
           <GameIcon kind="stats" id="attackPercent" :size="14" />
           <span>常驻</span>
           <UiBadge v-if="permanentKey" variant="kbd">{{ permanentKey }}</UiBadge>
+        </button>
+
+        <button
+          type="button"
+          class="axis-tool-btn compact-tool-btn"
+          data-testid="timeline-tool-btn"
+          aria-label="重复轮次"
+          title="重复当前选区或整轴的轮次"
+          @click="emit('open-repeat')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17 2l4 4-4 4" />
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+            <path d="M7 22l-4-4 4-4" />
+            <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+          </svg>
+          <span>重复轮次</span>
+        </button>
+
+        <button
+          type="button"
+          class="axis-tool-btn compact-tool-btn"
+          data-testid="timeline-tool-btn"
+          aria-label="轴片段"
+          title="打开轴片段库，管理或插入可复用片段"
+          @click="emit('open-snippets')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>轴片段</span>
         </button>
 
         <button

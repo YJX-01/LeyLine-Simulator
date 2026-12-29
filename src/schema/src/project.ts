@@ -153,6 +153,7 @@ const stateOverrideSchema = z.object({
   startMs: millisecondsSchema,
   endMs: millisecondsSchema.optional(),
   parentId: idSchema.optional(),
+  disabled: z.boolean().optional(),
   value: calculationValueSchema,
 }).strict().refine(
   entry => entry.endMs === undefined || entry.endMs > entry.startMs,
@@ -167,6 +168,7 @@ interface ResolvedStateOverrideSpan {
   startMs: number;
   endMs: number;
   openEnded: boolean;
+  disabled?: boolean;
 }
 
 interface StateOverrideProject {
@@ -222,13 +224,17 @@ function validateStateOverrides(project: StateOverrideProject, context: z.Refine
  * Expand manual overrides into non-overlapping half-open spans `[startMs, endMs)`.
  * Point overrides (`endMs === undefined`) stay active until the next override for the same `(actor, stateKey)`
  * or until `horizonMs` (whichever comes first).
+ * Disabled entries (`disabled === true`) are excluded unless `options.includeDisabled` is set.
  */
 export function resolveStateOverrideSpans(
   overrides: readonly StateOverride[],
   horizonMs: number,
+  options?: { includeDisabled?: boolean },
 ): ResolvedStateOverrideSpan[] {
+  const includeDisabled = options?.includeDisabled === true;
   const groups = new Map<string, StateOverride[]>();
   for (const entry of overrides) {
+    if (!includeDisabled && entry.disabled === true) continue;
     const key = JSON.stringify([entry.actor, entry.stateKey]);
     const list = groups.get(key) ?? [];
     list.push(entry);
@@ -240,6 +246,7 @@ export function resolveStateOverrideSpans(
     list.sort((a, b) => a.startMs - b.startMs || (a.endMs ?? a.startMs) - (b.endMs ?? b.startMs));
     for (let i = 0; i < list.length; i++) {
       const current = list[i];
+      const disabled = current.disabled === true ? { disabled: true } : {};
       if (current.endMs !== undefined) {
         resolved.push({
           override: current,
@@ -247,6 +254,7 @@ export function resolveStateOverrideSpans(
           startMs: current.startMs,
           endMs: current.endMs,
           openEnded: false,
+          ...disabled,
         });
       } else {
         const next = list[i + 1];
@@ -260,6 +268,7 @@ export function resolveStateOverrideSpans(
           startMs: current.startMs,
           endMs,
           openEnded,
+          ...disabled,
         });
       }
     }
@@ -544,6 +553,32 @@ export function sceneHitInInterval(selection: SceneSelection, timeMs: number) {
 }
 
 // --- Timeline project ---
+const timelineRecordSchema = z.object({
+  id: idSchema, timeMs: millisecondsSchema, order: z.number().int().nonnegative(), actor: idSchema,
+  kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema.optional(), skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
+  actionVariant: idSchema.optional(), actionKind: actionKindSchema.optional(),
+  durationOverrideMs: millisecondsSchema.optional(), holdDurationMs: millisecondsSchema.optional(), timingSource: timingSourceSchema.optional(),
+  provenance: recordProvenanceSchema.optional(), derivedFrom: derivedFromSchema.optional(),
+  timeOverrideMs: millisecondsSchema.optional(),
+  reactionEvent: projectReactionSchema.optional(), sceneHit: sceneHitRequestSchema.optional(), actionId: idSchema.optional(), captureFacts: hitFactsSchema.optional(),
+  particleSource: idSchema.optional(),
+  particleEffect: idSchema.optional(),
+  derivedParticle: z.object({
+    element: z.enum([...elements, 'clear']),
+    countMin: finiteSchema.nonnegative().max(100),
+    countMax: finiteSchema.nonnegative().max(100),
+    expectedCount: finiteSchema.nonnegative().max(100),
+    spawnMs: millisecondsSchema,
+    sourceKind: z.enum(['cast', 'hit', 'tick', 'reaction', 'passive']),
+    effect: idSchema.optional(),
+  }).strict().optional(),
+  observedReaction: z.enum(['quicken', 'freeze', 'crystallize', 'lunar-bloom', 'stellar-conduct']).optional(),
+  crystalElement: z.enum(['pyro', 'hydro', 'electro', 'cryo']).optional(),
+  aura: auraObservationSchema.optional(),
+  fieldSwitch: z.object({ crit: damageRequestSchema.shape.crit.optional(), reaction: damageRequestSchema.shape.reaction.optional() }).strict().optional(),
+  facts: z.record(idSchema, calculationFactSchema).optional(), sourceEventIds: z.array(idSchema).max(1000).optional(),
+}).strict();
+
 const projectFields = z.object({
   seed: z.number().int().min(0).max(4294967295).optional(),
   calculationProfile: z.enum(['direct', 'dependency']).optional(), id: idSchema, name: idSchema.optional(),
@@ -572,31 +607,7 @@ const projectFields = z.object({
   timing: projectTimingSchema.optional(),
   enemy: enemySchema.optional(),
   enemySegments: z.array(enemySegmentSchema).max(1000).optional(),
-  timeline: z.array(z.object({
-    id: idSchema, timeMs: millisecondsSchema, order: z.number().int().nonnegative(), actor: idSchema,
-    kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema.optional(), skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
-    actionVariant: idSchema.optional(), actionKind: actionKindSchema.optional(),
-    durationOverrideMs: millisecondsSchema.optional(), holdDurationMs: millisecondsSchema.optional(), timingSource: timingSourceSchema.optional(),
-    provenance: recordProvenanceSchema.optional(), derivedFrom: derivedFromSchema.optional(),
-    timeOverrideMs: millisecondsSchema.optional(),
-    reactionEvent: projectReactionSchema.optional(), sceneHit: sceneHitRequestSchema.optional(), actionId: idSchema.optional(), captureFacts: hitFactsSchema.optional(),
-    particleSource: idSchema.optional(),
-    particleEffect: idSchema.optional(),
-    derivedParticle: z.object({
-      element: z.enum([...elements, 'clear']),
-      countMin: finiteSchema.nonnegative().max(100),
-      countMax: finiteSchema.nonnegative().max(100),
-      expectedCount: finiteSchema.nonnegative().max(100),
-      spawnMs: millisecondsSchema,
-      sourceKind: z.enum(['cast', 'hit', 'tick', 'reaction', 'passive']),
-      effect: idSchema.optional(),
-    }).strict().optional(),
-    observedReaction: z.enum(['quicken', 'freeze', 'crystallize', 'lunar-bloom', 'stellar-conduct']).optional(),
-    crystalElement: z.enum(['pyro', 'hydro', 'electro', 'cryo']).optional(),
-    aura: auraObservationSchema.optional(),
-    fieldSwitch: z.object({ crit: damageRequestSchema.shape.crit.optional(), reaction: damageRequestSchema.shape.reaction.optional() }).strict().optional(),
-    facts: z.record(idSchema, calculationFactSchema).optional(), sourceEventIds: z.array(idSchema).max(1000).optional(),
-  }).strict()).max(10000),
+  timeline: z.array(timelineRecordSchema).max(10000),
   objective: z.object({ damageIds: z.array(idSchema).optional() }).strict(),
 }).strict();
 const refineProject = (project: z.infer<typeof projectFields>, context: z.RefinementCtx) => {
@@ -882,3 +893,24 @@ export const damageCalculatorSchema = z.object({
   }
 });
 export type DamageCalculatorDocument = z.infer<typeof damageCalculatorSchema>;
+
+// --- Timeline snippets ---
+const timelineSnippetActorSchema = z.object({
+  actorId: idSchema,
+  characterId: idSchema,
+  name: z.string().min(1).max(80),
+}).strict();
+
+export const timelineSnippetSchema = z.object({
+  id: idSchema,
+  accountId: idSchema,
+  name: z.string().trim().min(1).max(60),
+  createdAt: z.number().int().nonnegative(),
+  durationMs: millisecondsSchema,
+  actors: z.array(timelineSnippetActorSchema).max(100),
+  records: z.array(timelineRecordSchema).max(5000),
+  buffs: z.array(timelineBuffSchema).max(2000).optional(),
+  stateOverrides: z.array(stateOverrideSchema).max(2000).optional(),
+  objectiveSelectedIds: z.array(idSchema).max(5000),
+}).strict();
+export type TimelineSnippet = z.infer<typeof timelineSnippetSchema>;

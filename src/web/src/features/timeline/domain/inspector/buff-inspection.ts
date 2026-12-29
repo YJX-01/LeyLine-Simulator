@@ -3,6 +3,7 @@ import {
   buildStaticTeamFacts,
   calculatorEffectControls,
   effectRecipientMatches,
+  isMultiInstanceAdditiveBuff,
 } from '@leyline/engine';
 import {
   createTalentRankReader,
@@ -88,7 +89,7 @@ export interface TimelineBuffInspection {
   parentRecordLabel?: string;
   triggerRecordId?: string;
   tierSpec?: TimelineBuffTierSpec;
-  stackSpec?: { key: string; label: string; tooltip?: string; max: number; value: number };
+  stackSpec?: { key: string; mode?: 'fact' | 'stacks'; label: string; tooltip?: string; max: number; value: number };
   factSpecs?: TimelineBuffFactSpec[];
   recipientSpec?: {
     recipientId: string;
@@ -372,8 +373,6 @@ export function buildTimelineBuffInspection(
     valueTone = buffValueTone({ target: primaryTarget, modifiers, effectParts }, !bar.disabled);
   }
 
-  const valueText = sampled.evaluatedText || (summary?.valueText ? stripSeparatorDot(summary.valueText) : undefined);
-
   // Build unified card bottom controls: tier buttons -> stack stepper -> buff-specific facts.
   const editableFactKeys = new Set([
     ...(resolvedBuff?.factControls.map(f => f.key) ?? []),
@@ -444,7 +443,23 @@ export function buildTimelineBuffInspection(
       max: resolvedBuff.stackControl.max,
       value: raw?.kind === 'quantity' ? raw.value : (resolvedBuff.stackControl.defaultValue ?? resolvedBuff.stackControl.max),
     };
+  } else if (buffEntry && !resolvedBuff?.stackControl && grantsWithBuild.length) {
+    const multiInfo = isMultiInstanceAdditiveBuff(grantsWithBuild, bar.ownerId);
+    if (multiInfo.multi) {
+      stackSpec = {
+        key: '__buff_stacks__',
+        mode: 'stacks',
+        label: '层数',
+        max: multiInfo.maxStacks,
+        value: Math.min(multiInfo.maxStacks, Math.max(1, buffEntry.stacks ?? 1)),
+      };
+    }
   }
+
+  const baseValueText = sampled.evaluatedText || (summary?.valueText ? stripSeparatorDot(summary.valueText) : undefined);
+  const valueText = !sampled.evaluatedText && stackSpec?.mode === 'stacks' && stackSpec.value > 1 && baseValueText
+    ? `${baseValueText} ×${stackSpec.value}层`
+    : baseValueText;
 
   let factSpecs: TimelineBuffFactSpec[] | undefined;
   if (buffEntry && resolvedBuff?.factControls.length) {

@@ -1,4 +1,4 @@
-import { clonePlain, createDefaultEnemy, upsertStateOverrideInterval } from '@leyline/engine';
+import { clonePlain, createDefaultEnemy, upsertStateOverrideInterval, upsertTimelineBuffInterval } from '@leyline/engine';
 import {
   DEFAULT_COMBAT_BASELINE,
   type Project,
@@ -138,14 +138,6 @@ export function collectDerivedDescendantRecordIds(
   return all;
 }
 
-export function shiftBuffByDelta(buff: TimelineBuff, deltaMs: number): boolean {
-  const { startMs: nextStart, endMs: nextEnd } = clampBuffWindow(buff.startMs + deltaMs, buff.endMs - buff.startMs);
-  if (nextStart === buff.startMs && nextEnd === buff.endMs) return false;
-  buff.startMs = nextStart;
-  buff.endMs = nextEnd;
-  return true;
-}
-
 export function shiftStateOverrideByDelta(entry: StateOverride, deltaMs: number): StateOverride {
   if (entry.endMs !== undefined) {
     const next = clampBuffWindow(entry.startMs + deltaMs, entry.endMs - entry.startMs);
@@ -198,6 +190,54 @@ export function upsertStateOverrideBatch(
     if (!pendingIds.size || !project.stateOverrides) continue;
     for (const current of project.stateOverrides) usedIds.add(current.id);
     for (const item of project.stateOverrides) {
+      if (item.id !== entry.id && pendingIds.has(item.id)) {
+        item.id = allocFreshId();
+      }
+    }
+  }
+}
+
+/**
+ * Optionally removes `removeIds` first, then inserts `entries` through `upsertTimelineBuffInterval`
+ * in deterministic order so moving/pasting bars clip stationary bars without corrupting each other
+ * or colliding with split-tail IDs assigned to still-pending entries.
+ */
+export function upsertTimelineBuffBatch(
+  project: Project,
+  entries: readonly TimelineBuff[],
+  removeIds?: ReadonlySet<string>,
+): void {
+  if (removeIds?.size && project.buffs) {
+    project.buffs = project.buffs.filter(item => !removeIds.has(item.id));
+  }
+  if (!entries.length) return;
+  const sorted = [...entries].sort(
+    (a, b) =>
+      a.startMs - b.startMs
+      || a.endMs - b.endMs
+      || a.actorId.localeCompare(b.actorId)
+      || a.id.localeCompare(b.id),
+  );
+  const usedIds = new Set<string>([
+    ...project.timeline.map(item => item.id),
+    ...(project.buffs ?? []).map(item => item.id),
+    ...(project.stateOverrides ?? []).map(item => item.id),
+    ...sorted.map(item => item.id),
+  ]);
+  const pendingIds = new Set(sorted.map(item => item.id));
+  const allocFreshId = (): string => {
+    let idx = usedIds.size + 1;
+    while (usedIds.has(`buff-${idx}`)) idx++;
+    const id = `buff-${idx}`;
+    usedIds.add(id);
+    return id;
+  };
+  for (const entry of sorted) {
+    pendingIds.delete(entry.id);
+    upsertTimelineBuffInterval(project, entry);
+    if (!pendingIds.size || !project.buffs) continue;
+    for (const current of project.buffs) usedIds.add(current.id);
+    for (const item of project.buffs) {
       if (item.id !== entry.id && pendingIds.has(item.id)) {
         item.id = allocFreshId();
       }

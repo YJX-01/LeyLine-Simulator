@@ -240,17 +240,20 @@ export function syncReplacedActorSetBuffs(
   });
 
   if (activeByActor.size > 0) {
-    const actionIds = comboProject.timeline
-      .filter(record => record.kind === 'action' && activeByActor.has(record.actor))
-      .map(record => record.id);
-    if (actionIds.length > 0) {
-      const scratch: Project = { ...comboProject, buffs: [...nextBuffs] };
-      const spawned = spawnBuffsForRecords(scratch, actionIds).filter(interval => {
-        const active = activeByActor.get(interval.actorId);
-        return Boolean(active && active.has(definitionKey(interval.buff)));
-      });
-      nextBuffs.push(...spawned);
+    const scratch: Project = { ...comboProject, buffs: [...nextBuffs] };
+    let spawnedAny = false;
+    for (const [actorId, newlyActivatedKeys] of activeByActor) {
+      const actionIds = comboProject.timeline
+        .filter(record => record.kind === 'action' && record.actor === actorId)
+        .map(record => record.id);
+      if (actionIds.length > 0) {
+        spawnBuffsForRecords(scratch, actionIds, {
+          filterBuffKey: key => newlyActivatedKeys.has(key),
+        });
+        spawnedAny = true;
+      }
     }
+    if (spawnedAny) return scratch.buffs;
   }
 
   return nextBuffs;

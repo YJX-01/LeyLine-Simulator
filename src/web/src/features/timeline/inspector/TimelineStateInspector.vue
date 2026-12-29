@@ -230,14 +230,14 @@ function updateDuration(event: Event) {
 }
 
 const isBooleanState = computed(() => valueType.value.kind === 'boolean');
-const isBooleanDisabled = computed(() =>
-  isBooleanState.value && currentValue.value.kind === 'boolean' && !currentValue.value.value,
-);
+const isStateDisabled = computed(() => Boolean(
+  overrideRecord.value ? overrideRecord.value.disabled : props.item.disabled,
+));
 const hasStateControls = computed(() => !isBooleanState.value);
 
-function toggleBooleanDisable(disabled: boolean) {
-  if (props.locked || !isBooleanState.value) return;
-  commitChange({ value: { kind: 'boolean', value: !disabled } });
+function toggleDisabled() {
+  if (props.locked) return;
+  emit('state-edit', { kind: 'toggle-disabled', id: props.item.overrideId, disabled: !isStateDisabled.value });
 }
 
 function setEnumValue(next: string) {
@@ -266,16 +266,15 @@ function commitNumericRaw(rawDisplay: number) {
           :expanded="infoExpanded"
           @toggle="infoExpanded = !infoExpanded"
         />
-        <div v-if="isBooleanState || parentId" class="ui-cluster" data-gap="sm">
+        <div class="ui-cluster" data-gap="sm">
           <UiButton
-            v-if="isBooleanState"
             variant="soft"
-            :tone="isBooleanDisabled ? 'primary' : 'danger'"
+            :tone="isStateDisabled ? 'primary' : 'danger'"
             size="sm"
             :disabled="locked"
-            @click="toggleBooleanDisable(!isBooleanDisabled)"
+            @click="toggleDisabled()"
           >
-            {{ isBooleanDisabled ? '启用状态' : '禁用状态' }}
+            {{ isStateDisabled ? '启用状态' : '禁用状态' }}
           </UiButton>
           <UiButton
             v-if="parentId"
@@ -291,20 +290,20 @@ function commitNumericRaw(rawDisplay: number) {
         </div>
       </template>
       <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="ui-stack" data-gap="md">
-        <div class="state-card-shell" :class="{ chosen: !isBooleanDisabled, muted: isBooleanDisabled }">
+        <div class="state-card-shell" :class="{ chosen: !isStateDisabled, muted: isStateDisabled }">
           <CalculatorChoiceCard
             :name="stateCard.name"
             :origin-tag="stateCard.originTag"
-            :origin-tone="isBooleanDisabled ? 'neutral' : stateCard.originTone"
-            :portrait-tone="isBooleanDisabled ? 'neutral' : stateCard.portraitTone"
+            :origin-tone="isStateDisabled ? 'neutral' : stateCard.originTone"
+            :portrait-tone="isStateDisabled ? 'neutral' : stateCard.portraitTone"
             :source="stateCard.source"
             :scope-tag="stateCard.scopeTag"
-            :scope-tone="isBooleanDisabled ? 'neutral' : stateCard.scopeTone"
-            :meta-tag="isBooleanDisabled ? '已禁用' : stateCard.metaTag"
+            :scope-tone="isStateDisabled ? 'neutral' : stateCard.scopeTone"
+            :meta-tag="isStateDisabled ? '已禁用' : stateCard.metaTag"
             :note="stateCard.note"
             :value="stateCard.valueText"
-            :value-tone="isBooleanDisabled ? 'neutral' : stateCard.valueTone"
-            :muted="isBooleanDisabled"
+            :value-tone="isStateDisabled ? 'neutral' : stateCard.valueTone"
+            :muted="isStateDisabled"
           >
             <template #icon>
               <GameIcon
@@ -314,14 +313,14 @@ function commitNumericRaw(rawDisplay: number) {
                 :size="34"
               />
             </template>
-            <template v-if="isBooleanState" #trailing>
+            <template #trailing>
               <input
                 type="checkbox"
                 class="buff-check-input"
-                :checked="!isBooleanDisabled"
+                :checked="!isStateDisabled"
                 :disabled="locked"
-                :aria-label="isBooleanDisabled ? '启用状态' : '禁用状态'"
-                @change="toggleBooleanDisable(!($event.target as HTMLInputElement).checked)"
+                :aria-label="isStateDisabled ? '启用状态' : '禁用状态'"
+                @change="toggleDisabled()"
               >
             </template>
           </CalculatorChoiceCard>
@@ -336,7 +335,7 @@ function commitNumericRaw(rawDisplay: number) {
                 :tone="isPresetActive(preset.value) ? 'info' : 'neutral'"
                 size="sm"
                 class="buff-tier-btn ui-tabular"
-                :disabled="locked"
+                :disabled="locked || isStateDisabled"
                 :pressed="isPresetActive(preset.value)"
                 @click="setEnumValue(preset.label)"
               >{{ preset.label }}</UiButton>
@@ -351,7 +350,7 @@ function commitNumericRaw(rawDisplay: number) {
                   :tone="isPresetActive(preset.value) ? 'info' : 'neutral'"
                   size="sm"
                   class="buff-tier-btn ui-tabular"
-                  :disabled="locked"
+                  :disabled="locked || isStateDisabled"
                   :pressed="isPresetActive(preset.value)"
                   @click="commitChange({ value: preset.value })"
                 >{{ preset.label }}</UiButton>
@@ -370,7 +369,7 @@ function commitNumericRaw(rawDisplay: number) {
                     :maximum="maxDisplayValue"
                     :step="isRatio ? 5 : 1"
                     :allow-decimal="!valueType.integer && valueType.unit !== 'count'"
-                    :disabled="locked"
+                    :disabled="locked || isStateDisabled"
                     @update:model-value="commitNumericRaw($event)"
                   />
                 </UiField>
