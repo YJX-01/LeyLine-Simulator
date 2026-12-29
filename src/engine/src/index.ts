@@ -97,13 +97,13 @@ export { describeCalculationTemplate } from './calculation/core/templates';
 export * from './timeline/projection';
 export {
   aggregateGrantScope,
+  buildStaticTeamFacts,
   collectActorTimelineGrantsCore,
   isPermanentConditionalGrant,
   projectActorBuffSpans,
   projectGlobalBuffSpans,
   resolveTimelineBuffCore,
   type ProjectedBuffSpan,
-  type ProjectedGlobalBuffKind,
   type TimelineBuildGrant,
 } from './timeline/buff-projection';
 export {

@@ -8,13 +8,18 @@ import {
   type FactSubject,
   type Project,
   type TimelineBuff,
+  type Value,
+  type ValueType,
 } from '@leyline/schema';
 import {
+  bindingFactFields,
+  calculatorFactPreset,
   compareNumericRelation,
   derivedTeamFactKeys,
   formulaTemplateOf,
   reduceConditionGroup,
 } from '../calculation/runtime/condition-presets';
+import { resolveConfirmedBuffPredicateDefaults } from '../calculation/runtime/effect-resolution';
 import {
   buildRecipientIdentity,
   calculationEffectInstanceId,
@@ -32,6 +37,8 @@ import {
 } from '../calculation/runtime/effects';
 import {
   calculatorEffectControls,
+  resolveCalculatorFactMax,
+  type BuffControlSpec,
   type BuffRecipientScope,
 } from '../calculation/snapshot';
 import { readActorEnergyCapacity } from './projection';
@@ -47,9 +54,145 @@ function clampTimelineMs(ms: number): number {
 // Timeline buff core resolution
 // ---------------------------------------------------------------------------
 
-export type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
+type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
 type ProjectedBuffCategory = 'character' | 'weapon' | 'artifact' | 'scene' | 'resonance' | 'gleam';
 export type TimelineBuildGrant = ReturnType<typeof grantedBuildEffects>[number];
+
+interface TimelineBuffFactControl {
+  key: string;
+  type: ValueType;
+  subject?: FactSubject;
+  min?: number;
+  max?: number;
+  defaultValue?: Value;
+}
+
+const COMMON_EXCLUDED_FACT_KEYS: ReadonlySet<string> = new Set([
+  'onField',
+  'shielded',
+  'hpRatio',
+  'targetHpRatio',
+  'radiance',
+  'nearbyEnemies',
+  'targetsHit',
+  'targetsDamaged',
+  'criticalTargets',
+  'enemyDefeated',
+  'weakPointHit',
+  'absorbedElement',
+  'incomingShieldElement',
+  'currentEnergy',
+  'triggerRoll',
+  'weaponTriggeredOffField',
+  'skillCooldownRemaining',
+  'skillCooldownBeforeResetMs',
+  'polarFieldActive',
+  'stellarAttachments',
+]);
+
+const NON_COMBAT_FACT_KEYS: ReadonlySet<string> = new Set([
+  'kinich.gatherInNatlanPhlogistonArea',
+  'kinich.gatherDistance',
+]);
+
+function isExcludedTimelineBuffFactKey(key: string): boolean {
+  return COMMON_EXCLUDED_FACT_KEYS.has(key)
+    || NON_COMBAT_FACT_KEYS.has(key)
+    || key.startsWith('aura.')
+    || key.startsWith('enemy.');
+}
+
+function collectActorStateKeys(project: Project, actorId: string): Set<string> {
+  const keys = new Set<string>();
+  for (const state of project.actionStates ?? []) {
+    if (state.actorId !== actorId) continue;
+    const smKey = definitionKey(state.actions.calculation.stateMachine);
+    const sm = state.actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
+    for (const item of sm?.states ?? []) {
+      keys.add(item.key);
+    }
+  }
+  return keys;
+}
+
+function collectTimelineBuffFactControls(
+  project: Project,
+  buff: TimelineBuff,
+  entries: readonly { grant: TimelineBuildGrant; controls: BuffControlSpec; globalKind?: ProjectedGlobalBuffKind }[],
+  controlRecipientId: string,
+  ownerConstellation: number | undefined,
+  stackKey: string | undefined,
+): TimelineBuffFactControl[] {
+  const stateKeys = collectActorStateKeys(project, buff.actorId);
+  const byKey = new Map<string, TimelineBuffFactControl>();
+
+  for (const { grant, controls, globalKind } of entries) {
+    const bundle = grant.entity.calculation.bundle;
+    const buffRef = grant.effect.buff ?? grant.effect.identity;
+    const card = globalKind ? undefined : grant.entity.metadata.calculator?.buffs?.[buffRef.id];
+    const target = grant.effect.target.kind === 'attribute'
+      ? grant.effect.target.attribute.id
+      : grant.effect.target.port;
+    if (!isBuffModifierVisibleInView(target, 'all-combat', { card, attributes: bundle.attributes })) {
+      continue;
+    }
+
+    const confirmedDefaults = resolveConfirmedBuffPredicateDefaults(
+      bundle.effects,
+      definitionKey(buffRef),
+      ref => formulaTemplateOf(bundle, ref),
+      definitionKey,
+      grant.effect.recipient,
+    );
+    const valueFieldKeys = new Set(
+      bindingFactFields(grant.effect.value, buff.actorId, controlRecipientId, buff.actorId).map(entry => entry.key),
+    );
+
+    for (const field of controls.fields) {
+      if (field.fromTrigger) continue;
+      if (field.subject?.kind === 'event') continue;
+      if (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
+      if (isExcludedTimelineBuffFactKey(field.key)) continue;
+      if (stackKey && field.key === stackKey) continue;
+      if (stateKeys.has(field.key)) continue;
+      if (confirmedDefaults.has(field.key) && !valueFieldKeys.has(field.key)) continue;
+
+      const min = field.type.kind === 'quantity' ? 0 : undefined;
+      const max = field.type.kind === 'quantity'
+        ? resolveCalculatorFactMax({ controls }, field, ownerConstellation)
+        : undefined;
+
+      const existing = byKey.get(field.key);
+      if (existing) {
+        if (min !== undefined) existing.min = existing.min === undefined ? min : Math.min(existing.min, min);
+        if (max !== undefined) existing.max = existing.max === undefined ? max : Math.max(existing.max, max);
+        continue;
+      }
+
+      const rawDefault = calculatorFactPreset(field, buff.actorId);
+      const defaultValue: Value = rawDefault.kind === 'quantity'
+        ? {
+          ...rawDefault,
+          value: Math.max(
+            min ?? rawDefault.value,
+            max !== undefined ? Math.min(max, rawDefault.value) : rawDefault.value,
+          ),
+        }
+        : rawDefault;
+
+      byKey.set(field.key, {
+        key: field.key,
+        type: field.type,
+        ...(field.subject ? { subject: field.subject } : {}),
+        ...(min !== undefined ? { min } : {}),
+        ...(max !== undefined ? { max } : {}),
+        defaultValue,
+      });
+    }
+  }
+
+  return [...byKey.values()];
+}
 
 interface ResolvedTimelineBuffCore {
   buff: TimelineBuff;
@@ -66,6 +209,7 @@ interface ResolvedTimelineBuffCore {
   disabled: boolean;
   instanceIds: string[];
   stackControl?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
+  factControls: TimelineBuffFactControl[];
   recipientId?: string;
 }
 
@@ -217,26 +361,36 @@ export function resolveTimelineBuffCore(
     && intervalInstanceIds.every(id => revisionsById.get(id)?.disabled === true);
   const disabled = Boolean(buff.disabled || revisionDisabled);
 
-  const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
-  let stackControl: ResolvedTimelineBuffCore['stackControl'];
-  for (const grant of grants) {
-    const controls = calculatorEffectControls(
-      grant.effect,
-      grant.entity.calculation.bundle,
-      buff.actorId,
-      buff.actorId,
-      buff.actorId,
-      owner?.build?.constellation,
-    );
-    if (!stackControl && controls.stacks) {
-      stackControl = controls.stacks;
-    }
-  }
-
   const recipientId = buff.recipientId !== undefined
     && project.candidate.actors.some(actor => actor.id === buff.recipientId)
     ? buff.recipientId
     : undefined;
+  const controlRecipientId = recipientId ?? buff.actorId;
+  const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
+  const ownerConstellation = owner?.build?.constellation;
+  let stackControl: ResolvedTimelineBuffCore['stackControl'];
+  const grantControls = matchedEntries.map(({ grant, globalKind: entryGlobalKind }) => {
+    const controls = calculatorEffectControls(
+      grant.effect,
+      grant.entity.calculation.bundle,
+      buff.actorId,
+      controlRecipientId,
+      buff.actorId,
+      ownerConstellation,
+    );
+    if (!stackControl && controls.stacks) {
+      stackControl = controls.stacks;
+    }
+    return { grant, controls, globalKind: entryGlobalKind };
+  });
+  const factControls = collectTimelineBuffFactControls(
+    project,
+    buff,
+    grantControls,
+    controlRecipientId,
+    ownerConstellation,
+    stackControl?.key,
+  );
 
   return {
     buff,
@@ -253,6 +407,7 @@ export function resolveTimelineBuffCore(
     disabled,
     instanceIds,
     stackControl,
+    factControls,
     recipientId,
   };
 }
@@ -281,7 +436,7 @@ function findMatchedGrants(project: Project, instance: EffectInstance): Timeline
   );
 }
 
-function buildStaticTeamFacts(actors: Project['candidate']['actors']): Record<string, boolean> {
+export function buildStaticTeamFacts(actors: Project['candidate']['actors']): Record<string, boolean> {
   const elements = new Set<string>();
   let moonsignCount = 0;
   let hexereiCount = 0;
