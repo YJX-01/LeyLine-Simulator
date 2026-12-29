@@ -533,25 +533,6 @@
       "hits": []
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "mika.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "mika.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "mika.plunge.timing",

@@ -364,25 +364,6 @@
       ]
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "vodyanitsa.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "vodyanitsa.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "vodyanitsa.plunge.timing",

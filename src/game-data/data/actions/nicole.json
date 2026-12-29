@@ -344,25 +344,6 @@
       "hiddenFromActionBar": true
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "nicole.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "nicole.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "nicole.plunge.timing",

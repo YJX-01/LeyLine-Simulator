@@ -105,7 +105,7 @@ function isExcludedTimelineBuffFactKey(key: string): boolean {
 function collectActorStateKeys(project: Project, actorId: string): Set<string> {
   const keys = new Set<string>();
   for (const state of project.actionStates ?? []) {
-    if (state.actorId !== actorId) continue;
+    if (state.actorId !== actorId || !state.actions.calculation) continue;
     const smKey = definitionKey(state.actions.calculation.stateMachine);
     const sm = state.actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
     for (const item of sm?.states ?? []) {
@@ -939,6 +939,7 @@ export function projectActorBuffSpans(
 
   const stateKeysByActor = new Map<string, Set<string>>();
   for (const state of project.actionStates ?? []) {
+    if (!state.actions.calculation) continue;
     const smKey = definitionKey(state.actions.calculation.stateMachine);
     const sm = state.actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
     stateKeysByActor.set(state.actorId, new Set((sm?.states ?? []).map(item => item.key)));

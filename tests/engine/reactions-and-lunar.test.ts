@@ -1306,8 +1306,10 @@ describe('amplifying, transformative, lunar, and stellar reactions', () => {
     //    - explicit `anastasya.sealed = true` -> tap E drops self (0%) and gives team +24%; hold E gives self +24% and drops team (0%).
     const anaActions = await getCharacterActions(anaChar);
     expect(anaActions).toBeDefined();
-    const anaSmKey = definitionKey(anaActions!.calculation.stateMachine);
-    const anaSm = anaActions!.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === anaSmKey)!;
+    const anaCalc = anaActions?.calculation;
+    if (!anaCalc) throw new Error('Missing Anastasya calculation');
+    const anaSmKey = definitionKey(anaCalc.stateMachine);
+    const anaSm = anaCalc.bundle.stateMachines.find(entry => definitionKey(entry.identity) === anaSmKey)!;
     const evalC0Accolades = (actionId: 'anastasya.skill.tap' | 'anastasya.skill.hold', sealed?: boolean) => {
       const project = createTimelineProject(`ana-c0-${actionId}-${sealed ?? 'unset'}`);
       project.enemy = structuredClone(enemy);

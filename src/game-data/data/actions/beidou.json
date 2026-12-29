@@ -806,25 +806,6 @@
       "hiddenFromActionBar": true
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "beidou.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "beidou.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "beidou.charged-timing",

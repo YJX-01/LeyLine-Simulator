@@ -494,25 +494,6 @@
       "hiddenFromActionBar": true
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "jahoda.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "jahoda.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "jahoda.plunge.timing",

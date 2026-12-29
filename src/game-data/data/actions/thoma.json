@@ -480,25 +480,6 @@
       "hiddenFromActionBar": true
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "thoma.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "thoma.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "thoma.plunge.timing",

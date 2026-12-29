@@ -172,7 +172,7 @@ export function listActorStateVariables(
   const rawVariables: ActionStateVariableInfo[] = [];
   if (run?.variables?.length) {
     rawVariables.push(...run.variables);
-  } else if (actionState) {
+  } else if (actionState?.actions.calculation) {
     const smKey = definitionKey(actionState.actions.calculation.stateMachine);
     const sm = actionState.actions.calculation.bundle.stateMachines.find(
       entry => definitionKey(entry.identity) === smKey,

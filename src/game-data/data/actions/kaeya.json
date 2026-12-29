@@ -670,24 +670,5 @@
       },
       "hiddenFromActionBar": true
     }
-  ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "kaeya.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "kaeya.actions.state"
-    }
-  }
+  ]
 }

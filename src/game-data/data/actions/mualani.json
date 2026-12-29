@@ -676,25 +676,6 @@
       ]
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "mualani.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "mualani.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "mualani.plunge.timing",

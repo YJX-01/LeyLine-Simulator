@@ -896,25 +896,6 @@
       ]
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "lanyan.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "lanyan.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "lanyan.skill-hold-variable-duration",

@@ -318,25 +318,6 @@
       }
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "lumine.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "lumine.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "lumine.plunge.timing",

@@ -33,14 +33,16 @@ import {
 const initialReady = { ready: { value: { kind: 'boolean' as const, value: false }, expiresAtMs: null } };
 
 function attachOfficial(project: Project, actorId: string, actions: CharacterActionsDefinition): void {
-  const sm = actions.calculation.bundle.stateMachines[0];
+  const sm = actions.calculation?.bundle.stateMachines[0];
   project.actionStates = [
     ...(project.actionStates ?? []),
     {
       actorId,
       startMs: 0,
       actions,
-      initial: Object.fromEntries(sm.states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }])),
+      initial: sm
+        ? Object.fromEntries(sm.states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]))
+        : {},
     },
   ];
 }

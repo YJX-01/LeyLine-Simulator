@@ -143,25 +143,6 @@
       }
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "manekin.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "manekin.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "manekin.normal.timing",

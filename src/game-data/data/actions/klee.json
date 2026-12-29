@@ -742,24 +742,5 @@
       ],
       "hiddenFromActionBar": true
     }
-  ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "klee.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "klee.actions.state"
-    }
-  }
+  ]
 }

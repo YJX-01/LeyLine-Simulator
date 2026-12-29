@@ -780,25 +780,6 @@
       }
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "nilou.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "nilou.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "nilou.plunge.timing",

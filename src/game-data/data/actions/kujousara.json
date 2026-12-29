@@ -806,25 +806,6 @@
       "hiddenFromActionBar": true
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "kujousara.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "kujousara.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "kujousara.plunge.unmeasured",

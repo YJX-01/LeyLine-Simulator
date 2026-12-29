@@ -278,7 +278,7 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
   for (const state of world.actionStates ?? []) {
     const checked = compileCharacterActions(state.actions, builds.get(state.actorId)?.character);
     if (!checked.ok) return { ok: false, issues: checked.diagnostics.map(diagnostic => issue('invalid-input', diagnostic.message)) };
-    dependencies.push(checked.bundle);
+    if (checked.bundle) dependencies.push(checked.bundle);
   }
   const prepared = prepareStructuredBuilds(actors, dependencies, world.sceneEffects);
   if (!prepared.ok) return { ok: false, issues: prepared.diagnostics.map(diagnostic => issue('invalid-input', diagnostic.message)) };
@@ -339,6 +339,16 @@ export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullabl
   const prepared = runtimePreparedContext(runtime);
   const runs = actionStates.map((entry, index) => {
     const { actorId, actions, startMs, initial } = entry;
+    if (!actions.calculation) {
+      return {
+        actorId,
+        status: 'complete' as const,
+        diagnostics: [],
+        requiredInputs: [],
+        variables: [],
+        segments: [],
+      };
+    }
     const isDefault = hasDefaultActionState(entry);
     const machine = isDefault
       ? runtime.data.stateMachines.get(definitionKey(actions.calculation.stateMachine))
@@ -463,6 +473,7 @@ function buildProbeStateFrames(
   if (!project.actionStates?.length || !actionStateRuns) return probeStateFrames;
   for (const [index, state] of project.actionStates.entries()) {
     const run = actionStateRuns[index];
+    if (!state.actions.calculation) continue;
     const machine = data.stateMachines.get(definitionKey(state.actions.calculation.stateMachine));
     if (!run || !machine) continue;
     const facts: Record<string, CalculationFact> = {};

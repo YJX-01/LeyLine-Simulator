@@ -1134,25 +1134,6 @@
       "stance": "melee"
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "tartaglia.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "tartaglia.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "tartaglia.plunge.unmeasured",

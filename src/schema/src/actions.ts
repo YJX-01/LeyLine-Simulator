@@ -271,7 +271,7 @@ export const characterActionsDefinitionSchema = z.object({
     variants: z.record(idSchema, actionVariantOverrideSchema).optional(),
     sources: z.array(idSchema).max(1000).default([]),
   }).strict()).min(1).max(1000),
-  calculation: z.object({ bundle: calculationBundleSchema, stateMachine: definitionRefSchema }).strict(),
+  calculation: z.object({ bundle: calculationBundleSchema, stateMachine: definitionRefSchema }).strict().optional(),
   gaps: z.array(z.object({ id: idSchema, area: z.enum(['timing', 'resource', 'transition', 'observation']), sources: z.array(idSchema).max(1000).default([]) }).strict()).max(1000).default([]),
 }).strict().superRefine((definition, validation) => {
   const actionIds = new Set(definition.actions.map(action => action.id));

@@ -1016,24 +1016,5 @@
         }
       ]
     }
-  ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "xiao.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "xiao.actions.state"
-    }
-  }
+  ]
 }

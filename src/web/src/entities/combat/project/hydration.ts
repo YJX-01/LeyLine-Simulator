@@ -182,8 +182,11 @@ export async function hydrateProjectActionStates(
   const loaded = await Promise.all(candidates.map(async actor => {
     const actions = await getCharacterActions(actor.build!.character);
     if (!actions) return null;
-    const smKey = definitionKey(actions.calculation.stateMachine);
-    const sm = actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
+    const calculation = actions.calculation;
+    const smKey = calculation ? definitionKey(calculation.stateMachine) : null;
+    const sm = calculation
+      ? calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey)
+      : undefined;
     const declaredKeys = new Set((sm?.states ?? []).map(state => state.key));
     const defaultInitial = Object.fromEntries(
       (sm?.states ?? []).map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]),

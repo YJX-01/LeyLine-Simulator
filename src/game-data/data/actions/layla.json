@@ -372,25 +372,6 @@
       }
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "layla.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "layla.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "layla.plunge.timing",

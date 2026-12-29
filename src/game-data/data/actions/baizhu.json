@@ -510,25 +510,6 @@
       ]
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "baizhu.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "baizhu.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "baizhu.plunge.timing",

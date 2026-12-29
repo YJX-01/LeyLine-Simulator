@@ -59,8 +59,10 @@ async function attachOfficialActionState(project: Project, actorId: string) {
   const actor = project.candidate.actors.find(entry => entry.id === actorId)!;
   const actions = await getCharacterActions(actor.build!.character);
   if (!actions) throw new Error(`Missing actions for ${actorId}`);
-  const smKey = definitionKey(actions.calculation.stateMachine);
-  const sm = actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey)!;
+  const calculation = actions.calculation;
+  if (!calculation) throw new Error(`Missing calculation for ${actorId}`);
+  const smKey = definitionKey(calculation.stateMachine);
+  const sm = calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey)!;
   const initial = Object.fromEntries(sm.states.map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]));
   project.actionStates = [...(project.actionStates ?? []), { actorId, startMs: 0, actions, initial }];
 }

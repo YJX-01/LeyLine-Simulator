@@ -526,24 +526,5 @@
       ],
       "hiddenFromActionBar": true
     }
-  ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "escoffier.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "escoffier.actions.state"
-    }
-  }
+  ]
 }

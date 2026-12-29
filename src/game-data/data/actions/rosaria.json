@@ -716,24 +716,5 @@
       ],
       "hiddenFromActionBar": true
     }
-  ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "rosaria.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "rosaria.actions.state"
-    }
-  }
+  ]
 }

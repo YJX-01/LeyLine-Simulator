@@ -608,25 +608,6 @@
       "layer": "L3"
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "dehya.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "dehya.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "dehya.charged.timing",

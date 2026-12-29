@@ -620,25 +620,6 @@
       }
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "sayu.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "sayu.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "sayu.charged.unmeasured",

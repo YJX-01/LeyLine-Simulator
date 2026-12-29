@@ -731,25 +731,6 @@
       }
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "lumine-geo.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "lumine-geo.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "lumine-geo.plunge.timing",

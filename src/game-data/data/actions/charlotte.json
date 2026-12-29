@@ -682,24 +682,5 @@
       ],
       "hiddenFromActionBar": true
     }
-  ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "charlotte.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "charlotte.actions.state"
-    }
-  }
+  ]
 }

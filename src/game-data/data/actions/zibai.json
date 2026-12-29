@@ -747,25 +747,6 @@
       ]
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "zibai.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "zibai.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "zibai.plunge.timing",

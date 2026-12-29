@@ -467,25 +467,6 @@
       "hits": []
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "lauma.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "lauma.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "lauma.plunge.timing",

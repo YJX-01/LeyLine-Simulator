@@ -598,25 +598,6 @@
       "hiddenFromActionBar": true
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "albedo.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "albedo.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "albedo.c2-off-field-blossom-timing",

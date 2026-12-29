@@ -69,22 +69,25 @@ export async function createRuntimeCatalog(selection, { loader } = {}) {
     if (group === 'sets') return linker.set(definition);
 
     const actions = schemas.characterActionsDefinitionSchema.parse(definition);
-    const sourceIds = [
-      ...new Set([
-        ...actions.sources,
-        ...actions.actions.flatMap(action => action.sources),
-        ...actions.gaps.flatMap(gap => gap.sources),
-      ]),
-    ];
-    const closure = engine.collectCalculationRoots(compiled.program, {
-      roots: [actions.calculation.stateMachine],
-      sourceIds,
-      families: [],
-    });
-    if (!closure.ok) {
-      throw new Error(JSON.stringify(closure.diagnostics));
+    let linked = actions;
+    if (actions.calculation) {
+      const sourceIds = [
+        ...new Set([
+          ...actions.sources,
+          ...actions.actions.flatMap(action => action.sources),
+          ...actions.gaps.flatMap(gap => gap.sources),
+        ]),
+      ];
+      const closure = engine.collectCalculationRoots(compiled.program, {
+        roots: [actions.calculation.stateMachine],
+        sourceIds,
+        families: [],
+      });
+      if (!closure.ok) {
+        throw new Error(JSON.stringify(closure.diagnostics));
+      }
+      linked = { ...actions, calculation: { ...actions.calculation, bundle: closure.bundle } };
     }
-    const linked = { ...actions, calculation: { ...actions.calculation, bundle: closure.bundle } };
     const checked = engine.compileCharacterActions(linked, await get('characters', actions.character.id));
     if (!checked.ok) {
       throw new Error(JSON.stringify(checked.diagnostics));

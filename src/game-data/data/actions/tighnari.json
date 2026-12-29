@@ -915,25 +915,6 @@
       ]
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "tighnari.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "tighnari.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "tighnari.plunge.unmeasured",

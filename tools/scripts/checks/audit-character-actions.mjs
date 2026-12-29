@@ -208,9 +208,12 @@ function createCharacterAuditStats(id, raw, characterEntity, refBundle, charErro
   for (const gap of raw.gaps ?? []) {
     gapAreas[gap.area] = (gapAreas[gap.area] ?? 0) + 1;
   }
-  const machine = raw.calculation?.bundle?.stateMachines?.find(entry =>
-    entry.identity.id === raw.calculation.stateMachine.id
-    && entry.identity.namespace === raw.calculation.stateMachine.namespace);
+  const machineRef = raw.calculation?.stateMachine;
+  const machine = machineRef
+    ? raw.calculation?.bundle?.stateMachines?.find(entry =>
+      entry.identity.id === machineRef.id
+      && entry.identity.namespace === machineRef.namespace)
+    : undefined;
 
   return {
     id,

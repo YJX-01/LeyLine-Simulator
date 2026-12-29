@@ -1144,24 +1144,5 @@
         }
       }
     }
-  ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "shikanoinheizou.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "shikanoinheizou.actions.state"
-    }
-  }
+  ]
 }

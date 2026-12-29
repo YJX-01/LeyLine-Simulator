@@ -58,11 +58,13 @@ async function runCatalogCheck(loader) {
         );
       }
       const entity = await catalog.get(group, id);
-      const result = group === 'characters'
-        ? engine.compileStructuredCharacter(entity)
-        : engine.compileCalculation(entity.calculation.bundle);
-      if (!result.ok) {
-        throw new Error(`${file}: ${JSON.stringify(result.diagnostics)}`);
+      if (group === 'characters' || entity.calculation?.bundle) {
+        const result = group === 'characters'
+          ? engine.compileStructuredCharacter(entity)
+          : engine.compileCalculation(entity.calculation.bundle);
+        if (!result.ok) {
+          throw new Error(`${file}: ${JSON.stringify(result.diagnostics)}`);
+        }
       }
     }
   }

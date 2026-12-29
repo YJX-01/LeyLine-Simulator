@@ -385,7 +385,9 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     );
     vesnaDoc.project.timeline[0].timeMs = 1000;
     const beforeStance = evaluateTimeline(vesnaDoc.project).points[0].value!;
-    const initial = Object.fromEntries(vesnaActions.calculation.bundle.stateMachines[0].states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }]));
+    const vesnaSm = vesnaActions.calculation?.bundle.stateMachines[0];
+    if (!vesnaSm) throw new Error('Missing Vesna state machine');
+    const initial = Object.fromEntries(vesnaSm.states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }]));
     vesnaDoc.project.actionStates = [{ actorId: vesnaDoc.actorId, startMs: 0, actions: vesnaActions, initial }];
     const enter = vesnaActions.actions.find(a => a.id === 'vesna.skill-enter')!;
     vesnaDoc.project.timeline.push({
@@ -928,9 +930,9 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       cachedBuild('ifa', 'favoniuscodex', { constellation: 2 }),
     ]);
 
-    const anaSm = anaActions?.calculation.bundle.stateMachines[0];
-    const danicaSm = danicaActions?.calculation.bundle.stateMachines[0];
-    const dionaSm = dionaActions?.calculation.bundle.stateMachines[0];
+    const anaSm = anaActions?.calculation?.bundle.stateMachines[0];
+    const danicaSm = danicaActions?.calculation?.bundle.stateMachines[0];
+    const dionaSm = dionaActions?.calculation?.bundle.stateMachines[0];
     expect(anaSm?.states.map(s => s.key)).toEqual(['anastasya.loveBlessing', 'anastasya.honorBlessing']);
     expect(anaSm?.transitions.map(t => t.id)).toEqual(['enter-love', 'enter-honor']);
     expect(anaSm?.transitions.find(t => t.id === 'enter-love')?.updates.map(u => [u.state, u.operation])).toEqual([

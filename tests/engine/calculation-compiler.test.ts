@@ -263,16 +263,18 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
       return { id, kind: 'action', actionId: def.id, actorId: 'vesna', targetIds: [], timeMs, order: 0, ...(def.skillId ? { skillId: def.skillId } : {}), sourceEventIds: [], facts };
     };
     const probe = (timeMs: number): CalculationEvent => ({ id: `b.${timeMs}`, kind: 'state-change', actorId: 'vesna', targetIds: [], timeMs, order: 0, sourceEventIds: [], facts: {} });
+    const calculation = vesnaActions.calculation;
+    if (!calculation) throw new Error('Missing Vesna calculation');
     const makeRequest = (): StateMachineRequest => ({
       id: 'vesna-sm',
-      definition: vesnaActions.calculation.stateMachine,
+      definition: calculation.stateMachine,
       ownerId: 'vesna',
       targetId: 'enemy',
       startMs: 0,
-      initial: Object.fromEntries(vesnaActions.calculation.bundle.stateMachines[0].states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }])),
+      initial: Object.fromEntries(calculation.bundle.stateMachines[0].states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }])),
     });
     const run = (events: CalculationEvent[], req = makeRequest(), constellation = 0) => {
-      const prepared = prepareStructuredBuilds([{ id: 'vesna', build: { ...vesnaBuild, constellation } }], vesnaActions.calculation.bundle);
+      const prepared = prepareStructuredBuilds([{ id: 'vesna', build: { ...vesnaBuild, constellation } }], calculation.bundle);
       expect(prepared.ok).toBe(true);
       if (!prepared.ok) throw new Error('Vesna prep failed');
       const setup: StructuredCombatSetup = {

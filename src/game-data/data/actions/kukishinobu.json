@@ -470,25 +470,6 @@
       }
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "kukishinobu.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "kukishinobu.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "kukishinobu.plunge.timing",

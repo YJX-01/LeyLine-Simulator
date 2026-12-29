@@ -28,7 +28,7 @@ const evaluatedToValue = (v: EvaluatedValue): Value | null => v.state === 'known
 
 /** Match only the inactive initial state automatically attached by the team editor. */
 export function hasDefaultActionState({ actions, startMs, initial }: NonNullable<Project['actionStates']>[number]): boolean {
-  if (startMs !== 0) return false;
+  if (startMs !== 0 || !actions.calculation) return false;
   const machineKey = definitionKey(actions.calculation.stateMachine);
   const machine = actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === machineKey);
   if (!machine || Object.keys(initial).length !== machine.states.length) return false;

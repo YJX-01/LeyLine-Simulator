@@ -351,11 +351,12 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     const vesnaActions = await getCharacterActions(vesna.character);
     const vp = createTimelineProject('vesna-official');
     const vid = addTimelineActor(vp, vesna, 'vesna');
-    const sm = vesnaActions!.calculation.bundle.stateMachines[0];
+    const sm = vesnaActions?.calculation?.bundle.stateMachines[0];
+    if (!vesnaActions || !sm) throw new Error('Missing Vesna state machine');
     vp.actionStates = [{
       actorId: vid,
       startMs: 0,
-      actions: vesnaActions!,
+      actions: vesnaActions,
       initial: Object.fromEntries(sm.states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }])),
     }];
     const actDef = vesnaActions!.actions.find(a => a.skillId !== null)!;

@@ -420,25 +420,6 @@
       ]
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "alyosha.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "alyosha.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "alyosha.plunge-timing",

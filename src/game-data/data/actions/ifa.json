@@ -815,25 +815,6 @@
       "stance": "nightsoul"
     }
   ],
-  "calculation": {
-    "bundle": {
-      "stateMachines": [
-        {
-          "identity": {
-            "id": "ifa.actions.state"
-          },
-          "template": {
-            "id": "event-state"
-          },
-          "states": [],
-          "transitions": []
-        }
-      ]
-    },
-    "stateMachine": {
-      "id": "ifa.actions.state"
-    }
-  },
   "gaps": [
     {
       "id": "ifa.high-plunge.timing",
