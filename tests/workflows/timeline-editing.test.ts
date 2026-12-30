@@ -899,6 +899,130 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(highDmg).toBeGreaterThan(lowDmg);
   });
 
+  it('filters state-owned choices and deduplicates, half-open samples, skips neutrals, and reads cursor facts in snapshots', async () => {
+    const [arlecchinoC6, odetteC6, anaC6, barbaraDreams, yoimiyaBuild] = await Promise.all([
+      loadTestBuild('arlecchino', 'favoniuslance', { constellation: 6 }),
+      loadTestBuild('odette', 'splendoroftranquilwaters', { constellation: 6 }),
+      loadTestBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
+      loadTestBuild('barbara', 'athousandfloatingdreams'),
+      loadTestBuild('yoimiya', 'favoniuswarbow'),
+    ]);
+
+    // 1. buildTimelineBuffChoices excludes pure state-track-owned character buffs when actorActions are hydrated.
+    const choicesProj = createEmptyProject('hydrated-choice-filter', newTimelineTiming());
+    const arleId = addActorFromBuild(choicesProj, arlecchinoC6, '阿蕾奇诺');
+    const vesnaId = addActorFromBuild(choicesProj, structuredClone(vesna), '薇斯纳');
+    const odetteId = addActorFromBuild(choicesProj, odetteC6, '奥黛特');
+    const anaId = addActorFromBuild(choicesProj, anaC6, '安娜丝塔夏');
+    await hydrateProjectActorActions(choicesProj);
+    const choiceIds = (actorId: string) => new Set(buildTimelineBuffChoices(choicesProj, actorId).all.map(c => c.ref.id));
+    expect(choiceIds(arleId).has('arlecchino.c6.burst-bond')).toBe(false);
+    expect(choiceIds(arleId).has('arlecchino.t0.masque-red-death')).toBe(false);
+    expect(choiceIds(vesnaId).has('vesna.discipline.effect')).toBe(false);
+    expect(choiceIds(odetteId).has('odette.a1.splendor-reaction-damage')).toBe(true);
+    expect(choiceIds(odetteId).has('odette.c2.splendor-attack')).toBe(true);
+    expect(choiceIds(odetteId).has('splendoroftranquilwaters.teammate-hp-change')).toBe(true);
+    expect(choiceIds(anaId).has('anastasya.c4.accolades-self')).toBe(true);
+    expect(choiceIds(anaId).has('anastasya.c4.accolades-team')).toBe(true);
+
+    // 2. collectActiveBuffSnapshotsAt deduplicates scope === 'specific' permanent buffs across teammate lanes.
+    const dedupProj = createEmptyProject('specific-perm-dedup', newTimelineTiming());
+    dedupProj.enemy = createDefaultEnemy();
+    const barbId = addActorFromBuild(dedupProj, barbaraDreams, '芭芭拉');
+    const kaeyaId = addActorFromBuild(dedupProj, structuredClone(kaeya), '凯亚');
+    addActorFromBuild(dedupProj, structuredClone(jean), '琴');
+    const dedupEval = evaluateTimeline(dedupProj);
+    const kaeyaDreams = collectActiveBuffSnapshotsAt(dedupProj, dedupEval, 0, { actorId: kaeyaId })
+      .permanent.filter(item => item.bar.meta.effectRef?.id === 'athousandfloatingdreams.others');
+    const barbDreams = collectActiveBuffSnapshotsAt(dedupProj, dedupEval, 0, { actorId: barbId })
+      .permanent.filter(item => item.bar.meta.effectRef?.id === 'athousandfloatingdreams.others');
+    expect(kaeyaDreams).toHaveLength(1);
+    expect(kaeyaDreams[0].affectsSelectedActor).toBe(true);
+    expect(barbDreams).toHaveLength(1);
+    expect(barbDreams[0].affectsSelectedActor).toBe(false);
+
+    // 3. Half-open [startMs, endMs) hit sampling, neutral 0 / ×1 skipping, closest hit selection, and cursorMs state facts.
+    const sampleProj = createEmptyProject('cursor-sampling', newTimelineTiming());
+    sampleProj.enemy = createDefaultEnemy();
+    const sAnaId = addActorFromBuild(sampleProj, anaC6, '安娜丝塔夏');
+    const sYoiId = addActorFromBuild(sampleProj, yoimiyaBuild, '宵宫');
+    const accoladesId = addTimelineBuff(sampleProj, {
+      actorId: sAnaId,
+      ref: { namespace: 'builtin', id: 'anastasya.c4.accolades-self' },
+      startMs: 1000,
+      endMs: 5000,
+    });
+    sampleProj.stateOverrides = [
+      { id: 'st-honor', actor: sAnaId, stateKey: 'anastasya.honorBlessing', startMs: 0, endMs: 6000, value: { kind: 'boolean', value: true } },
+      { id: 'st-seal-late', actor: sAnaId, stateKey: 'anastasya.sealed', startMs: 2500, endMs: 6000, value: { kind: 'boolean', value: true } },
+    ];
+    const hEarly = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 1500, { crit: 'expected', reaction: 'none' });
+    const hNeutralAdd = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 3200, { crit: 'expected', reaction: 'none' });
+    const hLate = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 3800, { crit: 'expected', reaction: 'none' });
+    const hBoundary = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 5000, { crit: 'expected', reaction: 'none' });
+    const hYoiNeutral = addSkillHit(sampleProj, sYoiId, 'yoimiya.normal', 0, 2000, { crit: 'expected', reaction: 'none' });
+    const hYoiNonNeutral = addSkillHit(sampleProj, sYoiId, 'yoimiya.normal', 0, 4000, { crit: 'expected', reaction: 'none' });
+
+    const baseEval = evaluateTimeline(sampleProj);
+    const bars = projectTimelineBuffBars(sampleProj, baseEval, { showPermanentBuffs: true });
+    const accoladesBar = bars.byActor.get(sAnaId)!.find(b => b.recordId === accoladesId)!;
+    const niwabiBar = bars.byActor.get(sYoiId)!.find(b => b.meta.effectRef?.id === 'yoimiya.niwabi-multiplier')!;
+    const accInstId = accoladesBar.instanceIds[0];
+    const niwabiInstId = niwabiBar.instanceIds[0];
+    const niwabiModId = baseEval.effectInstances!.find(i => i.id === niwabiInstId)!.modifiers![0].definition;
+    const withEffect = (point: (typeof baseEval.points)[number], instanceId: string, modifierId: string, value: number) => ({
+      ...point,
+      real: {
+        ...point.real!,
+        structured: undefined,
+        panel: {
+          ...point.real!.panel,
+          effectValues: [{ instanceId, modifierId, value, unit: 'scalar' as const }],
+        },
+      },
+    });
+    const syntheticPoints = baseEval.points.map((point) => {
+      if (point.id === hEarly) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0.156);
+      if (point.id === hNeutralAdd) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0);
+      if (point.id === hLate) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0.624);
+      if (point.id === hBoundary) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0.99);
+      if (point.id === hYoiNeutral) return withEffect(point, niwabiInstId, niwabiModId, 1);
+      if (point.id === hYoiNonNeutral) return withEffect(point, niwabiInstId, niwabiModId, 1.42);
+      return point;
+    });
+    const syntheticEval = { ...baseEval, points: syntheticPoints };
+
+    const at1600 = collectActiveBuffSnapshotsAt(sampleProj, syntheticEval, 1600, { actorId: sAnaId });
+    const accAt1600 = at1600.timed.find(item => item.bar.recordId === accoladesId)!;
+    expect(accAt1600.inspection.activeTierLabel).toBe('常规（未封存）');
+    expect(accAt1600.inspection.card.valueText).toContain('+15.6%');
+
+    // Cursor 3100 is closest to neutral hNeutralAdd (3200), so it skips 0 and picks hLate (3800) while reading stateOverrides at 3100.
+    const at3100 = collectActiveBuffSnapshotsAt(sampleProj, syntheticEval, 3100, { actorId: sAnaId });
+    const accAt3100 = at3100.timed.find(item => item.bar.recordId === accoladesId)!;
+    expect(accAt3100.inspection.activeTierLabel).toBe('荣耀封存');
+    expect(accAt3100.inspection.card.valueText).toContain('+62.4%');
+
+    // When the only non-neutral hit is hEarly (1500ms, before st-seal-late at 2500ms), cursorMs (3100ms) still governs activeTierLabel.
+    const earlyOnlyEval = { ...baseEval, points: syntheticPoints.filter(p => p.id === hEarly) };
+    const earlyOnlyAt3100 = collectActiveBuffSnapshotsAt(sampleProj, earlyOnlyEval, 3100, { actorId: sAnaId })
+      .timed.find(item => item.bar.recordId === accoladesId)!;
+    expect(earlyOnlyAt3100.inspection.activeTierLabel).toBe('荣耀封存');
+    expect(earlyOnlyAt3100.inspection.card.valueText).toContain('+15.6%');
+
+    // Hit right at bar.endMs (5000) is excluded by half-open [startMs, endMs), and neutral ×1 is skipped.
+    const boundaryOnlyEval = { ...baseEval, points: syntheticPoints.filter(p => p.id === hBoundary || p.id === hYoiNeutral) };
+    const boundaryInspect = collectActiveBuffSnapshotsAt(sampleProj, boundaryOnlyEval, 4900, { actorId: sAnaId })
+      .timed.find(item => item.bar.recordId === accoladesId)!;
+    expect(boundaryInspect.inspection.card.valueText).not.toContain('99%');
+    const niwabiNeutralOnly = collectActiveBuffSnapshotsAt(sampleProj, boundaryOnlyEval, 2000, { actorId: sYoiId })
+      .permanent.find(item => item.bar.meta.effectRef?.id === 'yoimiya.niwabi-multiplier')!;
+    expect(niwabiNeutralOnly.inspection.card.valueText).not.toMatch(/×1(?![.\d])/);
+    const niwabiPicked = collectActiveBuffSnapshotsAt(sampleProj, syntheticEval, 2000, { actorId: sYoiId })
+      .permanent.find(item => item.bar.meta.effectRef?.id === 'yoimiya.niwabi-multiplier')!;
+    expect(niwabiPicked.inspection.card.valueText).toContain('×1.42');
+  });
+
   it('supports Shift-click range selection across state bars and buff bars with fallback', () => {
     const project = createEmptyProject('range-select-axis', newTimelineTiming());
     project.enemy = createDefaultEnemy();

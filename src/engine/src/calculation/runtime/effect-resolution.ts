@@ -18,8 +18,8 @@ import {
   bindingFactFields,
   derivedTeamFactKeys,
   inactiveBuffControl,
+  isUnconditionalPermanentEffect,
   selectionFacts,
-  stackChoice,
 } from './condition-presets';
 import {
   effectRecipientMatches,
@@ -321,11 +321,8 @@ function resolveOptionalActivationFallback(
   optionalActivation: 'predicate' | 'permanent',
   lookup: FormulaTemplateLookup,
 ): CalculationFact | undefined {
-  const stack = optionalActivation === 'permanent' && type.kind === 'quantity'
-    ? stackChoice(effect.value, lookup, recipientId)
-    : undefined;
-  if (optionalActivation !== 'predicate' && type.kind !== 'boolean' && stack?.key !== key) return undefined;
   let value = inactiveBuffControl(key, type);
+  if (optionalActivation === 'permanent' && value?.kind === 'quantity' && value.value !== 0) value = undefined;
   if (!value && type.kind === 'enum' && optionalActivation === 'predicate') {
     const required = selectionFacts(effect.predicate, lookup, true, recipientId).find(setting => setting.key === key);
     const off = required && type.values.find(option => option !== required.value.value);
@@ -334,23 +331,37 @@ function resolveOptionalActivationFallback(
   return value ? { value, provenance: 'preset', sourceRefs: [] } : undefined;
 }
 
-function hasRecordedActivation(
-  effect: EffectDefinition,
+function hasRecordedBindingFact(
+  binding: CalculationBinding | undefined,
   ownerId: string,
   frame: Pick<CombatFrame, 'recipientId' | 'contributorId' | 'targetId' | 'facts'>,
   eventFacts: Record<string, CalculationFact>,
   readScopedFact: (subject: { kind: 'actor' | 'target'; id: string } | { kind: 'team' }, key: string) => CalculationFact | undefined,
 ): boolean {
-  const fields = bindingFactFields(effect.predicate, ownerId, frame.recipientId, frame.contributorId ?? undefined);
+  const fields = bindingFactFields(binding, ownerId, frame.recipientId, frame.contributorId ?? undefined);
+  const nonPreset = (fact: CalculationFact | undefined) => (fact && fact.provenance !== 'preset' ? fact : undefined);
   return fields.some(({ key, type, subject }) => {
-    if (!subject || type.kind !== 'enum' && !inactiveBuffControl(key, type)) return false;
+    const inactive = inactiveBuffControl(key, type);
+    if (!subject || type.kind !== 'enum' && !inactive) return false;
     const resolvedSubject = subject.kind === 'target' ? { kind: 'target' as const, id: frame.targetId } : subject;
     const fact = resolvedSubject.kind === 'event'
-      ? own(frame.facts, key) ?? own(eventFacts, key)
-      : readScopedFact(resolvedSubject, key);
-    return fact !== undefined && fact.provenance !== 'preset' && fact.value?.value !== false
-      && fact.value?.value !== 0 && fact.value?.value !== 'none';
+      ? nonPreset(own(frame.facts, key))
+        ?? nonPreset(own(eventFacts, key))
+        ?? nonPreset(readScopedFact({ kind: 'actor', id: ownerId }, key))
+      : nonPreset(readScopedFact(resolvedSubject, key));
+    return fact !== undefined && fact.value?.value !== false && fact.value?.value !== 0
+      && (inactive?.kind !== 'enum' || fact.value?.value !== inactive.value);
   });
+}
+
+function isNeutralEffectValue(host: ContributionHost, effect: EffectDefinition, value: EvaluatedValue): boolean {
+  if (value.state !== 'known' || value.value.kind !== 'quantity') return false;
+  const combine = effect.target.kind === 'attribute'
+    ? host.data.attributes.get(host.keyOf(effect.target.attribute))?.combine
+    : host.data.formulas.get(host.keyOf(effect.target.formula))?.definition.modifierPorts?.[effect.target.port]?.combine;
+  if (combine === 'sum') return value.value.value === 0;
+  if (combine === 'product') return value.value.value === 1;
+  return false;
 }
 
 function resolveFactFallbackSubject(
@@ -859,8 +870,10 @@ export function collectEffectContributions(
       : observed ? observed.value?.kind === 'boolean' ? observed.value.value : null
       : instanceActive(instance, event, frame.phase);
     if (recipientMatches === false || hit === false || active === false || application?.active === false) continue;
+    const readFact = (subject: { kind: 'actor' | 'target'; id: string } | { kind: 'team' }, key: string) =>
+      readScopedFact(host.factStore, subject, key, frame);
     const optionalActivation = Boolean(!application && !interval && !revision && !observed
-      && !hasRecordedActivation(effect, instance.owner.id, frame, event.facts, (subject, key) => readScopedFact(host.factStore, subject, key, frame)));
+      && !hasRecordedBindingFact(effect.predicate, instance.owner.id, frame, event.facts, readFact));
     const effectFrame: RuntimeReadFrame = {
       ...frame,
       optionalActivation: optionalActivation ? 'predicate' : undefined,
@@ -899,6 +912,15 @@ export function collectEffectContributions(
     }, effectOrigin, depth + 1);
     if (value.state === 'unknown') {
       assumeUnknownBuffValue(session, instance.id, effect.identity.id);
+      continue;
+    }
+    if (
+      optionalActivation
+      && effect.trigger.kind === 'permanent'
+      && isNeutralEffectValue(host, effect, value)
+      && !isUnconditionalPermanentEffect(effect)
+      && !hasRecordedBindingFact(effect.value, instance.owner.id, frame, event.facts, readFact)
+    ) {
       continue;
     }
     if (!(fast && value.state === 'known' && !session.budgetValue)) {

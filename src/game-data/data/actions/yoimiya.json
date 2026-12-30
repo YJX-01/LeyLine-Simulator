@@ -1017,18 +1017,7 @@
         "cooldownStartOffsetMs": 183,
         "attackSpeedAffected": false
       },
-      "hits": [],
-      "spawnsBuffs": [
-        {
-          "buff": {
-            "id": "yoimiya.niwabi-multiplier"
-          },
-          "offsetMs": 183,
-          "durationMs": 10000,
-          "hitlagAffected": true,
-          "clearOnExitField": true
-        }
-      ]
+      "hits": []
     },
     {
       "id": "yoimiya.burst",

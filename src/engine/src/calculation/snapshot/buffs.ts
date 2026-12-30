@@ -20,8 +20,10 @@ import {
   bindingSubject,
   calculatorFactPreset,
   derivedTeamFactKeys,
+  effectDynamicFactDeps,
   formulaTemplateOf,
   inactiveBuffControl,
+  isUnconditionalPermanentEffect,
   selectionFacts,
   stackChoice,
   type CalculatorFactField,
@@ -748,26 +750,16 @@ export function reconcileTeammateCalculatorEffects(
           member.id,
           primaryRecipientId,
         );
-        const nonDerivedPredicate = bindingFactFields(effect.predicate, ownerId, member.id, primaryRecipientId).some(
-          field => !field.fromTrigger
-            && field.key !== scene?.id
-            && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)),
-        );
-        const hasValue = bindingFactFields(effect.value, ownerId, member.id, primaryRecipientId).some(
-          field => !field.fromTrigger
-            && field.key !== 'hpRatio'
-            && field.key !== scene?.id
-            && field.subject?.kind !== 'event'
-            && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)),
-        );
+        const depOptions = scene ? { excludeKeys: new Set([scene.id]), ignoreQueryValueFacts: true } : { ignoreQueryValueFacts: true };
+        const { predicate, value } = effectDynamicFactDeps(effect, depOptions);
         const hasConditionOrInput = effect.application === 'explicit'
           || Boolean(effect.windowFact)
-          || nonDerivedPredicate
+          || effect.recipient.role === 'fact-actor'
+          || predicate.length > 0
+          || value.length > 0
           || Boolean(controls.hp)
-          || Boolean(controls.stacks)
-          || hasValue
-          || effect.recipient.role === 'fact-actor';
-        const isUnconditionalPermanent = effect.trigger.kind === 'permanent' && !hasConditionOrInput;
+          || Boolean(controls.stacks);
+        const isUnconditionalPermanent = isUnconditionalPermanentEffect(effect, depOptions) && !controls.hp && !controls.stacks;
         for (const instance of instances) {
           const list = grouped.get(instance.id) ?? [];
           list.push({ ownerId, controls, sceneId: scene?.id, hasConditionOrInput, isUnconditionalPermanent });

@@ -107,8 +107,11 @@ export * from './timeline/projection';
 export {
   aggregateGrantScope,
   buildStaticTeamFacts,
+  collectActorSpawnedBuffKeys,
+  collectActorStateKeys,
   collectActorTimelineGrantsCore,
   isPermanentConditionalGrant,
+  isStateTrackOwnedGrant,
   projectActorBuffSpans,
   projectGlobalBuffSpans,
   resolveTimelineBuffCore,

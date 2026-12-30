@@ -24,6 +24,7 @@ import {
   describeBuffEffectPart,
   entityFactLabel,
   formatCompactFactLabel,
+  isMultiplierTarget,
   isRatioBuffFact,
   resolveGrantDisplayNote,
   resolveGrantMeta,
@@ -135,6 +136,7 @@ function collectSampledHitContribution(
   bar: ProjectedBuffBar,
   matchedGrants: readonly GrantWithBuild[],
   effectInstancesById: ReadonlyMap<string, NonNullable<EvaluationResult['effectInstances']>[number]>,
+  preferredMs?: number,
 ): { evaluatedText?: string; sampleMs: number } {
   const targetInstanceIds = new Set(bar.instanceIds);
   const modifierTargets = new Map<string, string>();
@@ -158,26 +160,28 @@ function collectSampledHitContribution(
   }
 
   const timelineById = new Map(project.timeline.map(entry => [entry.id, entry]));
-  let chosenHit: { timeMs: number; entries: ReturnType<typeof collectPointEffectValues> } | undefined;
+  let chosenHit: { timeMs: number; sameLane: boolean; distance: number; entries: ReturnType<typeof collectPointEffectValues> } | undefined;
 
   for (const point of result?.points ?? []) {
     const hitRecord = timelineById.get(point.id);
-    if (!hitRecord || hitRecord.timeMs < bar.startMs || hitRecord.timeMs > bar.endMs) continue;
-    const entries = collectPointEffectValues(point).filter(
-      entry => targetInstanceIds.has(entry.instanceId) && entry.value != null && Number.isFinite(entry.value),
-    );
+    if (!hitRecord || hitRecord.timeMs < bar.startMs || hitRecord.timeMs >= bar.endMs) continue;
+    const entries = collectPointEffectValues(point).filter((entry) => {
+      if (!targetInstanceIds.has(entry.instanceId) || entry.value == null || !Number.isFinite(entry.value)) return false;
+      const targetId = modifierTargets.get(entry.modifierId) ?? targetByInstanceId.get(entry.instanceId) ?? entry.modifierId;
+      return Math.abs(entry.value - (isMultiplierTarget(targetId) ? 1 : 0)) >= 1e-9;
+    });
     if (!entries.length) continue;
-    if (hitRecord.actor === bar.laneId) {
-      chosenHit = { timeMs: hitRecord.timeMs, entries };
-      break;
+    const sameLane = hitRecord.actor === bar.laneId;
+    const distance = preferredMs === undefined ? hitRecord.timeMs : Math.abs(hitRecord.timeMs - preferredMs);
+    if (chosenHit?.sameLane && !sameLane) continue;
+    if (chosenHit && sameLane === chosenHit.sameLane) {
+      if (distance > chosenHit.distance || (distance === chosenHit.distance && hitRecord.timeMs >= chosenHit.timeMs)) continue;
     }
-    if (!chosenHit) {
-      chosenHit = { timeMs: hitRecord.timeMs, entries };
-    }
+    chosenHit = { timeMs: hitRecord.timeMs, sameLane, distance, entries };
   }
 
   if (!chosenHit) {
-    return { sampleMs: bar.startMs };
+    return { sampleMs: preferredMs ?? bar.startMs };
   }
 
   const readouts = collectBuffEffectReadouts(chosenHit.entries, modifierTargets, {
@@ -187,7 +191,7 @@ function collectSampledHitContribution(
     targetByInstanceId,
   });
   return {
-    sampleMs: chosenHit.timeMs,
+    sampleMs: preferredMs ?? chosenHit.timeMs,
     ...(readouts.length ? { evaluatedText: readouts.map(readout => readout.text).join('；') } : {}),
   };
 }
@@ -254,6 +258,7 @@ export function buildTimelineBuffInspection(
   project: Project,
   result: EvaluationResult | undefined,
   bar: ProjectedBuffBar,
+  options?: { sampleMs?: number },
 ): TimelineBuffInspection {
   const owner = project.candidate.actors.find(actor => actor.id === bar.ownerId);
   const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? bar.meta.ownerName;
@@ -279,7 +284,7 @@ export function buildTimelineBuffInspection(
   const effectInstancesById = new Map((result?.effectInstances ?? []).map(entry => [entry.id, entry]));
 
   // Single-hit contribution aggregation (same-lane preferred) + context fact sampling.
-  const sampled = collectSampledHitContribution(project, result, bar, grantsWithBuild, effectInstancesById);
+  const sampled = collectSampledHitContribution(project, result, bar, grantsWithBuild, effectInstancesById, options?.sampleMs);
   const activeFacts = collectActiveFacts(project, bar, buffEntry, sampled.sampleMs);
   const teamContext = { ownerId: bar.ownerId, members: project.candidate.actors };
 

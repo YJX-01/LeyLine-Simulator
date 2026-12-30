@@ -20,14 +20,15 @@ import {
 } from '@leyline/schema';
 import { projectBuffContext } from '../project/project';
 import {
-  bindingFactFields,
   bindingSubject,
   calculatorHitRadiance,
   calculatorPersonalInfusion,
   compareNumericRelation,
   derivedTeamFactKeys,
+  effectDynamicFactDeps,
   formulaTemplateOf,
   hitPremiseFacts,
+  isUnconditionalPermanentEffect,
   reduceConditionGroup,
   selectedHitBranchPredicate,
   selectionFacts,
@@ -92,11 +93,6 @@ const STAT_COMPONENT_EXPANSIONS: readonly [string, readonly string[]][] = [
   ['attribute.hp', ['attribute.hpPercent', 'attribute.flatHp', 'attribute.whiteHp']],
   ['attribute.defense', ['attribute.defensePercent', 'attribute.flatDefense', 'attribute.whiteDefense']],
 ];
-
-const isDerivedTeamField = (f: CalculatorFactField) => f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key);
-const isNonDerivedPredicateField = (f: CalculatorFactField) => !f.fromTrigger && !isDerivedTeamField(f);
-const isValueFactField = (f: CalculatorFactField) =>
-  isNonDerivedPredicateField(f) && f.key !== 'hpRatio' && f.subject?.kind !== 'event';
 
 const expandStatTargets = (targets: Set<string>) => {
   for (const [stat, components] of STAT_COMPONENT_EXPANSIONS) {
@@ -534,11 +530,12 @@ function mergeEffectiveIntervalFacts(
 
 type GrantPremise = {
   grant: MatchedGrant;
+  isUnconditional: boolean;
   controls: BuffControlSpec;
   castInfo: CastTriggerInfo;
   teammate: boolean;
   sources: RuntimeEffectInstance[];
-  valueFields: CalculatorFactField[];
+  valueFields: readonly Pick<CalculatorFactField, 'key' | 'subject'>[];
   hasPredicateFact: boolean;
   hasValueFact: boolean;
   predicateFactsExplicit: boolean;
@@ -563,7 +560,13 @@ function resolveGrantPremise(
     || (target === 'attribute.skillTalentLevelBonus' && query.skillRankActors.has(query.recipientId));
   if (query.hasQueryTarget && isDamageConditionalTarget(target, entity.calculation.bundle.attributes) && !relevant) return undefined;
 
-  const nonDerivedPredicateFields = bindingFactFields(effect.predicate, ownerId, query.recipientId, sourceId).filter(isNonDerivedPredicateField);
+  const depOptions = scene ? { excludeKeys: new Set([scene.id]), ignoreQueryValueFacts: true } : { ignoreQueryValueFacts: true };
+  const deps = effectDynamicFactDeps(effect, depOptions);
+  const withSubject = (dep: (typeof deps.predicate)[number]) => ({
+    key: dep.key,
+    subject: bindingSubject(dep.scope, ownerId, query.recipientId, sourceId),
+  });
+  const nonDerivedPredicateFields = deps.predicate.filter(f => f.at !== 'source-event').map(withSubject);
   const teammate = ownerId !== sourceId;
   if (!teammate && query.hitPremiseValues.size > 0 && nonDerivedPredicateFields.length > 0
     && evalHitPredicate(effect.predicate, entity.calculation.bundle, ownerId, query.recipientId, sourceId, build, query.hitPremiseValues, {}) === false) {
@@ -578,12 +581,14 @@ function resolveGrantPremise(
       .filter(f => f.key !== scene?.id && !query.hitPremiseValues.has(JSON.stringify([f.subject ?? { kind: 'actor', id: ownerId }, f.key])))
       .map(f => ({ ...f, label: declarations?.[f.key]?.label, inherited: query.inherited.get(JSON.stringify(f.subject))?.[f.key]?.value ?? undefined })),
   };
-  const valueFields = bindingFactFields(effect.value, ownerId, query.recipientId, sourceId).filter(isValueFactField);
-  const hasPredicateFact = nonDerivedPredicateFields.length > 0 || Boolean(controls.hp);
-  const hasValueFact = valueFields.length > 0;
+  const valueFields = deps.value.filter(f => f.at !== 'source-event' && f.key !== 'hpRatio').map(withSubject);
+  const hasPredicateFact = deps.predicate.length > 0 || Boolean(controls.hp);
+  const hasValueFact = deps.value.length > 0;
+  const explicit = effect.application === 'explicit';
+  const isUnconditional = isUnconditionalPermanentEffect(effect, depOptions);
   const sources = selectActiveEffectSources(query.context, ownerId, effect, query.recipientId, position, query.disabled, query.applications);
   const hitSatisfied = Boolean(
-    !teammate && effect.trigger.kind === 'permanent' && effect.application !== 'explicit'
+    !teammate && effect.trigger.kind === 'permanent' && !explicit
     && !controls.hp && !controls.stacks && !hasValueFact && nonDerivedPredicateFields.length > 0
     && evalHitPredicate(effect.predicate, entity.calculation.bundle, ownerId, query.recipientId, sourceId, build, query.hitFactValues, query.context.teamFacts) === true,
   );
@@ -606,9 +611,9 @@ function resolveGrantPremise(
     : undefined;
   const baseEntry: GrantPremise['baseEntry'] = {
     ownerId, effect: effect.buff ?? effect.identity, relevant, target, modifiers: [{ id: effect.identity.id, target }],
-    explicit: effect.application === 'explicit', ...(exclusive ? { exclusive } : {}), ...(baseFacts ? { facts: baseFacts } : {}), controls,
+    explicit, ...(exclusive ? { exclusive } : {}), ...(baseFacts ? { facts: baseFacts } : {}), controls,
   };
-  return { grant, controls, castInfo, teammate, sources, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, nextLayer, baseFacts, baseEntry };
+  return { grant, isUnconditional, controls, castInfo, teammate, sources, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, nextLayer, baseFacts, baseEntry };
 }
 
 /** Phase 2: build triggerable cast/confirm choice when the grant can still be newly applied. */
@@ -643,7 +648,7 @@ function buildTriggerableChoice(premise: GrantPremise, query: BuffQueryState): E
 
 /** Phase 3: materialize one active runtime instance (permanent or timed interval) into a choice entry. */
 function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffectInstance, query: BuffQueryState, timeMs: number): EvaluatedItem {
-  const { grant: { ownerId, entity, effect }, controls, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, baseFacts, baseEntry } = premise;
+  const { grant: { ownerId, entity, effect }, isUnconditional, controls, valueFields, hasValueFact, predicateFactsExplicit, timing, baseFacts, baseEntry } = premise;
   const { source: sourceEvent, buffInterval } = instance;
   const endMs = buffInterval ? buffInterval.endMs : buffEndMs(effect, sourceEvent, instance.until);
   const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, buffInterval?.id ?? sourceEvent?.id ?? null);
@@ -664,9 +669,8 @@ function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffec
     && (baseEntry.explicit ? query.applications.get(id) === true : (Boolean(buffInterval) || predicateFactsExplicit) && instanceValueFactsActive)
     && instanceConditionsMet;
   const inherent = Boolean(
-    !sourceEvent && !buffInterval && effect.trigger.kind === 'permanent'
-    && !baseEntry.explicit && !hasPredicateFact && !hasValueFact
-    && !controls.toggleFact && !controls.stacks && !controls.hp && !effect.windowFact && instanceConditionsMet,
+    !sourceEvent && !buffInterval && isUnconditional
+    && !controls.toggleFact && !controls.stacks && !controls.hp && instanceConditionsMet,
   );
   const effectiveIntervalFacts = buffInterval ? mergeEffectiveIntervalFacts(confirmedDefaults, intervalFacts) : undefined;
   const instanceFacts = effectiveIntervalFacts ? { ...(baseFacts ?? {}), interval: effectiveIntervalFacts } : baseFacts;

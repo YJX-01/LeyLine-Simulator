@@ -2,6 +2,8 @@ import {
   buildRecipientIdentity,
   calculatorEffectControls,
   classifyEffectRecipientScope,
+  collectActorSpawnedBuffKeys,
+  collectActorStateKeys,
   collectTeamConsumedConditionalTargets,
   effectRecipientMatches,
   grantedBuildEffects,
@@ -11,6 +13,7 @@ import {
   isFieldHandoff,
   isGrantVisibleInView,
   isPermanentConditionalGrant,
+  isStateTrackOwnedGrant,
   type BuffRecipientScope,
 } from '@leyline/engine';
 import {
@@ -247,10 +250,13 @@ export function buildTimelineBuffChoices(
     if (!build) continue;
     const ownerName = actor.name ?? build.character.identity.name;
     const isOwner = actor.id === effectiveActorId;
+    const actorStateKeys = collectActorStateKeys(project, actor.id);
+    const actorSpawnedBuffKeys = collectActorSpawnedBuffKeys(project, actor.id);
     for (const grant of filterExclusivePriorityGrants(grantedBuildEffects(build))) {
       const { effect, entity } = grant;
       const isEvent = effect.trigger.kind === 'event';
       if (!isEvent && !isPermanentConditionalGrant(grant, actor.id)) continue;
+      if (!isEvent && isStateTrackOwnedGrant(grant, actorStateKeys, actorSpawnedBuffKeys)) continue;
       const scope = classifyEffectRecipientScope(effect, entity.calculation.bundle);
       if (!isOwner) {
         if (scope === 'owner' || effect.recipient.role === 'owner') continue;

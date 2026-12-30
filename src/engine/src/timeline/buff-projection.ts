@@ -16,7 +16,9 @@ import {
   calculatorFactPreset,
   compareNumericRelation,
   derivedTeamFactKeys,
+  effectDynamicFactDeps,
   formulaTemplateOf,
+  isUnconditionalPermanentEffect,
   reduceConditionGroup,
 } from '../calculation/runtime/condition-presets';
 import { resolveConfirmedBuffPredicateDefaults } from '../calculation/runtime/effect-resolution';
@@ -103,7 +105,7 @@ function isExcludedTimelineBuffFactKey(key: string): boolean {
     || key.startsWith('enemy.');
 }
 
-function collectActorStateKeys(project: Project, actorId: string): Set<string> {
+export function collectActorStateKeys(project: Project, actorId: string): Set<string> {
   const keys = new Set<string>();
   for (const entry of project.actorActions ?? []) {
     const calc = entry.actions.calculation;
@@ -112,6 +114,20 @@ function collectActorStateKeys(project: Project, actorId: string): Set<string> {
     const sm = calc.bundle.stateMachines.find(item => definitionKey(item.identity) === smKey);
     for (const item of sm?.states ?? []) {
       keys.add(item.key);
+    }
+  }
+  return keys;
+}
+
+export function collectActorSpawnedBuffKeys(project: Project, actorId: string): Set<string> {
+  const keys = new Set<string>();
+  for (const entry of project.actorActions ?? []) {
+    if (entry.actorId !== actorId) continue;
+    for (const action of entry.actions.actions) {
+      for (const spec of action.spawnsBuffs ?? []) keys.add(definitionKey(spec.buff));
+      for (const variant of Object.values(action.variants ?? {})) {
+        for (const spec of variant.spawnsBuffs ?? []) keys.add(definitionKey(spec.buff));
+      }
     }
   }
   return keys;
@@ -245,15 +261,28 @@ export interface ProjectedBuffSpan {
   meta: ProjectedBuffSpanMeta;
 }
 
-/** Return true when a permanent grant depends on explicit activation, window facts, stacks, HP, or toggles. */
-export function isPermanentConditionalGrant(grant: TimelineBuildGrant, ownerId: string): boolean {
-  if (grant.effect.trigger.kind !== 'permanent') return false;
-  if (grant.effect.application === 'explicit' || grant.effect.windowFact) return true;
-  const controls = calculatorEffectControls(grant.effect, grant.entity.calculation.bundle, ownerId, ownerId, ownerId);
-  const nonDerivedFields = controls.fields.filter(
-    field => !field.fromTrigger && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)),
-  );
-  return nonDerivedFields.length > 0 || Boolean(controls.stacks) || Boolean(controls.hp) || Boolean(controls.toggleFact);
+/** Return true when a permanent grant depends on explicit activation, window facts, or dynamic non-derived facts. */
+export function isPermanentConditionalGrant(grant: TimelineBuildGrant, _ownerId?: string): boolean {
+  return grant.effect.trigger.kind === 'permanent' && !isUnconditionalPermanentEffect(grant.effect);
+}
+
+/** Return true when a permanent character grant is exclusively driven by owner state-track keys and not spawned as a buff. */
+export function isStateTrackOwnedGrant(
+  grant: TimelineBuildGrant,
+  actorStateKeys: ReadonlySet<string> | undefined,
+  actorSpawnedBuffKeys?: ReadonlySet<string>,
+): boolean {
+  if (grant.entity.kind !== 'character-definition' || !actorStateKeys?.size) return false;
+  const { effect } = grant;
+  if (effect.trigger.kind !== 'permanent' || effect.application === 'explicit' || effect.windowFact || effect.recipient.role === 'fact-actor') {
+    return false;
+  }
+  const buffKey = definitionKey(effect.buff ?? effect.identity);
+  if (actorSpawnedBuffKeys?.has(buffKey) || actorSpawnedBuffKeys?.has(definitionKey(effect.identity))) return false;
+  const { predicate, value } = effectDynamicFactDeps(effect);
+  const deps = [...predicate, ...value];
+  return deps.length > 0
+    && deps.every(dep => dep.key !== 'hpRatio' && (dep.scope === 'owner' || dep.scope === 'query') && actorStateKeys.has(dep.key));
 }
 
 /** Return true when a buff groups both an owner-scoped and an excludeOwner team-scoped modifier. */
@@ -739,6 +768,24 @@ function buildBuffLookups(project: Project) {
   };
 }
 
+function filterUnconditionalPermanentGrants(
+  grants: readonly TimelineBuildGrant[],
+  ownerId: string,
+  project: Project,
+  staticTeamFacts: Record<string, boolean>,
+): TimelineBuildGrant[] {
+  return grants.filter(
+    grant => !isPermanentConditionalGrant(grant, ownerId)
+      && evaluateStaticPermanentPredicate(
+        grant.effect.predicate,
+        grant.entity.calculation.bundle,
+        ownerId,
+        project,
+        staticTeamFacts,
+      ) !== false,
+  );
+}
+
 /** Project label-free, row-free team-wide global buff spans (resonances, gleam, polar field, scene effects). */
 export function projectGlobalBuffSpans(
   project: Project,
@@ -761,32 +808,19 @@ export function projectGlobalBuffSpans(
   const relevant = instances
     .filter(instance => {
       if (!isGlobalEffectInstance(project, instance)) return false;
-      const isConfirmed = Boolean(instance.action && buffById.has(instance.action));
       if (instance.permanent) {
         if (!showPermanent || instance.requiresApplication) return false;
-        if (!isConfirmed) {
-          const modifierIds = instance.modifiers?.length
-            ? instance.modifiers.map(m => m.definition)
-            : [instance.content?.rule ?? instance.effect];
-          const matchedGlobal = modifierIds.flatMap(id => globalGrantsByKey.get(`${instance.owner}|${id}`) ?? []);
-          if (
-            matchedGlobal.length
-            && !matchedGlobal.some(
-              grant => !isPermanentConditionalGrant(grant, instance.owner)
-                && evaluateStaticPermanentPredicate(
-                  grant.effect.predicate,
-                  grant.entity.calculation.bundle,
-                  instance.owner,
-                  project,
-                  staticTeamFacts,
-                ) !== false,
-            )
-          ) {
-            return false;
-          }
+        const modifierIds = instance.modifiers?.length
+          ? instance.modifiers.map(m => m.definition)
+          : [instance.content?.rule ?? instance.effect];
+        const matchedGlobal = modifierIds.flatMap(id => globalGrantsByKey.get(`${instance.owner}|${id}`) ?? []);
+        if (matchedGlobal.length > 0) {
+          return filterUnconditionalPermanentGrants(matchedGlobal, instance.owner, project, staticTeamFacts)
+            .some(grant => isGrantVisibleInView(grant, 'timeline-combat', consumedConditionalTargets));
         }
-        return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
+        return isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
       }
+      const isConfirmed = Boolean(instance.action && buffById.has(instance.action));
       if ((instance.action && !isConfirmed && !timelineById.has(instance.action)) || instance.endMs <= instance.startMs) {
         return false;
       }
@@ -958,15 +992,6 @@ export function projectActorBuffSpans(
   const isOwnedLane = (ownerId: string) =>
     actorIds.has(ownerId) ? ownerId === laneActorId : Boolean(firstActorId && laneActorId === firstActorId);
 
-  const stateKeysByActor = new Map<string, Set<string>>();
-  for (const entry of project.actorActions ?? []) {
-    const calc = entry.actions.calculation;
-    if (!calc?.bundle || !calc?.stateMachine) continue;
-    const smKey = definitionKey(calc.stateMachine);
-    const sm = calc.bundle.stateMachines.find(item => definitionKey(item.identity) === smKey);
-    stateKeysByActor.set(entry.actorId, new Set((sm?.states ?? []).map(item => item.key)));
-  }
-
   const relevant: {
     instance: EffectInstance;
     scope: BuffRecipientScope;
@@ -983,21 +1008,7 @@ export function projectActorBuffSpans(
 
     if (instance.permanent) {
       if (!showPermanent || instance.requiresApplication || !matchedList.length) continue;
-      const ownerStateKeys = stateKeysByActor.get(ownerId);
-      const activeStatic = matchedList.filter(grant => {
-        const isStateDrivenPassive = !grant.effect.predicate
-          && grant.effect.application !== 'explicit'
-          && !grant.effect.windowFact
-          && Boolean(ownerStateKeys?.size);
-        const predicateVerdict = evaluateStaticPermanentPredicate(
-          grant.effect.predicate,
-          grant.entity.calculation.bundle,
-          ownerId,
-          project,
-          staticTeamFacts,
-        );
-        return (!isPermanentConditionalGrant(grant, ownerId) || isStateDrivenPassive) && predicateVerdict !== false;
-      });
+      const activeStatic = filterUnconditionalPermanentGrants(matchedList, ownerId, project, staticTeamFacts);
       if (
         !activeStatic.length
         || !activeStatic.some(grant => isGrantVisibleInView(grant, 'timeline-combat', consumedConditionalTargets))

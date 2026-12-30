@@ -646,17 +646,6 @@
       "spawnsBuffs": [
         {
           "buff": {
-            "id": "xinyan.c2.riff-physical-crit"
-          },
-          "offsetMs": 0,
-          "durationMs": 1450,
-          "hitlagAffected": false,
-          "activation": {
-            "constellation": 2
-          }
-        },
-        {
-          "buff": {
             "id": "xinyan.shield-absorption.level-3"
           },
           "offsetMs": 717,

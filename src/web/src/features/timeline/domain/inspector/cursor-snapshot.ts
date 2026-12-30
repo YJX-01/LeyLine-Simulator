@@ -1,5 +1,5 @@
 import { createOnFieldResolver } from '@leyline/engine';
-import type { EvaluationResult, Project } from '@leyline/schema';
+import { definitionKey, type EvaluationResult, type Project } from '@leyline/schema';
 import { clampTimeMs } from '../../../../entities/project/timeline';
 import { projectTimelineBuffBars, type ProjectedBuffBar } from '../projection/buff-bars';
 import { buildTimelineBuffInspection, type TimelineBuffInspection } from './buff-inspection';
@@ -66,7 +66,7 @@ export function collectActiveBuffSnapshotsAt(
 
   const seen = new Set<string>();
   const timed: TimelineCursorBuffEntry[] = [];
-  const permanent: TimelineCursorBuffEntry[] = [];
+  const permanentByKey = new Map<string, { bar: ProjectedBuffBar; affectsSelectedActor: boolean }>();
 
   const allBars: ProjectedBuffBar[] = [
     ...view.globalBuffs,
@@ -78,29 +78,39 @@ export function collectActiveBuffSnapshotsAt(
     seen.add(bar.id);
     if (bar.disabled) continue;
 
+    if (!bar.meta.permanent && (safeCursorMs < bar.startMs || safeCursorMs >= bar.endMs)) continue;
+    const affectsSelectedActor = options.focusGlobalBuffs
+      ? Boolean(bar.globalKind)
+      : barAffectsActor(project, bar, options.actorId, resolvedOnFieldId);
+
     if (bar.meta.permanent) {
-      const inspection = buildTimelineBuffInspection(project, result, bar);
-      permanent.push({
+      const refKey = bar.meta.effectRef ? definitionKey(bar.meta.effectRef) : (bar.instanceIds[0] ?? bar.label);
+      const dedupKey = bar.scope === 'specific' ? `${bar.globalKind ?? ''}|${bar.ownerId}|${refKey}` : bar.id;
+      const existing = permanentByKey.get(dedupKey);
+      if (existing && !(options.actorId && bar.laneId === options.actorId && existing.bar.laneId !== options.actorId)) {
+        existing.affectsSelectedActor ||= affectsSelectedActor;
+        continue;
+      }
+      permanentByKey.set(dedupKey, {
         bar,
-        inspection,
-        affectsSelectedActor: options.focusGlobalBuffs
-          ? Boolean(bar.globalKind)
-          : barAffectsActor(project, bar, options.actorId, resolvedOnFieldId),
+        affectsSelectedActor: Boolean(existing?.affectsSelectedActor || affectsSelectedActor),
       });
       continue;
     }
 
-    if (safeCursorMs < bar.startMs || safeCursorMs >= bar.endMs) continue;
-    const inspection = buildTimelineBuffInspection(project, result, bar);
     timed.push({
       bar,
-      inspection,
+      inspection: buildTimelineBuffInspection(project, result, bar, { sampleMs: safeCursorMs }),
       remainingMs: Math.max(0, bar.endMs - safeCursorMs),
-      affectsSelectedActor: options.focusGlobalBuffs
-        ? Boolean(bar.globalKind)
-        : barAffectsActor(project, bar, options.actorId, resolvedOnFieldId),
+      affectsSelectedActor,
     });
   }
+
+  const permanent: TimelineCursorBuffEntry[] = [...permanentByKey.values()].map(({ bar, affectsSelectedActor }) => ({
+    bar,
+    inspection: buildTimelineBuffInspection(project, result, bar, { sampleMs: safeCursorMs }),
+    affectsSelectedActor,
+  }));
 
   timed.sort((a, b) =>
     Number(b.affectsSelectedActor) - Number(a.affectsSelectedActor)

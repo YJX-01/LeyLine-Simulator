@@ -9,6 +9,7 @@ import {
   type CalculationFact,
   type CombatFrame,
   type DamageRequest,
+  type EffectDefinition,
   type FactSubject,
   type Project,
   type Talent,
@@ -100,6 +101,55 @@ export function bindingFactFields(binding: CalculationBinding | undefined, owner
   if (binding?.kind !== 'fact' || binding.at === 'source-event') return [];
   const subject = bindingSubject(binding.scope, owner, recipient, contributor);
   return subject ? [{ key: binding.key, type: binding.type, subject }] : [];
+}
+
+type RawFactDep = {
+  key: string;
+  scope: Extract<CalculationBinding, { kind: 'fact' }>['scope'];
+  type: ValueType;
+  at: Extract<CalculationBinding, { kind: 'fact' }>['at'];
+};
+
+function collectBindingFactDeps(binding: CalculationBinding | undefined, out: RawFactDep[] = []): RawFactDep[] {
+  if (!binding) return out;
+  if (binding.kind === 'formula') {
+    for (const term of Object.values(binding.inputs)) collectBindingFactDeps(term, out);
+  } else if (binding.kind === 'fact') {
+    out.push({ key: binding.key, scope: binding.scope, type: binding.type, at: binding.at });
+  }
+  return out;
+}
+
+/** Collect non-derived dynamic fact dependencies from an effect's predicate and value bindings. */
+export function effectDynamicFactDeps(
+  effect: EffectDefinition,
+  options?: { excludeKeys?: ReadonlySet<string>; ignoreQueryValueFacts?: boolean },
+): { predicate: RawFactDep[]; value: RawFactDep[] } {
+  const keep = (dep: RawFactDep) =>
+    !(dep.scope === 'team' && derivedTeamFactKeys.has(dep.key)) && !options?.excludeKeys?.has(dep.key);
+  return {
+    predicate: collectBindingFactDeps(effect.predicate).filter(keep),
+    value: collectBindingFactDeps(effect.value).filter(
+      dep => keep(dep) && (!options?.ignoreQueryValueFacts || dep.scope !== 'query'),
+    ),
+  };
+}
+
+/** True when an effect is permanently triggered with zero explicit/window/fact-actor/dynamic-fact conditions. */
+export function isUnconditionalPermanentEffect(
+  effect: EffectDefinition,
+  options?: { excludeKeys?: ReadonlySet<string>; ignoreQueryValueFacts?: boolean },
+): boolean {
+  if (
+    effect.trigger.kind !== 'permanent'
+    || effect.application === 'explicit'
+    || effect.windowFact
+    || effect.recipient.role === 'fact-actor'
+  ) {
+    return false;
+  }
+  const { predicate, value } = effectDynamicFactDeps(effect, options);
+  return predicate.length === 0 && value.length === 0;
 }
 
 export function calculatorHitFactFields(selected: ReturnType<typeof findBuildHit>, owner: string, dealer = owner, constellation = 6): CalculatorFactField[] {
