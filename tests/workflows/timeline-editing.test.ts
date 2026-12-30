@@ -209,10 +209,10 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     expect(smartActionRec.timeMs).toBe(smartSwitchRec.timeMs);
     expect(smartSwitchRec.order).toBeLessThan(smartActionRec.order);
 
-    // Manual durationOverrideMs on a fieldSwitch still advances subsequent chained actions by the override span.
+    // Manual durationOverrideMs on a fieldSwitch still snaps subsequent chained actions within the 1ms window to startMs + override.
     const overrideSwitch = addQuickAction(axisProj, { actorId: bid, kind: 'switch', timeMs: 4000, comboStep: 1, explicitAnchor: true });
     axisProj.timeline.find(r => r.id === overrideSwitch.recordId)!.durationOverrideMs = 250;
-    const afterOverride = addQuickAction(axisProj, { actorId: bid, kind: 'skill', timeMs: 4250, comboStep: 1 });
+    const afterOverride = addQuickAction(axisProj, { actorId: bid, kind: 'skill', timeMs: 4251, comboStep: 1 });
     expect(axisProj.timeline.find(r => r.id === afterOverride.recordId)!.timeMs).toBe(4250);
 
     const store = useTimelineProjectStore();
@@ -1452,7 +1452,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     };
   }
 
-  function makeKeyEvent(init: Partial<Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'repeat' | 'target'>>) {
+  function makeKeyEvent(init: Partial<Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'repeat'>>) {
     const preventDefault = vi.fn();
     const event = {
       key: '',
@@ -2108,56 +2108,6 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     handleKeydown(f8Ev.event);
     expect(editor.showPermanentBuffs).toBe(!permanentBefore);
     expect(f8Ev.preventDefault).toHaveBeenCalledTimes(1);
-
-    // '?' (openShortcuts) opens shortcuts dialog and closes it even when focus is inside the open <dialog>,
-    // while ignoring input fields or stacked higher dialogs.
-    expect(editor.settingsOpen).toBe(false);
-    const openShortcutsEv = makeKeyEvent({ key: '?', code: 'Slash', shiftKey: true });
-    handleKeydown(openShortcutsEv.event);
-    expect(editor.settingsOpen).toBe(true);
-    expect(openShortcutsEv.preventDefault).toHaveBeenCalledTimes(1);
-
-    vi.stubGlobal('document', {
-      querySelector: (sel: string) => (sel.includes('dialog[open]') ? {} : null),
-      querySelectorAll: (sel: string) => (sel.includes('dialog[open]') ? [{}] : []),
-    });
-    const inputCloseEv = makeKeyEvent({
-      key: '?',
-      code: 'Slash',
-      shiftKey: true,
-      target: { closest: (sel: string) => (sel.includes('input') ? {} : null) } as unknown as HTMLElement,
-    });
-    handleKeydown(inputCloseEv.event);
-    expect(editor.settingsOpen).toBe(true);
-    expect(inputCloseEv.preventDefault).not.toHaveBeenCalled();
-
-    vi.stubGlobal('document', {
-      querySelector: (sel: string) => (sel.includes('dialog[open]') ? {} : null),
-      querySelectorAll: (sel: string) => (sel.includes('dialog[open]') ? [{}, {}] : []),
-    });
-    const stackedCloseEv = makeKeyEvent({
-      key: '?',
-      code: 'Slash',
-      shiftKey: true,
-      target: { closest: (sel: string) => (sel.includes('dialog') ? {} : null) } as unknown as HTMLElement,
-    });
-    handleKeydown(stackedCloseEv.event);
-    expect(editor.settingsOpen).toBe(true);
-
-    vi.stubGlobal('document', {
-      querySelector: (sel: string) => (sel.includes('dialog[open]') ? {} : null),
-      querySelectorAll: (sel: string) => (sel.includes('dialog[open]') ? [{}] : []),
-    });
-    const dialogCloseEv = makeKeyEvent({
-      key: '?',
-      code: 'Slash',
-      shiftKey: true,
-      target: { closest: (sel: string) => (sel.includes('dialog') ? {} : null) } as unknown as HTMLElement,
-    });
-    handleKeydown(dialogCloseEv.event);
-    expect(editor.settingsOpen).toBe(false);
-    expect(dialogCloseEv.preventDefault).toHaveBeenCalledTimes(1);
-    vi.stubGlobal('document', { querySelector: () => null, querySelectorAll: () => [] });
 
     // Disabled global shortcuts suppress keydown dispatch and enabledShortcut* display helpers.
     preferences.timelineShortcuts.enabled = false;

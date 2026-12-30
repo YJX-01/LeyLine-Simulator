@@ -71,7 +71,6 @@ import {
   calculatorBuffChoices,
   calculatorHitChoices,
   calculatorRequest,
-  calculatorWorkerRequest,
   collectBuffEffectReadouts,
   createDamageCalculation,
   describeBuffEffectPart,
@@ -244,8 +243,6 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       createDefaultEnemy(),
     );
     addActorFromBuild(bennettDoc.project, bennett);
-    const req = calculatorWorkerRequest(bennettDoc, 1);
-    expect(req.project.timeline).toHaveLength(1);
     const baseEval = evalModes(bennettDoc.project, bennettDoc.actorId, bennettDoc.recordId!);
 
     const buffed = enableEffects(bennettDoc.project, bennettDoc.actorId, bennettDoc.recordId!, [

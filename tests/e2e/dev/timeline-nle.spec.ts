@@ -757,5 +757,14 @@ test('supports trim/split cluster, playhead batch cut shortcuts, vertical icon r
     expect(title).toContain('\n');
   }
 
+  // Gear button opens the shared shortcuts dialog directly without legacy timing/delay settings,
+  // and '?' toggles it closed from inside the open native <dialog>.
+  await editor.locator('.deck-row-global').getByRole('button', { name: '快捷键设置', exact: true }).click();
+  const shortcutsDialog = page.getByRole('dialog', { name: '时间轴快捷键', exact: true });
+  await expect(shortcutsDialog).toBeVisible();
+  await expect(shortcutsDialog.getByText('操作延迟')).toHaveCount(0);
+  await page.keyboard.press('?');
+  await expect(shortcutsDialog).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });
