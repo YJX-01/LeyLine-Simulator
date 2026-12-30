@@ -743,18 +743,6 @@
           ]
         }
       ],
-      "inputs": [
-        {
-          "id": "mualani.wavechaserSpent",
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          },
-          "min": 0,
-          "max": 3,
-          "integer": true
-        }
-      ],
       "hits": [
         {
           "id": "mualani.burst.param1",
@@ -980,7 +968,7 @@
       "label": "浪势充能层数（本次撕咬，0–3层，3层为巨浪撕咬）"
     },
     "mualani.wavechaserSpent": {
-      "scope": "query",
+      "scope": "owner",
       "type": {
         "kind": "quantity",
         "unit": "count"

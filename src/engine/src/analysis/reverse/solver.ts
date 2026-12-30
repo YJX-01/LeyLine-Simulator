@@ -7,11 +7,8 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
-import {
-  calculatorFactPreset,
-  derivedTeamFactKeys,
-  type NumericRelation,
-} from '../../calculation/runtime/condition-presets';
+import { calculatorFactPreset } from '../../calculation/runtime/condition-presets';
+import { derivedTeamFactKeys, type NumericRelation } from '../../calculation/runtime/effect-predicates';
 import { createSingleHitScalarEvaluator, type SingleHitScalarEvaluator } from '../../calculation/project/project';
 import { calculationEffectInstanceId } from '../../calculation/runtime/effects';
 import {

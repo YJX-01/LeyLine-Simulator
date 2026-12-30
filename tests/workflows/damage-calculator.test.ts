@@ -480,7 +480,13 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     ]);
     expect(calculatorApplicableHitInputs(findBuildHit(eula, characterHitRef(eula.character, 'eula.burst.param2')), eula).map(i => i.id)).toEqual(['lightfallEnergy']);
     expect(calculatorApplicableHitInputs(findBuildHit(monaC0, characterHitRef(monaC0.character, 'mona.normal.param5')), monaC0)).toEqual([]);
-    expect(calculatorApplicableHitInputs(findBuildHit(monaC6, characterHitRef(monaC6.character, 'mona.normal.param5')), monaC6).map(i => i.id)).toEqual(['mona.c6SlideSeconds']);
+    expect(calculatorApplicableHitInputs(findBuildHit(monaC6, characterHitRef(monaC6.character, 'mona.normal.param5')), monaC6)).toEqual([]);
+    const monaC0Doc = createDamageCalculation(monaC0, { hit: characterHitRef(monaC0.character, 'mona.normal.param5'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
+    const monaC6Doc = createDamageCalculation(monaC6, { hit: characterHitRef(monaC6.character, 'mona.normal.param5'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
+    expect(calculatorBuffChoices(monaC0Doc.project, monaC0Doc.actorId, monaC0Doc.project.timeline[0].damage!, 0, monaC0Doc.recordId).some(c => c.effect.id === 'mona.c6-rhetoric')).toBe(false);
+    const monaRhetoric = calculatorBuffChoices(monaC6Doc.project, monaC6Doc.actorId, monaC6Doc.project.timeline[0].damage!, 0, monaC6Doc.recordId).find(c => c.effect.id === 'mona.c6-rhetoric');
+    expect(monaRhetoric?.inherent).toBe(false);
+    expect(monaRhetoric?.controls.stacks).toMatchObject({ key: 'mona.c6SlideSeconds', max: 3 });
 
     const chascaSel = findBuildHit(chasca, characterHitRef(chasca.character, 'chasca.skill.param4'));
     expect(calculatorAbsorbedElementSpec(chascaSel, [{ id: 'chasca', element: 'anemo', build: chasca, inputs: {} }, { id: 'p', element: 'pyro', inputs: {} }], 'chasca')).toBeUndefined();
@@ -508,6 +514,48 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const pure = evaluateCalculatorBuffChoices(benDoc.project, benDoc.actorId, benDoc.project.timeline[0].damage!, 0, benDoc.recordId);
     const full = calculatorBuffChoices(benDoc.project, benDoc.actorId, benDoc.project.timeline[0].damage!, 0, benDoc.recordId);
     expect(pure.map(c => c.id)).toEqual(full.map(c => c.id));
+
+    // Calculator ↔ Timeline permanent/inherent alignment.
+    const choicesFor = (build: Build, hitId: string) => {
+      const doc = createDamageCalculation(build, { hit: characterHitRef(build.character, hitId), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
+      return calculatorBuffChoices(doc.project, doc.actorId, doc.project.timeline[0].damage!, 0, doc.recordId);
+    };
+    const [barbaraDreams, yelan, flinsC6, dehyaC6, sigewinne, clorindeC4] = await Promise.all([
+      cachedBuild('barbara', 'athousandfloatingdreams'),
+      cachedBuild('yelan', 'huntersbow'),
+      cachedBuild('flins', 'beginnersprotector', { constellation: 6 }),
+      cachedBuild('dehya', 'wastergreatsword', { constellation: 6 }),
+      cachedBuild('sigewinne', 'huntersbow'),
+      cachedBuild('clorinde', 'dullblade', { constellation: 4 }),
+    ]);
+
+    const barbChoices = choicesFor(barbaraDreams, 'barbara.skill.param5');
+    expect(barbChoices.find(c => c.effect.id === 'athousandfloatingdreams.different')).toMatchObject({ inherent: true, checked: true });
+    for (const id of ['athousandfloatingdreams.matching-1', 'athousandfloatingdreams.matching-2', 'athousandfloatingdreams.matching-3']) {
+      expect(barbChoices.find(c => c.effect.id === id)).toMatchObject({ inherent: false, checked: false });
+    }
+
+    const yelanChoices = choicesFor(yelan, 'yelan.skill.param1');
+    expect(yelanChoices.find(c => c.effect.id === 'yelan.a0.turn-control')).toMatchObject({ inherent: true, checked: true });
+
+    const flinsChoices = choicesFor(flinsC6, 'flins.skill.param1');
+    expect(flinsChoices.find(c => c.effect.id === 'flins.c4.attack-mastery-enhanced')).toMatchObject({ inherent: true, checked: true });
+    expect(flinsChoices.find(c => c.effect.id === 'flins.a1.attack-mastery')).toMatchObject({ inherent: false, checked: false });
+
+    const dehyaChoices = choicesFor(dehyaC6, 'dehya.burst.param1');
+    expect(dehyaChoices.find(c => c.effect.id === 'dehya.c6.lioness-crit-rate')).toMatchObject({ inherent: true, checked: true });
+    expect(dehyaChoices.find(c => c.effect.id === 'dehya.c6.lioness-crit')).toMatchObject({ inherent: false, checked: false });
+
+    const sigeChoices = choicesFor(sigewinne, 'sigewinne.skill.param1');
+    expect(sigeChoices.find(c => c.effect.id === 'sigewinne.skill.bubble-charge')?.inherent).toBe(false);
+    const cloChoices = choicesFor(clorindeC4, 'clorinde.burst.param1');
+    expect(cloChoices.find(c => c.effect.id === 'clorinde.c4.last-light-pact')?.inherent).toBe(false);
+
+    const barbaraLantern = await cachedBuild('barbara', 'blackmarrowlantern');
+    const lanternDoc = createDamageCalculation(barbaraLantern, { hit: characterHitRef(barbaraLantern.character, 'barbara.skill.param5'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
+    const lanternDmg = { ...lanternDoc.project.timeline[0].damage!, hit: { ...lanternDoc.project.timeline[0].damage!.hit, hitId: '' } };
+    const lanternChoices = calculatorBuffChoices(lanternDoc.project, lanternDoc.actorId, lanternDmg, 0, lanternDoc.recordId);
+    expect(lanternChoices.find(c => c.effect.id === 'blackmarrowlantern.lunar-bloom')).toMatchObject({ inherent: true, checked: true });
   });
 
   it('syncs stale built-ins, relinks showcase inventory, and validates stateOverrides atomically', async () => {

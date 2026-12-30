@@ -1826,33 +1826,38 @@
       "description": "施放特殊元素战技{LINK#N11290002}<color=#FFD780FF>镂骨彻心</color>{/LINK}命中敌人或在{LINK#N11290001}<color=#FFD780FF>奇谋</color>{/LINK}状态下施放元素爆发<color=#FFD780FF>裁罚遂成</color>不会消耗{LINK#N11290004}<color=#FFD780FF>争胜</color>{/LINK}，并会使洛恩的{LINK#N11290003}<color=#FFD780FF>欢悦</color>{/LINK}恢复至上限，且在下一次施放特殊元素战技<color=#FFD780FF>镂骨彻心</color>命中敌人时，使本次<color=#FFD780FF>奇谋</color>状态的持续时间延长1.25秒，该效果每7秒至多触发一次。\n此外，上述所有伤害的暴击伤害都将提升175%，且本次<color=#FFD780FF>奇谋</color>期间，洛恩施放<color=#FFD780FF>镂骨彻心</color>的最大次数增加2次。",
       "buffs": [
         {
-          "id": "lohen.c6.special-crit",
+          "id": "lohen.c6.special-skill-crit",
+          "appliesTo": {
+            "hitIds": [
+              "lohen.skill.param17"
+            ]
+          },
           "modifiers": [
             {
               "target": "attribute.critDamage",
               "value": {
                 "amount": 1.75,
                 "unit": "scalar"
-              },
-              "appliesTo": {
-                "hitIds": [
-                  "lohen.skill.param17"
-                ]
               }
-            },
+            }
+          ]
+        },
+        {
+          "id": "lohen.c6.special-crit",
+          "appliesTo": {
+            "skillIds": [
+              "lohen.burst"
+            ]
+          },
+          "condition": {
+            "fact": "lohen.masterstroke"
+          },
+          "modifiers": [
             {
               "target": "attribute.critDamage",
               "value": {
                 "amount": 1.75,
                 "unit": "scalar"
-              },
-              "appliesTo": {
-                "skillIds": [
-                  "lohen.burst"
-                ]
-              },
-              "condition": {
-                "fact": "lohen.masterstroke"
               }
             }
           ]
@@ -2158,9 +2163,13 @@
         "alias": "四命爆发满争胜",
         "note": "<b>四命</b>，在<b>奇谋</b>中施放元素爆发时按<b>300点争胜</b>结算"
       },
+      "lohen.c6.special-skill-crit": {
+        "alias": "六命强化E暴伤",
+        "note": "<b>六命</b>，特殊元素战技<b>镂骨彻心</b>获得<b>175%</b>暴击伤害"
+      },
       "lohen.c6.special-crit": {
-        "alias": "六命强化E与爆发暴伤",
-        "note": "<b>六命</b>，强化战技和奇谋期间的元素爆发获得<b>175%</b>暴击伤害"
+        "alias": "六命奇谋爆发暴伤",
+        "note": "<b>六命</b>，<b>奇谋</b>期间的元素爆发获得<b>175%</b>暴击伤害"
       },
       "lohen.hexerei.normal-charged": {
         "alias": "秘仪普攻重击增伤",

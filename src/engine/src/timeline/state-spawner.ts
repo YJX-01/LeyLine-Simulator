@@ -21,7 +21,7 @@ import {
   compareNumericRelation,
   formulaTemplateOf,
   reduceConditionGroup,
-} from '../calculation/runtime/condition-presets';
+} from '../calculation/runtime/effect-predicates';
 import { eventMatches } from '../calculation/runtime/effects';
 
 type TimelineRecord = Project['timeline'][number];

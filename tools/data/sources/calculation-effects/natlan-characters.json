@@ -92,6 +92,7 @@
         "varesa.a0.rainbow-crash-basic",
         "varesa.a0.rainbow-crash-fiery",
         "varesa.c4.fiery-burst-bonus",
+        "varesa.c1.rainbow-crash-burst",
         "varesa.c1.rainbow-crash-constant"
       ],
       "scope": "虹色坠击分别按常态和激情的坠地冲击追加50%和180%攻击力的基础伤害。四命在炽热激情或极限驱动状态下施放爆发，本次增伤100%，包括被视为下落攻击的大火山崩落。一命大火山崩落先获得虹色坠击，随该次下落冲击结算并消耗。四命按技能文字的施放状态分档，常态爆发给下一次坠地增加基础伤害。独立实现对爆发增伤还读取命中时状态，施放到命中间切换形态以及零命小Q恰逢已有虹色窗口，均待同版本实测。"

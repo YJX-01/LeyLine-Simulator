@@ -1071,6 +1071,22 @@
                   "value": 7500
                 }
               }
+            },
+            {
+              "key": "clorinde.bondOfLifeRatio",
+              "label": "生命之契",
+              "type": {
+                "kind": "quantity",
+                "unit": "scalar"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "scalar",
+                "value": 0
+              },
+              "capacity": 2,
+              "overflow": "retain-latest"
             }
           ],
           "transitions": [

@@ -312,18 +312,6 @@
           ]
         }
       ],
-      "inputs": [
-        {
-          "id": "mona.c6SlideSeconds",
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          },
-          "min": 0,
-          "max": 3,
-          "integer": true
-        }
-      ],
       "hits": [
         {
           "id": "mona.normal.param1",
@@ -1182,7 +1170,7 @@
       "label": "命中星异目标后触发沉没的预言"
     },
     "mona.c6SlideSeconds": {
-      "scope": "query",
+      "scope": "owner",
       "type": {
         "kind": "quantity",
         "unit": "count"

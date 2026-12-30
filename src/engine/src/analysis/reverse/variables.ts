@@ -10,9 +10,8 @@ import type {
 import {
   type CalculatorFactField,
   type CalculatorFactSetting,
-  type NumericRelation,
-  derivedTeamFactKeys,
 } from '../../calculation/runtime/condition-presets';
+import { derivedTeamFactKeys, type NumericRelation } from '../../calculation/runtime/effect-predicates';
 
 export interface ReverseBuffChoice {
   id: string;

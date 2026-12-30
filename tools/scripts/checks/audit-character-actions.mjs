@@ -287,6 +287,28 @@ function checkSummonBounds(label, cadences, charErrors) {
   }
 }
 
+function checkSpawnsBuffsInvariants(raw, characterEntity, engine, charErrors) {
+  const effects = characterEntity.calculation?.bundle?.effects ?? [];
+  if (effects.length === 0) return;
+  const hitInputKeys = engine.entityHitInputKeys(characterEntity);
+  const checkBlock = (blockLabel, spawnsBuffs) => {
+    for (const spec of spawnsBuffs ?? []) {
+      const buffId = spec?.buff?.id;
+      if (!buffId) continue;
+      const matched = effects.filter(effect => effect.buff?.id === buffId || effect.identity.id === buffId);
+      if (matched.length > 0 && matched.every(effect => engine.isUnconditionalPermanentEffect(effect, { hitInputKeys }))) {
+        charErrors.push(`动作 ${blockLabel} 的 spawnsBuffs 引用了无条件常驻效果 ${buffId}，不应作为动作派生增益重复派发`);
+      }
+    }
+  };
+  for (const action of raw.actions ?? []) {
+    checkBlock(action.id, action.spawnsBuffs);
+    for (const [variantKey, variant] of Object.entries(action.variants ?? {})) {
+      checkBlock(`${action.id}[${variantKey}]`, variant?.spawnsBuffs);
+    }
+  }
+}
+
 function inspectActionAndVariants(id, raw, actionResolution, refMap, stats, mappedHits, charErrors, allDiffRows) {
   const inspectMapping = spec => {
     for (const hit of spec.hits) mappedHits.add(hit.hitId);
@@ -366,6 +388,10 @@ async function auditSingleCharacter(id, ctx) {
     } catch (err) {
       charErrors.push(`目录链接或编译异常：${err instanceof Error ? err.message : String(err)}`);
     }
+  }
+
+  if (characterEntity) {
+    checkSpawnsBuffsInvariants(raw, characterEntity, engine, charErrors);
   }
 
   const refBundle = loadGcsimFilesForCharacter(REPO_ROOT, id);

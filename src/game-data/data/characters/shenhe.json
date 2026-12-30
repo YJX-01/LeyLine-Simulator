@@ -692,18 +692,6 @@
           ]
         }
       ],
-      "inputs": [
-        {
-          "id": "shenhe.frostStacks",
-          "type": {
-            "kind": "quantity",
-            "unit": "count"
-          },
-          "min": 0,
-          "max": 50,
-          "integer": true
-        }
-      ],
       "hits": [
         {
           "id": "shenhe.skill.param1",
@@ -1250,7 +1238,7 @@
       "label": "长按仰灵威召将役咒后的十五秒"
     },
     "shenhe.frostStacks": {
-      "scope": "query",
+      "scope": "owner",
       "type": {
         "kind": "quantity",
         "unit": "count"

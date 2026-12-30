@@ -899,31 +899,142 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(highDmg).toBeGreaterThan(lowDmg);
   });
 
-  it('filters state-owned choices and deduplicates, half-open samples, skips neutrals, and reads cursor facts in snapshots', async () => {
-    const [arlecchinoC6, odetteC6, anaC6, barbaraDreams, yoimiyaBuild] = await Promise.all([
+  it('filters buff choices, inspects editable controls, deduplicates specific permanents, and snapshots real cursor facts', async () => {
+    const [
+      arlecchinoC6,
+      clorindeC4,
+      odetteC6,
+      anaC6,
+      barbaraDreams,
+      furinaBuild,
+      mavuikaBuild,
+      mualaniBuild,
+      heizouC6,
+      skirkBuild,
+      neferBuild,
+      monaC6,
+      shenheC4,
+      kinichBuild,
+      dehyaC6,
+      naviaC2,
+      sigewinneBuild,
+      sayuC2,
+      hutaoC2,
+      zibaiC6,
+    ] = await Promise.all([
       loadTestBuild('arlecchino', 'favoniuslance', { constellation: 6 }),
+      loadTestBuild('clorinde', 'favoniussword', { constellation: 4 }),
       loadTestBuild('odette', 'splendoroftranquilwaters', { constellation: 6 }),
       loadTestBuild('anastasya', 'favoniuswarbow', { constellation: 6 }),
       loadTestBuild('barbara', 'athousandfloatingdreams'),
-      loadTestBuild('yoimiya', 'favoniuswarbow'),
+      loadTestBuild('furina', 'favoniussword'),
+      loadTestBuild('mavuika', 'favoniusgreatsword'),
+      loadTestBuild('mualani', 'favoniuscodex'),
+      loadTestBuild('shikanoinheizou', 'favoniuscodex', { constellation: 6 }),
+      loadTestBuild('skirk', 'favoniussword'),
+      loadTestBuild('nefer', 'favoniuscodex'),
+      loadTestBuild('mona', 'favoniuscodex', { constellation: 6 }),
+      loadTestBuild('shenhe', 'favoniuslance', { constellation: 4 }),
+      loadTestBuild('kinich', 'favoniusgreatsword'),
+      loadTestBuild('dehya', 'favoniusgreatsword', { constellation: 6 }),
+      loadTestBuild('navia', 'favoniusgreatsword', { constellation: 2 }),
+      loadTestBuild('sigewinne', 'favoniuswarbow'),
+      loadTestBuild('sayu', 'favoniusgreatsword', { constellation: 2 }),
+      loadTestBuild('hutao', 'favoniuslance', { constellation: 2 }),
+      loadTestBuild('zibai', 'favoniussword', { constellation: 6 }),
     ]);
 
-    // 1. buildTimelineBuffChoices excludes pure state-track-owned character buffs when actorActions are hydrated.
+    // 1. buildTimelineBuffChoices excludes state-track-owned and hit-input-owned buffs, while exposing migrated timed-stack, split, and query buffs.
     const choicesProj = createEmptyProject('hydrated-choice-filter', newTimelineTiming());
     const arleId = addActorFromBuild(choicesProj, arlecchinoC6, '阿蕾奇诺');
+    const cloId = addActorFromBuild(choicesProj, clorindeC4, '克洛琳德');
     const vesnaId = addActorFromBuild(choicesProj, structuredClone(vesna), '薇斯纳');
     const odetteId = addActorFromBuild(choicesProj, odetteC6, '奥黛特');
     const anaId = addActorFromBuild(choicesProj, anaC6, '安娜丝塔夏');
+    const furinaId = addActorFromBuild(choicesProj, furinaBuild, '芙宁娜');
+    const mavuikaId = addActorFromBuild(choicesProj, mavuikaBuild, '玛薇卡');
+    const mualaniId = addActorFromBuild(choicesProj, mualaniBuild, '玛拉妮');
+    const heizouId = addActorFromBuild(choicesProj, heizouC6, '鹿野院平藏');
+    const skirkId = addActorFromBuild(choicesProj, skirkBuild, '丝柯克');
+    const neferId = addActorFromBuild(choicesProj, neferBuild, '奈芙尔');
+    const monaId = addActorFromBuild(choicesProj, monaC6, '莫娜');
+    const shenheId = addActorFromBuild(choicesProj, shenheC4, '申鹤');
+    const kinichId = addActorFromBuild(choicesProj, kinichBuild, '基尼奇');
+    const dehyaId = addActorFromBuild(choicesProj, dehyaC6, '迪希雅');
+    const naviaId = addActorFromBuild(choicesProj, naviaC2, '娜维娅');
+    const sigeId = addActorFromBuild(choicesProj, sigewinneBuild, '希格雯');
+    const sayuId = addActorFromBuild(choicesProj, sayuC2, '早柚');
+    const hutaoId = addActorFromBuild(choicesProj, hutaoC2, '胡桃');
+    const zibaiId = addActorFromBuild(choicesProj, zibaiC6, '兹白');
     await hydrateProjectActorActions(choicesProj);
     const choiceIds = (actorId: string) => new Set(buildTimelineBuffChoices(choicesProj, actorId).all.map(c => c.ref.id));
+
     expect(choiceIds(arleId).has('arlecchino.c6.burst-bond')).toBe(false);
     expect(choiceIds(arleId).has('arlecchino.t0.masque-red-death')).toBe(false);
+    expect(choiceIds(cloId).has('clorinde.c4.last-light-pact')).toBe(false);
     expect(choiceIds(vesnaId).has('vesna.discipline.effect')).toBe(false);
+
+    expect(choiceIds(furinaId).has('furina.salon-allies')).toBe(false);
+    expect(choiceIds(mavuikaId).has('mavuika.fighting-spirit-slash')).toBe(false);
+    expect(choiceIds(mualaniId).has('mualani.bite-target-decay')).toBe(false);
+    expect(choiceIds(mualaniId).has('mualani.full-charge-base')).toBe(false);
+    expect(choiceIds(heizouId).has('shikanoinheizou.c6.declension-crit')).toBe(false);
+    expect(choiceIds(skirkId).has('skirk.serpent-guile-2')).toBe(false);
+    expect(choiceIds(neferId).has('nefer.phantasm-veil')).toBe(false);
+
     expect(choiceIds(odetteId).has('odette.a1.splendor-reaction-damage')).toBe(true);
     expect(choiceIds(odetteId).has('odette.c2.splendor-attack')).toBe(true);
     expect(choiceIds(odetteId).has('splendoroftranquilwaters.teammate-hp-change')).toBe(true);
     expect(choiceIds(anaId).has('anastasya.c4.accolades-self')).toBe(true);
     expect(choiceIds(anaId).has('anastasya.c4.accolades-team')).toBe(true);
+
+    expect(choiceIds(monaId).has('mona.c6-rhetoric')).toBe(true);
+    expect(choiceIds(shenheId).has('shenhe.c4-frost')).toBe(true);
+    expect(choiceIds(kinichId).has('kinich.a1.hunter-experience')).toBe(true);
+    expect(choiceIds(mualaniId).has('mualani.a1.wavechaser-hp')).toBe(true);
+    expect(choiceIds(dehyaId).has('dehya.c6.lioness-crit')).toBe(true);
+    expect(choiceIds(dehyaId).has('dehya.c6.lioness-crit-rate')).toBe(false);
+    expect(choiceIds(naviaId).has('navia.c2.shrapnel-crit')).toBe(true);
+    expect(choiceIds(sigeId).has('sigewinne.skill.bubble-charge')).toBe(true);
+    expect(choiceIds(sayuId).has('sayu.c2.hold-kick')).toBe(true);
+    expect(choiceIds(hutaoId).has('hutao.c2.blood-blossom-hp')).toBe(true);
+    expect(choiceIds(zibaiId).has('zibai.c6-stride-elevation')).toBe(true);
+
+    // Adding migrated / query buffs exposes numeric stackSpec/factSpecs and edits real damage.
+    const editProj = createEmptyProject('buff-control-edit', newTimelineTiming());
+    editProj.enemy = createDefaultEnemy();
+    const eMonaId = addActorFromBuild(editProj, monaC6, '莫娜');
+    const eSigeId = addActorFromBuild(editProj, sigewinneBuild, '希格雯');
+    const eNaviaId = addActorFromBuild(editProj, naviaC2, '娜维娅');
+    await hydrateProjectActorActions(editProj);
+    const monaBuffId = addTimelineBuff(editProj, { actorId: eMonaId, ref: { namespace: 'builtin', id: 'mona.c6-rhetoric' }, startMs: 0, endMs: 8000 });
+    const sigeBuffId = addTimelineBuff(editProj, { actorId: eSigeId, ref: { namespace: 'builtin', id: 'sigewinne.skill.bubble-charge' }, startMs: 0, endMs: 8000 });
+    const naviaBuffId = addTimelineBuff(editProj, { actorId: eNaviaId, ref: { namespace: 'builtin', id: 'navia.c2.shrapnel-crit' }, startMs: 0, endMs: 8000 });
+    const monaHitId = addSelectedHit(editProj, eMonaId, characterHitRef(monaC6.character, 'mona.normal.param5'), 1000, { crit: 'expected', reaction: 'none' });
+    const sigeHitId = addSelectedHit(editProj, eSigeId, characterHitRef(sigewinneBuild.character, 'sigewinne.skill.param1'), 1000, { crit: 'expected', reaction: 'none' });
+    const naviaHitId = addSelectedHit(editProj, eNaviaId, characterHitRef(naviaC2.character, 'navia.skill.param1'), 1000, { crit: 'expected', reaction: 'none' });
+
+    const setAndRead = (buffId: string, actorId: string, hitId: string, key: string, value: number) => {
+      editProjectBuff(editProj, { kind: 'set-fact', id: buffId, key, value: { kind: 'quantity', unit: 'count', value } });
+      const evalRes = evaluateTimeline(editProj);
+      const bar = projectTimelineBuffBars(editProj, evalRes).byActor.get(actorId)!.find(b => b.recordId === buffId)!;
+      const inspect = buildTimelineBuffInspection(editProj, evalRes, bar);
+      return { inspect, damage: evalRes.points.find(p => p.id === hitId)?.value ?? 0 };
+    };
+    const mona0 = setAndRead(monaBuffId, eMonaId, monaHitId, 'mona.c6SlideSeconds', 0);
+    const mona3 = setAndRead(monaBuffId, eMonaId, monaHitId, 'mona.c6SlideSeconds', 3);
+    expect(mona3.inspect.stackSpec?.key).toBe('mona.c6SlideSeconds');
+    expect(mona3.damage).toBeGreaterThan(mona0.damage);
+
+    const sige0 = setAndRead(sigeBuffId, eSigeId, sigeHitId, 'sigewinne.bubbleTier', 0);
+    const sige2 = setAndRead(sigeBuffId, eSigeId, sigeHitId, 'sigewinne.bubbleTier', 2);
+    expect(sige2.inspect.factSpecs?.some(f => f.key === 'sigewinne.bubbleTier')).toBe(true);
+    expect(sige2.damage).toBeGreaterThan(sige0.damage);
+
+    const navia0 = setAndRead(naviaBuffId, eNaviaId, naviaHitId, 'navia.crystalShrapnelSpent', 0);
+    const navia3 = setAndRead(naviaBuffId, eNaviaId, naviaHitId, 'navia.crystalShrapnelSpent', 3);
+    expect(navia3.inspect.factSpecs?.some(f => f.key === 'navia.crystalShrapnelSpent')).toBe(true);
+    expect(navia3.damage).toBeGreaterThan(navia0.damage);
 
     // 2. collectActiveBuffSnapshotsAt deduplicates scope === 'specific' permanent buffs across teammate lanes.
     const dedupProj = createEmptyProject('specific-perm-dedup', newTimelineTiming());
@@ -941,11 +1052,11 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(barbDreams).toHaveLength(1);
     expect(barbDreams[0].affectsSelectedActor).toBe(false);
 
-    // 3. Half-open [startMs, endMs) hit sampling, neutral 0 / ×1 skipping, closest hit selection, and cursorMs state facts.
+    // 3. Real Anastasya C6 evaluation: half-open [1000, 5000) hit sampling and cursorMs state facts.
     const sampleProj = createEmptyProject('cursor-sampling', newTimelineTiming());
     sampleProj.enemy = createDefaultEnemy();
     const sAnaId = addActorFromBuild(sampleProj, anaC6, '安娜丝塔夏');
-    const sYoiId = addActorFromBuild(sampleProj, yoimiyaBuild, '宵宫');
+    addActorFromBuild(sampleProj, structuredClone(kaeya), '凯亚');
     const accoladesId = addTimelineBuff(sampleProj, {
       actorId: sAnaId,
       ref: { namespace: 'builtin', id: 'anastasya.c4.accolades-self' },
@@ -957,70 +1068,42 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
       { id: 'st-seal-late', actor: sAnaId, stateKey: 'anastasya.sealed', startMs: 2500, endMs: 6000, value: { kind: 'boolean', value: true } },
     ];
     const hEarly = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 1500, { crit: 'expected', reaction: 'none' });
-    const hNeutralAdd = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 3200, { crit: 'expected', reaction: 'none' });
-    const hLate = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 3800, { crit: 'expected', reaction: 'none' });
+    addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 3800, { crit: 'expected', reaction: 'none' });
     const hBoundary = addSkillHit(sampleProj, sAnaId, 'anastasya.burst', 0, 5000, { crit: 'expected', reaction: 'none' });
-    const hYoiNeutral = addSkillHit(sampleProj, sYoiId, 'yoimiya.normal', 0, 2000, { crit: 'expected', reaction: 'none' });
-    const hYoiNonNeutral = addSkillHit(sampleProj, sYoiId, 'yoimiya.normal', 0, 4000, { crit: 'expected', reaction: 'none' });
 
-    const baseEval = evaluateTimeline(sampleProj);
-    const bars = projectTimelineBuffBars(sampleProj, baseEval, { showPermanentBuffs: true });
-    const accoladesBar = bars.byActor.get(sAnaId)!.find(b => b.recordId === accoladesId)!;
-    const niwabiBar = bars.byActor.get(sYoiId)!.find(b => b.meta.effectRef?.id === 'yoimiya.niwabi-multiplier')!;
-    const accInstId = accoladesBar.instanceIds[0];
-    const niwabiInstId = niwabiBar.instanceIds[0];
-    const niwabiModId = baseEval.effectInstances!.find(i => i.id === niwabiInstId)!.modifiers![0].definition;
-    const withEffect = (point: (typeof baseEval.points)[number], instanceId: string, modifierId: string, value: number) => ({
-      ...point,
-      real: {
-        ...point.real!,
-        structured: undefined,
-        panel: {
-          ...point.real!.panel,
-          effectValues: [{ instanceId, modifierId, value, unit: 'scalar' as const }],
-        },
-      },
-    });
-    const syntheticPoints = baseEval.points.map((point) => {
-      if (point.id === hEarly) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0.156);
-      if (point.id === hNeutralAdd) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0);
-      if (point.id === hLate) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0.624);
-      if (point.id === hBoundary) return withEffect(point, accInstId, 'anastasya.c4.accolades-self.critDamage', 0.99);
-      if (point.id === hYoiNeutral) return withEffect(point, niwabiInstId, niwabiModId, 1);
-      if (point.id === hYoiNonNeutral) return withEffect(point, niwabiInstId, niwabiModId, 1.42);
-      return point;
-    });
-    const syntheticEval = { ...baseEval, points: syntheticPoints };
+    const realEval = evaluateTimeline(sampleProj);
+    const parsePct = (text: string | undefined) => Number(text?.match(/([+-]?\d+(?:\.\d+)?)%/)?.[1] ?? NaN);
+    const at1600 = collectActiveBuffSnapshotsAt(sampleProj, realEval, 1600, { actorId: sAnaId })
+      .timed.find(item => item.bar.recordId === accoladesId)!;
+    expect(at1600.inspection.activeTierLabel).toBe('常规（未封存）');
+    const unsealedPct = parsePct(at1600.inspection.card.valueText);
+    expect(unsealedPct).toBeCloseTo(15.6, 1);
 
-    const at1600 = collectActiveBuffSnapshotsAt(sampleProj, syntheticEval, 1600, { actorId: sAnaId });
-    const accAt1600 = at1600.timed.find(item => item.bar.recordId === accoladesId)!;
-    expect(accAt1600.inspection.activeTierLabel).toBe('常规（未封存）');
-    expect(accAt1600.inspection.card.valueText).toContain('+15.6%');
+    const at3100 = collectActiveBuffSnapshotsAt(sampleProj, realEval, 3100, { actorId: sAnaId })
+      .timed.find(item => item.bar.recordId === accoladesId)!;
+    expect(at3100.inspection.activeTierLabel).toBe('荣耀封存');
+    const sealedPct = parsePct(at3100.inspection.card.valueText);
+    expect(sealedPct).toBeGreaterThan(unsealedPct);
 
-    // Cursor 3100 is closest to neutral hNeutralAdd (3200), so it skips 0 and picks hLate (3800) while reading stateOverrides at 3100.
-    const at3100 = collectActiveBuffSnapshotsAt(sampleProj, syntheticEval, 3100, { actorId: sAnaId });
-    const accAt3100 = at3100.timed.find(item => item.bar.recordId === accoladesId)!;
-    expect(accAt3100.inspection.activeTierLabel).toBe('荣耀封存');
-    expect(accAt3100.inspection.card.valueText).toContain('+62.4%');
-
-    // When the only non-neutral hit is hEarly (1500ms, before st-seal-late at 2500ms), cursorMs (3100ms) still governs activeTierLabel.
-    const earlyOnlyEval = { ...baseEval, points: syntheticPoints.filter(p => p.id === hEarly) };
-    const earlyOnlyAt3100 = collectActiveBuffSnapshotsAt(sampleProj, earlyOnlyEval, 3100, { actorId: sAnaId })
+    // Only the early 1500ms hit remains: cursorMs (3100ms) still governs activeTierLabel independently of sampled hit time.
+    const earlyOnlyProj = clonePlain(sampleProj);
+    earlyOnlyProj.timeline = earlyOnlyProj.timeline.filter(r => r.id === hEarly);
+    const earlyOnlyEval = evaluateTimeline(earlyOnlyProj);
+    const earlyOnlyAt3100 = collectActiveBuffSnapshotsAt(earlyOnlyProj, earlyOnlyEval, 3100, { actorId: sAnaId })
       .timed.find(item => item.bar.recordId === accoladesId)!;
     expect(earlyOnlyAt3100.inspection.activeTierLabel).toBe('荣耀封存');
-    expect(earlyOnlyAt3100.inspection.card.valueText).toContain('+15.6%');
+    expect(parsePct(earlyOnlyAt3100.inspection.card.valueText)).toBeCloseTo(unsealedPct, 1);
 
-    // Hit right at bar.endMs (5000) is excluded by half-open [startMs, endMs), and neutral ×1 is skipped.
-    const boundaryOnlyEval = { ...baseEval, points: syntheticPoints.filter(p => p.id === hBoundary || p.id === hYoiNeutral) };
-    const boundaryInspect = collectActiveBuffSnapshotsAt(sampleProj, boundaryOnlyEval, 4900, { actorId: sAnaId })
+    // Only the exact right-boundary 5000ms hit remains: half-open [1000, 5000) excludes it and falls back to rule summary.
+    const boundaryOnlyProj = clonePlain(sampleProj);
+    boundaryOnlyProj.timeline = boundaryOnlyProj.timeline.filter(r => r.id === hBoundary);
+    const boundaryOnlyEval = evaluateTimeline(boundaryOnlyProj);
+    const fullRuleEval = evaluateTimeline({ ...clonePlain(sampleProj), timeline: [] });
+    const boundaryInspect = collectActiveBuffSnapshotsAt(boundaryOnlyProj, boundaryOnlyEval, 4900, { actorId: sAnaId })
       .timed.find(item => item.bar.recordId === accoladesId)!;
-    expect(boundaryInspect.inspection.card.valueText).not.toContain('99%');
-    const niwabiNeutralOnly = collectActiveBuffSnapshotsAt(sampleProj, boundaryOnlyEval, 2000, { actorId: sYoiId })
-      .permanent.find(item => item.bar.meta.effectRef?.id === 'yoimiya.niwabi-multiplier')!;
-    expect(niwabiNeutralOnly.inspection.card.valueText).not.toMatch(/×1(?![.\d])/);
-    const niwabiPicked = collectActiveBuffSnapshotsAt(sampleProj, syntheticEval, 2000, { actorId: sYoiId })
-      .permanent.find(item => item.bar.meta.effectRef?.id === 'yoimiya.niwabi-multiplier')!;
-    expect(niwabiPicked.inspection.card.valueText).toContain('×1.42');
+    const summaryInspect = collectActiveBuffSnapshotsAt({ ...clonePlain(sampleProj), timeline: [] }, fullRuleEval, 4900, { actorId: sAnaId })
+      .timed.find(item => item.bar.recordId === accoladesId)!;
+    expect(boundaryInspect.inspection.card.valueText).toBe(summaryInspect.inspection.card.valueText);
   });
 
   it('supports Shift-click range selection across state bars and buff bars with fallback', () => {

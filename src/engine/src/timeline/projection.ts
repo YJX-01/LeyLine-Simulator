@@ -15,6 +15,7 @@ import {
 } from '@leyline/schema';
 import { mergeActionVariantSpec } from '../calculation/project/actions';
 import { compareTimelineRecords, createDefaultEnemy } from '../calculation/project/project-primitives';
+import { readActorEnergyCapacity } from '../calculation/runtime/effects';
 import { calculatorHitElement } from '../calculation/snapshot';
 import { resolveActionItem } from './schedule-summary';
 import { resolveActionTiming } from './timing';
@@ -40,20 +41,6 @@ interface ActionTimingEstimate {
   estimated: boolean;
   timingSource: TimingSource;
   gapReason?: string;
-}
-
-/** Read an actor's burst energy capacity parameter (0 for special/no-energy bursts, undefined if unavailable). */
-export function readActorEnergyCapacity(
-  project: Project,
-  actor: Project['candidate']['actors'][number] | undefined,
-): number | undefined {
-  const burst = actor?.build?.character.talents.find(talent => talent.category === 'burst');
-  if (!actor?.build || !burst || burst.energyCapacity === undefined) return undefined;
-  if (burst.energyCapacity === 0) return 0;
-  const reader = createTalentRankReader(project.candidate.actors);
-  const rank = reader(actor.build, 'burst');
-  const val = talentParameterAt(burst, burst.energyCapacity.parameter, rank);
-  return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
 }
 
 /** Return the actor's burst energy capacity with a 60-energy fallback when metadata omits a positive capacity. */

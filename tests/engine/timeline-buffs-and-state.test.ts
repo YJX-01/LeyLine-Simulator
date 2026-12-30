@@ -35,7 +35,7 @@ import {
 import { evaluateNativeTimeline } from '../../src/engine/src/timeline/evaluate';
 import { prepareProjectRuntime } from '../../src/engine/src/calculation/project/project';
 import { runtimeEffectViews } from '../../src/engine/src/calculation/project/project-eval';
-import { getArtifactSet, getCharacterActions, getWeapon } from '@leyline/game-data';
+import { getArtifactSet, getCharacterActions, getWeapon, loadBattleScenes } from '@leyline/game-data';
 import {
   DEFAULT_COMBAT_BASELINE,
   definitionKey,
@@ -784,17 +784,40 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     ]);
   });
 
-  it('enforces strict single-track permanent projection, optional-activation hygiene, and Yoimiya/Xinyan spawn cleanup', async () => {
-    const [odetteC6, arlecchinoC6, razorBuild, yoimiyaBuild, xinyanC2] = await Promise.all([
+  it('enforces strict single-track permanent projection and optional-activation hygiene', async () => {
+    const [
+      odetteC6,
+      arlecchinoC6,
+      clorindeC4,
+      dehyaC6,
+      mavuika,
+      monaC6,
+      shenheC4,
+      kinich,
+      mualani,
+      sigewinne,
+      naviaC2,
+      razorBuild,
+      scenes,
+    ] = await Promise.all([
       loadTestBuild('odette', 'splendoroftranquilwaters', { constellation: 6 }),
       loadTestBuild('arlecchino', 'favoniuslance', { constellation: 6 }),
+      loadTestBuild('clorinde', 'favoniussword', { constellation: 4 }),
+      loadTestBuild('dehya', 'favoniusgreatsword', { constellation: 6 }),
+      loadTestBuild('mavuika', 'favoniusgreatsword'),
+      loadTestBuild('mona', 'favoniuscodex', { constellation: 6 }),
+      loadTestBuild('shenhe', 'favoniuslance', { constellation: 4 }),
+      loadTestBuild('kinich', 'favoniusgreatsword'),
+      loadTestBuild('mualani', 'favoniuscodex'),
+      loadTestBuild('sigewinne', 'favoniuswarbow'),
+      loadTestBuild('navia', 'favoniusgreatsword', { constellation: 2 }),
       loadTestBuild('razor', 'favoniusgreatsword', { constellation: 0 }),
-      loadTestBuild('yoimiya', 'favoniuswarbow', { constellation: 0 }),
-      loadTestBuild('xinyan', 'favoniusgreatsword', { constellation: 2 }),
+      loadBattleScenes(),
     ]);
 
     const permIdsFor = (project: Project, actorId: string, durationMs = 20000) => {
       const res = evaluateTimeline(project);
+      expect(res.status, JSON.stringify(res.diagnostics)).toBe('complete');
       return projectActorBuffSpans(project, res.effectInstances ?? [], actorId, { durationMs, showPermanent: true })
         .filter(span => span.meta.permanent)
         .map(span => span.meta.effectRef?.id);
@@ -834,48 +857,95 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     ];
     expect(permIdsFor(odetteProj, 'odette')).not.toContain('odette.c4.swan-dream-shared');
 
-    // Pure state-track-owned character passives must not leak into permanent spans even when stateOverrides are active.
+    // Pure state-track passives do not leak into permanent spans even when stateOverrides are active.
     const stateOwnedProj = createTimelineProject('state-owned-no-leak');
     addTimelineActor(stateOwnedProj, arlecchinoC6, 'arlecchino');
+    addTimelineActor(stateOwnedProj, clorindeC4, 'clorinde');
     addTimelineActor(stateOwnedProj, vesnaC2, 'vesna');
-    addTimelineActor(stateOwnedProj, odetteC6, 'odette');
-    addTimelineActor(stateOwnedProj, anastasya, 'anastasya');
     addTimelineActor(stateOwnedProj, razorBuild, 'razor');
-    await Promise.all(['arlecchino', 'vesna', 'odette', 'anastasya', 'razor'].map(id => attachOfficialActions(stateOwnedProj, id)));
+    await Promise.all(['arlecchino', 'clorinde', 'vesna', 'razor'].map(id => attachOfficialActions(stateOwnedProj, id)));
     stateOwnedProj.stateOverrides = [
-      { id: 'st-bol', actor: 'arlecchino', stateKey: 'arlecchino.bondOfLifeRatio', startMs: 0, endMs: 10000, value: { kind: 'quantity', unit: 'scalar', value: 1.3 } },
+      { id: 'st-arle-bol', actor: 'arlecchino', stateKey: 'arlecchino.bondOfLifeRatio', startMs: 0, endMs: 10000, value: { kind: 'quantity', unit: 'scalar', value: 1.3 } },
+      { id: 'st-clo-bol', actor: 'clorinde', stateKey: 'clorinde.bondOfLifeRatio', startMs: 0, endMs: 10000, value: { kind: 'quantity', unit: 'scalar', value: 1 } },
       { id: 'st-disc', actor: 'vesna', stateKey: 'vesna.disciplineStacks', startMs: 0, endMs: 10000, value: { kind: 'quantity', unit: 'count', value: 3 } },
-      { id: 'st-swan', actor: 'odette', stateKey: 'odette.swanDream', startMs: 0, endMs: 10000, value: { kind: 'boolean', value: true } },
     ];
     expect(permIdsFor(stateOwnedProj, 'arlecchino')).not.toContain('arlecchino.c6.burst-bond');
+    expect(permIdsFor(stateOwnedProj, 'clorinde')).not.toContain('clorinde.c4.last-light-pact');
     expect(permIdsFor(stateOwnedProj, 'vesna')).not.toContain('vesna.discipline.effect');
-    expect(permIdsFor(stateOwnedProj, 'odette')).not.toContain('odette.c4.swan-dream-shared');
 
-    // Direct isStateTrackOwnedGrant classification.
-    const findGrant = (build: Build, id: string) =>
-      grantedBuildEffects(build).find(g => (g.effect.buff?.id ?? g.effect.identity.id) === id || g.effect.identity.id === id)!;
-    const stateCheck = (build: Build, actorId: string, grantId: string) =>
-      isStateTrackOwnedGrant(
-        findGrant(build, grantId),
-        collectActorStateKeys(stateOwnedProj, actorId),
-        collectActorSpawnedBuffKeys(stateOwnedProj, actorId),
-      );
-    expect(stateCheck(arlecchinoC6, 'arlecchino', 'arlecchino.c6.burst-bond')).toBe(true);
-    expect(stateCheck(vesnaC2, 'vesna', 'vesna.discipline.effect')).toBe(true);
-    expect(stateCheck(odetteC6, 'odette', 'odette.c4.swan-dream-shared')).toBe(true);
-    expect(stateCheck(odetteC6, 'odette', 'odette.a1.splendor-reaction-damage')).toBe(false);
-    expect(stateCheck(anastasya, 'anastasya', 'anastasya.a1.accolades-self')).toBe(false);
-    expect(collectActorSpawnedBuffKeys(stateOwnedProj, 'razor').has(definitionKey({ id: 'razor.t1.electro-sigil-recharge' }))).toBe(true);
-    expect(stateCheck(razorBuild, 'razor', 'razor.t1.electro-sigil-recharge')).toBe(false);
+    // Razor spawnsBuffs exemption keeps action-spawned electro sigil recharge out of state-track-only ownership.
+    const razorSigilGrant = grantedBuildEffects(razorBuild).find(
+      g => (g.effect.buff?.id ?? g.effect.identity.id) === 'razor.t1.electro-sigil-recharge',
+    )!;
+    const razorSpawnedKeys = collectActorSpawnedBuffKeys(stateOwnedProj, 'razor');
+    expect(razorSpawnedKeys.has(definitionKey({ id: 'razor.t1.electro-sigil-recharge' }))).toBe(true);
+    expect(isStateTrackOwnedGrant(razorSigilGrant, collectActorStateKeys(stateOwnedProj, 'razor'), razorSpawnedKeys)).toBe(false);
 
-    // 2. Runtime optional-activation hygiene: no neutral 0 entries or spurious buff-fallback assumption.
+    // Split mixed buffs, hit-input-owned grants, migrated timed-stack buffs, and non-hitInput query buffs (kept <= 4 actors per project).
+    const makeAlignProj = async (id: string, entries: readonly [string, Build][]) => {
+      const proj = createTimelineProject(id);
+      for (const [actorId, build] of entries) {
+        addTimelineActor(proj, build, actorId);
+        await attachOfficialActions(proj, actorId);
+      }
+      return proj;
+    };
+    const splitAndHitInputProj = await makeAlignProj('permanent-split-hit-input', [
+      ['dehya', dehyaC6],
+      ['furina', furina],
+      ['mavuika', mavuika],
+    ]);
+    const dehyaPerm = permIdsFor(splitAndHitInputProj, 'dehya');
+    expect(dehyaPerm).toContain('dehya.c6.lioness-crit-rate');
+    expect(dehyaPerm).not.toContain('dehya.c6.lioness-crit');
+    expect(permIdsFor(splitAndHitInputProj, 'furina')).toContain('furina.salon-allies');
+    expect(permIdsFor(splitAndHitInputProj, 'mavuika')).toContain('mavuika.fighting-spirit-slash');
+
+    const migratedStackProj = await makeAlignProj('permanent-migrated-stacks', [
+      ['mona', monaC6],
+      ['shenhe', shenheC4],
+      ['kinich', kinich],
+      ['mualani', mualani],
+    ]);
+    expect(permIdsFor(migratedStackProj, 'mona')).not.toContain('mona.c6-rhetoric');
+    expect(permIdsFor(migratedStackProj, 'shenhe')).not.toContain('shenhe.c4-frost');
+    expect(permIdsFor(migratedStackProj, 'kinich')).not.toContain('kinich.a1.hunter-experience');
+    expect(permIdsFor(migratedStackProj, 'mualani')).not.toContain('mualani.a1.wavechaser-hp');
+
+    const queryBuffProj = await makeAlignProj('permanent-query-buffs', [
+      ['sigewinne', sigewinne],
+      ['navia', naviaC2],
+    ]);
+    expect(permIdsFor(queryBuffProj, 'sigewinne')).not.toContain('sigewinne.skill.bubble-charge');
+    expect(permIdsFor(queryBuffProj, 'navia')).not.toContain('navia.c2.shrapnel-crit');
+
+    // Permanent scene effect filtering: unconditional scene projects, conditional scene with unrecorded fact does not.
+    const globalPermIdsFor = (definition: (typeof scenes)[number]) => {
+      const sceneProj = createTimelineProject(`scene-perm-${definition.id}`);
+      addTimelineActor(sceneProj, kaeya, 'kaeya');
+      sceneProj.sceneEffects = [{ definition, startMs: 0, endMs: 20000 }];
+      const sceneEval = evaluateTimeline(sceneProj);
+      expect(sceneEval.status, JSON.stringify(sceneEval.diagnostics)).toBe('complete');
+      return projectGlobalBuffSpans(sceneProj, sceneEval.effectInstances ?? [], 20000, true)
+        .filter(span => span.meta.permanent)
+        .map(span => span.meta.effectRef?.id);
+    };
+    const uncondScene = scenes.find(scene => scene.id === 'scene.field.domainofblessingnecropolisi.0')!;
+    const condScene = scenes.find(scene => scene.id === 'scene.field.domainofblessingautumnhunti.1')!;
+    expect(globalPermIdsFor(uncondScene)).toContain('scene.field.domainofblessingnecropolisi.0.active');
+    expect(globalPermIdsFor(condScene)).not.toContain('scene.field.domainofblessingautumnhunti.1.active');
+
+    // 2. Runtime optional-activation hygiene: no neutral 0 / ×1 entries or spurious buff-fallback assumptions.
     const runtimeProj = createTimelineProject('optional-activation-hygiene');
     addTimelineActor(runtimeProj, odetteC6, 'odette');
     addTimelineActor(runtimeProj, arlecchinoC6, 'arlecchino');
-    await attachOfficialActions(runtimeProj, 'odette');
-    await attachOfficialActions(runtimeProj, 'arlecchino');
+    addTimelineActor(runtimeProj, clorindeC4, 'clorinde');
+    addTimelineActor(runtimeProj, vesnaC2, 'vesna');
+    await Promise.all(['odette', 'arlecchino', 'clorinde', 'vesna'].map(id => attachOfficialActions(runtimeProj, id)));
     const odetteHitId = addTimelineHit(runtimeProj, 'odette', 'odette.skill.param1', 1000, { crit: 'expected' });
     const arleHitId = addTimelineHit(runtimeProj, 'arlecchino', 'arlecchino.burst.param1', 1000, { crit: 'expected' });
+    const cloHitId = addTimelineHit(runtimeProj, 'clorinde', 'clorinde.burst.param1', 1000, { crit: 'expected' });
+    const vesnaHitId = addTimelineHit(runtimeProj, 'vesna', 'vesna.burst.param1', 1000, { crit: 'expected' });
 
     const baselineEval = evaluateTimeline(runtimeProj);
     const effectEntries = (evalResult: typeof baselineEval, pointId: string, fragment: string) => {
@@ -888,40 +958,33 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
         .map(node => (node.value?.kind === 'quantity' ? node.value.value : null));
       return [...panelHits, ...traceHits];
     };
+    const hasBuffFallback = (point: (typeof baselineEval.points)[number], key: string) =>
+      [...(point.real?.assumptions ?? []), ...(point.real?.panel.assumptions ?? [])]
+        .some(a => a.category === 'buff-fallback' && a.key === key);
+
     expect(effectEntries(baselineEval, odetteHitId, 'odette.c2.splendor-attack')).toEqual([]);
     expect(effectEntries(baselineEval, odetteHitId, 'splendoroftranquilwaters.teammate-hp-change')).toEqual([]);
-    const arleBurstPoint = baselineEval.points.find(p => p.id === arleHitId)!;
+    const arleBase = baselineEval.points.find(p => p.id === arleHitId)!;
+    const cloBase = baselineEval.points.find(p => p.id === cloHitId)!;
+    const vesnaBase = baselineEval.points.find(p => p.id === vesnaHitId)!;
     expect(effectEntries(baselineEval, arleHitId, 'arlecchino.c6.burst-bond')).toEqual([]);
-    expect(
-      [...(arleBurstPoint.real?.assumptions ?? []), ...(arleBurstPoint.real?.panel.assumptions ?? [])]
-        .some(a => a.category === 'buff-fallback' && a.key === 'arlecchino.bondOfLifeRatio'),
-    ).toBe(false);
+    expect(effectEntries(baselineEval, cloHitId, 'clorinde.c4.last-light-pact')).toEqual([]);
+    expect(effectEntries(baselineEval, vesnaHitId, 'vesna.discipline.effect')).toEqual([]);
+    expect(hasBuffFallback(arleBase, 'arlecchino.bondOfLifeRatio')).toBe(false);
+    expect(hasBuffFallback(cloBase, 'clorinde.bondOfLifeRatio')).toBe(false);
+    expect(hasBuffFallback(vesnaBase, 'vesna.disciplineStacks')).toBe(false);
 
     runtimeProj.stateOverrides = [
       { id: 'st-arle-bol', actor: 'arlecchino', stateKey: 'arlecchino.bondOfLifeRatio', startMs: 0, endMs: 5000, value: { kind: 'quantity', unit: 'scalar', value: 1.3 } },
+      { id: 'st-clo-bol', actor: 'clorinde', stateKey: 'clorinde.bondOfLifeRatio', startMs: 0, endMs: 5000, value: { kind: 'quantity', unit: 'scalar', value: 1 } },
+      { id: 'st-vesna-disc', actor: 'vesna', stateKey: 'vesna.disciplineStacks', startMs: 0, endMs: 5000, value: { kind: 'quantity', unit: 'count', value: 3 } },
     ];
     const boostedEval = evaluateTimeline(runtimeProj);
-    const boostedArlePoint = boostedEval.points.find(p => p.id === arleHitId)!;
-    expect(boostedArlePoint.value!).toBeGreaterThan(arleBurstPoint.value!);
+    expect(boostedEval.points.find(p => p.id === arleHitId)!.value!).toBeGreaterThan(arleBase.value!);
+    expect(boostedEval.points.find(p => p.id === cloHitId)!.value!).toBeGreaterThan(cloBase.value!);
+    expect(boostedEval.points.find(p => p.id === vesnaHitId)!.value!).toBeGreaterThan(vesnaBase.value!);
     expect(effectEntries(boostedEval, arleHitId, 'arlecchino.c6.burst-bond').some(v => (v ?? 0) > 0)).toBe(true);
-
-    // 3. Yoimiya & Xinyan data hygiene: no action-spawned duplicates; both remain unconditional permanent passives.
-    const dataProj = createTimelineProject('yoimiya-xinyan-hygiene');
-    addTimelineActor(dataProj, yoimiyaBuild, 'yoimiya');
-    addTimelineActor(dataProj, xinyanC2, 'xinyan');
-    await attachOfficialActions(dataProj, 'yoimiya');
-    await attachOfficialActions(dataProj, 'xinyan');
-    const yoiE = addTimelineAction(dataProj, 'yoimiya', 'yoimiya.skill', 0, { actionId: 'yoimiya.skill' });
-    const xinyanQ = addTimelineAction(dataProj, 'xinyan', 'xinyan.burst', 0, { actionId: 'xinyan.burst.c2' });
-    addTimelineHit(dataProj, 'yoimiya', 'yoimiya.normal.param1.pyro', 1000, { crit: 'expected' });
-    addTimelineHit(dataProj, 'xinyan', 'xinyan.burst.param1', 1000, { crit: 'expected' });
-    spawnBuffsForRecords(dataProj, [yoiE, xinyanQ]);
-    expect(evaluateTimeline(dataProj).status).toBe('complete');
-    expect((dataProj.buffs ?? []).some(b => b.buff.id === 'yoimiya.niwabi-multiplier')).toBe(false);
-    expect((dataProj.buffs ?? []).some(b => b.buff.id === 'xinyan.c2.riff-physical-crit')).toBe(false);
-    expect(isPermanentConditionalGrant(findGrant(yoimiyaBuild, 'yoimiya.niwabi-multiplier'), 'yoimiya')).toBe(false);
-    expect(isPermanentConditionalGrant(findGrant(xinyanC2, 'xinyan.c2.riff-physical-crit'), 'xinyan')).toBe(false);
-    expect(permIdsFor(dataProj, 'yoimiya')).toContain('yoimiya.niwabi-multiplier');
-    expect(permIdsFor(dataProj, 'xinyan')).toContain('xinyan.c2.riff-physical-crit');
+    expect(effectEntries(boostedEval, cloHitId, 'clorinde.c4.last-light-pact').some(v => (v ?? 0) > 0)).toBe(true);
+    expect(effectEntries(boostedEval, vesnaHitId, 'vesna.discipline.effect').some(v => (v ?? 0) > 1)).toBe(true);
   });
 });

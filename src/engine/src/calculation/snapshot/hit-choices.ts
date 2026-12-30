@@ -17,7 +17,7 @@ import {
   formulaTemplateOf,
   staticRankSatisfied,
   type NumericRelation,
-} from '../runtime/condition-presets';
+} from '../runtime/effect-predicates';
 import { isHexerei, suppliesMoonsign } from '../runtime/effects';
 import { countMatchingTeamActors } from './conditions';
 

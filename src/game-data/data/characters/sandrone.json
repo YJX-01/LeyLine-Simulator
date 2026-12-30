@@ -1205,7 +1205,7 @@
       "description": "<color=#FFD780FF>辉映·星烁</color>：重击发射的冷凝射线的暴击伤害提升40%，且每次发射冷凝射线时，都会使本次<color=#FFD780FF>{LINK#N11330001}解算{/LINK}</color>模式期间，发射的所有冷凝射线的暴击伤害进一步提升20%，该效果至多叠加3层。",
       "buffs": [
         {
-          "id": "sandrone.c2.laser-crit",
+          "id": "sandrone.c2.laser-crit-base",
           "appliesTo": {
             "hitIds": [
               "sandrone.normal.param6",
@@ -1225,7 +1225,24 @@
                 "amount": 0.4,
                 "unit": "scalar"
               }
-            },
+            }
+          ]
+        },
+        {
+          "id": "sandrone.c2.laser-crit",
+          "appliesTo": {
+            "hitIds": [
+              "sandrone.normal.param6",
+              "sandrone.normal.param11",
+              "sandrone.c6.cluster-laser-stellar-conduct",
+              "sandrone.c6.cluster-laser-stellar-swirl"
+            ],
+            "families": [
+              "stellar-conduct",
+              "stellar-swirl"
+            ]
+          },
+          "modifiers": [
             {
               "target": "attribute.critDamage",
               "value": {
@@ -1705,9 +1722,13 @@
         "alias": "一命解算星烁增伤",
         "note": "<b>一命</b>，处于重击<b>解算</b>模式时，全队<b>星烁反应</b>伤害提升<b>30%</b>（Q后秒接重击可使光束吃到）"
       },
+      "sandrone.c2.laser-crit-base": {
+        "alias": "二命激光基础暴伤",
+        "note": "<b>二命</b>，<b>辉映</b>下重击<b>冷凝射线</b>的暴击伤害常驻提升<b>40%</b>"
+      },
       "sandrone.c2.laser-crit": {
         "alias": "二命激光叠层暴伤",
-        "note": "<b>二命</b>，<b>辉映</b>下重击<b>冷凝射线</b>基础提升<b>40%暴伤</b>，每发叠<b>20%暴伤</b>，至多<b>3层</b>（满层共<b>100%</b>）"
+        "note": "<b>二命</b>，<b>辉映</b>下重击<b>冷凝射线</b>每次发射叠<b>20%暴伤</b>，至多<b>3层</b>（至多<b>60%</b>）"
       },
       "sandrone.c6.stellar-elevation": {
         "alias": "六命自身星烁擢升",

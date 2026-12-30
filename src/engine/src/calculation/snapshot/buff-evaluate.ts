@@ -23,18 +23,23 @@ import {
   bindingSubject,
   calculatorHitRadiance,
   calculatorPersonalInfusion,
-  compareNumericRelation,
-  derivedTeamFactKeys,
-  effectDynamicFactDeps,
-  formulaTemplateOf,
   hitPremiseFacts,
-  isUnconditionalPermanentEffect,
-  reduceConditionGroup,
   selectedHitBranchPredicate,
   selectionFacts,
   type CalculatorFactField,
   type CalculatorFactSetting,
 } from '../runtime/condition-presets';
+import {
+  buildStaticTeamFacts,
+  compareNumericRelation,
+  derivedTeamFactKeys,
+  effectDynamicFactDeps,
+  entityHitInputKeys,
+  evaluateStaticPermanentPredicate,
+  formulaTemplateOf,
+  isUnconditionalPermanentEffect,
+  reduceConditionGroup,
+} from '../runtime/effect-predicates';
 import { resolveConfirmedBuffPredicateDefaults } from '../runtime/effect-resolution';
 import {
   buffEndMs,
@@ -370,7 +375,9 @@ function resolveBuffQueryState(
     const inheritedFact = inherited.get(JSON.stringify(targetSubject))?.[factKey];
     return inheritedFact !== undefined && inheritedFact.provenance !== 'preset' && inheritedFact.value != null;
   };
+  const staticTeamFacts = buildStaticTeamFacts(members);
   return {
+    project, staticTeamFacts,
     sourceId, recipientId, selected, reaction, hasQueryTarget: Boolean(selected || reaction), skill, hit, family, frame,
     targets, skillRankActors, hitFactValues, hitPremiseValues, derived, inherited, readTalentParameter, hasExplicitFact,
     members, builds, rank, context, current, timeMs, recordId, order, disabled, applications,
@@ -531,6 +538,7 @@ function mergeEffectiveIntervalFacts(
 type GrantPremise = {
   grant: MatchedGrant;
   isUnconditional: boolean;
+  staticPredicateMet: boolean;
   controls: BuffControlSpec;
   castInfo: CastTriggerInfo;
   teammate: boolean;
@@ -560,7 +568,8 @@ function resolveGrantPremise(
     || (target === 'attribute.skillTalentLevelBonus' && query.skillRankActors.has(query.recipientId));
   if (query.hasQueryTarget && isDamageConditionalTarget(target, entity.calculation.bundle.attributes) && !relevant) return undefined;
 
-  const depOptions = scene ? { excludeKeys: new Set([scene.id]), ignoreQueryValueFacts: true } : { ignoreQueryValueFacts: true };
+  const hitInputKeys = scene ? undefined : entityHitInputKeys(entity);
+  const depOptions = scene ? { excludeKeys: new Set([scene.id]), hitInputKeys } : { hitInputKeys };
   const deps = effectDynamicFactDeps(effect, depOptions);
   const withSubject = (dep: (typeof deps.predicate)[number]) => ({
     key: dep.key,
@@ -586,6 +595,8 @@ function resolveGrantPremise(
   const hasValueFact = deps.value.length > 0;
   const explicit = effect.application === 'explicit';
   const isUnconditional = isUnconditionalPermanentEffect(effect, depOptions);
+  const staticPredicateMet = effect.trigger.kind !== 'permanent'
+    || evaluateStaticPermanentPredicate(effect.predicate, entity.calculation.bundle, ownerId, query.project, query.staticTeamFacts) !== false;
   const sources = selectActiveEffectSources(query.context, ownerId, effect, query.recipientId, position, query.disabled, query.applications);
   const hitSatisfied = Boolean(
     !teammate && effect.trigger.kind === 'permanent' && !explicit
@@ -613,7 +624,7 @@ function resolveGrantPremise(
     ownerId, effect: effect.buff ?? effect.identity, relevant, target, modifiers: [{ id: effect.identity.id, target }],
     explicit, ...(exclusive ? { exclusive } : {}), ...(baseFacts ? { facts: baseFacts } : {}), controls,
   };
-  return { grant, isUnconditional, controls, castInfo, teammate, sources, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, nextLayer, baseFacts, baseEntry };
+  return { grant, isUnconditional, staticPredicateMet, controls, castInfo, teammate, sources, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, nextLayer, baseFacts, baseEntry };
 }
 
 /** Phase 2: build triggerable cast/confirm choice when the grant can still be newly applied. */
@@ -648,7 +659,7 @@ function buildTriggerableChoice(premise: GrantPremise, query: BuffQueryState): E
 
 /** Phase 3: materialize one active runtime instance (permanent or timed interval) into a choice entry. */
 function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffectInstance, query: BuffQueryState, timeMs: number): EvaluatedItem {
-  const { grant: { ownerId, entity, effect }, isUnconditional, controls, valueFields, hasValueFact, predicateFactsExplicit, timing, baseFacts, baseEntry } = premise;
+  const { grant: { ownerId, entity, effect }, isUnconditional, staticPredicateMet, controls, valueFields, hasValueFact, predicateFactsExplicit, timing, baseFacts, baseEntry } = premise;
   const { source: sourceEvent, buffInterval } = instance;
   const endMs = buffInterval ? buffInterval.endMs : buffEndMs(effect, sourceEvent, instance.until);
   const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, buffInterval?.id ?? sourceEvent?.id ?? null);
@@ -666,10 +677,11 @@ function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffec
   const instanceValueFactsActive = !hasValueFact || valueFields.every(f => (intervalFacts && Object.hasOwn(intervalFacts, f.key)) || query.hasExplicitFact(f.key, ownerId, f.subject));
   const instanceConditionsMet = buffConditionsMet({ ownerId, controls: instanceControls, facts: baseFacts }, instanceCurrent);
   const checked = !isDisabled
+    && staticPredicateMet
     && (baseEntry.explicit ? query.applications.get(id) === true : (Boolean(buffInterval) || predicateFactsExplicit) && instanceValueFactsActive)
     && instanceConditionsMet;
   const inherent = Boolean(
-    !sourceEvent && !buffInterval && isUnconditional
+    !sourceEvent && !buffInterval && isUnconditional && staticPredicateMet
     && !controls.toggleFact && !controls.stacks && !controls.hp && instanceConditionsMet,
   );
   const effectiveIntervalFacts = buffInterval ? mergeEffectiveIntervalFacts(confirmedDefaults, intervalFacts) : undefined;
@@ -791,8 +803,23 @@ function reconcileMultiSpecRequirements(
   item: CalculatorBuffEvaluationEntry,
   specRequirements: readonly (readonly CalculatorFactSetting[])[],
   specChecked: readonly boolean[],
+  specInherent: readonly boolean[],
 ) {
   if (specRequirements.length < 2 || specChecked.length !== specRequirements.length) return;
+  const isStaticControlOnly = !item.explicit
+    && !item.disabled
+    && !item.trigger?.confirm
+    && !item.trigger?.skill
+    && !item.controls.toggleFact
+    && !item.controls.stacks
+    && !item.controls.hp
+    && !item.controls.anyRequirements?.length
+    && item.controls.fields.every(f => f.fromTrigger || (f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key)));
+  if (specRequirements.every(r => r.length === 0) && isStaticControlOnly && specInherent.some(Boolean)) {
+    item.checked = specChecked.some(Boolean);
+    item.inherent = true;
+    return;
+  }
   const specMaps = specRequirements.map(reqs => new Map(reqs.map(r => [reqSig(r), r])));
   const commonReqs = specRequirements[0].filter(r => specMaps.every(m => m.has(reqSig(r))));
   const commonSigs = new Set(commonReqs.map(reqSig));
@@ -807,6 +834,13 @@ function reconcileMultiSpecRequirements(
     }
     item.controls.requirements = commonReqs;
     if (optionalMap.size) item.controls.optionalRequirements = [...optionalMap.values()];
+    if (
+      isStaticControlOnly
+      && specRequirements.some((r, i) => r.length === commonReqs.length && specInherent[i])
+      && [...optionalMap.values()].every(r => r.subject?.kind === 'team' && derivedTeamFactKeys.has(r.key))
+    ) {
+      item.inherent = true;
+    }
     item.checked = triggerReady && specRequirements.some((r, i) => r.length === commonReqs.length && specChecked[i]);
     return;
   }
@@ -835,6 +869,7 @@ export function mergeEvaluationChoices<T extends CalculatorBuffEvaluationEntry>(
 ): T[] {
   const grouped = new Map<string, T>();
   const checkedById = new Map<string, boolean[]>();
+  const inherentById = new Map<string, boolean[]>();
   const specsById = new Map<string, CalculatorFactSetting[][]>();
   for (const choice of choices) {
     const previous = grouped.get(choice.id);
@@ -850,10 +885,12 @@ export function mergeEvaluationChoices<T extends CalculatorBuffEvaluationEntry>(
         },
       });
       checkedById.set(choice.id, [choice.checked]);
+      inherentById.set(choice.id, [Boolean(choice.inherent)]);
       specsById.set(choice.id, [[...choice.controls.requirements]]);
       continue;
     }
     checkedById.get(choice.id)!.push(choice.checked);
+    inherentById.get(choice.id)!.push(Boolean(choice.inherent));
     specsById.get(choice.id)!.push([...choice.controls.requirements]);
     mergeEntryCore(previous, choice);
     mergeExtra?.(previous, choice);
@@ -861,8 +898,11 @@ export function mergeEvaluationChoices<T extends CalculatorBuffEvaluationEntry>(
   const merged = [...grouped.values()];
   for (const item of merged) {
     const specChecked = checkedById.get(item.id);
+    const specInherent = inherentById.get(item.id);
     const specRequirements = specsById.get(item.id);
-    if (specChecked && specRequirements) reconcileMultiSpecRequirements(item, specRequirements, specChecked);
+    if (specChecked && specInherent && specRequirements) {
+      reconcileMultiSpecRequirements(item, specRequirements, specChecked, specInherent);
+    }
   }
   return merged;
 }

@@ -16,11 +16,13 @@ import type { CompiledData, CompiledFormula } from '../core/compile';
 import type { CalculationSession, TraceOrigin } from '../core/interpret';
 import {
   bindingFactFields,
-  derivedTeamFactKeys,
   inactiveBuffControl,
-  isUnconditionalPermanentEffect,
   selectionFacts,
 } from './condition-presets';
+import {
+  derivedTeamFactKeys,
+  isUnconditionalPermanentEffect,
+} from './effect-predicates';
 import {
   effectRecipientMatches,
   eventOrder,

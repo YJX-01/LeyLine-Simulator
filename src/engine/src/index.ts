@@ -1,4 +1,13 @@
 export * from './calculation/runtime/condition-presets';
+export {
+  buildStaticTeamFacts,
+  compareNumericRelation,
+  derivedTeamFactKeys,
+  entityHitInputKeys,
+  formulaTemplateOf,
+  isUnconditionalPermanentEffect,
+  staticRankSatisfied,
+} from './calculation/runtime/effect-predicates';
 export * from './calculation/snapshot';
 export {
   SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
@@ -106,10 +115,10 @@ export { describeCalculationTemplate } from './calculation/core/templates';
 export * from './timeline/projection';
 export {
   aggregateGrantScope,
-  buildStaticTeamFacts,
   collectActorSpawnedBuffKeys,
   collectActorStateKeys,
   collectActorTimelineGrantsCore,
+  isHitInputOwnedGrant,
   isPermanentConditionalGrant,
   isStateTrackOwnedGrant,
   projectActorBuffSpans,

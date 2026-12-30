@@ -1,5 +1,4 @@
 import {
-  definitionKey,
   putHitFact,
   subjectFacts,
   talentInputMaximum,
@@ -9,7 +8,6 @@ import {
   type CalculationFact,
   type CombatFrame,
   type DamageRequest,
-  type EffectDefinition,
   type FactSubject,
   type Project,
   type Talent,
@@ -19,41 +17,19 @@ import {
 } from '@leyline/schema';
 import { absorbedElements, authoredHit, type AbsorbedElement } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
+import {
+  collectBindingFactDeps,
+  compareNumericRelation,
+  derivedTeamFactKeys,
+  formulaTemplateOf,
+  reduceConditionGroup,
+  staticRankSatisfied,
+  type NumericRelation,
+} from './effect-predicates';
 import { grantedBuildEffects, hitMatches } from './effects';
 
 type TemplateLookup = (reference: CalculationBundle['formulas'][number]['identity']) => CalculationBundle['formulas'][number]['template'] | undefined;
-export type NumericRelation = 'gt' | 'gte' | 'lt' | 'lte' | 'eq';
 
-export function formulaTemplateOf(
-  bundle: CalculationBundle | TemplateLookup,
-  ref: CalculationBundle['formulas'][number]['identity'],
-): CalculationBundle['formulas'][number]['template'] | undefined {
-  return typeof bundle === 'function' ? bundle(ref) : bundle.formulas.find(entry => definitionKey(entry.identity) === definitionKey(ref))?.template;
-}
-
-export function compareNumericRelation(value: number, relation: NumericRelation, threshold: number): boolean {
-  switch (relation) {
-    case 'gt': return value > threshold;
-    case 'gte': return value >= threshold;
-    case 'lt': return value < threshold;
-    case 'lte': return value <= threshold;
-    case 'eq': return value === threshold;
-  }
-}
-
-export function reduceConditionGroup(
-  operator: 'all' | 'any',
-  negate: boolean,
-  results: readonly (boolean | undefined)[],
-): boolean | undefined {
-  if (!results.length) return undefined;
-  const raw = operator === 'all'
-    ? (results.includes(false) ? false : results.every(value => value === true) ? true : undefined)
-    : (results.includes(true) ? true : results.every(value => value === false) ? false : undefined);
-  return raw === undefined ? undefined : raw !== negate;
-}
-
-export const derivedTeamFactKeys = new Set(['fullMoonsign', 'firstMoonsign', 'hexereiSecretRite', 'threeTeamElements']);
 const defaultOneFactKeys = new Set(['hpRatio', 'targetHpRatio', 'targetsHit', 'targetsDamaged', 'nearbyEnemies', 'reactionCoefficient']);
 const protectedInactiveFactKeys = new Set(['onField', 'shielded', 'hpRatio', 'targetsHit', 'targetsDamaged']);
 const inactiveEnumLabels = new Set(['none', '无效果', '未生效', '未触发']);
@@ -97,59 +73,13 @@ export function bindingSubject(scope: Extract<CalculationBinding, { kind: 'fact'
   if (scope === 'target') return { kind: 'target', id: 'target' };
 }
 export function bindingFactFields(binding: CalculationBinding | undefined, owner: string, recipient: string, contributor?: string): CalculatorFactField[] {
-  if (binding?.kind === 'formula') return Object.values(binding.inputs).flatMap(term => bindingFactFields(term, owner, recipient, contributor));
-  if (binding?.kind !== 'fact' || binding.at === 'source-event') return [];
-  const subject = bindingSubject(binding.scope, owner, recipient, contributor);
-  return subject ? [{ key: binding.key, type: binding.type, subject }] : [];
-}
-
-type RawFactDep = {
-  key: string;
-  scope: Extract<CalculationBinding, { kind: 'fact' }>['scope'];
-  type: ValueType;
-  at: Extract<CalculationBinding, { kind: 'fact' }>['at'];
-};
-
-function collectBindingFactDeps(binding: CalculationBinding | undefined, out: RawFactDep[] = []): RawFactDep[] {
-  if (!binding) return out;
-  if (binding.kind === 'formula') {
-    for (const term of Object.values(binding.inputs)) collectBindingFactDeps(term, out);
-  } else if (binding.kind === 'fact') {
-    out.push({ key: binding.key, scope: binding.scope, type: binding.type, at: binding.at });
+  const out: CalculatorFactField[] = [];
+  for (const dep of collectBindingFactDeps(binding)) {
+    if (dep.at === 'source-event') continue;
+    const subject = bindingSubject(dep.scope, owner, recipient, contributor);
+    if (subject) out.push({ key: dep.key, type: dep.type, subject });
   }
   return out;
-}
-
-/** Collect non-derived dynamic fact dependencies from an effect's predicate and value bindings. */
-export function effectDynamicFactDeps(
-  effect: EffectDefinition,
-  options?: { excludeKeys?: ReadonlySet<string>; ignoreQueryValueFacts?: boolean },
-): { predicate: RawFactDep[]; value: RawFactDep[] } {
-  const keep = (dep: RawFactDep) =>
-    !(dep.scope === 'team' && derivedTeamFactKeys.has(dep.key)) && !options?.excludeKeys?.has(dep.key);
-  return {
-    predicate: collectBindingFactDeps(effect.predicate).filter(keep),
-    value: collectBindingFactDeps(effect.value).filter(
-      dep => keep(dep) && (!options?.ignoreQueryValueFacts || dep.scope !== 'query'),
-    ),
-  };
-}
-
-/** True when an effect is permanently triggered with zero explicit/window/fact-actor/dynamic-fact conditions. */
-export function isUnconditionalPermanentEffect(
-  effect: EffectDefinition,
-  options?: { excludeKeys?: ReadonlySet<string>; ignoreQueryValueFacts?: boolean },
-): boolean {
-  if (
-    effect.trigger.kind !== 'permanent'
-    || effect.application === 'explicit'
-    || effect.windowFact
-    || effect.recipient.role === 'fact-actor'
-  ) {
-    return false;
-  }
-  const { predicate, value } = effectDynamicFactDeps(effect, options);
-  return predicate.length === 0 && value.length === 0;
 }
 
 export function calculatorHitFactFields(selected: ReturnType<typeof findBuildHit>, owner: string, dealer = owner, constellation = 6): CalculatorFactField[] {
@@ -221,21 +151,6 @@ interface HitPremiseOptions {
   constellation?: number;
   ascension?: number;
   hitInputs?: readonly NonNullable<Talent['inputs']>[number][];
-}
-
-export function staticRankSatisfied(binding: CalculationBinding | undefined, bundle: CalculationBundle, options: HitPremiseOptions): boolean | undefined {
-  if (binding?.kind !== 'formula') return undefined;
-  const template = formulaTemplateOf(bundle, binding.formula);
-  if (!template) return undefined;
-  if (template.id === 'condition-group') {
-    const results = Object.values(binding.inputs).map(term => staticRankSatisfied(term, bundle, options));
-    return reduceConditionGroup(template.operator, template.negate, results);
-  }
-  if (template.id !== 'threshold-condition' && template.id !== 'quantity-condition') return undefined;
-  const input = binding.inputs[template.input];
-  if (input?.kind !== 'actor-state' || template.threshold === undefined) return undefined;
-  const rank = input.property === 'constellation' ? options.constellation : options.ascension;
-  return rank === undefined ? undefined : compareNumericRelation(rank, template.relation, template.threshold);
 }
 
 function thresholdSatisfaction(relation: NumericRelation, threshold: number, unit: Extract<Value, { kind: 'quantity' }>['unit'],

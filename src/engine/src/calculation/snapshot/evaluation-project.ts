@@ -13,13 +13,13 @@ import {
   calculatorHitFactFields,
   calculatorHitRadiance,
   calculatorPersonalInfusion,
-  derivedTeamFactKeys,
   eligibleAbsorbedElements,
   hitBaseRequiredCountFacts,
   hitPremiseFacts,
   presetCalculatorHitInputs,
   selectedHitBranchPredicate,
 } from '../runtime/condition-presets';
+import { derivedTeamFactKeys } from '../runtime/effect-predicates';
 import { evaluateCalculatorBuffChoices } from './buff-evaluate';
 import {
   applyCalculatorBuffs,

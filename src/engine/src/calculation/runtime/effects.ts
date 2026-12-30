@@ -1,9 +1,11 @@
 import {
   buildSetCounts,
+  createTalentRankReader,
   definitionKey,
   isBuffModifierVisibleInView,
   isDamageConditionalTarget,
   resolveAttributeDomain,
+  talentParameterAt,
   type AttributeDefinition,
   type BuffViewProfile,
   type Build,
@@ -17,6 +19,7 @@ import {
   type CombatFrame,
   type DefinitionRef,
   type EffectDefinition,
+  type Project,
   type TimelineBuff,
 } from '@leyline/schema';
 import type { CompiledData } from '../core/compile';
@@ -482,6 +485,20 @@ export function isHexerei(build: Build) {
 
 export function buildRecipientIdentity(build: Build | undefined) {
   return build && { ...build.character.identity, suppliesMoonsign: suppliesMoonsign(build), hexerei: isHexerei(build) };
+}
+
+/** Read an actor's burst energy capacity parameter (0 for special/no-energy bursts, undefined if unavailable). */
+export function readActorEnergyCapacity(
+  project: Pick<Project, 'candidate'>,
+  actor: Project['candidate']['actors'][number] | undefined,
+): number | undefined {
+  const burst = actor?.build?.character.talents.find(talent => talent.category === 'burst');
+  if (!actor?.build || !burst || burst.energyCapacity === undefined) return undefined;
+  if (burst.energyCapacity === 0) return 0;
+  const reader = createTalentRankReader(project.candidate.actors);
+  const rank = reader(actor.build, 'burst');
+  const val = talentParameterAt(burst, burst.energyCapacity.parameter, rank);
+  return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
 }
 
 export function grantedGleamEffects(members:readonly {id:string;build?:Build}[]) {

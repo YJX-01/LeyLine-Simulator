@@ -12,6 +12,7 @@ import {
   grantedResonances,
   isFieldHandoff,
   isGrantVisibleInView,
+  isHitInputOwnedGrant,
   isPermanentConditionalGrant,
   isStateTrackOwnedGrant,
   type BuffRecipientScope,
@@ -257,6 +258,7 @@ export function buildTimelineBuffChoices(
       const isEvent = effect.trigger.kind === 'event';
       if (!isEvent && !isPermanentConditionalGrant(grant, actor.id)) continue;
       if (!isEvent && isStateTrackOwnedGrant(grant, actorStateKeys, actorSpawnedBuffKeys)) continue;
+      if (!isEvent && isHitInputOwnedGrant(grant)) continue;
       const scope = classifyEffectRecipientScope(effect, entity.calculation.bundle);
       if (!isOwner) {
         if (scope === 'owner' || effect.recipient.role === 'owner') continue;

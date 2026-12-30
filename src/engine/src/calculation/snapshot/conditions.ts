@@ -23,13 +23,15 @@ import {
   calculatorHitFactFields,
   calculatorHitRadiance,
   calculatorPersonalInfusion,
-  compareNumericRelation,
-  formulaTemplateOf,
   selectionFacts,
   type CalculatorFactField,
   type CalculatorFactSetting,
-  type NumericRelation,
 } from '../runtime/condition-presets';
+import {
+  compareNumericRelation,
+  formulaTemplateOf,
+  type NumericRelation,
+} from '../runtime/effect-predicates';
 
 type SelectedHit = NonNullable<ReturnType<typeof findBuildHit>>;
 
@@ -155,7 +157,32 @@ export function withCurrentConditions(
   return copy;
 }
 
-/** Collect `maxInput` bounds for editable facts referenced by `quantity-condition` or `linear-bonus` formulas. */
+export { countMatchingTeamActors } from '../runtime/effect-predicates';
+
+function templateFactMax(template: NonNullable<ReturnType<typeof formulaTemplateOf>> | undefined): number | undefined {
+  if (template?.id === 'quantity-condition') return template.maxInput;
+  if (template?.id !== 'linear-bonus') return undefined;
+  if (template.maxInput !== undefined) return template.maxInput;
+  if (
+    template.cap !== undefined
+    && template.capInput === undefined
+    && template.confirmedStep === undefined
+    && !template.capIncreases?.length
+    && template.rate > 0
+    && template.cap >= template.offset
+  ) {
+    const raw = template.threshold + (template.cap - template.offset) / template.rate;
+    const rounded = Math.round(raw);
+    return Math.abs(raw - rounded) < 1e-9
+      ? rounded
+      : template.inputUnit === 'count' || template.inputUnit === 'hp'
+        ? Math.ceil(raw)
+        : Number(raw.toPrecision(12));
+  }
+  return undefined;
+}
+
+/** Collect maximum bounds for editable facts referenced by `quantity-condition` or `linear-bonus` formulas. */
 export function bindingFactMaxes(
   binding: CalculationBinding | undefined,
   bundle: CalculationBundle,
@@ -167,13 +194,14 @@ export function bindingFactMaxes(
   function inspect(node: CalculationBinding | undefined) {
     if (!node || node.kind !== 'formula') return;
     const template = formulaTemplateOf(bundle, node.formula);
-    if ((template?.id === 'quantity-condition' || template?.id === 'linear-bonus') && template.maxInput !== undefined) {
+    const max = templateFactMax(template);
+    if (max !== undefined && template && 'input' in template) {
       const input = node.inputs[template.input];
       if (input?.kind === 'fact' && input.at !== 'source-event') {
         const subject = bindingSubject(input.scope, owner, recipient, contributor);
         if (subject) {
           const id = JSON.stringify([subject, input.key]);
-          maxes[id] = maxes[id] === undefined ? template.maxInput : Math.max(maxes[id], template.maxInput);
+          maxes[id] = maxes[id] === undefined ? max : Math.max(maxes[id], max);
         }
       }
     }
@@ -441,33 +469,4 @@ export function calculatorMainPageFactKeys(selected: ReturnType<typeof findBuild
     keys.add(field.key);
   }
   return keys;
-}
-
-/** Count party actors matching a `team-count` calculation binding (shared by reverse search & premise labels). */
-export function countMatchingTeamActors(
-  binding: Extract<CalculationBinding, { kind: 'team-count' }>,
-  actors: readonly {
-    id: string;
-    element?: Project['candidate']['actors'][number]['element'];
-    build?: Project['candidate']['actors'][number]['build'];
-  }[],
-  ownerId?: string,
-): number {
-  const owner = ownerId ? actors.find(actor => actor.id === ownerId) : undefined;
-  const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
-  let count = 0;
-  const distinct = new Set<string>();
-  for (const actor of actors) {
-    if (binding.excludeOwner && actor.id === ownerId) continue;
-    const element = actor.build?.character.identity.element ?? actor.element;
-    const matches = binding.elements === 'owner'
-      ? Boolean(ownerElement && element === ownerElement)
-      : Boolean(element && (binding.elements as readonly string[]).includes(element));
-    if (matches === (binding.match === 'include')) {
-      distinct.add(element ?? actor.id);
-      count = binding.distinctElements ? distinct.size : count + 1;
-    }
-    if (binding.cap !== undefined && count >= binding.cap) return binding.cap;
-  }
-  return count;
 }

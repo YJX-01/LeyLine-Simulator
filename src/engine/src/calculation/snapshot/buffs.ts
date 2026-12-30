@@ -19,16 +19,21 @@ import {
   bindingFactFields,
   bindingSubject,
   calculatorFactPreset,
-  derivedTeamFactKeys,
-  effectDynamicFactDeps,
-  formulaTemplateOf,
   inactiveBuffControl,
-  isUnconditionalPermanentEffect,
   selectionFacts,
   stackChoice,
   type CalculatorFactField,
   type CalculatorFactSetting,
 } from '../runtime/condition-presets';
+import {
+  buildStaticTeamFacts,
+  derivedTeamFactKeys,
+  effectDynamicFactDeps,
+  entityHitInputKeys,
+  evaluateStaticPermanentPredicate,
+  formulaTemplateOf,
+  isUnconditionalPermanentEffect,
+} from '../runtime/effect-predicates';
 import {
   buildRecipientIdentity,
   calculationEffectInstanceId,
@@ -700,6 +705,7 @@ export function reconcileTeammateCalculatorEffects(
   const publicBuffs = grantedResonances(members);
   const polarField = grantedPolarFieldEffects(members);
   const gleamGrants = grantedGleamEffects(members);
+  const staticTeamFacts = buildStaticTeamFacts(members);
 
   for (const member of members) {
     if (member.id === primaryRecipientId) continue;
@@ -750,7 +756,8 @@ export function reconcileTeammateCalculatorEffects(
           member.id,
           primaryRecipientId,
         );
-        const depOptions = scene ? { excludeKeys: new Set([scene.id]), ignoreQueryValueFacts: true } : { ignoreQueryValueFacts: true };
+        const hitInputKeys = scene ? undefined : entityHitInputKeys(entity);
+        const depOptions = scene ? { excludeKeys: new Set([scene.id]), hitInputKeys } : { hitInputKeys };
         const { predicate, value } = effectDynamicFactDeps(effect, depOptions);
         const hasConditionOrInput = effect.application === 'explicit'
           || Boolean(effect.windowFact)
@@ -759,7 +766,9 @@ export function reconcileTeammateCalculatorEffects(
           || value.length > 0
           || Boolean(controls.hp)
           || Boolean(controls.stacks);
-        const isUnconditionalPermanent = isUnconditionalPermanentEffect(effect, depOptions) && !controls.hp && !controls.stacks;
+        const staticPredicateMet = effect.trigger.kind !== 'permanent'
+          || evaluateStaticPermanentPredicate(effect.predicate, entity.calculation.bundle, ownerId, project, staticTeamFacts) !== false;
+        const isUnconditionalPermanent = isUnconditionalPermanentEffect(effect, depOptions) && staticPredicateMet && !controls.hp && !controls.stacks;
         for (const instance of instances) {
           const list = grouped.get(instance.id) ?? [];
           list.push({ ownerId, controls, sceneId: scene?.id, hasConditionOrInput, isUnconditionalPermanent });

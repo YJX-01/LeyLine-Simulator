@@ -1277,13 +1277,9 @@
       "description": "突破天赋「连势，三重腾跃！」的效果获得强化：\n进行特殊下落攻击·大火山狂雷怒卷时，瓦雷莎也会获得「虹色坠击」，持续5秒；\n「虹色坠击」持续期间，无论瓦雷莎是否处于炽热激情状态，进行下落攻击时，坠地冲击都会改为额外造成180%攻击力的伤害。该效果需要解锁突破天赋「连势，三重腾跃！」。\n\n此外，当瓦雷莎处于夜魂加持状态下的「突驰烈进」模式时，消耗的夜魂值或燃素降低30%。",
       "buffs": [
         {
-          "id": "varesa.c1.rainbow-crash-constant",
+          "id": "varesa.c1.rainbow-crash-burst",
           "appliesTo": {
             "hitIds": [
-              "varesa.normal.param7",
-              "varesa.normal.param8",
-              "varesa.normal.param15",
-              "varesa.normal.param16",
               "varesa.burst.param5"
             ]
           },
@@ -1306,19 +1302,39 @@
                     "stat": "attack"
                   }
                 }
+              }
+            }
+          ]
+        },
+        {
+          "id": "varesa.c1.rainbow-crash-constant",
+          "appliesTo": {
+            "hitIds": [
+              "varesa.normal.param7",
+              "varesa.normal.param8",
+              "varesa.normal.param15",
+              "varesa.normal.param16"
+            ]
+          },
+          "condition": {
+            "call": "condition.all",
+            "inputs": {
+              "term0": {
+                "call": "rank.at-least-1",
+                "inputs": {
+                  "rank": {
+                    "state": "ascension"
+                  }
+                },
+                "output": "active"
               },
-              "condition": {
+              "term1": {
                 "fact": "varesa.rainbowCrashReady"
-              },
-              "appliesTo": {
-                "hitIds": [
-                  "varesa.normal.param7",
-                  "varesa.normal.param8",
-                  "varesa.normal.param15",
-                  "varesa.normal.param16"
-                ]
               }
             },
+            "output": "active"
+          },
+          "modifiers": [
             {
               "target": "attribute.baseDamageBonus",
               "value": {
@@ -1328,11 +1344,6 @@
                     "stat": "attack"
                   }
                 }
-              },
-              "appliesTo": {
-                "hitIds": [
-                  "varesa.burst.param5"
-                ]
               }
             }
           ]
@@ -1811,9 +1822,13 @@
         "alias": "夜魂迸发加攻",
         "note": "队伍触发<b>夜魂迸发</b>后瓦雷莎加攻<b>35%</b>，每层持续<b>12秒</b>，最多<b>2层</b>"
       },
+      "varesa.c1.rainbow-crash-burst": {
+        "alias": "一命小Q虹色坠击",
+        "note": "<b>一命</b>，小Q自身触发并消耗<b>虹色坠击</b>，统一附加<b>180%攻击力</b>基础伤害"
+      },
       "varesa.c1.rainbow-crash-constant": {
         "alias": "一命虹色坠击",
-        "note": "<b>一命</b>，坠地冲击统一附加<b>180%攻击力</b>基础伤害，小Q自身触发并消耗<b>虹色坠击</b>"
+        "note": "<b>一命</b>，<b>虹色坠击</b>期间坠地冲击统一附加<b>180%攻击力</b>基础伤害"
       },
       "varesa.c4.refined-valor": {
         "alias": "四命常态大Q加坠地",
