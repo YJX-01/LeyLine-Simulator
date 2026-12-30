@@ -383,44 +383,152 @@
       "skillId": "lumine-anemo.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 59,
+          "dash": 48,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
       "hits": [
         {
           "hitId": "lumine-anemo.normal.param11",
           "offsetsMs": [
-            null
+            800
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "hits": [
-            {
-              "hitId": "lumine-anemo.normal.param10",
-              "offsetsMs": [
-                null
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "hits": [
-            {
-              "hitId": "lumine-anemo.normal.param9",
-              "offsetsMs": [
-                null
-              ]
-            },
-            {
-              "hitId": "lumine-anemo.normal.param11",
-              "offsetsMs": [
-                null
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "lumine-anemo.plunge.low-plunge",
+      "skillId": "lumine-anemo.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param10",
+          "offsetsMs": [
+            783
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lumine-anemo.plunge.high-collision",
+      "skillId": "lumine-anemo.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "lands": [
+          41,
+          48
+        ],
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 59,
+          "dash": 48,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "lumine-anemo.normal.param11",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "lumine-anemo.plunge.low-collision",
+      "skillId": "lumine-anemo.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "lands": [
+          41,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "lumine-anemo.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lumine-anemo.skill",
@@ -1075,11 +1183,5 @@
     "stateMachine": {
       "id": "lumine-anemo.actions.state"
     }
-  },
-  "gaps": [
-    {
-      "id": "lumine-anemo.plunge.timing",
-      "area": "timing"
-    }
-  ]
+  }
 }

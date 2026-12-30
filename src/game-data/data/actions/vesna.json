@@ -10,326 +10,1021 @@
     {
       "id": "vesna.skill-enter",
       "skillId": "vesna.skill",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 533,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 29,
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 26,
+          "skill": 27,
+          "burst": 29,
+          "dash": 28,
+          "jump": 27,
+          "walk": 32,
+          "swap": 26
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 483,
+        "attackSpeedAffected": false
+      },
       "hits": [
         {
           "hitId": "vesna.skill.param1",
           "offsetsMs": [
-            null
+            483
           ]
         }
       ],
-      "kind": "skill"
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 483,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 483,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
     },
     {
       "id": "vesna.special.1",
       "skillId": "vesna.skill",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "skill",
+      "variant": "special-1",
+      "layer": "L3",
+      "slotOrder": 1,
+      "durationMs": 450,
+      "cancelAfterMs": 150,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "normal": 27,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 24,
+          "walk": 24,
+          "swap": 9
+        }
+      },
       "hits": [
         {
           "hitId": "vesna.skill.param2",
           "offsetsMs": [
-            null
+            150
           ]
         }
       ],
-      "kind": "skill",
-      "layer": "L3",
-      "slotOrder": 1
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 150,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 150,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        }
+      ]
     },
     {
       "id": "vesna.special.2",
       "skillId": "vesna.skill",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "skill",
+      "variant": "special-2",
+      "layer": "L3",
+      "slotOrder": 2,
+      "durationMs": 817,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 47,
+        "lands": [
+          17,
+          47
+        ],
+        "canQueueAfter": 17,
+        "cancels": {
+          "normal": 49,
+          "skill": 39,
+          "burst": 40,
+          "dash": 40,
+          "jump": 42,
+          "walk": 41,
+          "swap": 17
+        }
+      },
       "hits": [
         {
           "hitId": "vesna.skill.param3",
           "offsetsMs": [
-            null
+            283
           ]
         },
         {
           "hitId": "vesna.skill.param4",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.skill.param5",
-          "offsetsMs": [
-            null
+            783
           ]
         }
       ],
-      "kind": "skill",
-      "layer": "L3",
-      "slotOrder": 2
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 283,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 783,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "vesna.skill.param3",
+              "offsetsMs": [
+                283
+              ]
+            },
+            {
+              "hitId": "vesna.skill.param5",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 283,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "vesna-skill",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "vesna.special.3",
       "skillId": "vesna.skill",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "skill",
+      "variant": "special-3",
+      "layer": "L3",
+      "slotOrder": 3,
+      "durationMs": 1267,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 70,
+        "lands": [
+          24,
+          33,
+          41,
+          50,
+          70
+        ],
+        "canQueueAfter": 50,
+        "cancels": {
+          "normal": 70,
+          "skill": 69,
+          "burst": 70,
+          "dash": 70,
+          "jump": 70,
+          "walk": 70,
+          "swap": 70
+        }
+      },
       "hits": [
         {
           "hitId": "vesna.skill.param6",
           "offsetsMs": [
-            null,
-            null,
-            null,
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.skill.param7",
-          "offsetsMs": [
-            null,
-            null,
-            null,
-            null
+            400,
+            550,
+            683,
+            833
           ]
         },
         {
           "hitId": "vesna.skill.param8",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.skill.param9",
-          "offsetsMs": [
-            null
+            1167
           ]
         }
       ],
-      "kind": "skill",
-      "layer": "L3",
-      "slotOrder": 3
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 400,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 550,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 683,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 833,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1167,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "vesna.skill.param7",
+              "offsetsMs": [
+                400,
+                550,
+                683,
+                833
+              ]
+            },
+            {
+              "hitId": "vesna.skill.param9",
+              "offsetsMs": [
+                1167
+              ]
+            }
+          ],
+          "applications": []
+        }
+      }
     },
     {
       "id": "vesna.burst",
       "skillId": "vesna.burst",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2133,
+      "cancelAfterMs": 1867,
+      "frames": {
+        "fps": 60,
+        "anim": 128,
+        "hit": 132,
+        "canQueueAfter": 112,
+        "cancels": {
+          "normal": 125,
+          "skill": 125,
+          "dash": 126,
+          "walk": 112,
+          "swap": 126
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
       "hits": [
         {
           "hitId": "vesna.burst.param1",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.burst.param2",
-          "offsetsMs": [
-            null
+            2200
           ]
         }
       ],
-      "kind": "burst"
+      "applications": [
+        {
+          "offsetMs": 2200,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "vesna.burst.param2",
+              "offsetsMs": [
+                2200
+              ]
+            }
+          ],
+          "applications": []
+        }
+      }
     },
     {
       "id": "vesna.special.c6",
       "skillId": "vesna.skill",
+      "kind": "skill",
+      "variant": "c6-transpose",
       "activation": {
         "constellation": 6
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1000,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 45,
+        "lands": [
+          30,
+          45
+        ],
+        "canQueueAfter": 60
+      },
       "hits": [
         {
           "hitId": "vesna.skill.c6.slash",
           "offsetsMs": [
-            null
+            500
           ]
         },
         {
           "hitId": "vesna.skill.c6.spirit",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.skill.c6.spirit.stellar",
-          "offsetsMs": [
-            null
+            750
           ]
         }
       ],
-      "kind": "skill",
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 500,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 750,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "vesna.skill.c6.slash",
+              "offsetsMs": [
+                500
+              ]
+            },
+            {
+              "hitId": "vesna.skill.c6.spirit.stellar",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 500,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "vesna-skill",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      },
       "hiddenFromActionBar": true
     },
     {
       "id": "vesna.normal.1",
       "skillId": "vesna.normal",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 417,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 14,
+          "charged": 21,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "vesna.normal.param1",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.normal.param1.anemo",
-          "offsetsMs": [
-            null
-          ]
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
-      "kind": "normal",
+      "variants": {
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param1.anemo",
+              "offsetsMs": [
+                217
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 217,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      },
       "comboStep": 1
     },
     {
       "id": "vesna.normal.2",
       "skillId": "vesna.normal",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 650,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "normal": 33,
+          "charged": 33,
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "vesna.normal.param2",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.normal.param2.anemo",
-          "offsetsMs": [
-            null
-          ]
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
-      "kind": "normal",
+      "variants": {
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param2.anemo",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      },
       "comboStep": 2
     },
     {
       "id": "vesna.normal.3",
       "skillId": "vesna.normal",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 500,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 21,
+        "lands": [
+          10,
+          21
+        ],
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 24,
+          "charged": 23,
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "vesna.normal.param3",
           "offsetsMs": [
-            null,
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.normal.param3.anemo",
-          "offsetsMs": [
-            null,
-            null
-          ]
+            167,
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
-      "kind": "normal",
+      "variants": {
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param3.anemo",
+              "offsetsMs": [
+                167,
+                350
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 167,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 350,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      },
       "comboStep": 3
     },
     {
       "id": "vesna.normal.4",
       "skillId": "vesna.normal",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 633,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 31,
+          "charged": 30,
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "vesna.normal.param4",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.normal.param4.anemo",
-          "offsetsMs": [
-            null
-          ]
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
-      "kind": "normal",
+      "variants": {
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param4.anemo",
+              "offsetsMs": [
+                350
+              ],
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 350,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      },
       "comboStep": 4
     },
     {
       "id": "vesna.normal.5",
       "skillId": "vesna.normal",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 700,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 20,
+        "canQueueAfter": 20,
+        "cancels": {
+          "normal": 40,
+          "charged": 38,
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "vesna.normal.param5",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.normal.param5.anemo",
-          "offsetsMs": [
-            null
-          ]
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
-      "kind": "normal",
+      "variants": {
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param5.anemo",
+              "offsetsMs": [
+                333
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 333,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      },
       "comboStep": 5
     },
     {
       "id": "vesna.normal.6",
       "skillId": "vesna.normal",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "normal",
+      "variant": "a6",
+      "durationMs": 833,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "hit": 29,
+        "canQueueAfter": 29,
+        "cancels": {
+          "walk": 49,
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "swap": 29
+        },
+        "hitlag": {
+          "haltFrames": 4.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "vesna.normal.param6",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.normal.param6.anemo",
-          "offsetsMs": [
-            null
-          ]
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
-      "kind": "normal",
+      "variants": {
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param6.anemo",
+              "offsetsMs": [
+                483
+              ],
+              "hitlag": {
+                "haltFrames": 4.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 483,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      },
       "comboStep": 6
     },
     {
       "id": "vesna.charged",
       "skillId": "vesna.normal",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 983,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 31,
+        "canQueueAfter": 31,
+        "cancels": {
+          "normal": 56,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "swap": 31
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
       "hits": [
         {
           "hitId": "vesna.normal.param7",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "vesna.normal.param7.anemo",
-          "offsetsMs": [
-            null
-          ]
+            517
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
-      "kind": "charged"
+      "variants": {
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param7.anemo",
+              "offsetsMs": [
+                517
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 517,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "extra-attack"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "vesna.pinion-emitted",
       "skillId": "vesna.skill",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "kind": "other",
+      "variant": "pinion",
+      "durationMs": 500,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 30,
+        "canQueueAfter": 30
+      },
       "hits": [
         {
           "hitId": "vesna.skill.param10",
           "offsetsMs": [
-            null
+            500
           ]
         }
       ],
-      "kind": "other",
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 500,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "vesna-skill",
+          "icdTag": "elemental-art"
+        }
+      ],
       "hiddenFromActionBar": true
     },
     {
@@ -1259,10 +1954,6 @@
     }
   },
   "gaps": [
-    {
-      "id": "vesna.action-timing",
-      "area": "timing"
-    },
     {
       "id": "vesna.sword-qi-capacity-and-cost",
       "area": "resource"

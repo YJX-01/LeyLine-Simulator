@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "checkedOn": "2026-11-06",
-  "updatedOn": "2026-12-29",
+  "updatedOn": "2026-12-30",
   "localRoot": ".references/",
   "localRoots": [
     ".references/"
@@ -37,6 +37,60 @@
       "canonicalSnapshot": "tools/data/sources/anime-game-data/manifest.json",
       "licenseFiles": [],
       "licenseStatus": "No repository LICENSE/NOTICE file in mirrored data repository; upstream game content copyright belongs to miHoYo / HoYoverse"
+    },
+    {
+      "id": "gcsim",
+      "kind": "git",
+      "url": "https://github.com/genshinsim/gcsim.git",
+      "branch": "main",
+      "commit": "c5afe407af6a46003f6d86535f29dba3749963ea",
+      "commitDate": "2026-12-29T15:58:27-05:00",
+      "checkedOn": "2026-12-30",
+      "localPath": ".references/gcsim",
+      "purpose": "primary action frame, hitmark, cancel, hitlag, particle, elemental application, and summon cadence cross-check reference; not a runtime or build dependency",
+      "research": "tools/data/README.md",
+      "shallow": true,
+      "submodulesInitialized": false,
+      "licenseFiles": [
+        "LICENSE",
+        "LICENSE-MIT"
+      ],
+      "licenseStatus": "AGPLv3 (LICENSE) with historical MIT notice (LICENSE-MIT); only factual numeric measurements are cross-checked into declarative JSON, no upstream code copied into the product"
+    },
+    {
+      "id": "kqmsim",
+      "kind": "git",
+      "url": "https://github.com/KQM-git/kqmsim.git",
+      "branch": "develop",
+      "commit": "188df0ed5a477ea6a9d51f971131947d44469627",
+      "commitDate": "2026-12-29T01:09:03-06:00",
+      "checkedOn": "2026-12-30",
+      "localPath": ".references/kqmsim",
+      "purpose": "secondary action frame, hitmark, cancel, particle, elemental application, and summon cadence cross-check reference for characters or skills not yet implemented in gcsim (6.6-7.3 roster, Linnea aimed shots, Sandrone C4/C6); not a runtime or build dependency",
+      "research": "tools/data/README.md",
+      "shallow": true,
+      "submodulesInitialized": false,
+      "licenseFiles": [
+        "LICENSE",
+        "LICENSE-MIT"
+      ],
+      "licenseStatus": "AGPLv3 (LICENSE) with historical MIT notice (LICENSE-MIT); only factual numeric measurements are cross-checked into declarative JSON, no upstream code copied into the product"
+    },
+    {
+      "id": "kqm-tcl",
+      "kind": "git",
+      "url": "https://github.com/KQM-git/TCL.git",
+      "branch": "master",
+      "commit": "f6761723d6683f61227f7c953d4f6784ad464441",
+      "commitDate": "2026-12-29T18:09:09-08:00",
+      "checkedOn": "2026-12-30",
+      "localPath": ".references/kqm-tcl",
+      "purpose": "theorycraft library for elemental gauge units, ICD, particle counts, snapshot timing, and frame-count documentation; not a runtime or build dependency",
+      "research": "tools/data/README.md",
+      "shallow": true,
+      "submodulesInitialized": false,
+      "licenseFiles": [],
+      "licenseStatus": "No tracked LICENSE file found at the pinned commit; used for factual mechanics verification only, no upstream prose or code copied"
     }
   ],
   "webSources": [

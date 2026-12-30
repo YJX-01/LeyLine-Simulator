@@ -536,17 +536,23 @@
       "activation": {
         "constellation": 4
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 250,
+      "cancelAfterMs": 250,
       "hits": [
         {
           "hitId": "sandrone.c4.resonator-stellar-conduct",
           "offsetsMs": [
-            null
+            250
           ]
         }
       ],
-      "hiddenFromActionBar": true
+      "hiddenFromActionBar": true,
+      "frames": {
+        "fps": 60,
+        "anim": 15,
+        "hit": 15,
+        "canQueueAfter": 15
+      }
     },
     {
       "id": "sandrone.c4.resonator-stellar-swirl",
@@ -556,17 +562,23 @@
       "activation": {
         "constellation": 4
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 250,
+      "cancelAfterMs": 250,
       "hits": [
         {
           "hitId": "sandrone.c4.resonator-stellar-swirl",
           "offsetsMs": [
-            null
+            250
           ]
         }
       ],
-      "hiddenFromActionBar": true
+      "hiddenFromActionBar": true,
+      "frames": {
+        "fps": 60,
+        "anim": 15,
+        "hit": 15,
+        "canQueueAfter": 15
+      }
     },
     {
       "id": "sandrone.c6.cluster-laser-ordinary",
@@ -576,17 +588,32 @@
       "activation": {
         "constellation": 6
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 83,
+      "cancelAfterMs": 83,
       "hits": [
         {
           "hitId": "sandrone.c6.cluster-laser-ordinary",
           "offsetsMs": [
-            null
+            83
           ]
         }
       ],
-      "hiddenFromActionBar": true
+      "hiddenFromActionBar": true,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5,
+        "canQueueAfter": 5
+      },
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "sandrone-extra-attack-laser"
+        }
+      ]
     },
     {
       "id": "sandrone.c6.cluster-laser-stellar-conduct",
@@ -596,17 +623,23 @@
       "activation": {
         "constellation": 6
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 83,
+      "cancelAfterMs": 83,
       "hits": [
         {
           "hitId": "sandrone.c6.cluster-laser-stellar-conduct",
           "offsetsMs": [
-            null
+            83
           ]
         }
       ],
-      "hiddenFromActionBar": true
+      "hiddenFromActionBar": true,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5,
+        "canQueueAfter": 5
+      }
     },
     {
       "id": "sandrone.c6.cluster-laser-stellar-swirl",
@@ -616,17 +649,23 @@
       "activation": {
         "constellation": 6
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 83,
+      "cancelAfterMs": 83,
       "hits": [
         {
           "hitId": "sandrone.c6.cluster-laser-stellar-swirl",
           "offsetsMs": [
-            null
+            83
           ]
         }
       ],
-      "hiddenFromActionBar": true
+      "hiddenFromActionBar": true,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5,
+        "canQueueAfter": 5
+      }
     }
   ],
   "calculation": {
@@ -826,10 +865,6 @@
   "gaps": [
     {
       "id": "sandrone.plunge-timing",
-      "area": "timing"
-    },
-    {
-      "id": "sandrone.c4-c6-timing",
       "area": "timing"
     }
   ]

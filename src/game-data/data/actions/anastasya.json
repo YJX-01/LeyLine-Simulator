@@ -28,13 +28,30 @@
       "skillId": "anastasya.normal",
       "kind": "normal",
       "variant": "a1",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 583,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.normal.param1",
           "offsetsMs": [
-            null
+            283
           ]
         }
       ],
@@ -45,13 +62,30 @@
       "skillId": "anastasya.normal",
       "kind": "normal",
       "variant": "a2",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 433,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.normal.param2",
           "offsetsMs": [
-            null
+            417
           ]
         }
       ],
@@ -62,14 +96,35 @@
       "skillId": "anastasya.normal",
       "kind": "normal",
       "variant": "a3",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 650,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 26,
+        "lands": [
+          11,
+          26
+        ],
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.normal.param3",
           "offsetsMs": [
-            null,
-            null
+            183,
+            433
           ]
         }
       ],
@@ -80,15 +135,37 @@
       "skillId": "anastasya.normal",
       "kind": "normal",
       "variant": "a4",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 733,
+      "cancelAfterMs": 583,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 35,
+        "lands": [
+          15,
+          24,
+          35
+        ],
+        "canQueueAfter": 35,
+        "cancels": {
+          "aim": 35,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "swap": 35
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.normal.param4",
           "offsetsMs": [
-            null,
-            null,
-            null
+            250,
+            400,
+            583
           ]
         }
       ],
@@ -99,13 +176,30 @@
       "skillId": "anastasya.normal",
       "kind": "normal",
       "variant": "a5",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 867,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.normal.param5",
           "offsetsMs": [
-            null
+            283
           ]
         }
       ],
@@ -117,28 +211,86 @@
       "kind": "normal",
       "variant": "spear-a1",
       "stance": "honor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 233,
+      "cancelAfterMs": 133,
+      "frames": {
+        "fps": 60,
+        "anim": 14,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "aim": 8,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "swap": 8
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.skill.param6",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param11",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param12",
-          "offsetsMs": [
-            null
-          ]
+            133
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
         }
       ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param11",
+              "offsetsMs": [
+                133
+              ],
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": []
+        },
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param12",
+              "offsetsMs": [
+                133
+              ],
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": []
+        }
+      },
       "comboStep": 1
     },
     {
@@ -147,29 +299,136 @@
       "kind": "normal",
       "variant": "spear-a2",
       "stance": "honor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 467,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 20,
+        "lands": [
+          6,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.skill.param7",
           "offsetsMs": [
-            null,
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param13",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param14",
-          "offsetsMs": [
-            null
-          ]
+            100,
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
         }
       ],
+      "applications": [
+        {
+          "offsetMs": 100,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        },
+        {
+          "offsetMs": 333,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param7",
+              "offsetsMs": [
+                100
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "anastasya.skill.param13",
+              "offsetsMs": [
+                333
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 100,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param7",
+              "offsetsMs": [
+                100
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "anastasya.skill.param14",
+              "offsetsMs": [
+                333
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 100,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            }
+          ]
+        }
+      },
       "comboStep": 2
     },
     {
@@ -178,28 +437,86 @@
       "kind": "normal",
       "variant": "spear-a3",
       "stance": "honor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 433,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.skill.param8",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param15",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param16",
-          "offsetsMs": [
-            null
-          ]
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
         }
       ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param15",
+              "offsetsMs": [
+                233
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": []
+        },
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param16",
+              "offsetsMs": [
+                233
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": []
+        }
+      },
       "comboStep": 3
     },
     {
@@ -208,30 +525,161 @@
       "kind": "normal",
       "variant": "spear-a4",
       "stance": "honor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 667,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 30,
+        "lands": [
+          12,
+          20,
+          30
+        ],
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.skill.param9",
           "offsetsMs": [
-            null,
-            null,
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param17",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param18",
-          "offsetsMs": [
-            null
-          ]
+            200,
+            333,
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
         }
       ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        },
+        {
+          "offsetMs": 333,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        },
+        {
+          "offsetMs": 500,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param9",
+              "offsetsMs": [
+                200,
+                333
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "anastasya.skill.param17",
+              "offsetsMs": [
+                500
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 200,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            },
+            {
+              "offsetMs": 333,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param9",
+              "offsetsMs": [
+                200,
+                333
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "anastasya.skill.param18",
+              "offsetsMs": [
+                500
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 200,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            },
+            {
+              "offsetMs": 333,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            }
+          ]
+        }
+      },
       "comboStep": 4
     },
     {
@@ -240,30 +688,167 @@
       "kind": "normal",
       "variant": "spear-a5",
       "stance": "honor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1200,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 32,
+        "lands": [
+          32,
+          32,
+          32
+        ],
+        "canQueueAfter": 32,
+        "cancels": {
+          "aim": 32,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "swap": 32
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "anastasya.skill.param10",
           "offsetsMs": [
-            null,
-            null,
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param19",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.skill.param20",
-          "offsetsMs": [
-            null
-          ]
+            533,
+            533,
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
         }
       ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        },
+        {
+          "offsetMs": 533,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        },
+        {
+          "offsetMs": 533,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "anastasya-honor-na",
+          "icdTag": "anastasya-honor-na"
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param10",
+              "offsetsMs": [
+                533,
+                533
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            },
+            {
+              "hitId": "anastasya.skill.param19",
+              "offsetsMs": [
+                533
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 533,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            },
+            {
+              "offsetMs": 533,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.skill.param10",
+              "offsetsMs": [
+                533,
+                533
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            },
+            {
+              "hitId": "anastasya.skill.param20",
+              "offsetsMs": [
+                533
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 533,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            },
+            {
+              "offsetMs": 533,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "anastasya-honor-na",
+              "icdTag": "anastasya-honor-na"
+            }
+          ]
+        }
+      },
       "comboStep": 5
     },
     {
@@ -271,28 +856,87 @@
       "skillId": "anastasya.normal",
       "kind": "aim",
       "variant": "aim",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
       "hits": [
         {
           "hitId": "anastasya.normal.param7",
           "offsetsMs": [
-            null
-          ]
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
         }
       ],
-      "variants": {
-        "unfocused": {
-          "hits": [
-            {
-              "hitId": "anastasya.normal.param6",
-              "offsetsMs": [
-                null
-              ]
-            }
-          ]
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
         }
-      }
+      ],
+      "slotOrder": 1
+    },
+    {
+      "id": "anastasya.aim.unaimed",
+      "skillId": "anastasya.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 433,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "dash": 14,
+          "jump": 14
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "anastasya.normal.param6",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "anastasya.plunge",
@@ -339,45 +983,89 @@
       }
     },
     {
+      "id": "anastasya.dash.honor",
+      "skillId": "anastasya.skill",
+      "kind": "dash",
+      "variant": "honor-dash",
+      "stance": "honor",
+      "durationMs": 233,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 14,
+        "canQueueAfter": 14
+      },
+      "hits": []
+    },
+    {
       "id": "anastasya.skill.tap",
       "skillId": "anastasya.skill",
       "kind": "skill",
       "variant": "tap",
       "slotOrder": 1,
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 583,
+      "cancelAfterMs": 583,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 17,
+        "canQueueAfter": 35
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
+        "cooldownStartOffsetMs": 233,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "anastasya.skill.param1",
           "offsetsMs": [
-            null
+            283
           ]
         }
       ],
       "particles": [
         {
           "element": "cryo",
-          "countMin": null,
-          "countMax": null,
-          "spawnOffsetMs": null,
-          "travelMs": null,
-          "sourceKind": "hit"
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 283,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 15000
         }
       ],
-      "summonCadence": {
-        "id": "anastasya.palestar-crown",
-        "spawnOffsetMs": null,
-        "firstTickOffsetMs": null,
-        "intervalMs": 2000,
-        "durationMs": 20000,
-        "hitId": "anastasya.skill.param3",
-        "replayPolicy": "replace",
-        "deployable": true
-      },
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "anastasya.palestar-crown",
+          "spawnOffsetMs": 283,
+          "firstTickOffsetMs": 2033,
+          "intervalMs": 1967,
+          "durationMs": 20000,
+          "hitId": "anastasya.skill.param3",
+          "replayPolicy": "replace",
+          "deployable": true
+        },
+        {
+          "id": "anastasya.palestar-crown-2",
+          "spawnOffsetMs": 283,
+          "firstTickOffsetMs": 2100,
+          "intervalMs": 1967,
+          "durationMs": 20000,
+          "hitId": "anastasya.skill.param3",
+          "replayPolicy": "replace",
+          "deployable": true
+        }
+      ],
       "spawnsBuffs": [
         {
           "buff": {
@@ -459,7 +1147,57 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "summonCadences": [
+            {
+              "id": "anastasya.palestar-crown",
+              "spawnOffsetMs": 283,
+              "firstTickOffsetMs": 2033,
+              "intervalMs": 1967,
+              "durationMs": 20000,
+              "hitId": "anastasya.skill.param3",
+              "replayPolicy": "replace",
+              "deployable": true
+            },
+            {
+              "id": "anastasya.palestar-crown-stellar",
+              "spawnOffsetMs": 283,
+              "firstTickOffsetMs": 2100,
+              "intervalMs": 1967,
+              "durationMs": 20000,
+              "hitId": "anastasya.skill.param4",
+              "replayPolicy": "replace",
+              "deployable": true
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "summonCadences": [
+            {
+              "id": "anastasya.palestar-crown",
+              "spawnOffsetMs": 283,
+              "firstTickOffsetMs": 2033,
+              "intervalMs": 1967,
+              "durationMs": 20000,
+              "hitId": "anastasya.skill.param3",
+              "replayPolicy": "replace",
+              "deployable": true
+            },
+            {
+              "id": "anastasya.palestar-crown-stellar",
+              "spawnOffsetMs": 283,
+              "firstTickOffsetMs": 2100,
+              "intervalMs": 1967,
+              "durationMs": 20000,
+              "hitId": "anastasya.skill.param5",
+              "replayPolicy": "replace",
+              "deployable": true
+            }
+          ]
+        }
+      }
     },
     {
       "id": "anastasya.skill.hold",
@@ -467,28 +1205,45 @@
       "kind": "skill",
       "variant": "hold",
       "slotOrder": 2,
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 917,
+      "cancelAfterMs": 917,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 10,
+        "canQueueAfter": 55
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
+        "cooldownStartOffsetMs": 250,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "anastasya.skill.param2",
           "offsetsMs": [
-            null
+            167
           ]
         }
       ],
       "particles": [
         {
           "element": "cryo",
-          "countMin": null,
-          "countMax": null,
-          "spawnOffsetMs": null,
-          "travelMs": null,
-          "sourceKind": "hit"
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 167,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 15000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
       ],
       "spawnsBuffs": [
@@ -579,82 +1334,213 @@
       "skillId": "anastasya.burst",
       "kind": "skill",
       "variant": "triumph",
+      "stance": "love",
       "layer": "L3",
       "slotOrder": 1,
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 433,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 28,
+        "canQueueAfter": 26
+      },
       "hits": [
         {
           "hitId": "anastasya.burst.param5",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.burst.param6",
-          "offsetsMs": [
-            null
+            467
           ]
         }
-      ]
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.burst.param6",
+              "offsetsMs": [
+                467
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "anastasya.skill.doom",
       "skillId": "anastasya.burst",
       "kind": "skill",
-      "variant": "doom",
+      "variant": "doom-1",
+      "stance": "honor",
       "layer": "L3",
-      "slotOrder": 2,
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "slotOrder": 1,
+      "durationMs": 567,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 35,
+        "lands": [
+          5,
+          10,
+          15,
+          25,
+          30,
+          35
+        ],
+        "canQueueAfter": 34
+      },
       "hits": [
         {
           "hitId": "anastasya.burst.param9",
           "offsetsMs": [
-            null,
-            null,
-            null,
-            null,
-            null
+            83,
+            167,
+            250,
+            417,
+            500
           ]
         },
         {
           "hitId": "anastasya.burst.param10",
           "offsetsMs": [
-            null
+            583
           ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
         },
         {
-          "hitId": "anastasya.burst.param11",
-          "offsetsMs": [
-            null
-          ]
+          "offsetMs": 167,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
         },
+        {
+          "offsetMs": 250,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 417,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 500,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.burst.param9",
+              "offsetsMs": [
+                83,
+                167,
+                250,
+                417,
+                500
+              ]
+            },
+            {
+              "hitId": "anastasya.burst.param11",
+              "offsetsMs": [
+                583
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "anastasya.skill.doom.2",
+      "skillId": "anastasya.burst",
+      "kind": "skill",
+      "variant": "doom-2",
+      "stance": "honor",
+      "layer": "L3",
+      "slotOrder": 2,
+      "durationMs": 750,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 19,
+        "canQueueAfter": 45
+      },
+      "hits": [
         {
           "hitId": "anastasya.burst.param12",
           "offsetsMs": [
-            null
+            317
           ]
-        },
-        {
-          "hitId": "anastasya.burst.param13",
-          "offsetsMs": [
-            null
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.burst.param13",
+              "offsetsMs": [
+                317
+              ]
+            }
           ]
-        },
+        }
+      }
+    },
+    {
+      "id": "anastasya.skill.doom.3",
+      "skillId": "anastasya.burst",
+      "kind": "skill",
+      "variant": "doom-3",
+      "stance": "honor",
+      "layer": "L3",
+      "slotOrder": 3,
+      "durationMs": 1667,
+      "cancelAfterMs": 1667,
+      "frames": {
+        "fps": 60,
+        "anim": 100,
+        "hit": 74,
+        "canQueueAfter": 100
+      },
+      "hits": [
         {
           "hitId": "anastasya.burst.param14",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.burst.param15",
-          "offsetsMs": [
-            null
+            1233
           ]
         }
-      ]
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.burst.param15",
+              "offsetsMs": [
+                1233
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "anastasya.burst.love",
@@ -662,21 +1548,47 @@
       "kind": "burst",
       "variant": "love",
       "slotOrder": 1,
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1817,
+      "cancelAfterMs": 1817,
+      "frames": {
+        "fps": 60,
+        "anim": 109,
+        "hit": 105,
+        "canQueueAfter": 109
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
-        "energyDrainOffsetMs": null,
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "anastasya.burst.param1",
           "offsetsMs": [
-            null
+            1750
           ]
         }
       ],
+      "applications": [
+        {
+          "offsetMs": 1750,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "anastasya.new-world-crown",
+        "spawnOffsetMs": 1750,
+        "firstTickOffsetMs": 2033,
+        "intervalMs": 1967,
+        "durationMs": 20000,
+        "hitId": "anastasya.burst.param3",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
       "spawnsBuffs": [
         {
           "buff": {
@@ -684,7 +1596,21 @@
           },
           "durationMs": 20000
         }
-      ]
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "summonCadence": {
+            "id": "anastasya.new-world-crown",
+            "spawnOffsetMs": 1750,
+            "firstTickOffsetMs": 2033,
+            "intervalMs": 1967,
+            "durationMs": 20000,
+            "hitId": "anastasya.burst.param4",
+            "replayPolicy": "replace",
+            "deployable": true
+          }
+        }
+      }
     },
     {
       "id": "anastasya.burst.honor",
@@ -692,27 +1618,118 @@
       "kind": "burst",
       "variant": "honor",
       "slotOrder": 2,
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1800,
+      "cancelAfterMs": 1767,
+      "frames": {
+        "fps": 60,
+        "anim": 108,
+        "hit": 116,
+        "canQueueAfter": 106,
+        "cancels": {
+          "swap": 106
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
-        "energyDrainOffsetMs": null,
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "anastasya.burst.param7",
           "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "anastasya.burst.param8",
-          "offsetsMs": [
-            null
+            1933
           ]
         }
-      ]
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.burst.param8",
+              "offsetsMs": [
+                1933
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "anastasya.c6.triumph",
+      "skillId": "anastasya.burst",
+      "kind": "other",
+      "variant": "c6-triumph",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 467,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 28,
+        "canQueueAfter": 28
+      },
+      "hits": [
+        {
+          "hitId": "anastasya.c6.triumph-conduct",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.c6.triumph-swirl",
+              "offsetsMs": [
+                467
+              ]
+            }
+          ]
+        }
+      },
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "anastasya.c6.doom",
+      "skillId": "anastasya.burst",
+      "kind": "skill",
+      "variant": "c6-doom",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1667,
+      "cancelAfterMs": 1667,
+      "frames": {
+        "fps": 60,
+        "anim": 100,
+        "hit": 74,
+        "canQueueAfter": 100
+      },
+      "hits": [
+        {
+          "hitId": "anastasya.c6.doom-conduct",
+          "offsetsMs": [
+            1233
+          ]
+        }
+      ],
+      "variants": {
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "anastasya.c6.doom-swirl",
+              "offsetsMs": [
+                1233
+              ]
+            }
+          ]
+        }
+      },
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {
@@ -846,7 +1863,7 @@
   },
   "gaps": [
     {
-      "id": "anastasya.timing-unmeasured",
+      "id": "anastasya.plunge.timing",
       "area": "timing"
     }
   ]

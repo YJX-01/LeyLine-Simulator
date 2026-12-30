@@ -74,10 +74,10 @@
     "constellation6EmissionsInStance": 3,
     "entryGrant": 12,
     "burstGrant": 6,
-    "implementation": "Only explicit pinion-emitted events grant resource. Attack timings and emission scheduling are unavailable. Capacity is unknown; results above the proved two-layer lower bound remain unknown. Non-free specials require an explicit positive swordQiCostSixths fact."
+    "implementation": "Only explicit pinion-emitted events grant resource. Non-plunge action timings and pinion offset are adopted from KQMsim (188df0ed); plunge timings remain null and automatic emission scheduling is not yet wired. Capacity is unknown; results above the proved two-layer lower bound remain unknown. Non-free specials require an explicit positive swordQiCostSixths fact."
   },
   "unavailable": [
-    "Action durations, hit offsets, cancellation frames and emission offsets.",
+    "Plunge action durations, cancellation frames and hit offsets.",
     "Sword-qi maximum capacity and exact non-free special cost.",
     "Whether C6 special grants discipline, and C6 reuse semantics inside its window.",
     "Team Radiance priority and automatic reaction conversion, reserved for the shared stellar-system work.",
@@ -89,70 +89,6 @@
   ],
   "evidence": "catalog and explicit-condition software checks; not observed",
   "fieldGaps": {
-    "vesna.action-timing": {
-      "classification": "缺少本地依据",
-      "fields": [
-        "/actions/0/durationMs",
-        "/actions/0/cancelAfterMs",
-        "/actions/0/hits/0/offsetsMs",
-        "/actions/1/durationMs",
-        "/actions/1/cancelAfterMs",
-        "/actions/1/hits/0/offsetsMs",
-        "/actions/2/durationMs",
-        "/actions/2/cancelAfterMs",
-        "/actions/2/hits/0/offsetsMs",
-        "/actions/2/hits/1/offsetsMs",
-        "/actions/2/hits/2/offsetsMs",
-        "/actions/3/durationMs",
-        "/actions/3/cancelAfterMs",
-        "/actions/3/hits/0/offsetsMs",
-        "/actions/3/hits/1/offsetsMs",
-        "/actions/3/hits/2/offsetsMs",
-        "/actions/3/hits/3/offsetsMs",
-        "/actions/4/durationMs",
-        "/actions/4/cancelAfterMs",
-        "/actions/4/hits/0/offsetsMs",
-        "/actions/4/hits/1/offsetsMs",
-        "/actions/5/durationMs",
-        "/actions/5/cancelAfterMs",
-        "/actions/5/hits/0/offsetsMs",
-        "/actions/5/hits/1/offsetsMs",
-        "/actions/6/durationMs",
-        "/actions/6/cancelAfterMs",
-        "/actions/6/hits/0/offsetsMs",
-        "/actions/6/hits/1/offsetsMs",
-        "/actions/7/durationMs",
-        "/actions/7/cancelAfterMs",
-        "/actions/7/hits/0/offsetsMs",
-        "/actions/7/hits/1/offsetsMs",
-        "/actions/8/durationMs",
-        "/actions/8/cancelAfterMs",
-        "/actions/8/hits/0/offsetsMs",
-        "/actions/8/hits/1/offsetsMs",
-        "/actions/9/durationMs",
-        "/actions/9/cancelAfterMs",
-        "/actions/9/hits/0/offsetsMs",
-        "/actions/9/hits/1/offsetsMs",
-        "/actions/10/durationMs",
-        "/actions/10/cancelAfterMs",
-        "/actions/10/hits/0/offsetsMs",
-        "/actions/10/hits/1/offsetsMs",
-        "/actions/11/durationMs",
-        "/actions/11/cancelAfterMs",
-        "/actions/11/hits/0/offsetsMs",
-        "/actions/11/hits/1/offsetsMs",
-        "/actions/12/durationMs",
-        "/actions/12/cancelAfterMs",
-        "/actions/12/hits/0/offsetsMs",
-        "/actions/12/hits/1/offsetsMs",
-        "/actions/13/durationMs",
-        "/actions/13/cancelAfterMs",
-        "/actions/13/hits/0/offsetsMs",
-        "/actions/14/durationMs",
-        "/actions/14/cancelAfterMs"
-      ],
-      "reason": "缺动作时长、取消帧、各段命中及飞羽发射偏移的逐帧依据。"
-    },
     "vesna.sword-qi-capacity-and-cost": {
       "classification": "缺少本地依据",
       "fields": [
@@ -172,16 +108,25 @@
     "vesna.radiance-priority": {
       "classification": "待实现与核验",
       "fields": [
-        "/gaps/3"
+        "/gaps/2"
       ],
       "reason": "可按明确给定的辉映结算。队伍辉映冲突的优先级和反应自动转换仍需核对。"
     },
     "vesna.action-recording": {
       "classification": "缺少本地依据",
       "fields": [
-        "/gaps/4"
+        "/gaps/3"
       ],
       "reason": "现有授权展柜可验配装。缺含动作、能量、冷却与命中时刻的完整实战记录。"
+    },
+    "vesna.plunge.timing": {
+      "classification": "缺少本地依据",
+      "fields": [
+        "/actions/15/durationMs",
+        "/actions/15/cancelAfterMs",
+        "/actions/15/hits/0/offsetsMs"
+      ],
+      "reason": "缺下落攻击（高空、低空及下坠碰撞）动作时长、取消帧与命中偏移的逐帧依据。"
     }
   }
 }

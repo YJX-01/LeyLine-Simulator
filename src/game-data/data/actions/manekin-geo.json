@@ -164,11 +164,21 @@
       "particles": [
         {
           "element": "geo",
-          "countMin": null,
-          "countMax": null,
+          "countMin": 1,
+          "countMax": 2,
           "spawnOffsetMs": null,
           "travelMs": null,
-          "sourceKind": "hit"
+          "sourceKind": "hit",
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.8
+            },
+            {
+              "count": 2,
+              "probability": 0.2
+            }
+          ]
         }
       ]
     },

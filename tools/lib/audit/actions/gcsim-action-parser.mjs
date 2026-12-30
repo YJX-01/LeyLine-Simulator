@@ -19,8 +19,6 @@ export const GCSIM_KEY_ALIASES = {
 };
 
 export const GCSIM_PR_REFS = {
-  vodyanitsa: 'origin/pr-3274',
-  linnea: 'origin/pr-2596',
   nefer: 'origin/pr-3285',
   kachina: 'origin/pr-2697',
 };
@@ -100,9 +98,14 @@ function readPrGoFiles(gcsimRoot, ref, key, files, includeAuxiliary) {
   }
 }
 
+function isStubActionFile(txt) {
+  return /\bInitAbilSlice\(\s*0\s*\)/.test(txt) && /not implemented/i.test(txt);
+}
+
 export function loadGcsimFilesForCharacter(root, charId, options = {}) {
   const gcsimRoot = resolve(root, '.references/gcsim');
-  if (!existsSync(gcsimRoot)) return null;
+  const kqmsimRoot = resolve(root, '.references/kqmsim');
+  if (!existsSync(gcsimRoot) && !existsSync(kqmsimRoot)) return null;
 
   const includeAuxiliary = Boolean(options.includeAuxiliary);
   const files = {};
@@ -131,13 +134,24 @@ export function loadGcsimFilesForCharacter(root, charId, options = {}) {
     }
   } else {
     const charDir = resolve(gcsimRoot, 'internal/characters', key);
+    const kqmDir = resolve(kqmsimRoot, 'internal/characters', key);
     if (existsSync(charDir)) {
       sourcePrefix = `gcsim:internal/characters/${key}`;
       readLocalGoFiles(charDir, files, includeAuxiliary);
-    } else if (GCSIM_PR_REFS[charId]) {
+      if (existsSync(kqmDir)) {
+        for (const [fn, txt] of Object.entries(files)) {
+          if (!isStubActionFile(txt)) continue;
+          const kqmFile = resolve(kqmDir, fn);
+          if (existsSync(kqmFile)) files[fn] = readFileSync(kqmFile, 'utf8');
+        }
+      }
+    } else if (GCSIM_PR_REFS[charId] && existsSync(gcsimRoot)) {
       const ref = GCSIM_PR_REFS[charId];
       sourcePrefix = `gcsim:${ref}:internal/characters/${key}`;
       readPrGoFiles(gcsimRoot, ref, key, files, includeAuxiliary);
+    } else if (existsSync(kqmDir)) {
+      sourcePrefix = `kqmsim:internal/characters/${key}`;
+      readLocalGoFiles(kqmDir, files, includeAuxiliary);
     }
   }
 
@@ -636,6 +650,7 @@ function parseSkillActions(refBundle, pkgEnv, entries) {
 
   const tapHit = extractFirstNumberVar(fileEnv, [
     'skillHitmark',
+    'skillTapHitmark',
     'skillInitHitmark',
     'skillPressHitmark',
     'pressHitmark',

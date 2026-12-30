@@ -12,14 +12,43 @@
       "skillId": "valeriy.normal",
       "kind": "normal",
       "variant": "a1",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 517,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 16,
+          "charged": 15,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "valeriy.normal.param1",
           "offsetsMs": [
-            null
-          ]
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "comboStep": 1
@@ -29,14 +58,43 @@
       "skillId": "valeriy.normal",
       "kind": "normal",
       "variant": "a2",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 450,
+      "cancelAfterMs": 100,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 6,
+        "canQueueAfter": 6,
+        "cancels": {
+          "normal": 20,
+          "charged": 17,
+          "aim": 6,
+          "skill": 6,
+          "burst": 6,
+          "dash": 6,
+          "jump": 6,
+          "swap": 6
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "valeriy.normal.param2",
           "offsetsMs": [
-            null
-          ]
+            100
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "comboStep": 2
@@ -46,14 +104,43 @@
       "skillId": "valeriy.normal",
       "kind": "normal",
       "variant": "a3",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1033,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 33,
+        "canQueueAfter": 33,
+        "cancels": {
+          "normal": 43,
+          "charged": 40,
+          "aim": 33,
+          "skill": 33,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 33
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "valeriy.normal.param3",
           "offsetsMs": [
-            null
-          ]
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "comboStep": 3
@@ -63,28 +150,63 @@
       "skillId": "valeriy.normal",
       "kind": "charged",
       "variant": "charged",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "slotOrder": 1,
+      "durationMs": 833,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "hit": 39,
+        "canQueueAfter": 50
+      },
       "hits": [
         {
           "hitId": "valeriy.normal.param4",
           "offsetsMs": [
-            null
+            650
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valeriy.charged.direct-mortar",
+      "skillId": "valeriy.normal",
+      "kind": "charged",
+      "variant": "direct-mortar",
+      "slotOrder": 2,
+      "durationMs": 1150,
+      "cancelAfterMs": 1117,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 46,
+        "canQueueAfter": 67,
+        "cancels": {
+          "skill": 68,
+          "dash": 68,
+          "jump": 68,
+          "walk": 68,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "valeriy.normal.param5",
+          "offsetsMs": [
+            767
           ]
         }
       ],
-      "variants": {
-        "direct-mortar": {
-          "hits": [
-            {
-              "hitId": "valeriy.normal.param5",
-              "offsetsMs": [
-                null
-              ]
-            }
-          ]
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
-      }
+      ]
     },
     {
       "id": "valeriy.plunge",
@@ -135,28 +257,51 @@
       "skillId": "valeriy.skill",
       "kind": "skill",
       "variant": "tap",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 550,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 27,
+        "canQueueAfter": 31,
+        "cancels": {
+          "burst": 32,
+          "dash": 32,
+          "walk": 32,
+          "swap": 31
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
+        "cooldownStartOffsetMs": 417,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "valeriy.skill.param1",
           "offsetsMs": [
-            null
+            450
           ]
         }
       ],
       "particles": [
         {
           "element": "electro",
-          "countMin": null,
-          "countMax": null,
-          "spawnOffsetMs": null,
-          "travelMs": null,
-          "sourceKind": "hit"
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 450,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
       ],
       "spawnsBuffs": [
@@ -176,26 +321,51 @@
       "skillId": "valeriy.burst",
       "kind": "burst",
       "variant": "burst",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 967,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 47,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 56,
+          "walk": 57,
+          "swap": 56
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
-        "energyDrainOffsetMs": null,
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "valeriy.burst.param1",
           "offsetsMs": [
-            null
+            783
           ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
       ],
       "summonCadence": {
         "id": "valeriy.thunderburst-shells",
-        "spawnOffsetMs": null,
-        "firstTickOffsetMs": null,
-        "intervalMs": null,
+        "spawnOffsetMs": 783,
+        "firstTickOffsetMs": 150,
+        "intervalsMs": [
+          550,
+          633,
+          200
+        ],
         "durationMs": 12000,
         "hitId": "valeriy.burst.param2",
         "replayPolicy": "replace",
@@ -358,8 +528,12 @@
   },
   "gaps": [
     {
-      "id": "valeriy.timing-unmeasured",
+      "id": "valeriy.plunge.timing",
       "area": "timing"
+    },
+    {
+      "id": "valeriy.skill.frames-provisional",
+      "area": "observation"
     }
   ]
 }

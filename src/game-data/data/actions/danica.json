@@ -23,14 +23,43 @@
       "skillId": "danica.normal",
       "kind": "normal",
       "variant": "a1",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 900,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "normal": 38,
+          "charged": 41,
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.normal.param1",
           "offsetsMs": [
-            null
-          ]
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "comboStep": 1
@@ -40,14 +69,43 @@
       "skillId": "danica.normal",
       "kind": "normal",
       "variant": "a2",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1100,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 46,
+          "charged": 48,
+          "aim": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "swap": 24
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.normal.param2",
           "offsetsMs": [
-            null
-          ]
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "comboStep": 2
@@ -57,15 +115,44 @@
       "skillId": "danica.normal",
       "kind": "normal",
       "variant": "a3",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1200,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "normal": 31,
+          "charged": 40,
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.normal.param3",
           "offsetsMs": [
-            null,
+            317,
             null
-          ]
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "comboStep": 3
@@ -75,14 +162,43 @@
       "skillId": "danica.normal",
       "kind": "normal",
       "variant": "a4",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1867,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 112,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 106,
+          "charged": 109,
+          "aim": 41,
+          "skill": 41,
+          "burst": 41,
+          "dash": 41,
+          "jump": 41,
+          "swap": 41
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.normal.param4",
           "offsetsMs": [
-            null
-          ]
+            683
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "comboStep": 4
@@ -93,14 +209,52 @@
       "kind": "normal",
       "variant": "anchor-a1",
       "stance": "anchor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 900,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "normal": 38,
+          "charged": 41,
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.skill.param7",
           "offsetsMs": [
-            null
-          ]
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
         }
       ],
       "comboStep": 1
@@ -111,14 +265,52 @@
       "kind": "normal",
       "variant": "anchor-a2",
       "stance": "anchor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1100,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 46,
+          "charged": 48,
+          "aim": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "swap": 24
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.skill.param8",
           "offsetsMs": [
-            null
-          ]
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
         }
       ],
       "comboStep": 2
@@ -129,15 +321,53 @@
       "kind": "normal",
       "variant": "anchor-a3",
       "stance": "anchor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1200,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "normal": 31,
+          "charged": 40,
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.skill.param9",
           "offsetsMs": [
-            null,
+            317,
             null
-          ]
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
         }
       ],
       "comboStep": 3
@@ -148,14 +378,52 @@
       "kind": "normal",
       "variant": "anchor-a4",
       "stance": "anchor",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1867,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 112,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 106,
+          "charged": 109,
+          "aim": 41,
+          "skill": 41,
+          "burst": 41,
+          "dash": 41,
+          "jump": 41,
+          "swap": 41
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "danica.skill.param10",
           "offsetsMs": [
-            null
-          ]
+            683
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
         }
       ],
       "comboStep": 4
@@ -167,20 +435,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "danica.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "danica.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "danica.normal.param5",
+        "finishHitId": "danica.normal.param6"
+      }
     },
     {
       "id": "danica.plunge",
@@ -231,18 +497,39 @@
       "skillId": "danica.skill",
       "kind": "skill",
       "variant": "tap",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 733,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 22,
+        "canQueueAfter": 34,
+        "cancels": {
+          "burst": 34,
+          "dash": 34,
+          "jump": 34
+        },
+        "hitlag": {
+          "haltFrames": 2.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
+        "cooldownStartOffsetMs": 333,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "danica.skill.param1",
           "offsetsMs": [
-            null
-          ]
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 2.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
         }
       ],
       "particles": [
@@ -250,15 +537,26 @@
           "element": "electro",
           "countMin": 5,
           "countMax": 5,
-          "spawnOffsetMs": null,
-          "travelMs": null,
-          "sourceKind": "hit"
+          "spawnOffsetMs": 367,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 14000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 367,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
       ],
       "summonCadence": {
         "id": "danica.storm-anchor",
-        "spawnOffsetMs": null,
-        "firstTickOffsetMs": null,
+        "spawnOffsetMs": 367,
+        "firstTickOffsetMs": 1500,
         "intervalMs": 1500,
         "durationMs": 25000,
         "hitId": "danica.skill.param4",
@@ -302,13 +600,19 @@
       "variant": "protect",
       "layer": "L3",
       "slotOrder": 1,
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1000,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 42,
+        "canQueueAfter": 60
+      },
       "hits": [
         {
           "hitId": "danica.skill.param2",
           "offsetsMs": [
-            null
+            700
           ]
         }
       ],
@@ -317,9 +621,10 @@
           "element": "electro",
           "countMin": 5,
           "countMax": 5,
-          "spawnOffsetMs": null,
-          "travelMs": null,
-          "sourceKind": "hit"
+          "spawnOffsetMs": 700,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 14000
         }
       ],
       "spawnsBuffs": [
@@ -375,45 +680,104 @@
       "skillId": "danica.burst",
       "kind": "burst",
       "variant": "burst",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1667,
+      "cancelAfterMs": 1667,
+      "frames": {
+        "fps": 60,
+        "anim": 100,
+        "hit": 168,
+        "lands": [
+          102,
+          113,
+          127,
+          142,
+          168
+        ],
+        "canQueueAfter": 100,
+        "cancels": {
+          "normal": 100,
+          "charged": 100,
+          "skill": 100,
+          "dash": 100,
+          "jump": 100,
+          "swap": 100
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
-        "energyDrainOffsetMs": null,
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "danica.burst.param1",
           "offsetsMs": [
-            null
-          ]
+            1700
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
         },
         {
           "hitId": "danica.burst.param2",
           "offsetsMs": [
-            null
+            1717
           ]
         },
         {
           "hitId": "danica.burst.param3",
           "offsetsMs": [
-            null,
-            null,
-            null
+            1883,
+            2117,
+            2367
           ]
         },
         {
           "hitId": "danica.burst.param4",
           "offsetsMs": [
-            null
-          ]
+            2800
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
         },
         {
           "hitId": "danica.burst.param5",
           "offsetsMs": [
-            null
+            2817
           ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1700,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 2117,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 2800,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
       ],
       "spawnsBuffs": [
@@ -691,8 +1055,20 @@
   },
   "gaps": [
     {
-      "id": "danica.timing-unmeasured",
+      "id": "danica.plunge.timing",
       "area": "timing"
+    },
+    {
+      "id": "danica.normal.3-second-hit",
+      "area": "timing"
+    },
+    {
+      "id": "danica.skill.purge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "danica.burst.frames-provisional",
+      "area": "observation"
     }
   ]
 }

@@ -12,14 +12,42 @@
       "skillId": "mitya.normal",
       "kind": "normal",
       "variant": "a1",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 700,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "normal": 28,
+          "charged": 40,
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "mitya.normal.param1",
           "offsetsMs": [
-            null
+            317
           ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
         }
       ],
       "comboStep": 1
@@ -29,14 +57,42 @@
       "skillId": "mitya.normal",
       "kind": "normal",
       "variant": "a2",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 867,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "hit": 20,
+        "canQueueAfter": 20,
+        "cancels": {
+          "normal": 33,
+          "charged": 45,
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "mitya.normal.param2",
           "offsetsMs": [
-            null
+            333
           ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
         }
       ],
       "comboStep": 2
@@ -46,14 +102,42 @@
       "skillId": "mitya.normal",
       "kind": "normal",
       "variant": "a3",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1050,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 32,
+        "canQueueAfter": 32,
+        "cancels": {
+          "normal": 51,
+          "walk": 59,
+          "aim": 32,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "swap": 32
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
       "hits": [
         {
           "hitId": "mitya.normal.param3",
           "offsetsMs": [
-            null
+            533
           ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
         }
       ],
       "comboStep": 3
@@ -63,34 +147,94 @@
       "skillId": "mitya.normal",
       "kind": "charged",
       "variant": "charged",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "slotOrder": 1,
+      "durationMs": 1050,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 42,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 53,
+          "charged": 52,
+          "skill": 53,
+          "burst": 54,
+          "dash": 42,
+          "jump": 42,
+          "walk": 63,
+          "swap": 41
+        }
+      },
       "hits": [
         {
           "hitId": "mitya.normal.param4",
           "offsetsMs": [
-            null
+            700
           ]
         }
       ],
-      "variants": {
-        "transmutation-implosion": {
-          "hits": [
-            {
-              "hitId": "mitya.normal.param9",
-              "offsetsMs": [
-                null
-              ]
-            },
-            {
-              "hitId": "mitya.normal.param10",
-              "offsetsMs": [
-                null
-              ]
-            }
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "mitya.charged.transmutation",
+      "skillId": "mitya.normal",
+      "kind": "charged",
+      "variant": "transmutation-implosion",
+      "slotOrder": 2,
+      "durationMs": 2117,
+      "cancelAfterMs": 1883,
+      "frames": {
+        "fps": 60,
+        "anim": 127,
+        "hit": 113,
+        "lands": [
+          62,
+          113
+        ],
+        "canQueueAfter": 113,
+        "cancels": {
+          "normal": 116,
+          "skill": 114,
+          "burst": 116,
+          "dash": 113,
+          "jump": 113,
+          "walk": 114,
+          "swap": 113
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mitya.normal.param9",
+          "offsetsMs": [
+            1033
+          ]
+        },
+        {
+          "hitId": "mitya.normal.param10",
+          "offsetsMs": [
+            1883
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1033,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
     },
     {
       "id": "mitya.plunge",
@@ -141,91 +285,168 @@
       "skillId": "mitya.skill",
       "kind": "skill",
       "variant": "tap",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "slotOrder": 1,
+      "durationMs": 483,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "normal": 27,
+          "charged": 24,
+          "skill": 25,
+          "burst": 25,
+          "dash": 29,
+          "jump": 27,
+          "walk": 28,
+          "swap": 23
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
+        "cooldownStartOffsetMs": 367,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "mitya.skill.param1",
           "offsetsMs": [
-            null
+            383
           ]
         }
       ],
       "particles": [
         {
           "element": "electro",
-          "countMin": null,
-          "countMax": null,
-          "spawnOffsetMs": null,
-          "travelMs": null,
-          "sourceKind": "hit"
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 383,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 6000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
       ],
       "summonCadence": {
         "id": "mitya.detection-core",
-        "spawnOffsetMs": null,
-        "firstTickOffsetMs": null,
-        "intervalMs": null,
+        "spawnOffsetMs": 367,
+        "firstTickOffsetMs": 1467,
+        "intervalMs": 1467,
         "durationMs": 25000,
         "hitId": "mitya.skill.param3",
         "replayPolicy": "replace",
         "deployable": true
-      },
-      "slotOrder": 1
+      }
     },
     {
       "id": "mitya.skill.hold",
       "skillId": "mitya.skill",
       "kind": "skill",
       "variant": "hold",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "slotOrder": 2,
+      "durationMs": 950,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 36,
+        "canQueueAfter": 43,
+        "cancels": {
+          "normal": 55,
+          "charged": 55,
+          "skill": 55,
+          "burst": 55,
+          "dash": 44,
+          "jump": 44,
+          "swap": 43
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
+        "cooldownStartOffsetMs": 583,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "mitya.skill.param2",
           "offsetsMs": [
-            null
+            600
           ]
         }
       ],
       "particles": [
         {
           "element": "electro",
-          "countMin": null,
-          "countMax": null,
-          "spawnOffsetMs": null,
-          "travelMs": null,
-          "sourceKind": "hit"
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 6000
         }
       ],
-      "slotOrder": 2
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
     },
     {
       "id": "mitya.burst",
       "skillId": "mitya.burst",
       "kind": "burst",
       "variant": "burst",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 2167,
+      "cancelAfterMs": 1767,
+      "frames": {
+        "fps": 60,
+        "anim": 130,
+        "hit": 116,
+        "canQueueAfter": 106,
+        "cancels": {
+          "normal": 109,
+          "charged": 106,
+          "skill": 107,
+          "dash": 107,
+          "jump": 107,
+          "swap": 106
+        }
+      },
       "behavior": {
-        "cooldownStartOffsetMs": null,
-        "energyDrainOffsetMs": null,
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
         "attackSpeedAffected": false
       },
       "hits": [
         {
           "hitId": "mitya.burst.param1",
           "offsetsMs": [
-            null
+            1933
           ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1933,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
         }
       ]
     },
@@ -234,13 +455,18 @@
       "skillId": "mitya.skill",
       "kind": "other",
       "variant": "steady-consume",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 0,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 0,
+        "hit": 0
+      },
       "hits": [
         {
           "hitId": "mitya.skill.param4",
           "offsetsMs": [
-            null
+            0
           ]
         }
       ],
@@ -251,13 +477,18 @@
       "skillId": "mitya.skill",
       "kind": "other",
       "variant": "steady-detonate",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 0,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 0,
+        "hit": 0
+      },
       "hits": [
         {
           "hitId": "mitya.skill.param5",
           "offsetsMs": [
-            null
+            0
           ]
         }
       ],
@@ -271,13 +502,18 @@
       "activation": {
         "constellation": 4
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 0,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 0,
+        "hit": 0
+      },
       "hits": [
         {
           "hitId": "mitya.c4.beacon-consumption",
           "offsetsMs": [
-            null
+            0
           ]
         }
       ],
@@ -512,7 +748,7 @@
   },
   "gaps": [
     {
-      "id": "mitya.timing-unmeasured",
+      "id": "mitya.plunge.timing",
       "area": "timing"
     }
   ]
