@@ -18,7 +18,6 @@ import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import { useAccountStore } from '../../account/stores/account';
 import { useCharacterLoadoutsStore } from '../../account/stores/character-loadouts';
-import { useTimelinePreferencesStore } from '../stores/timeline-preferences';
 import { useSavedTeamsStore, type SavedTeam } from '../../account/stores/saved-teams';
 import { useTeamDraft, type TeamDraft, type TeamDraftSlotEntry } from './use-team-draft';
 
@@ -27,11 +26,10 @@ const emit = defineEmits<{ close: []; deleted: []; inspect: [characterId: string
 const original = shallowRef(props.team);
 const accounts = useAccountStore();
 const loadouts = useCharacterLoadoutsStore();
-const preferences = useTimelinePreferencesStore();
 const saved = useSavedTeamsStore();
 
 function teamDraft(team?: SavedTeam): TeamDraft {
-  const project = team ? unwrapReactivePlain(team.project) : createEmptyProject(undefined, preferences.timelineTiming);
+  const project = team ? unwrapReactivePlain(team.project) : createEmptyProject();
   const actors = project.candidate.actors;
   const roster = team?.slots
     ? unwrapReactivePlain(team.slots)

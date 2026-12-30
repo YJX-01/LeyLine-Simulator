@@ -116,7 +116,6 @@ export function cloneProjectShallowHeavy(source: Project): Project {
         };
       }),
     } : {}),
-    ...(raw.timing !== undefined ? { timing: clonePlainLight(raw.timing) } : {}),
     ...(raw.enemy !== undefined ? { enemy: clonePlainLight(raw.enemy) } : {}),
     ...(raw.enemySegments !== undefined ? { enemySegments: clonePlainLight(raw.enemySegments) } : {}),
     timeline: clonePlainLight(raw.timeline),

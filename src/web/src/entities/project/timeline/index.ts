@@ -26,7 +26,6 @@ export type {
 } from './timeline-action-types';
 export {
   addQuickAction,
-  newTimelineTiming,
   type QuickActionKind,
 } from './timeline-actions';
 export {

@@ -1,7 +1,6 @@
 import {
   canonicalJson,
   type Project,
-  type ProjectTimingSettings,
   type TimelineExpansionConflict,
 } from '@leyline/schema';
 
@@ -25,7 +24,6 @@ export interface TimelineBatchContext {
   selectedIds: readonly string[];
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>;
   customDurations?: Readonly<Record<string, number>>;
-  timing?: ProjectTimingSettings;
   command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean }) => void;
   applySelection: (ids: string[], activeId?: string) => void;
 }

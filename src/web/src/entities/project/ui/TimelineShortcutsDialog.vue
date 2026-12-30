@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import OverlayDialog from '../../shared/overlays/OverlayDialog.vue';
-import UiButton from '../../shared/ui/UiButton.vue';
-import TimelineShortcutEditor from '../../entities/project/ui/TimelineShortcutEditor.vue';
+import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import TimelineShortcutEditor from './TimelineShortcutEditor.vue';
 
 const props = withDefaults(defineProps<{
+  title?: string;
   showSettingsLink?: boolean;
 }>(), {
+  title: '时间轴快捷键',
   showSettingsLink: true,
 });
 
@@ -16,7 +18,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <OverlayDialog title="快捷键调试与设置" sticky-footer @close="emit('close')">
+  <OverlayDialog :title="props.title" sticky-footer @close="emit('close')">
     <TimelineShortcutEditor />
     <template #footer>
       <div class="tl-shortcuts-footer">

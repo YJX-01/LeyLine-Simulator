@@ -1,4 +1,4 @@
-import { clonePlain, spawnActionChildren, spawnBuffsForRecords, spawnStatesForRecords } from '@leyline/engine';
+import { spawnActionChildren, spawnStatesForRecords } from '@leyline/engine';
 import type { Project, StateOverride, TimelineBuff } from '@leyline/schema';
 import { removeTimelineRecord } from '../../../../entities/combat/project/mutations';
 import {
@@ -261,7 +261,7 @@ export function deleteTimelineRecords(project: Project, params: { recordIds: Rea
 }
 
 export function runMoveRecord(
-  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
+  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'command'>,
   recordId: string,
   nextTimeMs: number,
 ) {
@@ -410,7 +410,7 @@ export function runBatchDeleteSelection(
 }
 
 export function runQuickAddAction(
-  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
+  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'command'>,
   params: Parameters<typeof addQuickAction>[1],
   holdDurationMs?: number,
 ) {
@@ -421,26 +421,16 @@ export function runQuickAddAction(
       message: formatLockedLayerMessage(['action'], false),
     };
   }
-  const effectiveTiming = ctx.timing;
   const scratch = cloneTimelineMutableProject(ctx.project);
-  if (effectiveTiming) scratch.timing = clonePlain(effectiveTiming);
   const result = addQuickAction(scratch, params, holdDurationMs);
   const createdRecord = scratch.timeline.find(entry => entry.id === result.recordId);
-  const spawnDisabled = (effectiveTiming ?? scratch.timing)?.autoExpand === false;
-  if (createdRecord?.kind === 'action' && !spawnDisabled) {
+  if (createdRecord?.kind === 'action') {
     if (result.switchRecordId) {
       spawnStatesForRecords(scratch, [result.switchRecordId]);
     }
     spawnActionChildren(scratch, [result.recordId], {
-      ...(effectiveTiming ? { timing: effectiveTiming } : {}),
       spawnBuffs: Array.isArray(scratch.buffs),
     });
-  } else if (createdRecord?.kind === 'action') {
-    if (Array.isArray(scratch.buffs)) {
-      spawnBuffsForRecords(scratch, [result.recordId]);
-    }
-    const addedIds = result.switchRecordId ? [result.switchRecordId, result.recordId] : [result.recordId];
-    spawnStatesForRecords(scratch, addedIds);
   } else if (result.switchRecordId) {
     spawnStatesForRecords(scratch, [result.switchRecordId]);
   }

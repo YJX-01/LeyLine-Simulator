@@ -163,8 +163,8 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
           type="button"
           class="axis-tool-btn compact-tool-btn settings-gear-btn"
           data-testid="timeline-tool-btn"
-          aria-label="时间轴设置"
-          :title="`时间轴设置${preferences.shortcutTitleSuffix('openShortcuts')}\n配置操作延迟节奏与自定义快捷键`"
+          aria-label="快捷键设置"
+          :title="`快捷键设置${preferences.shortcutTitleSuffix('openShortcuts')}\n自定义时间轴快捷键与按键提示显示`"
           @click="emit('open-settings')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">

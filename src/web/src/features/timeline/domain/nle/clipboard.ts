@@ -360,7 +360,7 @@ export function runBatchCloneSelection(
 }
 
 export function runPasteClipboard(
-  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command' | 'applySelection'>,
+  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'command' | 'applySelection'>,
   clipboard: TimelineClipboard,
   targetMs: number,
 ) {

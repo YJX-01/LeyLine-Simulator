@@ -36,7 +36,6 @@ import {
   readCalculatorPersonalInfusion,
   readCalculatorRadiance,
   selectionEnumFallback,
-  withoutAutoExpand,
   writeCalculatorPersonalInfusion,
   writeCalculatorRadiance,
 } from './conditions';
@@ -46,16 +45,15 @@ import {
 // ---------------------------------------------------------------------------
 
 function cloneMutableProject(input: Project): Project {
-  const base = withoutAutoExpand(input);
   return {
-    ...base,
-    timeline: base.timeline.map(record => ({
+    ...input,
+    timeline: input.timeline.map(record => ({
       ...record,
       ...(record.damage ? { damage: clonePlain(record.damage) } : {}),
       ...(record.reactionEvent ? { reactionEvent: clonePlain(record.reactionEvent) } : {}),
     })),
-    ...(base.buffs ? { buffs: base.buffs.map(buff => ({ ...buff })) } : {}),
-    ...(base.effectRevisions ? { effectRevisions: base.effectRevisions.map(rev => ({ ...rev })) } : {}),
+    ...(input.buffs ? { buffs: input.buffs.map(buff => ({ ...buff })) } : {}),
+    ...(input.effectRevisions ? { effectRevisions: input.effectRevisions.map(rev => ({ ...rev })) } : {}),
   };
 }
 

@@ -1,6 +1,5 @@
 import {
   DEFAULT_COMBAT_BASELINE,
-  DEFAULT_PROJECT_TIMING,
   buildSchema,
   calculationFactSchema,
   characterHitRef,
@@ -19,7 +18,6 @@ import {
   type HitRef,
   type Project,
   type ProjectReaction,
-  type ProjectTimingSettings,
 } from '@leyline/schema';
 import {
   appendAttributeCapture,
@@ -62,14 +60,13 @@ function findBuildActor(project: Project, actorId: string, message: string) {
   return actor as Project['candidate']['actors'][number] & { build: Build };
 }
 
-/** New axes supply a timing template. Generic calculation documents keep unrecorded combat facts open. */
-export function createEmptyProject(id: string = crypto.randomUUID(), timing?: ProjectTimingSettings): Project {
+/** Create an empty project with the default combat baseline and enemy. */
+export function createEmptyProject(id: string = crypto.randomUUID()): Project {
   return projectSchema.parse({
     id,
     buffs: [],
-    ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE } } : {}),
+    combatBaseline: { ...DEFAULT_COMBAT_BASELINE },
     enemy: createDefaultEnemy(100),
-    timing: { ...(timing ?? DEFAULT_PROJECT_TIMING), autoExpand: timing?.autoExpand ?? false },
     candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {},
     timeline: [],

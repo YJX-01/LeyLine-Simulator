@@ -74,8 +74,6 @@ export function buildActorEnergySeries(
   return { energyCurve: samples, energyWarnings: [] };
 }
 
-const DEFAULT_SWAP_INTERVAL_MS = 200;
-
 export interface OnFieldResolver {
   readonly boundaryTimesMs: readonly number[];
   resolveAt(timeMs: number, record?: Project['timeline'][number]): {
@@ -213,12 +211,9 @@ export function estimateActionTiming(
 ): ActionTimingEstimate {
   const override = record.durationOverrideMs ?? customDurations?.[record.id];
   if (record.fieldSwitch) {
-    const swapMs = project.timing?.mode === 'optimal'
-      ? 0
-      : (project.timing?.delaysMs.swap ?? DEFAULT_SWAP_INTERVAL_MS);
     return {
       kind: 'swap',
-      windupMs: override ?? Math.max(0, swapMs),
+      windupMs: override ?? 0,
       activeMs: 0,
       cooldownMs: 0,
       cooldownStartOffsetMs: 0,

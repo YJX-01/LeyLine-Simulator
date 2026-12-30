@@ -53,7 +53,6 @@ import {
   setCalculatorCondition,
   setCalculatorFact,
   withCurrentConditions,
-  withoutAutoExpand,
 } from './conditions';
 
 // ---------------------------------------------------------------------------
@@ -552,15 +551,14 @@ export function applyCalculatorBuffs(
   _recordId?: string,
   durations: ReadonlyMap<string, readonly number[]> = new Map(),
 ) {
-  const singleHitProject = withoutAutoExpand(input);
-  if (!changes.size) return { project: singleHitProject, applications: damage.effectApplications, buffsChanged: false };
-  const projectBuffs: TimelineBuff[] = (singleHitProject.buffs ?? []).map(entry => ({ ...entry }));
+  if (!changes.size) return { project: input, applications: damage.effectApplications, buffsChanged: false };
+  const projectBuffs: TimelineBuff[] = (input.buffs ?? []).map(entry => ({ ...entry }));
   let buffsChanged = false;
   const project: Project = {
-    ...singleHitProject,
+    ...input,
     buffs: projectBuffs,
-    ...(singleHitProject.effectRevisions
-      ? { effectRevisions: singleHitProject.effectRevisions.map(entry => ({ ...entry })) }
+    ...(input.effectRevisions
+      ? { effectRevisions: input.effectRevisions.map(entry => ({ ...entry })) }
       : {}),
   };
   let applications = [...(damage.effectApplications ?? [])];

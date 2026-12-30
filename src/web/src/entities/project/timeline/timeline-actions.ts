@@ -1,5 +1,4 @@
 import {
-  computeTransitionDelayMs,
   estimateActionTiming,
   inferOnFieldActorAt,
   nextTimelineRecordId,
@@ -7,21 +6,14 @@ import {
   summarizeTimelineSchedule,
 } from '@leyline/engine';
 import {
-  DEFAULT_PROJECT_TIMING,
   type ActionKind,
   type CancelActionKind,
   type Project,
-  type ProjectTimingSettings,
 } from '@leyline/schema';
 import { addFieldChange, addSkillAction } from '../../combat/project/mutations';
 import type { QuickActionKind } from './timeline-action-types';
 import { countNormalComboSteps } from './action-badge-format';
 import { clampTimeMs } from './timeline-scale';
-
-export function newTimelineTiming(template?: ProjectTimingSettings): ProjectTimingSettings {
-  const timing = template ?? DEFAULT_PROJECT_TIMING;
-  return { ...timing, delaysMs: { ...timing.delaysMs }, autoExpand: template?.autoExpand ?? true };
-}
 
 export type { QuickActionKind } from './timeline-action-types';
 
@@ -75,13 +67,12 @@ function quickActionToActionKind(kind: QuickActionKind): ActionKind {
 function querySchedulerCancelReadyMs(
   project: Project,
   actionRecordId: string,
-  timing: ProjectTimingSettings,
   nextCancelKind?: CancelActionKind,
 ): { kind: ActionKind; cancelReadyMs: number } | undefined {
-  const schedule = summarizeTimelineSchedule(project, {
-    timing,
-    ...(nextCancelKind ? { nextKindOverrides: new Map([[actionRecordId, nextCancelKind]]) } : {}),
-  });
+  const schedule = summarizeTimelineSchedule(
+    project,
+    nextCancelKind ? { nextKindOverrides: new Map([[actionRecordId, nextCancelKind]]) } : undefined,
+  );
   const summary = schedule.actions.find(entry => entry.actionRecordId === actionRecordId);
   return summary ? { kind: summary.kind, cancelReadyMs: clampTimeMs(summary.cancelReadyMs) } : undefined;
 }
@@ -90,13 +81,12 @@ function findPrecedingActionAtCursor(
   project: Project,
   cursorMs: number,
   nextKind: ActionKind,
-  timing: ProjectTimingSettings,
 ) {
   const actions = project.timeline
     .filter(record => (record.kind === 'action' || Boolean(record.fieldSwitch)) && record.provenance !== 'derived')
     .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
   if (!actions.length) return undefined;
-  const summaryById = new Map(summarizeTimelineSchedule(project, { timing }).actions.map(entry => [entry.actionRecordId, entry]));
+  const summaryById = new Map(summarizeTimelineSchedule(project).actions.map(entry => [entry.actionRecordId, entry]));
   const nextCancelKind: CancelActionKind | undefined = nextKind === 'other' ? undefined : nextKind;
   for (let i = actions.length - 1; i >= 0; i--) {
     const candidate = actions[i];
@@ -106,7 +96,7 @@ function findPrecedingActionAtCursor(
     const defaultReadyMs = clampTimeMs(candidate.timeMs + defaultEst.windupMs);
     const scheduledReadyMs = baseSummary ? clampTimeMs(baseSummary.cancelReadyMs) : defaultReadyMs;
     if (Math.abs(scheduledReadyMs - cursorMs) > 1 && Math.abs(defaultReadyMs - cursorMs) > 1) continue;
-    const queried = nextCancelKind ? querySchedulerCancelReadyMs(project, candidate.id, timing, nextCancelKind) : undefined;
+    const queried = nextCancelKind ? querySchedulerCancelReadyMs(project, candidate.id, nextCancelKind) : undefined;
     return queried
       ? { prev: candidate, prevKind: queried.kind, cancelReadyMs: queried.cancelReadyMs }
       : { prev: candidate, prevKind: baseSummary?.kind ?? defaultEst.kind, cancelReadyMs: scheduledReadyMs };
@@ -134,9 +124,8 @@ function resolveNextCursorMs(
   recordId: string,
   created: Project['timeline'][number],
   actionTimeMs: number,
-  effectiveTiming: ProjectTimingSettings,
 ): number {
-  return querySchedulerCancelReadyMs(project, recordId, effectiveTiming)?.cancelReadyMs
+  return querySchedulerCancelReadyMs(project, recordId)?.cancelReadyMs
     ?? clampTimeMs(actionTimeMs + estimateActionTiming(project, created).windupMs);
 }
 
@@ -207,40 +196,28 @@ export function addQuickAction(
   const actor = project.candidate.actors.find(entry => entry.id === params.actorId);
   if (!actor) throw new Error('请先准备队伍并选择队员。');
   const safeTime = clampTimeMs(params.timeMs);
-  const effectiveTiming: ProjectTimingSettings = project.timing ?? {
-    ...DEFAULT_PROJECT_TIMING,
-    delaysMs: { ...DEFAULT_PROJECT_TIMING.delaysMs },
-  };
-  const swapInterval = Math.max(0, Math.round(effectiveTiming.mode === 'optimal' ? 0 : effectiveTiming.delaysMs.swap));
   const incomingKind = quickActionToActionKind(params.kind);
   const needsOnField = ON_FIELD_QUICK_KINDS.has(params.kind);
   const currentOnField = needsOnField ? inferOnFieldActorAt(project, safeTime) : undefined;
   const willSmartSwitch = Boolean(needsOnField && currentOnField && currentOnField !== actor.id);
   const preceding = params.explicitAnchor
     ? undefined
-    : findPrecedingActionAtCursor(project, safeTime, willSmartSwitch ? 'swap' : incomingKind, effectiveTiming);
+    : findPrecedingActionAtCursor(project, safeTime, willSmartSwitch ? 'swap' : incomingKind);
 
   if (params.kind === 'switch') {
     const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
     const switchId = insertFieldSwitchRecord(project, actor.id, switchTimeMs);
-    return { recordId: switchId, switchRecordId: switchId, nextCursorMs: clampTimeMs(switchTimeMs + swapInterval), nextComboStep: 1, label: '切换上场' };
+    return { recordId: switchId, switchRecordId: switchId, nextCursorMs: switchTimeMs, nextComboStep: 1, label: '切换上场' };
   }
 
   let switchRecordId: string | undefined;
   let actionTimeMs = safeTime;
   if (willSmartSwitch) {
-    const backAnchor = Boolean(params.explicitAnchor && swapInterval > 0 && safeTime >= swapInterval);
-    const switchTimeMs = backAnchor ? clampTimeMs(safeTime - swapInterval) : (preceding ? preceding.cancelReadyMs : safeTime);
-    actionTimeMs = backAnchor ? safeTime : clampTimeMs(switchTimeMs + swapInterval);
+    const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
+    actionTimeMs = switchTimeMs;
     switchRecordId = insertFieldSwitchRecord(project, actor.id, switchTimeMs);
   } else if (preceding) {
-    actionTimeMs = clampTimeMs(preceding.cancelReadyMs + computeTransitionDelayMs({
-      timing: effectiveTiming,
-      prevActorId: preceding.prev.actor,
-      prevKind: preceding.prevKind,
-      nextActorId: actor.id,
-      nextKind: incomingKind,
-    }));
+    actionTimeMs = preceding.cancelReadyMs;
   }
 
   const actorAction = project.actorActions?.find(entry => entry.actorId === actor.id);
@@ -252,7 +229,7 @@ export function addQuickAction(
     return {
       recordId,
       switchRecordId,
-      nextCursorMs: resolveNextCursorMs(project, recordId, created, actionTimeMs, effectiveTiming),
+      nextCursorMs: resolveNextCursorMs(project, recordId, created, actionTimeMs),
       nextComboStep: 1,
       label: params.kind === 'dash' ? '闪避' : '跳跃',
     };
@@ -274,7 +251,7 @@ export function addQuickAction(
   return {
     recordId,
     switchRecordId,
-    nextCursorMs: resolveNextCursorMs(project, recordId, created, actionTimeMs, effectiveTiming),
+    nextCursorMs: resolveNextCursorMs(project, recordId, created, actionTimeMs),
     nextComboStep,
     label: talent.name,
     notice,

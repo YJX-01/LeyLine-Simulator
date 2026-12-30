@@ -44,12 +44,6 @@ export interface CalculatorMainPageEventField extends CalculatorFactField {
 
 const eventFieldBounds: Record<string, { min: number; max?: number; integer?: boolean; label?: string }> = {};
 
-/** Return a shallow copy of a project with timeline auto-expansion disabled for single-hit evaluation. */
-export function withoutAutoExpand(project: Project): Project {
-  if (!project.timing?.autoExpand) return project;
-  return { ...project, timing: { ...project.timing, autoExpand: false } };
-}
-
 /** Fill only editable facts the evaluator actually needs, preserving recorded and inferred values. */
 export function missingCalculatorPresets(
   facts: DamageRequest['facts'],

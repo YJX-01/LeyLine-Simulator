@@ -334,7 +334,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   const editor = useTimelineEditorStore();
   let currentAccountId = accountStore.account.id;
   const accountSessions = new Map<string, AccountTimelineSession>();
-  const project = ref(markHeavySubtreesRaw(createEmptyProject(undefined, preferences.timelineTiming)));
+  const project = ref(markHeavySubtreesRaw(createEmptyProject()));
   const savedSnapshot = ref<string | null>(null);
   const savedTimelineId = ref<string | null>(null);
   const autosavedSnapshot = ref<string | null>(null);
@@ -630,7 +630,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     recoveryCtrl.clearDebounce();
     workerCtrl.terminate();
     workerCtrl.resetEvaluationCache();
-    const blank = markHeavySubtreesRaw(createEmptyProject(undefined, preferences.timelineTiming));
+    const blank = markHeavySubtreesRaw(createEmptyProject());
     session++;
     applyProjectValue(blank, true);
     savedSnapshot.value = null;
@@ -706,7 +706,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   }
 
   function createProject(id: string = crypto.randomUUID(), preserveRecovery = false): void {
-    installProject(createEmptyProject(id, preferences.timelineTiming));
+    installProject(createEmptyProject(id));
     savedSnapshot.value = null;
     savedTimelineId.value = null;
     notice.value = '已新建空轴，尚未保存。请先从账号选择队伍，再记录动作与伤害。';

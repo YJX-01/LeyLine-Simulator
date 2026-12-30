@@ -38,7 +38,6 @@ import {
   stellarSwirlCoefficients,
 } from '@leyline/game-data';
 import {
-  OPTIMAL_ACTION_DELAYS_MS,
   characterHitRef,
   createTalentRankReader,
   findBuildHit,
@@ -245,14 +244,8 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       createDefaultEnemy(),
     );
     addActorFromBuild(bennettDoc.project, bennett);
-    bennettDoc.project.timing = {
-      ...bennettDoc.project.timing,
-      mode: 'optimal',
-      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
-      autoExpand: true,
-    };
     const req = calculatorWorkerRequest(bennettDoc, 1);
-    expect(req.project.timing?.autoExpand).toBe(false);
+    expect(req.project.timeline).toHaveLength(1);
     const baseEval = evalModes(bennettDoc.project, bennettDoc.actorId, bennettDoc.recordId!);
 
     const buffed = enableEffects(bennettDoc.project, bennettDoc.actorId, bennettDoc.recordId!, [

@@ -61,7 +61,6 @@ function createEditorRefs(saved: TimelineEditorPrefs) {
     stateOverrideDialogStartMs: ref<number | undefined>(undefined),
     stateOverrideDialogActorId: ref<string | undefined>(undefined),
     settingsOpen: ref(false),
-    settingsTab: ref<'delay' | 'shortcuts'>('delay'),
     teamPickerOpen: ref(false),
     damagePickerOpen: ref(false),
     buffPickerOpen: ref(false),
@@ -238,8 +237,7 @@ export const useTimelineEditorStore = defineStore('timeline-editor', () => {
         resetProjectScopedState({ projectId, linkedTeamId: options?.linkedTeamId, resetCursor: options?.resetCursor });
       }
     },
-    openSettings: (tab: 'delay' | 'shortcuts' = 'delay') => {
-      refs.settingsTab.value = tab;
+    openSettings: () => {
       refs.settingsOpen.value = true;
     },
     captureSessionState: () => readSessionSnapshot(refs),

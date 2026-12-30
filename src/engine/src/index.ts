@@ -55,10 +55,7 @@ export {
   ClockBand,
   createJumpingClock,
 } from './timeline/jumping-clock';
-export {
-  computeTransitionDelayMs,
-  summarizeTimelineSchedule,
-} from './timeline/schedule-summary';
+export { summarizeTimelineSchedule } from './timeline/schedule-summary';
 export { spawnActionChildren } from './timeline/scheduler';
 export { compileCalculation } from './calculation/core/compile';
 export type { CompiledCalculation } from './calculation/core/compile';

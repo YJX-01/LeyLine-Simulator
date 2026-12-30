@@ -6,7 +6,6 @@ import {
   type ActionSummonCadence,
   type DerivedRecordSource,
   type Project,
-  type ProjectTimingSettings,
   type StateOverride,
   type TimelineBuff,
   type TimelineTimingGap,
@@ -46,8 +45,6 @@ import {
 const MAX_ID_LEN = 160;
 
 interface SpawnActionChildrenOptions {
-  /** Optional timing settings override; defaults to project.timing or DEFAULT_PROJECT_TIMING. */
-  timing?: ProjectTimingSettings;
   /** Whether to also spawn triggered TimelineBuff entries via spawnBuffsForRecords (defaults true). */
   spawnBuffs?: boolean;
   /** Whether to also spawn triggered StateOverride entries via spawnStatesForRecords (defaults true). */

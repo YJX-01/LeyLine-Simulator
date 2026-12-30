@@ -151,7 +151,7 @@ const perfPlugin = {
 Reflect.set(globalThis, runKey, async deps => {
   const { createSeededRandom, loadTestBuild } = deps.fixtures;
   const { getArtifactSet } = deps.gameData;
-  const { OPTIMAL_ACTION_DELAYS_MS, projectSchema, substatStatKeys } = deps.schema;
+  const { projectSchema, substatStatKeys } = deps.schema;
   const {
     createDefaultEnemy,
     optimizeArtifacts,
@@ -327,12 +327,6 @@ Reflect.set(globalThis, runKey, async deps => {
   for (const actionCount of [10, 30, 60, 120]) {
     const project = createEmptyProject();
     project.enemy = createDefaultEnemy();
-    project.timing = {
-      mode: 'optimal',
-      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
-      enableHitlag: true,
-      autoExpand: true,
-    };
     const bid = addActorFromBuild(project, bennettBuild, '班尼特');
     const fid = addActorFromBuild(project, furinaBuild, '芙宁娜');
     const iid = addActorFromBuild(project, ineffaBuild, '伊涅芙');

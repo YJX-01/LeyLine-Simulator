@@ -274,7 +274,6 @@ function refreshActionDerivedChildren(project: Project, actionRecordId: string):
   }
 
   const { spawnedRecords } = spawnActionChildren(project, [actionRecordId], {
-    ...(project.timing ? { timing: project.timing } : {}),
     spawnBuffs: Array.isArray(project.buffs),
   });
   if (project.objective.damageIds) {

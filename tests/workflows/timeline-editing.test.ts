@@ -16,9 +16,6 @@ import {
 } from '@leyline/engine';
 import { getCharacterActions, getReactionCalculationBundle } from '@leyline/game-data';
 import {
-  DEFAULT_PRACTICAL_DELAYS_MS,
-  DEFAULT_PROJECT_TIMING,
-  OPTIMAL_ACTION_DELAYS_MS,
   characterHitRef,
   projectSchema,
   subjectFacts,
@@ -66,7 +63,6 @@ import {
   editProjectBuff,
   eventToShortcutCombo,
   findShortcutConflicts,
-  newTimelineTiming,
   removeTimelineBuffsForActor,
   TIMELINE_MAX_MS,
   TIMELINE_SHORTCUT_DEFS,
@@ -177,7 +173,6 @@ function makeStoreCtx(store: ReturnType<typeof useTimelineProjectStore>, editor:
     selectedIds: editor.selectedIds.length ? editor.selectedIds : store.selectedId ? [store.selectedId] : [],
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
-    timing: store.project.timing,
     command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean }) =>
       store.command(edit, options),
     applySelection: (ids: string[], activeId?: string) => {
@@ -188,30 +183,41 @@ function makeStoreCtx(store: ReturnType<typeof useTimelineProjectStore>, editor:
 }
 
 describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
-  it('applies practical delays, N->N/N->C exemptions, one-shot spawn, and exports matching engine totals', () => {
+  it('steps quick actions and switches at 0ms optimal cadence, spawns one-shot children, and exports matching engine totals', () => {
     const team = createEmptyProject('team-src');
     team.enemy = createDefaultEnemy(100);
-    const axisProj = createProjectFromTeam('示例队', team, {
-      ...DEFAULT_PROJECT_TIMING,
-      mode: 'practical',
-      delaysMs: { ...DEFAULT_PRACTICAL_DELAYS_MS, skill: 100 },
-      autoExpand: true,
-    });
+    const axisProj = createProjectFromTeam('示例队', team);
     const kid = addActorFromBuild(axisProj, structuredClone(kaeya), '凯亚');
+    const bid = addActorFromBuild(axisProj, structuredClone(bennettNoblesse), '班尼特');
     const n1 = addQuickAction(axisProj, { actorId: kid, kind: 'normal', timeMs: 0, comboStep: 1 });
     const n2 = addQuickAction(axisProj, { actorId: kid, kind: 'normal', timeMs: n1.nextCursorMs, comboStep: n1.nextComboStep });
     const ca = addQuickAction(axisProj, { actorId: kid, kind: 'charged', timeMs: n2.nextCursorMs, comboStep: n2.nextComboStep });
     const sk = addQuickAction(axisProj, { actorId: kid, kind: 'skill', timeMs: ca.nextCursorMs, comboStep: ca.nextComboStep });
-    expect([n1, n2, ca, sk].map(res => axisProj.timeline.find(r => r.id === res.recordId)!.timeMs)).toEqual([0, 260, 540, 1180]);
+    expect([n1, n2, ca, sk].map(res => axisProj.timeline.find(r => r.id === res.recordId)!.timeMs)).toEqual([0, 260, 540, 1080]);
+
+    // Manual switch and cross-actor smart switch both advance at 0ms with switch ordered before action.
+    const manualSwitch = addQuickAction(axisProj, { actorId: bid, kind: 'switch', timeMs: sk.nextCursorMs, comboStep: 1 });
+    const manualSwitchRec = axisProj.timeline.find(r => r.id === manualSwitch.recordId)!;
+    expect(manualSwitchRec.timeMs).toBe(sk.nextCursorMs);
+    expect(manualSwitch.nextCursorMs).toBe(manualSwitchRec.timeMs);
+
+    const smartSkill = addQuickAction(axisProj, { actorId: kid, kind: 'skill', timeMs: manualSwitch.nextCursorMs, comboStep: 1 });
+    expect(smartSkill.switchRecordId).toBeDefined();
+    const smartSwitchRec = axisProj.timeline.find(r => r.id === smartSkill.switchRecordId)!;
+    const smartActionRec = axisProj.timeline.find(r => r.id === smartSkill.recordId)!;
+    expect(smartSwitchRec.timeMs).toBe(manualSwitchRec.timeMs);
+    expect(smartActionRec.timeMs).toBe(smartSwitchRec.timeMs);
+    expect(smartSwitchRec.order).toBeLessThan(smartActionRec.order);
+
+    // Manual durationOverrideMs on a fieldSwitch still advances subsequent chained actions by the override span.
+    const overrideSwitch = addQuickAction(axisProj, { actorId: bid, kind: 'switch', timeMs: 4000, comboStep: 1, explicitAnchor: true });
+    axisProj.timeline.find(r => r.id === overrideSwitch.recordId)!.durationOverrideMs = 250;
+    const afterOverride = addQuickAction(axisProj, { actorId: bid, kind: 'skill', timeMs: 4250, comboStep: 1 });
+    expect(axisProj.timeline.find(r => r.id === afterOverride.recordId)!.timeMs).toBe(4250);
 
     const store = useTimelineProjectStore();
     const editor = useTimelineEditorStore();
-    const base = createEmptyProject('nle-axis', {
-      ...DEFAULT_PROJECT_TIMING,
-      mode: 'optimal',
-      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
-      autoExpand: true,
-    });
+    const base = createEmptyProject('nle-axis');
     base.enemy = createDefaultEnemy();
     const actorId = addActorFromBuild(base, structuredClone(kaeya), '凯亚');
     store.replaceProject(base);
@@ -226,7 +232,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     store.command(draft => {
       draft.timeline.find(r => r.id === hit.id)!.damage!.crit = 'critical';
       moveTimelineRecord(draft, { recordId: hit.id, nextTimeMs: 360 });
-      spawnActionChildren(draft, [actionId], { timing: draft.timing });
+      spawnActionChildren(draft, [actionId]);
     }, { skipSpawn: true, skipBuffSpawn: true });
     expect(store.project.timeline.find(r => r.id === hit.id)?.timeOverrideMs).toBe(360);
 
@@ -246,7 +252,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
   });
 
   it('enforces parent-child grouping, paste/clone remapping, ungroup, and locked-layer guards', () => {
-    const project = createEmptyProject('group-axis', { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, enableHitlag: false, inputBufferExemptions: true, autoExpand: true });
+    const project = createEmptyProject('group-axis');
     project.enemy = createDefaultEnemy();
     project.buffs = [];
     const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
@@ -285,13 +291,9 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     expect(store.project.timeline.find(r => r.id === p1)!.derivedParticle!.spawnMs).toBe(2280);
     expect(store.project.buffs!.find(b => b.id === b1)!.startMs).toBe(2000);
 
-    // Locked damage layer blocks moving parent group or timing-sensitive edits without mutating state.
+    // Locked damage layer blocks moving parent group without mutating state.
     editor.lockedLayers.damage = true;
     expect(runMoveRecord(ctx(), e1, 2500)).toMatchObject({ status: 'locked', blockedLayers: ['damage'] });
-    store.command(draft => {
-      draft.timing = { ...draft.timing!, mode: 'practical', delaysMs: { ...draft.timing!.delaysMs } };
-    }, { skipSpawn: true, skipBuffSpawn: true });
-    expect(store.project.timing?.mode).toBe('practical');
     editor.lockedLayers.damage = false;
 
     // Copy & paste group preserves offsets and remaps parent IDs without duplicating children.
@@ -340,13 +342,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
   });
 
   it('enforces stateOverride parent-child grouping, layer locks, paste splitting, ungroup, and cascade delete', () => {
-    const project = createEmptyProject('state-group-axis', {
-      mode: 'optimal',
-      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
-      enableHitlag: false,
-      inputBufferExemptions: true,
-      autoExpand: true,
-    });
+    const project = createEmptyProject('state-group-axis');
     project.enemy = createDefaultEnemy();
     project.buffs = [];
     const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
@@ -452,12 +448,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
       getCharacterActions({ namespace: 'builtin', id: 'kaeya' }),
       getCharacterActions({ namespace: 'builtin', id: 'tartaglia' }),
     ]);
-    const project = createEmptyProject('daily-authoring-axis', {
-      ...DEFAULT_PROJECT_TIMING,
-      mode: 'optimal',
-      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
-      autoExpand: false,
-    });
+    const project = createEmptyProject('daily-authoring-axis');
     project.enemy = createDefaultEnemy();
     const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
     const tid = addActorFromBuild(project, structuredClone(tartaglia), '达达利亚');
@@ -503,7 +494,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     expect(editor.comboStep).toBe(2);
 
     // Direct addQuickAction also auto-progresses comboStep a1 -> a2 -> a3.
-    const directProj = createEmptyProject('direct-combo', { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: false });
+    const directProj = createEmptyProject('direct-combo');
     const directKid = addActorFromBuild(directProj, structuredClone(kaeya), '凯亚');
     directProj.actorActions = [{ actorId: directKid, actions: kaeyaActions! }];
     const d1 = addQuickAction(directProj, { actorId: directKid, kind: 'normal', timeMs: 0, comboStep: 1 });
@@ -575,7 +566,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
 
 describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () => {
   it('supports buff CRUD without mutating damage records and exposes cursor snapshots & diagnosis', () => {
-    const project = createEmptyProject('buff-axis', newTimelineTiming());
+    const project = createEmptyProject('buff-axis');
     project.enemy = createDefaultEnemy();
     const bennettId = addActorFromBuild(project, structuredClone(bennettNoblesse), '班尼特');
     const kaeyaId = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
@@ -787,7 +778,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
       loadTestBuild('furina', 'favoniussword', { constellation: 2 }),
     ]);
 
-    const anaTeam = createEmptyProject('ana-timeline-choices', newTimelineTiming());
+    const anaTeam = createEmptyProject('ana-timeline-choices');
     anaTeam.enemy = createDefaultEnemy();
     const anaId = addActorFromBuild(anaTeam, anaC6, '安娜丝塔夏');
     addActorFromBuild(anaTeam, structuredClone(kaeya), '凯亚');
@@ -800,7 +791,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(anaAccoladeIds).toEqual(expect.arrayContaining(['anastasya.c4.accolades-self', 'anastasya.c4.accolades-team']));
     expect(anaAccoladeIds.some(id => id.includes('.a1.') || id.includes('.c1.'))).toBe(false);
 
-    const xianyunProj = createEmptyProject('xianyun-tiers', newTimelineTiming());
+    const xianyunProj = createEmptyProject('xianyun-tiers');
     const xianyunId = addActorFromBuild(xianyunProj, xianyun);
     const pinion = buildTimelineBuffChoices(xianyunProj, xianyunId).all.find(c => c.ref.id === 'xianyun.a0.storm-pinion-crit');
     expect(pinion?.display.valueText).toContain('暴击率 +4%（满层 +10%）');
@@ -857,7 +848,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(sealed.card.valueText).toContain('攻击力 +39%');
     expect(sealed.card.valueText).toContain('元素精通 +156');
 
-    const loveProj = createEmptyProject('ana-love-accolades', newTimelineTiming());
+    const loveProj = createEmptyProject('ana-love-accolades');
     loveProj.enemy = createDefaultEnemy();
     const loveAnaId = addActorFromBuild(loveProj, anaC6, '安娜丝塔夏');
     const loveSelfBuff = await setupAnastasyaSkill(loveProj, loveAnaId, 'anastasya.skill.tap');
@@ -871,7 +862,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(loveInspect.factSpecs?.some(f => f.key === 'anastasya.sealed')).toBeFalsy();
 
     // Numeric Buff-local fact editing (Furina C2 fanfarePoints).
-    const furinaProj = createEmptyProject('furina-fanfare-edit', newTimelineTiming());
+    const furinaProj = createEmptyProject('furina-fanfare-edit');
     furinaProj.enemy = createDefaultEnemy();
     const furinaId = addActorFromBuild(furinaProj, furinaC2, '芙宁娜');
     const fanfareId = addTimelineBuff(furinaProj, { actorId: furinaId, ref: { namespace: 'builtin', id: 'furina.fanfare' }, startMs: 0, durationMs: 18000 });
@@ -945,7 +936,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     ]);
 
     // 1. buildTimelineBuffChoices excludes state-track-owned and hit-input-owned buffs, while exposing migrated timed-stack, split, and query buffs.
-    const choicesProj = createEmptyProject('hydrated-choice-filter', newTimelineTiming());
+    const choicesProj = createEmptyProject('hydrated-choice-filter');
     const arleId = addActorFromBuild(choicesProj, arlecchinoC6, '阿蕾奇诺');
     const cloId = addActorFromBuild(choicesProj, clorindeC4, '克洛琳德');
     const vesnaId = addActorFromBuild(choicesProj, structuredClone(vesna), '薇斯纳');
@@ -1001,7 +992,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(choiceIds(zibaiId).has('zibai.c6-stride-elevation')).toBe(true);
 
     // Adding migrated / query buffs exposes numeric stackSpec/factSpecs and edits real damage.
-    const editProj = createEmptyProject('buff-control-edit', newTimelineTiming());
+    const editProj = createEmptyProject('buff-control-edit');
     editProj.enemy = createDefaultEnemy();
     const eMonaId = addActorFromBuild(editProj, monaC6, '莫娜');
     const eSigeId = addActorFromBuild(editProj, sigewinneBuild, '希格雯');
@@ -1037,7 +1028,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(navia3.damage).toBeGreaterThan(navia0.damage);
 
     // 2. collectActiveBuffSnapshotsAt deduplicates scope === 'specific' permanent buffs across teammate lanes.
-    const dedupProj = createEmptyProject('specific-perm-dedup', newTimelineTiming());
+    const dedupProj = createEmptyProject('specific-perm-dedup');
     dedupProj.enemy = createDefaultEnemy();
     const barbId = addActorFromBuild(dedupProj, barbaraDreams, '芭芭拉');
     const kaeyaId = addActorFromBuild(dedupProj, structuredClone(kaeya), '凯亚');
@@ -1053,7 +1044,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(barbDreams[0].affectsSelectedActor).toBe(false);
 
     // 3. Real Anastasya C6 evaluation: half-open [1000, 5000) hit sampling and cursorMs state facts.
-    const sampleProj = createEmptyProject('cursor-sampling', newTimelineTiming());
+    const sampleProj = createEmptyProject('cursor-sampling');
     sampleProj.enemy = createDefaultEnemy();
     const sAnaId = addActorFromBuild(sampleProj, anaC6, '安娜丝塔夏');
     addActorFromBuild(sampleProj, structuredClone(kaeya), '凯亚');
@@ -1107,7 +1098,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
   });
 
   it('supports Shift-click range selection across state bars and buff bars with fallback', () => {
-    const project = createEmptyProject('range-select-axis', newTimelineTiming());
+    const project = createEmptyProject('range-select-axis');
     project.enemy = createDefaultEnemy();
     const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
     const actId = addSkillAction(project, kid, 'kaeya.skill', 0);
@@ -1305,7 +1296,7 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
 describe('timeline NLE v2 row locking, manual stacks, repeat rounds, and snippets', () => {
   it('defaults manual addTimelineBuff to full maxStacks, clamps inspector set-stacks, and locks same-buff segments to one row', async () => {
     const kaeyaMh = await attachFourPieceSet(kaeya, 'marechausseehunter');
-    const project = createEmptyProject('same-row-and-stacks-axis', newTimelineTiming());
+    const project = createEmptyProject('same-row-and-stacks-axis');
     project.enemy = createDefaultEnemy();
     const kid = addActorFromBuild(project, kaeyaMh, '凯亚');
     const mhRef = { namespace: 'builtin' as const, id: 'marechausseehunter.hp-change' };
@@ -1346,7 +1337,7 @@ describe('timeline NLE v2 row locking, manual stacks, repeat rounds, and snippet
   });
 
   it('repeats rounds in one undo with lock guards and builds/pastes relative snippets across teams by characterId', () => {
-    const src = createEmptyProject('repeat-and-snippet-src', newTimelineTiming());
+    const src = createEmptyProject('repeat-and-snippet-src');
     src.enemy = createDefaultEnemy();
     const srcKaeya = addActorFromBuild(src, structuredClone(kaeya), '凯亚');
     const srcBennett = addActorFromBuild(src, structuredClone(bennettNoblesse), '班尼特');
@@ -1396,7 +1387,7 @@ describe('timeline NLE v2 row locking, manual stacks, repeat rounds, and snippet
     expect(snippet.objectiveSelectedIds).toEqual([kaeyaHit]);
     expect(snippet.stateOverrides![0]).toMatchObject({ startMs: 1000, endMs: 13000 });
 
-    const dst = createEmptyProject('snippet-dst', newTimelineTiming());
+    const dst = createEmptyProject('snippet-dst');
     dst.enemy = createDefaultEnemy();
     dst.objective.damageIds = [];
     dst.candidate.actors.push(
@@ -1461,7 +1452,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     };
   }
 
-  function makeKeyEvent(init: Partial<Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'repeat'>>) {
+  function makeKeyEvent(init: Partial<Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'repeat' | 'target'>>) {
     const preventDefault = vi.fn();
     const event = {
       key: '',
@@ -1479,7 +1470,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
   }
 
   it('trims and splits single parented buff/state cards and protects open-ended state overrides and boundaries', () => {
-    const project = createEmptyProject('single-cut-axis', newTimelineTiming());
+    const project = createEmptyProject('single-cut-axis');
     project.enemy = createDefaultEnemy();
     const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
     const e1 = addSkillAction(project, kid, 'kaeya.skill', 1000);
@@ -1662,7 +1653,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     }
 
     // Open-ended state bar with no later same-key override is safe (no-op) at TIMELINE_MAX_MS.
-    const unboundedProject = createEmptyProject('unbounded-open-state-axis', newTimelineTiming());
+    const unboundedProject = createEmptyProject('unbounded-open-state-axis');
     unboundedProject.enemy = createDefaultEnemy();
     const uKid = addActorFromBuild(unboundedProject, structuredClone(kaeya), '凯亚');
     unboundedProject.stateOverrides = [
@@ -1682,7 +1673,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
   });
 
   it('handles multi-selection batches, empty-selection guard, single-undo rollback, selection updates, and layer locks', () => {
-    const project = createEmptyProject('cut-scope-matrix', newTimelineTiming());
+    const project = createEmptyProject('cut-scope-matrix');
     project.enemy = createDefaultEnemy();
     const d1 = addActorFromBuild(project, structuredClone(aetherDendro), '草主1');
     const d2 = addActorFromBuild(project, structuredClone(aetherDendro), '草主2');
@@ -1876,7 +1867,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
   });
 
   it('exposes symmetric trim/split context menu actions gated by playhead and layer locks', () => {
-    const project = createEmptyProject('cut-context-menu-axis', newTimelineTiming());
+    const project = createEmptyProject('cut-context-menu-axis');
     project.enemy = createDefaultEnemy();
     const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
     const buffRef = grantedBuildEffects(kaeya)[0].effect.buff ?? grantedBuildEffects(kaeya)[0].effect.identity;
@@ -2117,6 +2108,56 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     handleKeydown(f8Ev.event);
     expect(editor.showPermanentBuffs).toBe(!permanentBefore);
     expect(f8Ev.preventDefault).toHaveBeenCalledTimes(1);
+
+    // '?' (openShortcuts) opens shortcuts dialog and closes it even when focus is inside the open <dialog>,
+    // while ignoring input fields or stacked higher dialogs.
+    expect(editor.settingsOpen).toBe(false);
+    const openShortcutsEv = makeKeyEvent({ key: '?', code: 'Slash', shiftKey: true });
+    handleKeydown(openShortcutsEv.event);
+    expect(editor.settingsOpen).toBe(true);
+    expect(openShortcutsEv.preventDefault).toHaveBeenCalledTimes(1);
+
+    vi.stubGlobal('document', {
+      querySelector: (sel: string) => (sel.includes('dialog[open]') ? {} : null),
+      querySelectorAll: (sel: string) => (sel.includes('dialog[open]') ? [{}] : []),
+    });
+    const inputCloseEv = makeKeyEvent({
+      key: '?',
+      code: 'Slash',
+      shiftKey: true,
+      target: { closest: (sel: string) => (sel.includes('input') ? {} : null) } as unknown as HTMLElement,
+    });
+    handleKeydown(inputCloseEv.event);
+    expect(editor.settingsOpen).toBe(true);
+    expect(inputCloseEv.preventDefault).not.toHaveBeenCalled();
+
+    vi.stubGlobal('document', {
+      querySelector: (sel: string) => (sel.includes('dialog[open]') ? {} : null),
+      querySelectorAll: (sel: string) => (sel.includes('dialog[open]') ? [{}, {}] : []),
+    });
+    const stackedCloseEv = makeKeyEvent({
+      key: '?',
+      code: 'Slash',
+      shiftKey: true,
+      target: { closest: (sel: string) => (sel.includes('dialog') ? {} : null) } as unknown as HTMLElement,
+    });
+    handleKeydown(stackedCloseEv.event);
+    expect(editor.settingsOpen).toBe(true);
+
+    vi.stubGlobal('document', {
+      querySelector: (sel: string) => (sel.includes('dialog[open]') ? {} : null),
+      querySelectorAll: (sel: string) => (sel.includes('dialog[open]') ? [{}] : []),
+    });
+    const dialogCloseEv = makeKeyEvent({
+      key: '?',
+      code: 'Slash',
+      shiftKey: true,
+      target: { closest: (sel: string) => (sel.includes('dialog') ? {} : null) } as unknown as HTMLElement,
+    });
+    handleKeydown(dialogCloseEv.event);
+    expect(editor.settingsOpen).toBe(false);
+    expect(dialogCloseEv.preventDefault).toHaveBeenCalledTimes(1);
+    vi.stubGlobal('document', { querySelector: () => null, querySelectorAll: () => [] });
 
     // Disabled global shortcuts suppress keydown dispatch and enabledShortcut* display helpers.
     preferences.timelineShortcuts.enabled = false;

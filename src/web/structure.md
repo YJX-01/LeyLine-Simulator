@@ -64,7 +64,7 @@
 
 ## 当前模块清单
 
-`src/web/src/` 当前共 368 个文件（含根目录 `display-modules.d.ts` 1 个）：
+`src/web/src/` 当前共 367 个文件（含根目录 `display-modules.d.ts` 1 个）：
 
 | 层级 | 目录 | 文件数 | 主要内容 |
 | --- | --- | --- | --- |
@@ -72,14 +72,14 @@
 | 业务竖切 | `features/account/` | 11 | `AccountLibrary.vue`、`AccountConfigurations.vue`、`AccountSettings.vue`、`import/`（含 `enka-import.ts`、`mona-import.ts`）、`settings/` |
 | 业务竖切 | `features/teams/` | 1 | `TeamLibrary.vue` |
 | 业务竖切 | `features/calculator/` | 7 | `DamageCalculator.vue`、基础/结果面板及专属组合式 |
-| 业务竖切 | `features/timeline/` | 59 | `TimelineWorkspace.vue`、`canvas/`（含统一横竖排 `TimelineCanvasTracks.vue`）、`editor/`、`inspector/`、`toolbar/`、`candidate-team/TeamWorkspace.vue`、`composables/`、`domain/` |
+| 业务竖切 | `features/timeline/` | 58 | `TimelineWorkspace.vue`、`canvas/`（含统一横竖排 `TimelineCanvasTracks.vue`）、`editor/`、`inspector/`、`toolbar/`、`candidate-team/TeamWorkspace.vue`、`composables/`、`domain/` |
 | 业务竖切 | `features/analysis/` | 32 | `DamageAnalysis.vue`、`ArtifactOptimizerPanel.vue`、`visualization.ts`、`optimization.ts`、`panel-order.ts`、`charts/`（含 `stat-gain-chart.ts`）及可视化/优化子面板 |
 | 业务竖切 | `features/projection/` | 16 | `ArtifactProjection.vue`、`use-artifact-projection.ts`、`runner.ts`、`types.ts`、`ProjectionPanelFrame.vue`、`use-projection-target-form.ts`、`use-projection-farming.ts` 及刷本推演（`ProjectionFarmingPanel` / `ProjectionFarmingResults`）、重塑强化、圣遗物生成子面板 |
 | 业务竖切 | `features/reverse/` | 6 | `DamageReverse.vue`、`use-damage-reverse.ts`、`reverse-damage.ts`、`types.ts` 及约束、结果子面板 |
-| 业务竖切 | `features/settings/` | 7 | `AppSettings.vue`、色板预览、库分页、自动保存、快捷键与许可说明 |
+| 业务竖切 | `features/settings/` | 6 | `AppSettings.vue`、色板预览、库分页、自动保存、快捷键与许可说明 |
 | 跨切片领域 | `entities/combat/` | 31 | `buffs/`（4）、`factors/`（4）、`hits/`（1）、`panel/`（3）、`presentation/`（1）、`project/`（3：`mutations.ts`、`hydration.ts`、`index.ts`）、`ui/`（14：含统一 `CalculatorBuffPicker`、`CalculatorBuffCard`、`CalculatorHitBuffRow`、`use-reverse-buff-constraints.ts`）、公共出口 `index.ts`（1） |
 | 跨切片领域 | `entities/account/` | 76 | `model/`（9）、`storage/`（5：`account-vault.ts`、`indexed-snapshot-store.ts`、`saved-damage.ts`、`saved-timeline.ts`、`mona-export-io.ts`）、`stores/`（7）、`artifacts/`（18：含权威 `ArtifactSummary`、`EquipmentStrip`、`StatPicker`、`StatFilterChoices`）、`characters/`（18：含 `LevelPicker.vue`）、`library/`（19：含 `CelticKnot.vue`、`use-library-browse.ts`、`LibraryRoleFilter.vue`） |
-| 跨切片领域 | `entities/project/` | 41 | `timeline/`（12：含 `timeline-task.ts`）、`stores/`（7：含 `calculator-session.ts` 与时间轴状态）、`teams/`（7：含 `TeamLibraryPanel`、`TeamCard`、`TeamEditorDialog`、`TeamDraftBody`、`use-team-draft.ts`）、`ui/`（7：`CalculatorBuildSection`、`CalculatorActorRow`、`CalculatorSourceDialogs`、`SavedDamageList`、`SavedTimelineList`、`TimelineShortcutEditor`、`use-calculator-sources.ts`）、`analysis/`（8：`AnalysisWorkspaceShell`、`AnalysisContextBar`、`use-analysis-target-context`、`use-analysis-worker`、`use-artifact-writeback`、`engine-adapters`、`target-derivation`、`types`） |
+| 跨切片领域 | `entities/project/` | 42 | `timeline/`（12：含 `timeline-task.ts`）、`stores/`（7：含 `calculator-session.ts` 与时间轴状态）、`teams/`（7：含 `TeamLibraryPanel`、`TeamCard`、`TeamEditorDialog`、`TeamDraftBody`、`use-team-draft.ts`）、`ui/`（8：`CalculatorBuildSection`、`CalculatorActorRow`、`CalculatorSourceDialogs`、`SavedDamageList`、`SavedTimelineList`、`TimelineShortcutEditor`、`TimelineShortcutsDialog`、`use-calculator-sources.ts`）、`analysis/`（8：`AnalysisWorkspaceShell`、`AnalysisContextBar`、`use-analysis-target-context`、`use-analysis-worker`、`use-artifact-writeback`、`engine-adapters`、`target-derivation`、`types`） |
 | 通用底座 | `shared/styles/` | 7 | 6 个全局 `@layer` CSS 样式表（`tokens`/`base`/`primitives`/`controls`/`widgets`/`timeline-canvas`）与 `palette.ts` |
 | 通用底座 | `shared/ui/` | 13 | 纯基础 `Ui*` 原语：`ui-types.ts`、`UiBadge`、`UiBanner`、`UiButton`、`UiCard`、`UiField`、`UiPanel`、`UiTable`、`UiCancelButton`、`UiCloseButton`、`UiStatusBadge`、`UiDisclosureHeading`、`UiNumberStepper` |
 | 通用底座 | `shared/overlays/` | 12 | `OverlayDialog`、`ConfirmationDialog`、`UnsavedChangesDialog`、`use-unsaved-changes.ts`、`ContextMenu`、`use-context-menu.ts`、`ToastViewport`、`toast-store.ts`、`use-error-toast.ts`、`CelticTooltip`、`tooltip-geometry.ts`、`use-floating-panel-drag.ts` |

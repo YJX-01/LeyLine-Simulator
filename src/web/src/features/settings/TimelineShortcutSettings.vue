@@ -5,7 +5,7 @@ import { useTimelinePreferencesStore } from '../../entities/project/stores/timel
 import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import TimelineShortcutEditor from '../../entities/project/ui/TimelineShortcutEditor.vue';
-import TimelineShortcutsDialog from './TimelineShortcutsDialog.vue';
+import TimelineShortcutsDialog from '../../entities/project/ui/TimelineShortcutsDialog.vue';
 
 const preferences = useTimelinePreferencesStore();
 const dialogOpen = ref(false);
@@ -79,6 +79,7 @@ const modifiedCount = computed(() =>
 
     <TimelineShortcutsDialog
       v-if="dialogOpen"
+      title="快捷键调试与设置"
       :show-settings-link="false"
       @close="dialogOpen = false"
     />

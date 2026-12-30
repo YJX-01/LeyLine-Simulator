@@ -9,8 +9,6 @@ import { getArtifactSet, getCharacterActions } from '@leyline/game-data';
 import { linkCharacterFile } from '@leyline/game-data/character-file';
 import {
   DEFAULT_COMBAT_BASELINE,
-  DEFAULT_PROJECT_TIMING,
-  OPTIMAL_ACTION_DELAYS_MS,
   projectSchema,
   type Build,
   type CharacterActionsDefinition,
@@ -200,7 +198,6 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
 
   it('settles summon tick particles (Ineffa 10->6.6, replace 3->1.98), Furina Salon recast, and custom buff intervals', () => {
     const ineffaProj = createTimelineProject('ineffa-ticks');
-    ineffaProj.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const iid = setupActor(ineffaProj, 'ineffa');
     const ie1 = addTimelineAction(ineffaProj, iid, 'ineffa.skill', 0, { actionVariant: 'tap' });
     spawnActionChildren(ineffaProj, [ie1]);
@@ -210,7 +207,6 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
     expect(ieEval.schedule!.particles.filter(p => p.actionRecordId === ie1).reduce((s, p) => s + p.expectedCount, 0)).toBeCloseTo(6.6, 6);
 
     const replaceProj = createTimelineProject('ineffa-replace');
-    replaceProj.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const rid = setupActor(replaceProj, 'ineffa');
     const re1 = addTimelineAction(replaceProj, rid, 'ineffa.skill', 0, { actionVariant: 'tap' });
     const re2 = addTimelineAction(replaceProj, rid, 'ineffa.skill', 6000, { actionVariant: 'tap' });
@@ -219,7 +215,6 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
 
     // Furina Ousia E spawns all 3 Salon members individually and replaces them on recast.
     const fProj = createTimelineProject('furina-salon');
-    fProj.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const fid = setupActor(fProj, 'furina');
     const fe1 = addTimelineAction(fProj, fid, 'furina.skill', 0, { actionVariant: 'tap' });
     const fe2 = addTimelineAction(fProj, fid, 'furina.skill', 10000, { actionVariant: 'tap' });
@@ -258,7 +253,6 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
 
   it('rotation 1: Bennett (4pc Noblesse) + Kazuha (4pc VV) + Xiangling + Xingqiu expands and evaluates cleanly', () => {
     const p = createTimelineProject('rot-national');
-    p.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const bId = setupActor(p, 'bennett-no', 'bennett');
     const kId = setupActor(p, 'kazuha-vv', 'kazuha');
     const xqId = setupActor(p, 'xingqiu');
@@ -281,7 +275,6 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
 
   it('rotation 2: Natlan Nightsoul/Burning (Kinich + Emilie + Ororon + Varesa) expands summons and special burst', () => {
     const p = createTimelineProject('rot-natlan');
-    p.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const emId = setupActor(p, 'emilie');
     const orId = setupActor(p, 'ororon');
     const kiId = setupActor(p, 'kinich');
@@ -307,7 +300,6 @@ describe('timeline summons, particles, high-frequency triggers, and 3 representa
 
   it('rotation 3: Off-field summon core (Furina + Ineffa + Fischl + Sucrose) expands and evaluates cleanly', () => {
     const p = createTimelineProject('rot-summons');
-    p.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const fId = setupActor(p, 'furina');
     const iId = setupActor(p, 'ineffa');
     const fiId = setupActor(p, 'fischl');

@@ -1,12 +1,8 @@
 import {
-  DEFAULT_PROJECT_TIMING,
-  OPTIMAL_ACTION_DELAYS_MS,
-  type ActionDelayKey,
   type ActionKind,
   type ActionSummonCadence,
   type CancelActionKind,
   type Project,
-  type ProjectTimingSettings,
   type ScheduledActionSummary,
   type ScheduledParticleEvent,
   type TimelineScheduleReport,
@@ -30,23 +26,10 @@ import { resolveActionTiming, resolveFallbackHits } from './timing';
 
 const TIMELINE_MAX_MS = 3600000;
 
-const DELAY_KEYS: Partial<Record<ActionKind, ActionDelayKey>> = {
-  swap: 'swap',
-  skill: 'skill',
-  burst: 'burst',
-  normal: 'attack',
-  charged: 'charge',
-  aim: 'aim',
-  dash: 'dash',
-  jump: 'jump',
-};
-
 export type TimelineRecord = Project['timeline'][number];
 type ActorEntry = Project['candidate']['actors'][number];
 
 export interface SummarizeScheduleOptions {
-  /** Optional timing settings override; defaults to project.timing or DEFAULT_PROJECT_TIMING. */
-  timing?: ProjectTimingSettings;
   /** Optional per-action next-cancel-kind override for sequential quick-input timing queries. */
   nextKindOverrides?: ReadonlyMap<string, CancelActionKind>;
 }
@@ -70,14 +53,6 @@ export const modeKey = (actorId: string, mode: string): string => JSON.stringify
 
 const toCancelKind = (kind: ActionKind): CancelActionKind | undefined =>
   kind === 'other' ? undefined : kind;
-
-function resolveEffectiveTiming(project: Project, override?: ProjectTimingSettings): ProjectTimingSettings {
-  const timing = override ?? project.timing ?? DEFAULT_PROJECT_TIMING;
-  return {
-    ...timing,
-    delaysMs: timing.mode === 'optimal' ? { ...OPTIMAL_ACTION_DELAYS_MS } : { ...timing.delaysMs },
-  };
-}
 
 export function resolveActionItem(
   record: TimelineRecord,
@@ -145,30 +120,8 @@ export function missingSummonFields(cadence: ActionSummonCadence, overrideSpawnO
 }
 
 // ---------------------------------------------------------------------------
-// Read-only schedule summarizer & transition delay
+// Read-only schedule summarizer
 // ---------------------------------------------------------------------------
-
-/**
- * Compute transition delay in ms between consecutive actions.
- * - `optimal` mode: always 0.
- * - Explicit `swap` actions carry swap delay as their own duration (no double-counting).
- * - Implicit actor transitions apply `delaysMs.swap`.
- * - Same-actor `N->N` and `N->C` transitions are exempt when `inputBufferExemptions !== false`.
- */
-export function computeTransitionDelayMs(params: {
-  timing: ProjectTimingSettings;
-  prevActorId?: string;
-  prevKind?: ActionKind;
-  nextActorId: string;
-  nextKind: ActionKind;
-}): number {
-  const { timing, prevActorId, prevKind, nextActorId, nextKind } = params;
-  if (timing.mode === 'optimal' || !prevActorId || nextKind === 'swap' || prevKind === 'swap') return 0;
-  if (prevActorId !== nextActorId) return Math.max(0, Math.round(timing.delaysMs.swap));
-  if (timing.inputBufferExemptions !== false && prevKind === 'normal' && (nextKind === 'normal' || nextKind === 'charged')) return 0;
-  const key = DELAY_KEYS[nextKind];
-  return key ? Math.max(0, Math.round(timing.delaysMs[key])) : 0;
-}
 
 function collectActionSummaryGaps(params: {
   gaps: TimelineTimingGap[];
@@ -224,7 +177,6 @@ export function summarizeTimelineSchedule(
   project: Project,
   options: SummarizeScheduleOptions = {},
 ): TimelineScheduleReport {
-  const effectiveTiming = resolveEffectiveTiming(project, options.timing);
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const actorActionsByActor = new Map((project.actorActions ?? []).map(entry => [entry.actorId, entry.actions.actions]));
   const items = project.timeline
@@ -242,9 +194,8 @@ export function summarizeTimelineSchedule(
     const overrideNextKind = options.nextKindOverrides?.get(item.record.id);
     const { variant, spec } = resolveModeVariant(item, activeModes);
 
-    const swapMs = effectiveTiming.mode === 'optimal' ? 0 : effectiveTiming.delaysMs.swap;
     const baseResolved = item.kind === 'swap' && item.record.durationOverrideMs === undefined
-      ? { durationMs: swapMs, cancelMs: swapMs, timingSource: 'measured' as TimingSource, gapReason: undefined }
+      ? { durationMs: 0, cancelMs: 0, timingSource: 'measured' as TimingSource, gapReason: undefined }
       : resolveActionTiming({
           weaponType: item.build?.character.identity.weaponType,
           kind: item.kind,
@@ -324,5 +275,5 @@ export function summarizeTimelineSchedule(
     .filter(record => record.provenance === 'derived' && record.kind === 'damage')
     .map(record => record.id);
 
-  return { mode: effectiveTiming.mode, actions, gaps, particles, derivedRecordIds, latecomers: 0, conflicts: [] };
+  return { actions, gaps, particles, derivedRecordIds, latecomers: 0, conflicts: [] };
 }

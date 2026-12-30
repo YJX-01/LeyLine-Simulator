@@ -18,7 +18,6 @@ import {
   nextTimelineRecordId,
   prepareStructuredBuilds,
   pruneObsoleteProjectFacts,
-  withoutAutoExpand,
 } from '@leyline/engine';
 import { readWorkbenchDocument } from '../../../shared/lib/content-document';
 import { addActorFromBuild, createEmptyProject } from './mutations';
@@ -129,8 +128,8 @@ export function calculatorRequest(input: DamageCalculatorDocument, taskId: numbe
 }
 
 export function calculatorWorkerRequest(document: DamageCalculatorDocument, taskId: number): AxisRequest {
-  if (!document.baseline) return { taskId, session: 1, revision: taskId, project: withoutAutoExpand(document.project) };
-  const baseline = withoutAutoExpand(document.baseline);
+  if (!document.baseline) return { taskId, session: 1, revision: taskId, project: document.project };
+  const baseline = document.baseline;
   for (const key of ['timeline', 'buffs', 'conditions', 'enemy', 'stateOverrides', 'sceneEffects', 'reactionRules', 'actorActions', 'objective', 'effectRevisions'] as const) {
     if (JSON.stringify(baseline[key]) !== JSON.stringify(document.project[key])) throw new Error('同轴比较须保留基准的记录、条件与定义，请先结束对照。');
   }

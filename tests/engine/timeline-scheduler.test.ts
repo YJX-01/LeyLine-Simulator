@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   ClockBand,
-  computeTransitionDelayMs,
   createJumpingClock,
+  estimateActionTiming,
   evaluateTimeline,
   listActionCandidateHits,
   resolveActionTiming,
@@ -14,17 +14,14 @@ import {
 import { getCharacterActions } from '@leyline/game-data';
 import {
   characterActionsDefinitionSchema,
-  DEFAULT_PRACTICAL_DELAYS_MS,
-  DEFAULT_PROJECT_TIMING,
-  OPTIMAL_ACTION_DELAYS_MS,
   projectSchema,
   type Build,
-  type ProjectTimingSettings,
 } from '@leyline/schema';
 import { loadTestBuild } from '../helpers/test-fixtures';
 import {
   addTimelineAction,
   addTimelineActor,
+  addTimelineFieldSwitch,
   addTimelineHit,
   attachTimedEffect,
   createTimelineProject,
@@ -149,16 +146,46 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     expect(bowCharged.cancelMs).toBe(1020);
   });
 
-  it('computes optimal vs practical transition delays, cancel-matrix fallback, and static attackSpeed', async () => {
-    const optimal: ProjectTimingSettings = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS } };
-    const practical: ProjectTimingSettings = { ...DEFAULT_PROJECT_TIMING, delaysMs: { ...DEFAULT_PRACTICAL_DELAYS_MS } };
+  it('defaults field switches to 0ms, honors durationOverrideMs, rejects legacy timing, and applies cancel-matrix fallback', async () => {
+    const swapProject = createTimelineProject('swap-zero-ms');
+    const swapActor = addTimelineActor(swapProject, kaeya, 'kaeya', '凯亚');
+    const swDefaultId = addTimelineFieldSwitch(swapProject, swapActor, 400);
+    const swOverrideId = addTimelineFieldSwitch(swapProject, swapActor, 900, { durationOverrideMs: 250 });
+    const swDefault = swapProject.timeline.find(r => r.id === swDefaultId)!;
+    const swOverride = swapProject.timeline.find(r => r.id === swOverrideId)!;
 
-    expect(computeTransitionDelayMs({ timing: optimal, prevActorId: 'a', prevKind: 'skill', nextActorId: 'b', nextKind: 'burst' })).toBe(0);
-    expect(computeTransitionDelayMs({ timing: practical, prevActorId: 'a', prevKind: 'skill', nextActorId: 'b', nextKind: 'burst' })).toBe(200);
-    expect(computeTransitionDelayMs({ timing: practical, prevActorId: 'a', prevKind: 'normal', nextActorId: 'a', nextKind: 'normal' })).toBe(0);
-    expect(computeTransitionDelayMs({ timing: practical, prevActorId: 'a', prevKind: 'normal', nextActorId: 'a', nextKind: 'charged' })).toBe(0);
-    expect(computeTransitionDelayMs({ timing: practical, prevActorId: 'a', prevKind: 'skill', nextActorId: 'a', nextKind: 'burst' })).toBe(83);
-    expect(computeTransitionDelayMs({ timing: { ...practical, inputBufferExemptions: false }, prevActorId: 'a', prevKind: 'normal', nextActorId: 'a', nextKind: 'normal' })).toBe(83);
+    expect(estimateActionTiming(swapProject, swDefault)).toMatchObject({
+      kind: 'swap',
+      windupMs: 0,
+      timingSource: 'measured',
+    });
+    expect(estimateActionTiming(swapProject, swOverride)).toMatchObject({
+      kind: 'swap',
+      windupMs: 250,
+      timingSource: 'override',
+    });
+    const swapSchedule = summarizeTimelineSchedule(swapProject);
+    expect(swapSchedule.actions.find(a => a.actionRecordId === swDefaultId)).toMatchObject({
+      kind: 'swap',
+      windupMs: 0,
+      cancelReadyMs: 400,
+      endMs: 400,
+      timingSource: 'measured',
+    });
+    expect(swapSchedule.actions.find(a => a.actionRecordId === swOverrideId)).toMatchObject({
+      kind: 'swap',
+      windupMs: 250,
+      cancelReadyMs: 1150,
+      endMs: 1150,
+      timingSource: 'override',
+    });
+    expect(projectSchema.safeParse({
+      ...swapProject,
+      timing: {
+        mode: 'optimal',
+        delaysMs: { swap: 0, skill: 0, burst: 0, attack: 0, charge: 0, aim: 0, dash: 0, jump: 0 },
+      },
+    }).success).toBe(false);
 
     const furinaActions = await getCharacterActions(furina.character);
     const caDef = furinaActions!.actions.find(a => a.id === 'furina.charged')!;
@@ -170,7 +197,6 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     // Out-of-order insertion still resolves chronological next cancel kind (dash at 500ms precedes skill at 1000ms).
     const project = createTimelineProject('cancel-static');
     const kid = addTimelineActor(project, kaeya, 'kaeya', '凯亚');
-    project.timing = { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, enableHitlag: true };
     const n1HitId = firstHitId(kaeya, 'normal', 0, 'normal');
     const speedKaeya = structuredClone(kaeya);
     attachTimedEffect(speedKaeya, {
@@ -249,7 +275,6 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     attachTimedEffect(boosted, { id: 'test.double.dmg', skillId: 'kaeya.burst', attributeId: 'attribute.damageBonus', value: 1.0, durationMs: 5000 });
     const sameMs = createTimelineProject('same-ms-order');
     const sk = addTimelineActor(sameMs, boosted, 'kaeya');
-    sameMs.timing = { ...DEFAULT_PROJECT_TIMING, autoExpand: true };
     sameMs.actorActions = [{
       actorId: sk,
       actions: makeCustomActionsDef(boosted, [

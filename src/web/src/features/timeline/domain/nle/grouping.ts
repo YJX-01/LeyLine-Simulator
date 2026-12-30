@@ -2,7 +2,6 @@ import { clonePlain, createDefaultEnemy, upsertStateOverrideInterval, upsertTime
 import {
   DEFAULT_COMBAT_BASELINE,
   type Project,
-  type ProjectTimingSettings,
   type StateOverride,
   type TimelineBuff,
 } from '@leyline/schema';
@@ -12,13 +11,12 @@ import {
   clampBuffWindow,
   clampTimeMs,
   collectBlockedLayers,
-  newTimelineTiming,
   type EditableLayerId,
   type TimelineEditImpact,
 } from '../../../../entities/project/timeline';
 
 /**
- * Clones mutable timeline, objective, buffs, stateOverrides, and timing fields for NLE dry-runs
+ * Clones mutable timeline, objective, buffs, and stateOverrides fields for NLE dry-runs
  * while sharing immutable heavy subtrees (`candidate`, `actorActions`, `reactionRules`, etc.) by reference.
  */
 export function cloneTimelineMutableProject(project: Project): Project {
@@ -28,14 +26,12 @@ export function cloneTimelineMutableProject(project: Project): Project {
     objective: clonePlain(project.objective),
     ...(project.buffs !== undefined ? { buffs: clonePlain(project.buffs) } : {}),
     ...(project.stateOverrides !== undefined ? { stateOverrides: clonePlain(project.stateOverrides) } : {}),
-    ...(project.timing !== undefined ? { timing: clonePlain(project.timing) } : {}),
   };
 }
 
 export function createProjectFromTeam(
   teamName: string,
   teamProject: Project,
-  defaultTiming?: ProjectTimingSettings,
 ): Project {
   const next = clonePlain(teamProject);
   next.id = crypto.randomUUID();
@@ -44,8 +40,6 @@ export function createProjectFromTeam(
   next.enemy ??= createDefaultEnemy(100);
   next.combatBaseline ??= { ...DEFAULT_COMBAT_BASELINE };
   next.buffs = Array.isArray(next.buffs) ? next.buffs : [];
-  next.timing = newTimelineTiming(defaultTiming ?? next.timing);
-  if (!defaultTiming) next.timing.autoExpand = true;
   return next;
 }
 
@@ -53,9 +47,8 @@ export function createProjectFromTeam(
 export async function prepareProjectFromTeam(
   teamName: string,
   teamProject: Project,
-  defaultTiming?: ProjectTimingSettings,
 ): Promise<Project> {
-  const next = createProjectFromTeam(teamName, teamProject, defaultTiming);
+  const next = createProjectFromTeam(teamName, teamProject);
   const { project: synced } = await syncProjectBuiltinDefinitions(next);
   return hydrateProjectActorActions(synced);
 }
@@ -382,8 +375,6 @@ export function planMoveOrShiftImpact(
 }
 
 export function applyTimelineSnapshot(project: Project, validated: Project): void {
-  if (validated.timing) project.timing = validated.timing;
-  else delete project.timing;
   project.timeline = validated.timeline;
   project.objective = validated.objective;
   if (validated.buffs !== undefined) project.buffs = validated.buffs;

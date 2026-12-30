@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createDefaultEnemy, createOnFieldResolver, estimateActionTiming } from '@leyline/engine';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings, type TimelineSnippet } from '@leyline/schema';
+import { definitionKey, type Project, type TimelineSnippet } from '@leyline/schema';
 import { createTimelineContextMenuHandlers, type ActiveContextMenu } from '../composables/context-menu-handlers';
 import { createTimelineEditorRecordActions } from '../composables/editor-record-actions';
 import { createTimelineEditorStateBuffActions } from '../composables/editor-state-buff-actions';
@@ -46,7 +46,7 @@ import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import TimelineCanvas from '../canvas/TimelineCanvas.vue';
 import TimelineQuickBar from '../toolbar/TimelineQuickBar.vue';
 import TimelineRepeatDialog from '../toolbar/TimelineRepeatDialog.vue';
-import TimelineSettingsDialog from '../toolbar/TimelineSettingsDialog.vue';
+import TimelineShortcutsDialog from '../../../entities/project/ui/TimelineShortcutsDialog.vue';
 import TimelineSnippetDialog from '../toolbar/TimelineSnippetDialog.vue';
 import TimelineStateOverrideDialog from '../toolbar/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../toolbar/TimelineTeamPickerDialog.vue';
@@ -68,10 +68,6 @@ const editor = useTimelineEditorStore();
 const preferences = useTimelinePreferencesStore();
 const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
 const quickBarRef = ref<InstanceType<typeof TimelineQuickBar>>();
-
-const effectiveProjectTiming = computed<ProjectTimingSettings>(() =>
-  axis.project.timing ?? DEFAULT_PROJECT_TIMING,
-);
 
 const activeActorActionPalette = computed(() => {
   const actorId = axis.actor?.id ?? axis.project.candidate.actors[0]?.id;
@@ -283,7 +279,7 @@ const {
   handleMoveBuffToActor, handleResizeInterval, handleResizeBuff,
   handleTrimLeftAtCursor, handleSplitAtCursor, handleTrimRightAtCursor,
   handleSplitStateAtCursor, handleSplitBuffAtCursor, handleTrimBuffAtCursor, handleTrimStateAtCursor,
-  handleSaveProjectTiming, handleSaveDefaultTiming, handleResetDefaultTiming, loadSavedTeam,
+  loadSavedTeam,
 } = stateBuffActions;
 
 const ACTION_KIND_LABELS: Record<string, string> = {
@@ -597,7 +593,7 @@ onBeforeUnmount(() => {
       @update-cursor="pause(); editor.setCursor($event)"
       @update-scale="editor.setScale($event)"
       @fit-scale="fitScale"
-      @open-settings="editor.openSettings('delay')"
+      @open-settings="editor.openSettings()"
       @toggle-play="togglePlay"
       @open-team-picker="editor.teamPickerOpen = true"
     />
@@ -764,16 +760,9 @@ onBeforeUnmount(() => {
       @insert="handleInsertSnippet"
     />
 
-    <TimelineSettingsDialog
+    <TimelineShortcutsDialog
       v-if="editor.settingsOpen"
-      :initial-tab="editor.settingsTab"
-      :project-timing="effectiveProjectTiming"
-      :local-default-timing="preferences.timelineTiming"
-      :has-project-timing="Boolean(axis.project.timing)"
-      @save-project="handleSaveProjectTiming"
-      @save-default="handleSaveDefaultTiming"
-      @reset-default="handleResetDefaultTiming"
-      @open-app-settings="editor.settingsOpen = false; emit('navigate-settings')"
+      @open-settings="editor.settingsOpen = false; emit('navigate-settings')"
       @close="editor.settingsOpen = false"
     />
   </section>

@@ -20,7 +20,7 @@ import type {
 import type { ActionKind } from './actions.ts';
 import type { DamageScalingStat } from './content.ts';
 import { buildSchema, type ArtifactItem, type Build } from './account.ts';
-import type { CombatStateField, Diagnostic, Project, TimingMode, TimingSource } from './project.ts';
+import type { CombatStateField, Diagnostic, Project, TimingSource } from './project.ts';
 
 // --- Attribute panel & damage result ---
 type CalculationStatus = 'complete' | 'partial' | 'invalid';
@@ -195,7 +195,6 @@ export interface TimelineExpansionConflict {
 }
 
 export interface TimelineScheduleReport {
-  mode: TimingMode;
   actions: ScheduledActionSummary[];
   gaps: TimelineTimingGap[];
   particles: ScheduledParticleEvent[];

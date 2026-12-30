@@ -202,7 +202,6 @@ export function useCalculatorSources(options: {
         if (read !== getSourceRead()) return;
         project.combatBaseline ??= { ...DEFAULT_COMBAT_BASELINE };
         project.buffs ??= [];
-        if (project.timing) project.timing.autoExpand = false;
         const member = project.candidate.actors.find(entry => entry.build && entry.build.character.id === role);
         if (member) installTeamActor(team, project, member.id, false);
         else pendingTeam.value = { id: team.id, name: team.name, project };

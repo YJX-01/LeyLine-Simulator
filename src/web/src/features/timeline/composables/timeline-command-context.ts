@@ -29,7 +29,6 @@ export function createTimelineBatchContext(
     selectedIds: editor.selectedIds.length ? editor.selectedIds : axis.selectedId ? [axis.selectedId] : [],
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
-    timing: axis.project.timing,
     command: (
       edit: (draft: Project) => void,
       cmdOptions?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; skipStateSpawn?: boolean },

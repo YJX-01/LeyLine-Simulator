@@ -207,7 +207,6 @@ export function makeReverseBaseProject(project: Project): Project {
     buffs: [],
     effectRevisions: undefined,
     combatBaseline: { ...DEFAULT_COMBAT_BASELINE, ...project.combatBaseline },
-    ...(project.timing ? { timing: { ...project.timing, autoExpand: false } } : {}),
   };
 }
 

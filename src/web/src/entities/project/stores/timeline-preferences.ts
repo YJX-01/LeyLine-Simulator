@@ -1,4 +1,3 @@
-import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { storageKeyFor } from '@leyline/schema/version';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
@@ -6,7 +5,6 @@ import {
   defaultTimelineShortcutBindings,
   defaultTimelineShortcutSettings,
   formatShortcutKeycap,
-  newTimelineTiming,
   normalizeShortcutCombo,
   parseTimelineEditorPrefs,
   TIMELINE_SHORTCUT_DEF_MAP,
@@ -26,7 +24,6 @@ import {
 // Legacy storage key strings ('axis-editor-prefs', 'axis-autosave') are preserved for existing browser storage compatibility.
 const timelineEditorPrefsKey = storageKeyFor('axis-editor-prefs');
 const timelineAutosaveKey = storageKeyFor('axis-autosave');
-const timelineTimingKey = storageKeyFor('timeline-timing');
 const timelineShortcutsKey = storageKeyFor('timeline-shortcuts');
 
 export function readTimelineEditorPrefs(): TimelineEditorPrefs {
@@ -77,15 +74,6 @@ function readTimelineAutosave(): TimelineAutosaveSettings {
     settings.intervalSeconds = record.intervalSeconds;
   }
   return settings;
-}
-
-function readTimelineTiming(): { settings: ProjectTimingSettings; hasSaved: boolean } {
-  const stored = readStorageJson(timelineTimingKey);
-  if (!stored.exists || !stored.valid) return { settings: newTimelineTiming(), hasSaved: false };
-  const parsed = projectTimingSchema.safeParse(stored.value);
-  if (parsed.success) return { settings: newTimelineTiming(parsed.data), hasSaved: true };
-  removeStorageKey(timelineTimingKey);
-  return { settings: newTimelineTiming(), hasSaved: false };
 }
 
 function readTimelineShortcuts(): TimelineShortcutSettings {
@@ -142,9 +130,6 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
 export const useTimelinePreferencesStore = defineStore('timeline-preferences', () => {
   purgeStalePreferences();
   const timelineAutosave = ref<TimelineAutosaveSettings>(readTimelineAutosave());
-  const initialTiming = readTimelineTiming();
-  const timelineTiming = ref<ProjectTimingSettings>(initialTiming.settings);
-  const hasSavedTimelineTiming = ref<boolean>(initialTiming.hasSaved);
   const timelineShortcuts = ref<TimelineShortcutSettings>(readTimelineShortcuts());
 
   watch(timelineAutosave, value => writeStorageJson(timelineAutosaveKey, value), { deep: true, flush: 'sync' });
@@ -152,17 +137,6 @@ export const useTimelinePreferencesStore = defineStore('timeline-preferences', (
 
   function resetTimelineAutosave() {
     timelineAutosave.value = { ...timelineAutosaveDefaults };
-  }
-  function setTimelineTiming(next: ProjectTimingSettings) {
-    const parsed = projectTimingSchema.parse(next);
-    timelineTiming.value = newTimelineTiming(parsed);
-    hasSavedTimelineTiming.value = true;
-    writeStorageJson(timelineTimingKey, timelineTiming.value);
-  }
-  function resetTimelineTiming() {
-    timelineTiming.value = newTimelineTiming();
-    hasSavedTimelineTiming.value = false;
-    removeStorageKey(timelineTimingKey);
   }
   function setTimelineShortcut(actionId: TimelineShortcutActionId, combo: string) {
     timelineShortcuts.value.bindings[actionId] = combo === '' ? '' : normalizeShortcutCombo(combo);
@@ -195,10 +169,6 @@ export const useTimelinePreferencesStore = defineStore('timeline-preferences', (
   return {
     timelineAutosave,
     resetTimelineAutosave,
-    timelineTiming,
-    hasSavedTimelineTiming,
-    setTimelineTiming,
-    resetTimelineTiming,
     timelineShortcuts,
     setTimelineShortcut,
     resetTimelineShortcut,

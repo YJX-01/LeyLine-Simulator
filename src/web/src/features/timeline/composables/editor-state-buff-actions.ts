@@ -1,6 +1,6 @@
 import { splitTimelineBuffInterval } from '@leyline/engine';
 import type { ComputedRef } from 'vue';
-import type { Enemy, Project, ProjectTimingSettings, TimelineBuff, Value } from '@leyline/schema';
+import type { Enemy, Project, TimelineBuff, Value } from '@leyline/schema';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
   applyTimelineCutAtCursor,
@@ -37,7 +37,7 @@ import {
 import type { TimelineEditorSession } from './keyboard-shortcuts';
 
 function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEditorStateBuffActions>[0]) {
-  const { axis, editor, preferences, feedback } = ctx.session;
+  const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
 
   function handleParticlePickup(source: string, effect?: string) {
@@ -78,31 +78,8 @@ function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEdit
     }
   }
 
-  function handleSaveProjectTiming(next: ProjectTimingSettings) {
-    try {
-      const nextTiming: ProjectTimingSettings = { ...next, delaysMs: { ...next.delaysMs } };
-      axis.command(draft => {
-        draft.timing = nextTiming;
-      }, { skipSpawn: true, skipBuffSpawn: true });
-      error.value = '';
-      statusHint.value = `已保存当前轴操作延迟设置（${next.mode === 'optimal' ? '理论 0ms' : '实战延迟'}）`;
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '保存操作延迟设置失败。';
-    }
-  }
-
-  function handleSaveDefaultTiming(next: ProjectTimingSettings) {
-    preferences.setTimelineTiming(next);
-    statusHint.value = '已更新本地默认延迟模板，新建轴将自动带入';
-  }
-
-  function handleResetDefaultTiming() {
-    preferences.resetTimelineTiming();
-    statusHint.value = '已恢复本地默认延迟模板';
-  }
-
   async function loadSavedTeam(team: SavedTeam) {
-    const next = await prepareProjectFromTeam(team.name, team.project, preferences.timelineTiming);
+    const next = await prepareProjectFromTeam(team.name, team.project);
     axis.replaceProject(next);
     editor.resetProjectScopedState({ projectId: next.id, linkedTeamId: team.id, resetCursor: true });
     statusHint.value = `已载入队伍「${team.name}」`;
@@ -111,9 +88,6 @@ function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEdit
   return {
     handleParticlePickup,
     handleEnergyReading,
-    handleSaveProjectTiming,
-    handleSaveDefaultTiming,
-    handleResetDefaultTiming,
     loadSavedTeam,
   };
 }

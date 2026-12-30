@@ -138,8 +138,23 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
 
   return function handleKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
+    const shortcutSettings = preferences.timelineShortcuts;
+    if (editor.settingsOpen) {
+      if (target?.closest('input, textarea, select, [contenteditable], [role="menu"]')) return;
+      const openDialogCount = document.querySelectorAll?.('dialog[open]').length ?? 0;
+      if (
+        openDialogCount <= 1
+        && shortcutSettings.enabled
+        && matchesShortcutEvent(event, shortcutSettings.bindings.openShortcuts ?? '')
+      ) {
+        event.preventDefault();
+        if (!event.repeat) editor.settingsOpen = false;
+      }
+      return;
+    }
+
     if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return;
-    if (editor.settingsOpen || document.querySelector('dialog[open]')) return;
+    if (document.querySelector('dialog[open]')) return;
 
     if (event.key === 'Escape') {
       ctx.clearContextMenu();
@@ -151,7 +166,6 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       return;
     }
 
-    const shortcutSettings = preferences.timelineShortcuts;
     if (!shortcutSettings.enabled) return;
     const bindings = shortcutSettings.bindings;
     const match = (id: TimelineShortcutActionId, opts?: { allowShiftModifier?: boolean }) =>
@@ -228,10 +242,7 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       return;
     }
     if (match('openShortcuts')) {
-      run(() => {
-        if (editor.settingsOpen && editor.settingsTab === 'shortcuts') editor.settingsOpen = false;
-        else editor.openSettings('shortcuts');
-      });
+      run(() => editor.openSettings());
       return;
     }
     if (match('playPause')) {
