@@ -1527,7 +1527,7 @@
       "freminet.skill.param3": {
         "code": "e霜寒",
         "alias": "霜寒",
-        "note": "佩伊刻计中普攻追加<b>冰元素战技伤害</b>，潜猎模式下霜寒伤害翻倍"
+        "note": "佩伊刻计中普攻追加造成<b>冰元素战技伤害</b>，潜猎模式下霜寒伤害翻倍"
       },
       "freminet.skill.param4": {
         "code": "e0阶",
@@ -1537,32 +1537,32 @@
       "freminet.skill.param5": {
         "code": "e1阶冰",
         "alias": "一阶粉碎冰",
-        "note": "<b>一阶高压粉碎</b>的冰元素战技伤害"
+        "note": "<b>一阶高压粉碎</b>造成冰元素战技伤害"
       },
       "freminet.skill.param6": {
         "code": "e1阶物",
         "alias": "一阶粉碎物理",
-        "note": "<b>一阶高压粉碎</b>的物理战技伤害"
+        "note": "<b>一阶高压粉碎</b>造成物理战技伤害"
       },
       "freminet.skill.param7": {
         "code": "e2阶冰",
         "alias": "二阶粉碎冰",
-        "note": "<b>二阶高压粉碎</b>的冰元素战技伤害"
+        "note": "<b>二阶高压粉碎</b>造成冰元素战技伤害"
       },
       "freminet.skill.param8": {
         "code": "e2阶物",
         "alias": "二阶粉碎物理",
-        "note": "<b>二阶高压粉碎</b>的物理战技伤害"
+        "note": "<b>二阶高压粉碎</b>造成物理战技伤害"
       },
       "freminet.skill.param9": {
         "code": "e3阶冰",
         "alias": "三阶粉碎冰",
-        "note": "<b>三阶高压粉碎</b>的冰元素战技伤害"
+        "note": "<b>三阶高压粉碎</b>造成冰元素战技伤害"
       },
       "freminet.skill.param10": {
         "code": "e3阶物",
         "alias": "三阶粉碎物理",
-        "note": "<b>三阶高压粉碎</b>的物理战技伤害"
+        "note": "<b>三阶高压粉碎</b>造成物理战技伤害"
       },
       "freminet.skill.param11": {
         "code": "e4阶",
@@ -1577,27 +1577,27 @@
       "freminet.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "佩伊刻计中普攻追加<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
+        "note": "佩伊刻计中普攻追加造成<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
       },
       "freminet.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "佩伊刻计中普攻追加<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
+        "note": "佩伊刻计中普攻追加造成<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
       },
       "freminet.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "佩伊刻计中普攻追加<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
+        "note": "佩伊刻计中普攻追加造成<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
       },
       "freminet.normal.param4": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "佩伊刻计中普攻追加<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
+        "note": "佩伊刻计中普攻追加造成<b>霜寒</b>并升<b>一阶</b>，潜猎模式下升<b>两阶</b>"
       },
       "freminet.burst.param1": {
         "code": "q1",
         "alias": "Q范围冰伤",
-        "note": "施放<b>元素爆发</b>造成范围冰伤，重置战技冷却并进入<b>10秒</b>潜猎模式，期间战技冷却缩短<b>70%</b>"
+        "note": "施放<b>元素爆发</b>造成范围冰伤，重置战技CD并进入<b>10秒</b>潜猎模式，期间战技CD缩短<b>70%</b>"
       }
     },
     "buffs": {
@@ -1607,7 +1607,7 @@
       },
       "freminet.parallel-condensers": {
         "alias": "碎冰后粉碎增伤",
-        "note": "菲米尼触发<b>碎冰</b>后，所有阶数的高压粉碎伤害提高<b>40%</b>，持续<b>5秒</b>"
+        "note": "触发<b>碎冰</b>后<b>5秒</b>内，所有阶数的高压粉碎伤害提升<b>40%</b>"
       },
       "freminet.constellation-one": {
         "alias": "一命粉碎暴击率",
@@ -1620,10 +1620,6 @@
       "freminet.dreams-and-determination": {
         "alias": "六命反应加暴伤",
         "note": "<b>六命</b>，菲米尼触发冰冻、碎冰、超导或星超导时，获得<b>12%暴伤</b>，持续<b>6秒</b>，最多<b>3层</b>，每<b>0.3秒</b>至多触发一次"
-      },
-      "freminet.directEnergy.c2": {
-        "alias": "二命粉碎回能",
-        "note": "<b>二命</b>，施放零至三阶高压粉碎恢复<b>2点能量</b>，四阶恢复<b>3点能量</b>"
       }
     }
   }

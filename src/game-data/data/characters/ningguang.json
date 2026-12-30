@@ -872,7 +872,7 @@
       "ningguang.normal.param3": {
         "code": "z2",
         "alias": "重击星璇单枚",
-        "note": "重击释放持有的星璇，此处为<b>单枚</b>伤害。六命施放爆发后获得<b>7枚</b>星璇"
+        "note": "重击释放持有的星璇，<b>单枚</b>造成岩伤，六命施放爆发后获得<b>7枚</b>星璇"
       },
       "ningguang.burst.param1": {
         "code": "q1",
@@ -896,21 +896,9 @@
       }
     },
     "buffs": {
-      "ningguang.summon-initial-hp": {
-        "alias": "璇玑屏初始生命值",
-        "note": "展开的<b>璇玑屏</b>按元素战技等级基于凝光<b>生命值上限</b>继承耐久生命值"
-      },
       "ningguang.a1.strategic-reserve": {
         "alias": "穿屏加岩伤",
         "note": "穿过璇玑屏的角色获得<b>12%岩伤</b>，持续<b>10秒</b>"
-      },
-      "ningguang.skillReset": {
-        "alias": "二命碎屏刷新E冷却",
-        "note": "<b>二命</b>，<b>璇玑屏</b>碎裂时立即清除其冷却时间（每6秒至多触发1次）"
-      },
-      "ningguang.c4.jade-screen-resistance": {
-        "alias": "四命璇玑屏全抗提升",
-        "note": "<b>四命</b>，<b>璇玑屏</b>使周围角色的所有元素抗性提升<b>10%</b>"
       }
     }
   }

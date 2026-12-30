@@ -1239,12 +1239,12 @@
       "lumine-geo.normal.param6": {
         "code": "z1",
         "alias": "常规重击一段",
-        "note": "常规<b>重击</b>物理伤害的第一击"
+        "note": "常规<b>重击</b>第一击造成<b>物理伤害</b>"
       },
       "lumine-geo.normal.param7": {
         "code": "z2",
         "alias": "常规重击二段",
-        "note": "常规<b>重击</b>物理伤害的第二击"
+        "note": "常规<b>重击</b>第二击造成<b>物理伤害</b>"
       },
       "lumine-geo.normal.cragbreak-1": {
         "code": "z3",
@@ -1258,8 +1258,8 @@
       },
       "lumine-geo.a1.collapse": {
         "code": "a6",
-        "alias": "突破二末段崩毁",
-        "note": "固有天赋二<b>狂乱的崩岩</b>：普通攻击第五段附带范围崩毁，造成<b>60%</b>攻击力岩元素普攻伤害"
+        "alias": "末段崩毁",
+        "note": "普通攻击第五段附带范围崩毁，造成<b>60%攻击力</b>岩元素普攻伤害"
       },
       "lumine-geo.skill.param1": {
         "code": "e1",
@@ -1274,7 +1274,7 @@
       "lumine-geo.burst.param1": {
         "code": "q1",
         "alias": "Q震荡波单次",
-        "note": "施放<b>元素爆发</b>时记录面板，四道震荡波各造成一段<b>岩伤</b>，此处计算其中一道"
+        "note": "施放<b>元素爆发</b>时记录面板，四道震荡波各自造成单段<b>岩伤</b>"
       }
     },
     "buffs": {
@@ -1292,7 +1292,7 @@
       },
       "lumine-geo.traveler.enhanced-resonance.dendro": {
         "alias": "共鸣草精通",
-        "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
+        "note": "汲取草元素力量，元素精通提升<b>60点</b>"
       },
       "lumine-geo.traveler.enhanced-resonance.hydro": {
         "alias": "共鸣水生命",
@@ -1308,31 +1308,15 @@
       },
       "lumine-geo.traveler.enhanced-attribute.first": {
         "alias": "旅途初阶加成",
-        "note": "基础攻击力提升<b>3</b>点"
+        "note": "基础攻击力提升<b>3点</b>"
       },
       "lumine-geo.traveler.enhanced-attribute.second": {
         "alias": "旅途进阶加成",
-        "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
-      },
-      "lumine-geo.cragbreak-shield": {
-        "alias": "崩岩全队盾强",
-        "note": "<b>重击崩岩</b>命中敌人后15秒内，队伍中附近角色护盾强效提升<b>20%</b>"
-      },
-      "lumine-geo.a1.starfall-sword-cooldown": {
-        "alias": "突破一减E冷却",
-        "note": "固有天赋一，<b>星陨剑</b>冷却时间减少<b>2秒</b>"
+        "note": "基础攻击力提升<b>7点</b>、基础生命值提升<b>50点</b>、精通提升<b>15点</b>"
       },
       "lumine-geo.c1.invincible-stonewall": {
         "alias": "一命岩嶂加暴击",
         "note": "<b>一命</b>，队伍角色处于<b>岩潮叠嶂</b>岩嶂包围中时暴击率提升<b>10%</b>"
-      },
-      "lumine-geo.c1.stonewall-poise": {
-        "alias": "一命岩嶂强抗打断",
-        "note": "<b>一命</b>，处于<b>岩潮叠嶂</b>岩嶂包围中的角色受削韧倍率降至<b>0.7</b>，提高抗打断能力"
-      },
-      "lumine-geo.directEnergy.c4": {
-        "alias": "四命Q命中回能",
-        "note": "<b>四命</b>，<b>岩潮叠嶂</b>震荡波每命中1名敌人恢复<b>5</b>点元素能量，单次施放至多恢复<b>25</b>点"
       }
     }
   }

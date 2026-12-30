@@ -81,7 +81,7 @@
     "buffs": {
       "martialartist.damageBonus": {
         "alias": "2武人普攻重击",
-        "note": "普通攻击与重击伤害加成提高<b>15%</b>。"
+        "note": "普通攻击与重击伤害加成提升<b>15%</b>"
       },
       "martialartist.after-cast": {
         "alias": "4武人战技增伤",

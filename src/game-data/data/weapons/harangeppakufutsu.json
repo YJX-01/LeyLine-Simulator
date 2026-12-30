@@ -321,7 +321,7 @@
     "buffs": {
       "harangeppakufutsu.elemental": {
         "alias": "波乱全元素增伤",
-        "note": "获得全<b>元素伤害加成</b>。伤害提高<b>12(精1)~24(精5)%</b>。"
+        "note": "全<b>元素伤害加成</b>提升<b>12(精1)~24(精5)%</b>"
       },
       "harangeppakufutsu.waves": {
         "alias": "波乱普攻增伤",

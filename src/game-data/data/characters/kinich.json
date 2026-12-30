@@ -1363,56 +1363,57 @@
       "kinich.burst.param2": {
         "code": "q2",
         "alias": "Q龙息",
-        "note": "<b>阿乔</b>定期吐息的单次<b>草元素范围伤害</b>"
+        "note": "<b>阿乔</b>定期吐息，造成单次<b>草元素范围伤害</b>"
       },
       "kinich.normal.param1": {
         "alias": "普攻一段",
-        "note": "普攻第1段，造成<b>物理伤害</b>"
+        "note": "普攻第一段，造成<b>物理伤害</b>",
+        "code": "a1"
       },
       "kinich.normal.param2": {
         "alias": "普攻二段",
-        "note": "普攻第2段，造成<b>物理伤害</b>"
+        "note": "普攻第二段，造成<b>物理伤害</b>",
+        "code": "a2"
       },
       "kinich.normal.param3": {
         "alias": "普攻三段",
-        "note": "普攻第3段，造成<b>物理伤害</b>"
+        "note": "普攻第三段，造成<b>物理伤害</b>",
+        "code": "a3"
       },
       "kinich.normal.param4": {
         "alias": "投剑重击",
-        "note": "向前旋转投剑，连续<b>3击</b>"
+        "note": "向前旋转投剑连续攻击，造成<b>3击</b>物理伤害",
+        "code": "z1"
       },
       "kinich.normal.param6": {
         "alias": "下坠期间",
-        "note": "下落攻击途中命中造成的<b>物理伤害</b>"
+        "note": "下落攻击途中命中造成的<b>物理伤害</b>",
+        "code": "x1"
       },
       "kinich.normal.param7": {
         "alias": "低空坠地",
-        "note": "低空下落攻击落地造成的范围<b>物理伤害</b>"
+        "note": "低空下落攻击落地造成的范围<b>物理伤害</b>",
+        "code": "x2"
       },
       "kinich.normal.param8": {
         "alias": "高空坠地",
-        "note": "高空下落攻击落地造成的范围<b>物理伤害</b>"
+        "note": "高空下落攻击落地造成的范围<b>物理伤害</b>",
+        "code": "x3"
       },
       "kinich.normal.param9": {
         "alias": "摆荡空中A",
-        "note": "战技摆荡后，落地前发出一次<b>空中普攻</b>"
+        "note": "战技摆荡后，落地前发出一次<b>空中普攻</b>",
+        "code": "空a"
       }
     },
     "buffs": {
       "kinich.a1.hunter-experience": {
         "alias": "猎人心得加基础伤",
-        "note": "夜魂迸发后获得持续<b>15秒</b>的猎人心得，至多<b>2层</b>。贯鳞炮消耗全部层数，每层追加<b>320%攻击力</b>的基础伤害"
-      },
-      "kinich.special-gathering-speed": {
-        "scope": "exploration"
+        "note": "夜魂迸发后获得持续<b>15秒</b>的猎人心得，至多<b>2层</b>，贯鳞炮消耗全部层数，每层追加<b>320%攻击力</b>的基础伤害"
       },
       "kinich.c1.cannon-crit": {
         "alias": "一命贯鳞炮暴伤",
-        "note": "<b>一命</b>，贯鳞炮及六命弹跳暴伤提高<b>100%</b>"
-      },
-      "kinich.c1.swing-landing-speed": {
-        "alias": "一命摆荡落地移速",
-        "note": "<b>一命</b>，战技摆荡落地后移速提高<b>30%</b>，持续<b>6秒</b>"
+        "note": "<b>一命</b>，贯鳞炮及六命弹跳暴伤提升<b>100%</b>"
       },
       "kinich.c2.skill-shred": {
         "alias": "二命战技减草抗",
@@ -1425,18 +1426,6 @@
       "kinich.c4.dragon-damage": {
         "alias": "四命Q增伤",
         "note": "<b>四命</b>，Q召唤和龙息均增伤<b>70%</b>"
-      },
-      "kinich.directEnergy.c4": {
-        "alias": "四命战技回能",
-        "note": "<b>四命</b>，夜魂加持下环绕射击或开炮后回复<b>5点</b>能量，间隔至少<b>2.8秒</b>"
-      },
-      "kinich.skill.forward-swing-cooldown": {
-        "alias": "空钩减冷却",
-        "note": "附近没有可链接目标，向前抛钩摆荡时，战技冷却缩短<b>60%</b>"
-      },
-      "kinich.a1.desolation-nightsoul": {
-        "alias": "噩地回夜魂",
-        "note": "噩地目标受到<b>燃烧</b>或<b>烈绽放</b>伤害后，回复<b>7点夜魂值</b>，间隔至少<b>0.8秒</b>"
       }
     }
   }

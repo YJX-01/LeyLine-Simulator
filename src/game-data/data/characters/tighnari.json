@@ -1095,7 +1095,7 @@
       "tighnari.normal.param5": {
         "code": "z1",
         "alias": "未蓄力瞄准",
-        "note": "未蓄力瞄准的<b>物理伤害</b>"
+        "note": "未蓄力瞄准射击造成<b>物理伤害</b>"
       },
       "tighnari.normal.param6": {
         "code": "z2",
@@ -1134,13 +1134,9 @@
       }
     },
     "buffs": {
-      "tighnari.skill.vijnana-suffusion-aim": {
-        "alias": "E减蓄力时间",
-        "note": "施放<b>战技</b>后，至多<b>3次</b>花筥箭缩短<b>2.4秒</b>蓄力"
-      },
       "tighnari.a0.keen-sight": {
         "alias": "花筥箭加精通",
-        "note": "发射<b>花筥箭</b>后提高<b>50精通</b>，持续<b>4秒</b>"
+        "note": "发射<b>花筥箭</b>后，元素精通提升<b>50点</b>，持续<b>4秒</b>"
       },
       "tighnari.scholarly-blade": {
         "alias": "精通转重击与Q增伤",
@@ -1148,23 +1144,19 @@
       },
       "tighnari.beginnings": {
         "alias": "一命重击暴击率",
-        "note": "<b>一命</b>，重击暴击率提高<b>15%</b>"
+        "note": "<b>一命</b>，重击暴击率提升<b>15%</b>"
       },
       "tighnari.c2.in-field-dendro": {
         "alias": "二命领域加草伤",
-        "note": "<b>二命</b>，识蕴领域有敌人时提高<b>20%草伤</b>，领域消失或敌人离开后至多保留<b>6秒</b>"
+        "note": "<b>二命</b>，识蕴领域有敌人时草元素伤害加成提升<b>20%</b>，领域消失或敌人离开后至多保留<b>6秒</b>"
       },
       "tighnari.c4.fashioners-form-mastery": {
         "alias": "四命施放Q加精通",
-        "note": "<b>四命</b>，施放爆发为全队提高<b>60精通</b>，持续<b>8秒</b>"
+        "note": "<b>四命</b>，施放爆发后全队元素精通提升<b>60点</b>，持续<b>8秒</b>"
       },
       "tighnari.c4.fashioners-reaction-mastery": {
         "alias": "四命Q反应加精通",
-        "note": "<b>四命</b>，爆发触发燃烧、绽放、月绽放、原激化或蔓激化时，总加成提高至<b>120精通</b>并刷新<b>8秒</b>"
-      },
-      "tighnari.c6.wreath-arrow-aim": {
-        "alias": "六命花筥箭减蓄力",
-        "note": "<b>六命</b>，花筥箭蓄力缩短<b>0.9秒</b>"
+        "note": "<b>四命</b>，爆发触发燃烧、绽放、月绽放、原激化或蔓激化时，全队元素精通总加成提升至<b>120点</b>并刷新<b>8秒</b>"
       }
     }
   }

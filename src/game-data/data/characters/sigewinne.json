@@ -1547,17 +1547,13 @@
       "sigewinne.burst.param1": {
         "code": "q1",
         "alias": "Q单跳",
-        "note": "<b>元素爆发</b>持续冲击前方，此处为一跳范围水伤"
+        "note": "<b>元素爆发</b>持续冲击前方，单跳造成范围水伤"
       }
     },
     "buffs": {
       "sigewinne.skill.bubble-charge": {
         "alias": "大水球增伤",
-        "note": "水球每大一级提供<b>5%</b>伤害加成，至多两级。一命前3次弹跳保留大小"
-      },
-      "sigewinne.directEnergy.t1": {
-        "alias": "水滴清契回能",
-        "note": "战技水滴赋予生命之契，清除时每<b>2000点</b>回复1点能量，至多5点"
+        "note": "水球每大一级提供<b>5%</b>伤害加成，至多两级，一命前3次弹跳保留大小"
       },
       "sigewinne.a0.rest-hydro": {
         "alias": "静养水伤",
@@ -1565,24 +1561,15 @@
       },
       "sigewinne.a0.rest-flat": {
         "alias": "静养战技加值",
-        "note": "施放战技后<b>18秒</b>内，附近其他后台队友的战技命中消耗10层静养中的1层。希格雯生命超出30000的部分每1000点提供<b>80点基础伤害</b>，至多2800点"
+        "note": "施放战技后<b>18秒</b>内，附近其他后台队友的战技命中消耗10层静养中的1层，希格雯生命超出<b>30000</b>的部分每<b>1000点</b>提供<b>80点基础伤害</b>，至多<b>2800点</b>"
       },
       "sigewinne.a4.diagnosis-outgoing-healing": {
         "alias": "生命之契治疗加成",
         "note": "全队每有<b>1000点生命之契</b>，希格雯获得3%治疗加成，至多30%"
       },
-      "sigewinne.passive.acute-dosage-resistance": {
-        "scope": "exploration",
-        "alias": "水下急救减抗",
-        "note": "水下角色触发急救后<b>10秒</b>内，自身全抗性降低<b>10%</b>"
-      },
       "sigewinne.c1.rest-enhanced-flat": {
         "alias": "一命静养加值",
-        "note": "<b>一命</b>，水球每次弹跳补1层静养。希格雯生命超出30000的部分每1000点改为提供<b>100点基础伤害</b>，至多3500点"
-      },
-      "sigewinne.c2.bubble-shield": {
-        "alias": "二命水球盾",
-        "note": "<b>二命</b>，施放战技或爆发期间生成<b>30%生命上限</b>的护盾，对水伤有250%吸收效果"
+        "note": "<b>一命</b>，水球每次弹跳补1层静养，希格雯生命超出<b>30000</b>的部分每<b>1000点</b>改为提供<b>100点基础伤害</b>，至多<b>3500点</b>"
       },
       "sigewinne.c2.bubble-burst-shred": {
         "alias": "二命减水抗",

@@ -1262,7 +1262,7 @@
       "zhongli.skill.param2": {
         "code": "e2",
         "alias": "E岩脊共鸣",
-        "note": "岩脊与周围岩元素创造物周期共鸣时造成的<b>岩元素范围战技伤害</b>，此处为单次共鸣"
+        "note": "岩脊与周围岩元素创造物周期共鸣造成<b>岩元素范围战技伤害</b>（单次共鸣）"
       },
       "zhongli.skill.param4": {
         "code": "e3",
@@ -1276,17 +1276,9 @@
       }
     },
     "buffs": {
-      "zhongli.shield-absorption": {
-        "alias": "玉璋护盾",
-        "note": "基于钟离<b>生命值上限</b>吸收伤害的岩元素护盾，对全元素与物理伤害有<b>150%</b>吸收效果，持续<b>20秒</b>"
-      },
       "zhongli.jade-shield-shred": {
         "alias": "玉璋盾附近全抗降低",
         "note": "玉璋护盾保护场上角色时，降低附近敌人<b>20%全元素及物理抗性</b>"
-      },
-      "zhongli.a1.jade-shield-fortification": {
-        "alias": "悬岩宸断护盾强效",
-        "note": "固有天赋<b>悬岩宸断</b>，玉璋护盾受击时每次提升场上角色<b>5%</b>护盾强效，至多叠加<b>5</b>层（<b>25%</b>）"
       },
       "zhongli.a1.dominance-normal-hp": {
         "alias": "生命加普重下基础伤害",
@@ -1299,10 +1291,6 @@
       "zhongli.a1.dominance-burst-hp": {
         "alias": "生命加爆发基础伤害",
         "note": "天星追加钟离<b>33%生命上限</b>的基础伤害"
-      },
-      "zhongli.c4.planet-befall-range": {
-        "alias": "四命天星范围",
-        "note": "<b>四命</b>，天星范围扩大<b>20%</b>，石化延长<b>2秒</b>"
       }
     }
   }

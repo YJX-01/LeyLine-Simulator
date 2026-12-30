@@ -108,7 +108,7 @@
     "buffs": {
       "huskofopulentdreams.static-defensePercent": {
         "alias": "2华馆防御",
-        "note": "防御力加成提高<b>30%</b>。"
+        "note": "防御力加成提升<b>30%</b>"
       },
       "huskofopulentdreams.curiosity": {
         "alias": "4华馆问答叠层",

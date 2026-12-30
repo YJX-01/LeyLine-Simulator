@@ -712,19 +712,19 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
       expect(honor.note).not.toMatch(/[+\-×]\d/);
     }
 
-    // Danica C0 / C2 / C6: falls back to factLabel, deduplicates priority buffs, and skips negated branches (e.g. C2 二命祝歌自身加值).
+    // Danica C0 / C2 / C6: falls back to factLabel, deduplicates priority combat buffs, and skips negated branches & non-damage buffs.
     const danicaExpected: Record<number, { guard: string; cleaner: string }> = {
       0: {
         guard: '关联增益：Q御前全队加攻、御前自身加攻',
-        cleaner: '关联增益：Q清扫荡除大权、清扫普攻攻速',
+        cleaner: '关联增益：Q清扫荡除大权',
       },
       2: {
         guard: '关联增益：御前自身加攻、一命Q御前加攻翻倍',
-        cleaner: '关联增益：清扫普攻攻速、一命Q清扫大权强化、二命清扫祝歌加值',
+        cleaner: '关联增益：一命Q清扫大权强化、二命清扫祝歌加值',
       },
       6: {
         guard: '关联增益：御前自身加攻、一命Q御前加攻翻倍、六命御前前台星超导',
-        cleaner: '关联增益：清扫普攻攻速、一命Q清扫大权强化、二命清扫祝歌加值、六命清扫荡除双暴',
+        cleaner: '关联增益：一命Q清扫大权强化、二命清扫祝歌加值、六命清扫荡除双暴',
       },
     };
     for (const c of [0, 2, 6]) {
@@ -743,11 +743,13 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(ittoCard.note).toBe('关联增益：Q防御转攻击');
     expect(ittoCard.note).not.toContain('抗性');
 
-    // Diona tap/hold shield booleans each link only to their matching shield buff.
+    // Diona tap/hold shield booleans expose their fact descriptions without leaking hidden non-damage shield-absorption buffs.
     const dionaTap = await inspectStateCard('diona', 'favoniuswarbow', 'diona.icyPawsTapShield', 0);
     const dionaHold = await inspectStateCard('diona', 'favoniuswarbow', 'diona.icyPawsHoldShield', 0);
-    expect(dionaTap.note).toBe('关联增益：点按E护盾');
-    expect(dionaHold.note).toBe('关联增益：长按E护盾');
+    expect(dionaTap.valueText).toBe('猫爪冻冻点按护盾');
+    expect(dionaHold.valueText).toBe('猫爪冻冻长按护盾');
+    expect(dionaTap.note).toBeUndefined();
+    expect(dionaHold.note).toBeUndefined();
 
     // Regression guard: no character action state machine in src/game-data/data/actions defines an enum state variable.
     const actionsDir = join(process.cwd(), 'src/game-data/data/actions');

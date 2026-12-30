@@ -121,13 +121,13 @@ const STATE_CHANGE_NOTES: Record<string, string> = {
   shieldCreated: '获得护盾后生效',
 };
 const GLEAM_PREFIX_BY_ELEMENT: Record<string, string> = {
-  pyro: '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%',
-  electro: '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%',
-  cryo: '每 100 点攻击力提升全队<b>0.9%月曜反应伤害</b>，上限36%',
-  hydro: '每 1000 点生命值上限提升全队<b>0.6%月曜反应伤害</b>，上限36%',
-  geo: '每 100 点防御力提升全队<b>1%月曜反应伤害</b>，上限36%',
-  anemo: '每 100 点元素精通提升全队<b>2.25%月曜反应伤害</b>，上限36%',
-  dendro: '每 100 点元素精通提升全队<b>2.25%月曜反应伤害</b>，上限36%',
+  pyro: '每<b>100点攻击力</b>使全队<b>月曜反应伤害</b>提升<b>0.9%</b>，上限<b>36%</b>',
+  electro: '每<b>100点攻击力</b>使全队<b>月曜反应伤害</b>提升<b>0.9%</b>，上限<b>36%</b>',
+  cryo: '每<b>100点攻击力</b>使全队<b>月曜反应伤害</b>提升<b>0.9%</b>，上限<b>36%</b>',
+  hydro: '每<b>1000点生命值上限</b>使全队<b>月曜反应伤害</b>提升<b>0.6%</b>，上限<b>36%</b>',
+  geo: '每<b>100点防御力</b>使全队<b>月曜反应伤害</b>提升<b>1%</b>，上限<b>36%</b>',
+  anemo: '每<b>100点元素精通</b>使全队<b>月曜反应伤害</b>提升<b>2.25%</b>，上限<b>36%</b>',
+  dendro: '每<b>100点元素精通</b>使全队<b>月曜反应伤害</b>提升<b>2.25%</b>，上限<b>36%</b>',
 };
 
 const stripBuffSeparatorDot = (raw: string) => raw.replace(/\s+·\s+/g, ' ');
@@ -280,7 +280,7 @@ function describeBuffAutoNote(
   if (options.gleam) {
     const el = entity.kind === 'character-definition' ? entity.identity.element : effect.activation.elements?.[0];
     const prefix = el ? GLEAM_PREFIX_BY_ELEMENT[el] : '';
-    const body = '非月兆队友施放<b>战技</b>或<b>元素爆发</b>后触发，按实时面板结算，持续20秒，不可叠加，后触发覆盖前者';
+    const body = '非月兆队友施放<b>战技</b>或<b>元素爆发</b>后<b>20秒</b>内触发，按实时面板结算，不可叠加，后触发覆盖前者';
     return prefix ? `${prefix}；${body}` : body;
   }
   const clauses: string[] = [];

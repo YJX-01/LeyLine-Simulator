@@ -1450,27 +1450,27 @@
       "chasca.skill.param1": {
         "code": "e1",
         "alias": "E起手",
-        "note": "施放<b>战技</b>进入夜魂加持时的<b>风伤</b>"
+        "note": "施放<b>战技</b>进入夜魂加持，造成<b>风伤</b>"
       },
       "chasca.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "普攻第1段，造成<b>物理伤害</b>"
+        "note": "普攻第一段，造成<b>物理伤害</b>"
       },
       "chasca.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "普攻第2段，造成<b>物理伤害</b>"
+        "note": "普攻第二段，造成<b>物理伤害</b>"
       },
       "chasca.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "普攻第3段，连续<b>2箭</b>"
+        "note": "普攻第三段，连续射出<b>2箭</b>物理伤害"
       },
       "chasca.normal.param4": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "普攻第4段，连续<b>3箭</b>"
+        "note": "普攻第四段，连续射出<b>3箭</b>物理伤害"
       },
       "chasca.skill.param2": {
         "code": "e2",
@@ -1506,13 +1506,9 @@
         "alias": "迸发转色弹倍率",
         "note": "迸发转色弹的基础倍率为E转色弹的<b>150%</b>"
       },
-      "chasca.directEnergy.c4": {
-        "alias": "四命Q转色弹回能",
-        "note": "<b>四命</b>，每枚Q转色弹命中时恢复<b>1.5点</b>能量"
-      },
       "chasca.c6.fatal-round-crit": {
         "alias": "六命瞬蓄暴伤",
-        "note": "<b>六命</b>，附灵转化触发<b>命袭</b>后<b>3秒</b>内，下一轮多重瞄准立即蓄满，两种E蓄力弹暴伤提高<b>120%</b>"
+        "note": "<b>六命</b>，附灵转化触发<b>命袭</b>后<b>3秒</b>内，下一轮多重瞄准立即蓄满且两种E蓄力弹暴伤提升<b>120%</b>"
       }
     }
   }

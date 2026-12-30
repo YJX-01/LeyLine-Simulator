@@ -1116,22 +1116,22 @@
       "mualani.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "普攻第1段，造成<b>水伤</b>"
+        "note": "普攻第一段，造成<b>水伤</b>"
       },
       "mualani.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "普攻第2段，造成<b>水伤</b>"
+        "note": "普攻第二段，造成<b>水伤</b>"
       },
       "mualani.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "普攻第3段，造成<b>水伤</b>"
+        "note": "普攻第三段，造成<b>水伤</b>"
       },
       "mualani.skill.param1": {
         "code": "e1",
         "alias": "鲨鲨撕咬",
-        "note": "夜魂加持下的<b>水元素普攻</b>，按生命上限与浪势充能算伤，<b>3层</b>为巨浪撕咬"
+        "note": "夜魂加持下施放<b>水元素普攻</b>，按生命上限与浪势充能造成<b>水伤</b>，<b>3层</b>为巨浪撕咬"
       },
       "mualani.skill.shark-missile": {
         "code": "e2",
@@ -1145,25 +1145,29 @@
       },
       "mualani.normal.param4": {
         "alias": "重击水豚球",
-        "note": "水豚球坠地时造成<b>水元素范围重击伤害</b>"
+        "note": "水豚球坠地时造成<b>水元素范围重击伤害</b>",
+        "code": "z1"
       },
       "mualani.normal.param6": {
         "alias": "下坠期间",
-        "note": "下落攻击途中造成<b>水伤</b>"
+        "note": "下落攻击途中造成<b>水伤</b>",
+        "code": "x1"
       },
       "mualani.normal.param7": {
         "alias": "低空坠地",
-        "note": "低空下落攻击造成<b>水元素范围伤害</b>"
+        "note": "低空下落攻击造成<b>水元素范围伤害</b>",
+        "code": "x2"
       },
       "mualani.normal.param8": {
         "alias": "高空坠地",
-        "note": "高空下落攻击造成<b>水元素范围伤害</b>"
+        "note": "高空下落攻击造成<b>水元素范围伤害</b>",
+        "code": "x3"
       }
     },
     "buffs": {
       "mualani.full-charge-base": {
         "alias": "满层巨浪加基础伤",
-        "note": "<b>3层浪势充能</b>额外提高巨浪撕咬及其飞弹的基础伤害"
+        "note": "<b>3层浪势充能</b>额外提升巨浪撕咬及其飞弹的基础伤害"
       },
       "mualani.bite-target-decay": {
         "alias": "多目标衰减",
@@ -1180,10 +1184,6 @@
       "mualani.c4.stormburst-bonus": {
         "alias": "四命Q增伤",
         "note": "<b>四命</b>，爆瀑飞弹增伤<b>75%</b>"
-      },
-      "mualani.directEnergy.c4": {
-        "alias": "四命豚豚球回能",
-        "note": "<b>四命</b>，拾取豚豚球时恢复<b>8点</b>能量，需解锁产生豚豚球的突破天赋"
       }
     }
   }

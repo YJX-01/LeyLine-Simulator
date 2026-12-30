@@ -69,7 +69,7 @@
     "buffs": {
       "scholar.static-energyRecharge": {
         "alias": "2学士充能",
-        "note": "元素充能效率提高<b>20%</b>。"
+        "note": "元素充能效率提升<b>20%</b>"
       }
     }
   }

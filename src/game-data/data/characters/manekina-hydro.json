@@ -1731,7 +1731,7 @@
       "manekina-hydro.normal.param3": {
         "code": "a3",
         "alias": "普攻三段单击",
-        "note": "第三段普攻连斩两次，此处计算其中一击，战技转化期间造成<b>水伤</b>"
+        "note": "第三段普攻连斩两次，战技转化期间单击造成<b>水伤</b>"
       },
       "manekina-hydro.normal.param4": {
         "code": "a4",
@@ -1751,7 +1751,7 @@
       "manekina-hydro.skill.param1": {
         "code": "e1",
         "alias": "E后撤打击",
-        "note": "<b>战技</b>造成范围<b>水伤</b>并后撤，可用2次。接下来<b>4秒</b>普攻、重击和下落攻击转为无法覆盖的水伤，离场时结束"
+        "note": "<b>战技</b>造成范围<b>水伤</b>并后撤，可用<b>2次</b>，随后<b>4秒</b>普攻、重击和下落转为无法覆盖的水伤，离场时结束"
       },
       "manekina-hydro.burst.param1": {
         "code": "q1",

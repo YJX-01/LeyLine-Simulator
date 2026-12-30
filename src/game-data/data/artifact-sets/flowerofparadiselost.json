@@ -158,7 +158,7 @@
     "buffs": {
       "flowerofparadiselost.static-elementalMastery": {
         "alias": "2乐园精通",
-        "note": "元素精通提高<b>80点</b>。"
+        "note": "元素精通提升<b>80点</b>"
       },
       "flowerofparadiselost.bloom": {
         "alias": "4乐园绽放基础",

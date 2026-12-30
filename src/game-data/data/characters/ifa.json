@@ -1343,17 +1343,17 @@
       "ifa.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "第1段<b>风伤</b>"
+        "note": "普攻第一段，造成<b>风伤</b>"
       },
       "ifa.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "第2段<b>风伤</b>"
+        "note": "普攻第二段，造成<b>风伤</b>"
       },
       "ifa.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "第3段<b>风伤</b>"
+        "note": "普攻第三段，造成<b>风伤</b>"
       },
       "ifa.burst.param1": {
         "code": "q1",
@@ -1394,13 +1394,6 @@
       "ifa.a1.nightsoul-burst-mastery": {
         "alias": "夜魂迸发加精通",
         "note": "队伍触发<b>夜魂迸发</b>后伊法获得<b>80点精通</b>，持续<b>10秒</b>"
-      },
-      "ifa.saurian.field-medic": {
-        "scope": "exploration"
-      },
-      "ifa.directEnergy.c1": {
-        "alias": "一命射击回能",
-        "note": "<b>一命</b>，援护射击命中为伊法恢复<b>6点能量</b>，<b>8秒</b>限一次"
       },
       "ifa.c2.rescue-essentials": {
         "alias": "二命救援要义增伤",

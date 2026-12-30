@@ -80,7 +80,7 @@
     "buffs": {
       "tenacityofthemillelith.static-hpPercent": {
         "alias": "2千岩生命",
-        "note": "生命值加成提高<b>20%</b>。"
+        "note": "生命值加成提升<b>20%</b>"
       },
       "tenacityofthemillelith.skill": {
         "alias": "4千岩全队加攻",

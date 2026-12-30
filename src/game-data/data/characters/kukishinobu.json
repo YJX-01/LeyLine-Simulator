@@ -1019,10 +1019,10 @@
       "kukishinobu.skill.param4": {
         "code": "e2",
         "alias": "草轮单次雷伤",
-        "note": "<b>越祓草轮</b>每<b>1.5秒</b>伤害一次附近敌人，同时治疗场上角色；突破后按精通增加这段基础伤害"
+        "note": "<b>越祓草轮</b>每<b>1.5秒</b>造成一次范围<b>雷伤</b>并治疗场上角色，突破后按精通附加基础伤害"
       },
       "kukishinobu.skill.c4-mark": {
-        "code": "e3",
+        "code": "4命e",
         "alias": "四命雷草标",
         "note": "<b>四命</b>，草轮保护的角色普攻、重击或下落命中时触发，按<b>9.7%生命上限</b>造成战技雷伤，每<b>5秒</b>至多一次"
       },
@@ -1034,21 +1034,17 @@
       "kukishinobu.burst.param1": {
         "code": "q1",
         "alias": "Q结界单跳",
-        "note": "结界单次雷伤按<b>生命上限</b>计算；施放时生命不高于<b>50%</b>可延长结界"
+        "note": "结界单次斩击按<b>生命上限</b>造成<b>雷伤</b>，施放时生命不高于<b>50%</b>可延长结界"
       }
     },
     "buffs": {
       "kukishinobu.breaking-free": {
         "alias": "半血治疗加成",
-        "note": "久岐忍当前生命值不高于<b>50%</b>时，自身治疗加成提升<b>15%</b>"
+        "note": "当前生命值不高于<b>50%</b>时，治疗加成提升<b>15%</b>"
       },
       "kukishinobu.heart-repose-damage": {
         "alias": "精通转草轮基础伤害",
-        "note": "久岐忍每点<b>元素精通</b>为草轮单次伤害加入<b>0.25点基础伤害</b>"
-      },
-      "kukishinobu.c1.burst-range": {
-        "alias": "一命Q范围",
-        "note": "<b>一命</b>，元素爆发影响范围扩大<b>50%</b>"
+        "note": "每点<b>元素精通</b>为草轮单次伤害附加<b>0.25点基础伤害</b>"
       },
       "kukishinobu.c6-resolve": {
         "alias": "六命低血精通",

@@ -1064,7 +1064,7 @@
       "jean.skill.param1": {
         "code": "e1",
         "alias": "风压剑",
-        "note": "释放<b>战技</b>造成<b>风伤</b>。一命长按超过<b>1秒</b>时获得<b>40%伤害加成</b>"
+        "note": "释放<b>战技</b>造成<b>风伤</b>，一命长按超过<b>1秒</b>时获得<b>40%伤害加成</b>"
       },
       "jean.burst.param1": {
         "code": "q1",
@@ -1123,25 +1123,13 @@
       }
     },
     "buffs": {
-      "jean.directEnergy.p1": {
-        "alias": "爆发回能",
-        "note": "施放<b>元素爆发</b>后，为琴恢复<b>20%</b>元素能量（<b>16点</b>）"
-      },
       "jean.c1.gale-blade-long-hold": {
         "alias": "一命长按风压剑增伤",
         "note": "<b>一命</b>，风压剑长按超过<b>1秒</b>后牵引加速，并使该次风压剑伤害提升<b>40%</b>"
       },
-      "jean.c2.peoples-aegis-speed": {
-        "alias": "二命拾球攻速移速",
-        "note": "<b>二命</b>，琴拾取元素晶球或微粒后，全队攻击速度与移动速度各提升<b>15%</b>，持续<b>15秒</b>"
-      },
       "jean.c4.dandelion-anemo-shred": {
         "alias": "四命领域减风抗",
         "note": "<b>四命</b>，<b>蒲公英领域</b>内的敌人降低<b>40%风抗</b>"
-      },
-      "jean.lionsfang-reduction": {
-        "alias": "六命领域减伤",
-        "note": "<b>六命</b>，处于<b>蒲公英之风</b>领域内的角色受到伤害降低<b>35%</b>，离开领域后受击<b>3次</b>或<b>10秒</b>后消失"
       }
     }
   }

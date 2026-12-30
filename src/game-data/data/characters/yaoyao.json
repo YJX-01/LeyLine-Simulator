@@ -1148,10 +1148,6 @@
       }
     },
     "buffs": {
-      "yaoyao.burst.adeptal-legacy-dendro-resistance": {
-        "alias": "桂子仙机前台草抗",
-        "note": "处于<b>玉颗珊珊月中落</b>的桂子仙机状态且瑶瑶在场时，获得<b>草元素抗性</b>提升并提升<b>15%</b>移动速度"
-      },
       "yaoyao.c1.jade-radish-dendro": {
         "alias": "一命萝卜加草伤",
         "note": "<b>一命</b>，白玉萝卜炸裂时，范围内的场上角色获得<b>15%草伤</b>，持续<b>8秒</b>"

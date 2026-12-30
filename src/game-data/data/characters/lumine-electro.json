@@ -1461,12 +1461,12 @@
       "lumine-electro.normal.param6": {
         "code": "z1",
         "alias": "常规重击一段",
-        "note": "常规<b>重击</b>物理伤害的第一击"
+        "note": "常规<b>重击</b>第一击造成<b>物理伤害</b>"
       },
       "lumine-electro.normal.param7": {
         "code": "z2",
         "alias": "常规重击二段",
-        "note": "常规<b>重击</b>物理伤害的第二击"
+        "note": "常规<b>重击</b>第二击造成<b>物理伤害</b>"
       },
       "lumine-electro.normal.detonation-1": {
         "code": "z3",
@@ -1486,7 +1486,7 @@
       "lumine-electro.skill.param1": {
         "code": "e1",
         "alias": "E雷影单道",
-        "note": "<b>战技</b>斩出三道雷影，此处计算其中一道的<b>雷伤</b>"
+        "note": "<b>战技</b>斩出三道雷影，单道雷影造成<b>雷伤</b>"
       },
       "lumine-electro.burst.param1": {
         "code": "q1",
@@ -1514,7 +1514,7 @@
       },
       "lumine-electro.traveler.enhanced-resonance.dendro": {
         "alias": "共鸣草精通",
-        "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
+        "note": "汲取草元素力量，元素精通提升<b>60点</b>"
       },
       "lumine-electro.traveler.enhanced-resonance.hydro": {
         "alias": "共鸣水生命",
@@ -1530,47 +1530,19 @@
       },
       "lumine-electro.traveler.enhanced-attribute.first": {
         "alias": "旅途初阶加成",
-        "note": "基础攻击力提升<b>3</b>点"
+        "note": "基础攻击力提升<b>3点</b>"
       },
       "lumine-electro.traveler.enhanced-attribute.second": {
         "alias": "旅途进阶加成",
-        "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
-      },
-      "lumine-electro.skill.abundance-amulet": {
-        "alias": "拾玉加充能",
-        "note": "拾取丰穰勾玉的角色获得<b>20%元素充能效率</b>，持续<b>6秒</b>"
-      },
-      "lumine-electro.directEnergy.t1": {
-        "alias": "勾玉固定回能",
-        "note": "角色吸收1枚<b>丰穰勾玉</b>时恢复固定元素能量（随E技能等级提升）"
-      },
-      "lumine-electro.directEnergy.t2": {
-        "alias": "落雷命中回能",
-        "note": "<b>威光落雷</b>命中敌人时为场上触发角色恢复固定元素能量（随Q技能等级提升）"
-      },
-      "lumine-electro.a1.lightning-blade-cooldown": {
-        "alias": "队友拾玉减E冷却",
-        "note": "固有天赋一，附近其他角色吸收丰穰勾玉时使<b>雷影剑</b>冷却时间减少<b>1.5秒</b>"
-      },
-      "lumine-electro.a1.resounding-roar": {
-        "alias": "充能转勾玉充能",
-        "note": "固有天赋二，基于旅行者自身元素充能效率的<b>10%</b>额外提升丰穰勾玉提供的充能效率"
+        "note": "基础攻击力提升<b>7点</b>、基础生命值提升<b>50点</b>、精通提升<b>15点</b>"
       },
       "lumine-electro.c2.falling-thunder-shred": {
         "alias": "二命落雷减雷抗",
         "note": "<b>二命</b>，<b>威光落雷</b>命中敌人后使其雷元素抗性降低<b>15%</b>，持续8秒"
       },
-      "lumine-electro.directEnergy.c4": {
-        "alias": "四命低能拾玉回能",
-        "note": "<b>四命</b>，拾玉时能量低于<b>35%</b>，该枚勾玉的回能翻倍"
-      },
       "lumine-electro.c6.falling-thunder-multiplier": {
         "alias": "六命强化落雷",
         "note": "<b>六命</b>，每引发2次威光落雷后的下一次落雷造成原本<b>200%</b>的伤害"
-      },
-      "lumine-electro.directEnergy.c6": {
-        "alias": "六命落雷额外回能",
-        "note": "<b>六命</b>，强化威光落雷命中敌人时为当前角色额外恢复<b>1</b>点元素能量"
       }
     }
   }

@@ -1581,12 +1581,12 @@
       "aether-anemo.normal.param6": {
         "code": "z1",
         "alias": "常规重击一段",
-        "note": "常规<b>重击</b>物理伤害的第一击"
+        "note": "常规重击第一击，造成<b>物理伤害</b>"
       },
       "aether-anemo.normal.param7": {
         "code": "z2",
         "alias": "常规重击二段",
-        "note": "常规<b>重击</b>物理伤害的第二击"
+        "note": "常规重击第二击，造成<b>物理伤害</b>"
       },
       "aether-anemo.normal.whirlwind-1": {
         "code": "z3",
@@ -1605,28 +1605,28 @@
       },
       "aether-anemo.a0.gale": {
         "code": "a6",
-        "alias": "突破一末段风刃",
-        "note": "固有天赋一<b>裂空之风</b>：普通攻击第五段额外打出一道风刃，造成<b>60%</b>攻击力风元素普攻伤害"
+        "alias": "末段风刃",
+        "note": "普通攻击第五段额外打出一道风刃，造成<b>60%攻击力</b>的风元素普攻伤害"
       },
       "aether-anemo.skill.param1": {
         "code": "e1",
         "alias": "E初段切割",
-        "note": "长按<b>战技</b>初期一次切割的<b>风伤</b>"
+        "note": "长按<b>战技</b>初期一次切割，造成<b>风伤</b>"
       },
       "aether-anemo.skill.param2": {
         "code": "e2",
         "alias": "E满蓄切割",
-        "note": "长按<b>战技</b>蓄满后一次切割的<b>风伤</b>"
+        "note": "长按<b>战技</b>蓄满后一次切割，造成<b>风伤</b>"
       },
       "aether-anemo.skill.param3": {
         "code": "e3",
         "alias": "E点按爆风",
-        "note": "点按<b>风涡剑</b>或未满蓄力结束时的风元素爆风伤害"
+        "note": "点按<b>风涡剑</b>或未满蓄力结束，造成风元素爆风伤害"
       },
       "aether-anemo.skill.param4": {
         "code": "e4",
         "alias": "E满蓄爆风",
-        "note": "长按<b>风涡剑</b>蓄力至最大阶段后结束炸裂的高倍率风元素伤害"
+        "note": "长按<b>风涡剑</b>蓄力至最大阶段后结束炸裂，造成高倍率<b>风伤</b>"
       },
       "aether-anemo.skill.absorbed-cutting-initial": {
         "code": "e5",
@@ -1674,7 +1674,7 @@
       },
       "aether-anemo.traveler.enhanced-resonance.dendro": {
         "alias": "共鸣草精通",
-        "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
+        "note": "汲取草元素力量，元素精通提升<b>60点</b>"
       },
       "aether-anemo.traveler.enhanced-resonance.hydro": {
         "alias": "共鸣水生命",
@@ -1690,19 +1690,15 @@
       },
       "aether-anemo.traveler.enhanced-attribute.first": {
         "alias": "旅途初阶加成",
-        "note": "基础攻击力提升<b>3</b>点"
+        "note": "基础攻击力提升<b>3点</b>"
       },
       "aether-anemo.traveler.enhanced-attribute.second": {
         "alias": "旅途进阶加成",
-        "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
+        "note": "基础攻击力提升<b>7点</b>、基础生命值提升<b>50点</b>、精通提升<b>15点</b>"
       },
       "aether-anemo.c2-recharge": {
         "alias": "二命充能提升",
         "note": "<b>二命</b>，旅行者元素充能效率提升<b>16%</b>"
-      },
-      "aether-anemo.palm-vortex-reduction": {
-        "alias": "四命蓄力减伤",
-        "note": "<b>四命</b>，施放<b>风涡剑</b>持续期间旅行者受到的伤害降低<b>10%</b>"
       },
       "aether-anemo.c6.gust-surge-shred-anemo": {
         "alias": "六命Q减风抗",

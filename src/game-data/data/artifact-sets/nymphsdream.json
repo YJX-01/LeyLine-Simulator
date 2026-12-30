@@ -225,7 +225,7 @@
     "buffs": {
       "nymphsdream.static-hydroBonus": {
         "alias": "2水仙水伤",
-        "note": "水元素伤害加成提高<b>15%</b>。"
+        "note": "水元素伤害加成提升<b>15%</b>"
       },
       "nymphsdream.nymph-attack-1": {
         "alias": "4水仙镜中水仙",
@@ -233,23 +233,23 @@
       },
       "nymphsdream.nymph-attack-2": {
         "alias": "4水仙2层加攻",
-        "note": "处于<b>2层</b>「镜中水仙」时，攻击力提高<b>16%</b>"
+        "note": "处于<b>2层</b>「镜中水仙」时，攻击力提升<b>16%</b>"
       },
       "nymphsdream.nymph-attack-3": {
         "alias": "4水仙3层加攻",
-        "note": "处于<b>3层及以上</b>「镜中水仙」时，攻击力提高<b>25%</b>"
+        "note": "处于<b>3层及以上</b>「镜中水仙」时，攻击力提升<b>25%</b>"
       },
       "nymphsdream.nymph-hydro-1": {
         "alias": "4水仙1层水伤",
-        "note": "处于<b>1层</b>「镜中水仙」时，水元素伤害加成提高<b>4%</b>"
+        "note": "处于<b>1层</b>「镜中水仙」时，水元素伤害加成提升<b>4%</b>"
       },
       "nymphsdream.nymph-hydro-2": {
         "alias": "4水仙2层水伤",
-        "note": "处于<b>2层</b>「镜中水仙」时，水元素伤害加成提高<b>9%</b>"
+        "note": "处于<b>2层</b>「镜中水仙」时，水元素伤害加成提升<b>9%</b>"
       },
       "nymphsdream.nymph-hydro-3": {
         "alias": "4水仙3层水伤",
-        "note": "处于<b>3层及以上</b>「镜中水仙」时，水元素伤害加成提高<b>15%</b>"
+        "note": "处于<b>3层及以上</b>「镜中水仙」时，水元素伤害加成提升<b>15%</b>"
       }
     }
   }

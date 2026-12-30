@@ -378,7 +378,7 @@
     "buffs": {
       "moonweaversdawn.burst.damageBonus": {
         "alias": "织月爆发增伤",
-        "note": "<b>元素爆发</b>造成的伤害提高<b>20(精1)~40(精5)%</b>。"
+        "note": "<b>元素爆发</b>造成的伤害提升<b>20(精1)~40(精5)%</b>"
       },
       "moonweaversdawn.capacity": {
         "alias": "织月低能额外爆发伤",

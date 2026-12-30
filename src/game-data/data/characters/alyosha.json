@@ -1159,7 +1159,7 @@
       "alyosha.burst.param1": {
         "code": "q1",
         "alias": "猎场雷伤",
-        "note": "<b>轰霆猎场</b>每2秒一次的<b>雷伤</b>"
+        "note": "<b>轰霆猎场</b>每2秒触发一次，造成<b>雷伤</b>"
       },
       "alyosha.burst.param2": {
         "code": "q2",
@@ -1178,15 +1178,11 @@
       },
       "alyosha.a2.stellar-conduct": {
         "alias": "印记前台星超导增伤",
-        "note": "<b>辉映星超导</b>下，印记激活提供前台<b>20%</b><b>星超导</b>增伤，六命叠至<b>40%</b>"
-      },
-      "alyosha.directEnergy.c1": {
-        "alias": "一命雷反应回能",
-        "note": "<b>一命</b>，全队触发雷相关反应为阿罗夏恢复<b>15</b>点能量（18秒CD，后台可触发）"
+        "note": "<b>辉映星超导</b>下，印记激活使前台<b>星超导</b>伤害提升<b>20%</b>，六命叠至<b>40%</b>"
       },
       "alyosha.c6.hunter-precision-mastery": {
         "alias": "六命猎者精通",
-        "note": "<b>六命</b>，印记激活叠满<b>2层</b>时，前台精通提升<b>100</b>点"
+        "note": "<b>六命</b>，印记激活叠满<b>2层</b>时，前台精通提升<b>100点</b>"
       }
     }
   }

@@ -1378,7 +1378,7 @@
       "navia.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "共<b>3击</b>，施放<b>战技</b>后<b>4秒</b>内转为不可覆盖的岩附魔"
+        "note": "施放<b>战技</b>后<b>4秒</b>内转为不可覆盖的岩附魔"
       },
       "navia.normal.param4": {
         "code": "a4",
@@ -1402,10 +1402,6 @@
       "navia.a1.mutual-assistance": {
         "alias": "火水冰雷队友加攻",
         "note": "每有一名<b>火、水、冰、雷</b>队友，娜维娅提升<b>20%攻击力</b>，最多<b>40%</b>"
-      },
-      "navia.directEnergy.c1": {
-        "alias": "一命回能减Q冷却",
-        "note": "<b>一命</b>，战技每消耗1枚弹片回<b>3点能量</b>、减<b>1秒爆发冷却</b>，至多回<b>9点</b>、减<b>3秒</b>"
       },
       "navia.c2.shrapnel-crit": {
         "alias": "二命E弹片暴击",

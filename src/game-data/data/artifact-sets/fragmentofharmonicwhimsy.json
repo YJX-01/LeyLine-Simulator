@@ -70,11 +70,11 @@
     "buffs": {
       "fragmentofharmonicwhimsy.static-attackPercent": {
         "alias": "2谐律加攻",
-        "note": "攻击力加成提高<b>18%</b>。"
+        "note": "攻击力加成提升<b>18%</b>"
       },
       "fragmentofharmonicwhimsy.bond-stacks": {
         "alias": "4谐律契变增伤",
-        "note": "<b>生命之契</b>提升或降低时，伤害提高<b>18%</b>，持续<b>6秒</b>，至多叠加<b>3层</b>（<b>54%</b>）"
+        "note": "<b>生命之契</b>提升或降低时，伤害提升<b>18%</b>，持续<b>6秒</b>，至多叠加<b>3层</b>（<b>54%</b>）"
       }
     }
   }

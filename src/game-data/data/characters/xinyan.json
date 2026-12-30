@@ -1348,7 +1348,7 @@
       "xinyan.skill.param8": {
         "code": "e热浪",
         "alias": "三级盾热浪",
-        "note": "三级护盾周期向周围产生<b>火元素战技伤害</b>，此处为单跳"
+        "note": "三级护盾周期向周围造成<b>火元素战技伤害</b>（单跳）"
       },
       "xinyan.burst.param1": {
         "code": "q物爆",
@@ -1362,25 +1362,9 @@
       }
     },
     "buffs": {
-      "xinyan.shield-absorption.level-1": {
-        "alias": "一级战技盾",
-        "note": "战技按命中数生成的一级盾，吸收量基于<b>防御力</b>和固定值。突破后提升盾等级所需的命中数降低"
-      },
-      "xinyan.shield-absorption.level-2": {
-        "alias": "二级战技盾",
-        "note": "战技按命中数生成的二级盾，吸收量基于<b>防御力</b>和固定值。突破后提升盾等级所需的命中数降低"
-      },
-      "xinyan.shield-absorption.level-3": {
-        "alias": "三级战技盾",
-        "note": "<b>战技</b>命中足够多的敌人时生成<b>三级盾</b>，二命施放<b>元素爆发</b>也可生成，存在时会周期释放热浪"
-      },
       "xinyan.a1.sweeping-fervor-physical": {
         "alias": "护盾物理增伤",
         "note": "处于战技护盾保护下的角色获得<b>15%物伤</b>"
-      },
-      "xinyan.c1.fatal-acceleration": {
-        "alias": "一命暴击加攻速",
-        "note": "<b>一命</b>，暴击后<b>5</b>秒内<b>普通攻击与重击速度提高12%</b>，每5秒至多触发1次"
       },
       "xinyan.c2.riff-physical-crit": {
         "alias": "二命爆发物理段暴击率",

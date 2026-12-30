@@ -1077,17 +1077,13 @@
       "xingqiu.burst.param1": {
         "code": "q1",
         "alias": "Q剑雨单剑",
-        "note": "场上角色进行普攻时触发剑雨，此处为<b>单柄雨剑</b>的水元素爆发伤害"
+        "note": "场上角色进行普攻时触发剑雨，<b>单柄雨剑</b>造成水元素爆发伤害"
       }
     },
     "buffs": {
-      "xingqiu.rain-sword-reduction": {
-        "alias": "雨帘剑减伤",
-        "note": "<b>古华剑画雨笼山</b>生成雨帘剑为场上角色提供减伤与抗打断，并将行秋自身<b>水元素伤害加成的20%</b>转为额外减伤，转化上限<b>24%</b>"
-      },
       "xingqiu.static-hydroBonus": {
         "alias": "常驻水伤",
-        "note": "固有天赋使行秋常驻获得<b>20%水伤</b>"
+        "note": "水元素伤害加成常驻提升<b>20%</b>"
       },
       "xingqiu.c2.raincutter-shred": {
         "alias": "二命剑雨减水抗",
@@ -1096,10 +1092,6 @@
       "xingqiu.c4.evilsoother": {
         "alias": "四命Q期间E倍率",
         "note": "<b>四命</b>，爆发持续时，两段战技各独立乘<b>1.5</b>"
-      },
-      "xingqiu.directEnergy.c6": {
-        "alias": "六命增强剑雨回能",
-        "note": "<b>六命</b>，每三轮剑雨的增强轮命中敌人时，为行秋恢复<b>3点元素能量</b>"
       }
     }
   }

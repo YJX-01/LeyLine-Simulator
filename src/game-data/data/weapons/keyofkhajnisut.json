@@ -467,7 +467,7 @@
     "buffs": {
       "keyofkhajnisut.hpPercent": {
         "alias": "圣显生命",
-        "note": "生命值上限提高<b>20(精1)~40(精5)%</b>。"
+        "note": "生命值上限提升<b>20(精1)~40(精5)%</b>"
       },
       "keyofkhajnisut.hymn-1": {
         "alias": "圣显自身精通",

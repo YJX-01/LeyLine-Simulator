@@ -1363,7 +1363,7 @@
       "citlali.burst.param2": {
         "code": "q2",
         "alias": "Q单个灵骷",
-        "note": "爆发最多召唤<b>3个宿灵之髑</b>，此处为单个爆炸的冰伤"
+        "note": "爆发最多召唤<b>3个宿灵之髑</b>，单个爆炸造成<b>冰伤</b>"
       },
       "citlali.skill.param1": {
         "code": "e1",
@@ -1404,11 +1404,11 @@
       },
       "citlali.c2.mastery": {
         "alias": "二命自身加精通",
-        "note": "<b>二命</b>，自身常驻提高<b>125点精通</b>"
+        "note": "<b>二命</b>，常驻精通提升<b>125点</b>"
       },
       "citlali.c2.shield-mastery": {
         "alias": "二命队友加精通",
-        "note": "<b>二命</b>，受白曜护盾庇护或有伊兹帕帕跟随的其他角色提高<b>250点精通</b>"
+        "note": "<b>二命</b>，受白曜护盾庇护或有伊兹帕帕跟随的其他角色精通提升<b>250点</b>"
       },
       "citlali.c6.mystery-team": {
         "alias": "六命全队火水增伤",
@@ -1417,14 +1417,6 @@
       "citlali.c6.mystery-owner": {
         "alias": "六命自身增伤",
         "note": "<b>六命</b>，每点<b>秘律</b>给自身<b>2.5%增伤</b>，满<b>40点</b>时为<b>100%</b>"
-      },
-      "citlali.shield-absorption": {
-        "alias": "白曜护盾",
-        "note": "<b>白曜护盾</b>吸收量基于茜特菈莉的精通，对冰伤有<b>250%吸收</b>"
-      },
-      "citlali.directEnergy.c4": {
-        "alias": "四命黑星回能",
-        "note": "<b>四命</b>，黑星爆炸时回复<b>8点能量</b>，每<b>8秒</b>至多一次"
       }
     }
   }

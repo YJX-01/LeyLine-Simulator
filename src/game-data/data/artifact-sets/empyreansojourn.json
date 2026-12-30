@@ -54,7 +54,7 @@
     "buffs": {
       "empyreansojourn.static-energyRecharge": {
         "alias": "2遥天充能",
-        "note": "元素充能效率提高<b>20%</b>"
+        "note": "元素充能效率提升<b>20%</b>"
       },
       "empyreansojourn.skill-burst-damage": {
         "alias": "4遥天战技爆发增伤",

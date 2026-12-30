@@ -68,7 +68,7 @@
     "buffs": {
       "luckydog.defense": {
         "alias": "2幸运儿防御",
-        "note": "提高<b>100</b>点防御力"
+        "note": "防御力提升<b>100点</b>"
       }
     }
   }

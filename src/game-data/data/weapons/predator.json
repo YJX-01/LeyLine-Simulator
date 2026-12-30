@@ -304,7 +304,7 @@
       },
       "predator.aloy-platform": {
         "alias": "掠食者埃洛伊专属加攻",
-        "note": "<b>PlayStation平台</b>生效：<b>埃洛伊</b>装备此武器时额外提升<b>66</b>点固定攻击力"
+        "note": "<b>PlayStation平台</b>生效，<b>埃洛伊</b>装备此武器时额外提升<b>66点</b>固定攻击力"
       }
     }
   }

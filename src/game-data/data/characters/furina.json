@@ -1835,22 +1835,22 @@
       "furina.normal.c6-param1": {
         "code": "6命a1",
         "alias": "六命水A1",
-        "note": "<b>六命</b>，万众瞩目期间的水附魔普攻一段"
+        "note": "<b>六命</b>，万众瞩目期间水附魔普攻一段造成<b>水伤</b>"
       },
       "furina.normal.c6-param2": {
         "code": "6命a2",
         "alias": "六命水A2",
-        "note": "<b>六命</b>，万众瞩目期间的水附魔普攻二段"
+        "note": "<b>六命</b>，万众瞩目期间水附魔普攻二段造成<b>水伤</b>"
       },
       "furina.normal.c6-param3": {
         "code": "6命a3",
         "alias": "六命水A3",
-        "note": "<b>六命</b>，万众瞩目期间的水附魔普攻三段"
+        "note": "<b>六命</b>，万众瞩目期间水附魔普攻三段造成<b>水伤</b>"
       },
       "furina.normal.c6-param4": {
         "code": "6命a4",
         "alias": "六命水A4",
-        "note": "<b>六命</b>，万众瞩目期间的水附魔普攻四段"
+        "note": "<b>六命</b>，万众瞩目期间水附魔普攻四段造成<b>水伤</b>"
       },
       "furina.normal.c6-param5": {
         "code": "6命z1",
@@ -1865,12 +1865,12 @@
       "furina.normal.c6-param8": {
         "code": "6命x2",
         "alias": "六命水低空坠地",
-        "note": "<b>六命</b>，低空坠地的<b>水伤</b>，芒性时享受额外生命加值"
+        "note": "<b>六命</b>，低空坠地造成<b>水伤</b>，芒性时享受额外生命加值"
       },
       "furina.normal.c6-param9": {
         "code": "6命x3",
         "alias": "六命水高空坠地",
-        "note": "<b>六命</b>，高空坠地的<b>水伤</b>，芒性时享受额外生命加值"
+        "note": "<b>六命</b>，高空坠地造成<b>水伤</b>，芒性时享受额外生命加值"
       },
       "furina.skill.param1": {
         "code": "e1",
@@ -1880,17 +1880,17 @@
       "furina.skill.param3": {
         "code": "e2",
         "alias": "章鱼",
-        "note": "沙龙成员<b>乌瑟勋爵</b>的一次水伤"
+        "note": "沙龙成员<b>乌瑟勋爵</b>造成一次水伤"
       },
       "furina.skill.param4": {
         "code": "e3",
         "alias": "海马",
-        "note": "沙龙成员<b>海薇玛夫人</b>的一次水伤"
+        "note": "沙龙成员<b>海薇玛夫人</b>造成一次水伤"
       },
       "furina.skill.param5": {
         "code": "e4",
         "alias": "螃蟹",
-        "note": "沙龙成员<b>谢贝蕾妲小姐</b>的一次水伤"
+        "note": "沙龙成员<b>谢贝蕾妲小姐</b>造成一次水伤"
       },
       "furina.burst.param1": {
         "code": "q1",
@@ -1901,24 +1901,15 @@
     "buffs": {
       "furina.salon-allies": {
         "alias": "沙龙耗血倍率",
-        "note": "沙龙成员出手时，每名附近血量高于<b>50%</b>的队伍角色使本次技能倍率额外提高<b>10%</b>，四名时为<b>140%</b>"
+        "note": "沙龙成员出手时，每名附近生命值高于<b>50%</b>的队伍角色使本次倍率额外提升<b>10%</b>，4名时为<b>140%</b>"
       },
       "furina.fanfare": {
         "alias": "气氛值",
-        "note": "<b>元素爆发</b>持续18秒，气氛值转为全队增伤和受治疗加成。一命起手150点、上限400点，二命获取变为<b>3.5倍</b>，每点溢出额外提高芙宁娜<b>0.35%生命</b>，至多140%"
+        "note": "<b>元素爆发</b>持续<b>18秒</b>，气氛值转为全队增伤与受治疗加成，一命起手150点且上限400点，二命获取变为<b>3.5倍</b>且每点溢出额外提升芙宁娜<b>0.35%生命</b>，至多140%"
       },
       "furina.salon-max-hp": {
         "alias": "沙龙生命增伤",
         "note": "每<b>1000点</b>生命上限为沙龙成员提供<b>0.7%</b>伤害加成，至多28%"
-      },
-      "furina.utility.fontemer-ability-cooldown": {
-        "scope": "exploration",
-        "alias": "异种能力减冷却",
-        "note": "异色原海异种能力的冷却缩短<b>30%</b>"
-      },
-      "furina.directEnergy.c4": {
-        "alias": "四命回能",
-        "note": "<b>四命</b>，沙龙成员命中或歌者治疗场上队员时回复<b>4点能量</b>，间隔5秒"
       },
       "furina.c6-center": {
         "alias": "六命生命加值",

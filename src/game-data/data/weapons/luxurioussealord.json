@@ -280,14 +280,13 @@
     "hits": {
       "luxurioussealord.tuna": {
         "code": "大鲔",
-        "alias": "大鲔冲击",
         "note": "<b>元素爆发</b>命中敌人时<b>100%</b>概率召唤大鲔冲击，造成<b>物理范围伤害</b>（每15秒至多1次）"
       }
     },
     "buffs": {
       "luxurioussealord.burst.damageBonus": {
         "alias": "海皇爆发增伤",
-        "note": "<b>元素爆发</b>造成的伤害提高<b>12(精1)~24(精5)%</b>。"
+        "note": "<b>元素爆发</b>造成的伤害提升<b>12(精1)~24(精5)%</b>"
       }
     }
   }

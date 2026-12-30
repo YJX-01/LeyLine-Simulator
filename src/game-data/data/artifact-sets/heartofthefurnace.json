@@ -106,7 +106,7 @@
     "buffs": {
       "heartofthefurnace.static-attackPercent": {
         "alias": "2炉火加攻",
-        "note": "攻击力加成提高<b>18%</b>。"
+        "note": "攻击力加成提升<b>18%</b>"
       },
       "heartofthefurnace.stellar-attack": {
         "alias": "4炉火触发加攻",

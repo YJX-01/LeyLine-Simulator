@@ -1187,24 +1187,11 @@
       },
       "sangonomiyakokomi.song-of-pearls": {
         "alias": "治疗加成转羽衣伤害",
-        "note": "仪来羽衣期间为普攻与重击额外加入基础伤害，数值为<b>治疗加成 × 15% × 生命上限</b>"
-      },
-      "sangonomiyakokomi.stamina-swim": {
-        "scope": "exploration",
-        "alias": "游泳体力消耗降低",
-        "note": "固有天赋<b>海祇姬君</b>效果，队伍中自己的角色游泳消耗的体力降低<b>20%</b>，同类效果无法叠加"
+        "note": "仪来羽衣期间为普攻与重击额外加入基础伤害，数值为<b>治疗加成×15%×生命上限</b>"
       },
       "sangonomiyakokomi.flawless-strategy": {
         "alias": "庙算无遗加治疗减暴击",
-        "note": "固有天赋<b>庙算无遗</b>效果，常驻使<b>治疗加成提升25%</b>，同时<b>暴击率降低100%</b>"
-      },
-      "sangonomiyakokomi.c4-garment-speed": {
-        "alias": "四命羽衣普攻攻速",
-        "note": "<b>四命</b>，仪来羽衣期间普通攻击攻速提高<b>10%</b>"
-      },
-      "sangonomiyakokomi.directEnergy.c4": {
-        "alias": "四命羽衣普攻回能",
-        "note": "<b>四命</b>，仪来羽衣期间普攻命中回复<b>0.8点</b>能量，每<b>0.2秒</b>至多一次"
+        "note": "常驻使<b>治疗加成提升25%</b>，同时<b>暴击率降低100%</b>"
       },
       "sangonomiyakokomi.c6-healing-hydro": {
         "alias": "六命治疗加水伤",

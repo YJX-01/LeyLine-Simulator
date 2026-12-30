@@ -98,7 +98,7 @@
     "buffs": {
       "aubadeofmorningstarandmoon.static-elementalMastery": {
         "alias": "2晨星精通",
-        "note": "元素精通提高<b>80点</b>。"
+        "note": "元素精通提升<b>80点</b>"
       },
       "aubadeofmorningstarandmoon.lunar-base": {
         "alias": "4晨星后台月曜",
@@ -106,7 +106,7 @@
       },
       "aubadeofmorningstarandmoon.lunar-full": {
         "alias": "4晨星满辉月曜",
-        "note": "满足后台条件且队伍月兆为<b>满辉</b>时，<b>月曜反应</b>伤害进一步提升<b>40%</b>（总计<b>60%</b>）"
+        "note": "满足后台条件且<b>满辉</b>时，<b>月曜反应</b>伤害额外提升<b>40%</b>，合计<b>60%</b>"
       }
     }
   }

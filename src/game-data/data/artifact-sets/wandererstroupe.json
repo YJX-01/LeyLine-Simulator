@@ -62,11 +62,11 @@
     "buffs": {
       "wandererstroupe.static-elementalMastery": {
         "alias": "2乐团精通",
-        "note": "元素精通提高<b>80点</b>。"
+        "note": "元素精通提升<b>80点</b>"
       },
       "wandererstroupe.charged": {
         "alias": "4乐团重击增伤",
-        "note": "装备者为<b>法器或弓箭</b>角色时，<b>重击</b>造成的伤害提高<b>35%</b>"
+        "note": "装备者为<b>法器或弓箭</b>角色时，<b>重击</b>造成的伤害提升<b>35%</b>"
       }
     }
   }

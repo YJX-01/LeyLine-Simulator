@@ -1749,42 +1749,42 @@
       "clorinde.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "note": "常态普攻第一段，造成<b>物理伤害</b>"
       },
       "clorinde.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "note": "常态普攻第二段，造成<b>物理伤害</b>"
       },
       "clorinde.normal.param3": {
         "code": "a3-1",
-        "alias": "普攻三段第1击",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "alias": "普攻三段第一击",
+        "note": "常态普攻第三段第一击，造成<b>物理伤害</b>"
       },
       "clorinde.normal.param4": {
         "code": "a3-2",
-        "alias": "普攻三段第2击",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "alias": "普攻三段第二击",
+        "note": "常态普攻第三段第二击，造成<b>物理伤害</b>"
       },
       "clorinde.normal.param5": {
         "code": "a4-1",
-        "alias": "普攻四段第1击",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "alias": "普攻四段第一击",
+        "note": "常态普攻第四段第一击，造成<b>物理伤害</b>"
       },
       "clorinde.normal.param6": {
         "code": "a4-2",
-        "alias": "普攻四段第2击",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "alias": "普攻四段第二击",
+        "note": "常态普攻第四段第二击，造成<b>物理伤害</b>"
       },
       "clorinde.normal.param7": {
         "code": "a4-3",
-        "alias": "普攻四段第3击",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "alias": "普攻四段第三击",
+        "note": "常态普攻第四段第三击，造成<b>物理伤害</b>"
       },
       "clorinde.normal.param10": {
         "code": "a5",
         "alias": "普攻五段",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "note": "常态普攻第五段，造成<b>物理伤害</b>"
       },
       "clorinde.skill.param1": {
         "code": "e1",
@@ -1809,17 +1809,17 @@
       "clorinde.skill.param7": {
         "code": "e5",
         "alias": "夜巡强化突进",
-        "note": "生命之契达到<b>100%</b>时的强化突进，共<b>3击</b>，视为<b>普攻雷伤</b>"
+        "note": "生命之契达到<b>100%</b>时的强化突进，视为<b>普攻雷伤</b>"
       },
       "clorinde.c1.nightwatch-shadow-1": {
         "code": "1命1",
-        "alias": "一命影子第1击",
-        "note": "<b>一命</b>，夜巡普攻雷伤命中后追加两击，第1击为<b>30%攻击力</b>的普攻雷伤"
+        "alias": "一命影子第一击",
+        "note": "<b>一命</b>，夜巡普攻雷伤命中后追加两击，第一击造成<b>30%攻击力</b>的普攻雷伤"
       },
       "clorinde.c1.nightwatch-shadow-2": {
         "code": "1命2",
-        "alias": "一命影子第2击",
-        "note": "<b>一命</b>，夜巡普攻雷伤命中后追加两击，第2击为<b>30%攻击力</b>的普攻雷伤"
+        "alias": "一命影子第二击",
+        "note": "<b>一命</b>，夜巡普攻雷伤命中后追加两击，第二击造成<b>30%攻击力</b>的普攻雷伤"
       },
       "clorinde.c6.candle-shadow": {
         "code": "6命追",
@@ -1838,10 +1838,6 @@
       }
     },
     "buffs": {
-      "clorinde.bond-of-life-from-healing": {
-        "alias": "夜巡治疗转契",
-        "note": "突破四前，夜巡中除突进回血以外的治疗按<b>战技等级</b>所示比例转为生命之契"
-      },
       "clorinde.a0.flame-a1": {
         "alias": "雷反应叠基础伤",
         "note": "队伍触发雷相关反应后，每层为普攻与爆发的雷伤增加<b>20%攻击力</b>基础伤害，最多<b>3层</b>、共<b>1800</b>，每层持续<b>15秒</b>"
@@ -1850,29 +1846,17 @@
         "alias": "生命之契叠暴击",
         "note": "生命之契数值变动且达到<b>100%</b>时每层增加<b>10%暴击率</b>，持续<b>15秒</b>，最多<b>2层</b>"
       },
-      "clorinde.bond-of-life-from-healing-a4": {
-        "alias": "夜巡满额转契",
-        "note": "突破四起，夜巡中除突进回血以外的治疗按<b>100%</b>转为生命之契"
-      },
       "clorinde.c2.flame-c2": {
         "alias": "二命强化明焰",
         "note": "<b>二命</b>，每层改为增加<b>30%攻击力</b>的基础伤害，<b>3层</b>合计至多<b>2700</b>"
       },
-      "clorinde.c2.flame-poise": {
-        "alias": "二命满层抗打断",
-        "note": "<b>二命</b>，破夜的明焰满<b>3层</b>时提高抗打断"
-      },
       "clorinde.c4.last-light-pact": {
         "alias": "四命Q生命之契增伤",
-        "note": "<b>四命</b>，每<b>1%生命之契</b>使元素爆发伤害提高<b>2%</b>，最高<b>200%</b>"
+        "note": "<b>四命</b>，每<b>1%生命之契</b>使<b>元素爆发</b>伤害提升<b>2%</b>，最高<b>200%</b>"
       },
       "clorinde.c6.night-vigil-crit": {
         "alias": "六命开E加双暴",
         "note": "<b>六命</b>，施放战技后<b>12秒</b>内增加<b>10%暴击率</b>与<b>70%暴伤</b>"
-      },
-      "clorinde.c6.night-vigil-poise": {
-        "alias": "六命夜巡减伤霸体",
-        "note": "<b>六命</b>，夜巡期间受到的伤害降低<b>80%</b>并大幅提高抗打断，至夜巡结束或第六次影子追击后<b>1秒</b>"
       }
     }
   }

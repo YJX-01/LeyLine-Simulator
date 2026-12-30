@@ -104,7 +104,7 @@
     "buffs": {
       "thunderingfury.static-electroBonus": {
         "alias": "2如雷雷伤",
-        "note": "雷元素伤害加成提高<b>15%</b>。"
+        "note": "雷元素伤害加成提升<b>15%</b>"
       },
       "thunderingfury.transformative": {
         "alias": "4如雷剧变增伤",
@@ -112,7 +112,7 @@
       },
       "thunderingfury.aggravate": {
         "alias": "4如雷超激化",
-        "note": "<b>超激化</b>反应带来的伤害提升提高<b>20%</b>"
+        "note": "<b>超激化</b>反应带来的伤害加成提升<b>20%</b>"
       },
       "thunderingfury.lunar-charged": {
         "alias": "4如雷月感电",

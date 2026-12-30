@@ -1446,32 +1446,13 @@
       }
     },
     "buffs": {
-      "dehya.t1.fiery-sanctum-mitigation": {
-        "alias": "领域伤害消解",
-        "note": "<b>元素战技</b>净焰剑狱领域内当前场上角色受到伤害时，将按战技倍率的比例消解伤害并由赤鬃之血分摊"
-      },
-      "dehya.a1.redmane-blood-mitigation": {
-        "alias": "赤鬃之血承伤减免",
-        "note": "收回或重开领域后的<b>6秒</b>内，迪希雅承担<b>赤鬃之血</b>伤害时所受伤害降低<b>60%</b>"
-      },
-      "dehya.a1.golden-forged-poise": {
-        "alias": "领域霸体",
-        "note": "首次施放<b>元素战技</b>后<b>9秒</b>内，领域内的场上角色获得<b>熔金铸躯</b>，每<b>18秒</b>至多产生一次"
-      },
-      "dehya.swift-stride": {
-        "scope": "exploration"
-      },
       "dehya.the-flame-incandescent": {
         "alias": "一命加血与EQ加伤",
-        "note": "<b>一命</b>，生命值上限提升<b>20%</b>，并按生命值上限的<b>3.6%</b>和<b>6%</b>分别提高战技与爆发的基础伤害"
+        "note": "<b>一命</b>，生命值上限提升<b>20%</b>，并按生命值上限的<b>3.6%</b>和<b>6%</b>分别提升战技与爆发的基础伤害"
       },
       "dehya.c2.fiery-sanctum-retaliation": {
         "alias": "二命受击强化E协同",
         "note": "<b>二命</b>，二段E重置领域位置并延长<b>6秒</b>，领域内场上角色受攻击时，下次<b>协同攻击</b>获得<b>50%伤害加成</b>"
-      },
-      "dehya.directEnergy.c4": {
-        "alias": "四命爆发回能",
-        "note": "<b>四命</b>，<b>炽鬃拳</b>或<b>焚落踢</b>命中敌人后恢复<b>1.5</b>点能量和<b>2.5%生命值上限</b>，每<b>0.2秒</b>至多触发一次"
       },
       "dehya.c6.lioness-crit": {
         "alias": "六命爆发双暴",

@@ -1559,7 +1559,7 @@
       "flins.burst.param2-extra": {
         "code": "大q3",
         "alias": "大Q额外中段",
-        "note": "<b>满辉</b>下附近存在雷暴云时，大Q额外造成两次<b>月感电</b>，此项为单次伤害"
+        "note": "<b>满辉</b>下附近存在雷暴云时，大Q每次额外造成<b>月感电</b>伤害"
       },
       "flins.burst.param3": {
         "code": "大q4",
@@ -1578,27 +1578,27 @@
       },
       "flins.skill.param1": {
         "code": "e1",
-        "alias": "幽焰普攻1段",
+        "alias": "幽焰普攻一段",
         "note": "「幽焰显迹」状态第一段普通攻击<b>雷元素伤害</b>"
       },
       "flins.skill.param2": {
         "code": "e2",
-        "alias": "幽焰普攻2段",
+        "alias": "幽焰普攻二段",
         "note": "「幽焰显迹」状态第二段普通攻击<b>雷元素伤害</b>"
       },
       "flins.skill.param3": {
         "code": "e3",
-        "alias": "幽焰普攻3段",
+        "alias": "幽焰普攻三段",
         "note": "「幽焰显迹」状态第三段普通攻击<b>雷元素伤害</b>"
       },
       "flins.skill.param4": {
         "code": "e4",
-        "alias": "幽焰普攻4段",
-        "note": "「幽焰显迹」状态第四段连续两次打击<b>雷元素伤害</b>（共<b>2段</b>）"
+        "alias": "幽焰普攻四段",
+        "note": "「幽焰显迹」状态下第四段连续打击，造成<b>雷元素伤害</b>"
       },
       "flins.skill.param5": {
         "code": "e5",
-        "alias": "幽焰普攻5段",
+        "alias": "幽焰普攻五段",
         "note": "「幽焰显迹」状态第五段普通攻击<b>雷元素伤害</b>"
       },
       "flins.c2.thunder-followup": {
@@ -1608,27 +1608,27 @@
       },
       "flins.normal.param1": {
         "code": "a1",
-        "alias": "常态普攻1段",
+        "alias": "常态普攻一段",
         "note": "未开启幽焰状态的第一段长枪普通攻击<b>物理伤害</b>"
       },
       "flins.normal.param2": {
         "code": "a2",
-        "alias": "常态普攻2段",
+        "alias": "常态普攻二段",
         "note": "未开启幽焰状态的第二段长枪普通攻击<b>物理伤害</b>"
       },
       "flins.normal.param3": {
         "code": "a3",
-        "alias": "常态普攻3段",
+        "alias": "常态普攻三段",
         "note": "未开启幽焰状态的第三段长枪普通攻击<b>物理伤害</b>"
       },
       "flins.normal.param4": {
         "code": "a4",
-        "alias": "常态普攻4段",
-        "note": "未开启幽焰状态的第四段连续长枪普通攻击<b>物理伤害</b>（共<b>2段</b>）"
+        "alias": "常态普攻四段",
+        "note": "未开启幽焰状态时，第四段连续长枪普攻造成<b>物理伤害</b>"
       },
       "flins.normal.param5": {
         "code": "a5",
-        "alias": "常态普攻5段",
+        "alias": "常态普攻五段",
         "note": "未开启幽焰状态的第五段长枪普通攻击<b>物理伤害</b>"
       },
       "flins.skill.param7": {
@@ -1637,56 +1637,48 @@
         "note": "开启战技后再次施放<b>战技</b>，造成范围<b>雷伤</b>并开启<b>6秒</b>的小Q窗口"
       },
       "flins.skill.param6": {
-        "code": "ez",
+        "code": "eZ1",
         "alias": "强化重击",
         "note": "战技状态下的重击造成<b>雷伤</b>"
       },
       "flins.normal.param6": {
         "code": "z1",
         "alias": "常态重击",
-        "note": "未开启幽焰状态的长枪重击<b>物理伤害</b>"
+        "note": "未开启幽焰状态时，长枪重击造成<b>物理伤害</b>"
       }
     },
     "buffs": {
       "flins.a0.full-moonsign-thunder": {
         "alias": "满辉自身月感电增伤",
-        "note": "<b>满辉</b>下，菲林斯造成的<b>月感电</b>伤害提高<b>20%</b>"
+        "note": "<b>满辉</b>下，<b>月感电</b>伤害提升<b>20%</b>"
       },
       "flins.a1.attack-mastery": {
         "alias": "攻击转精通",
-        "note": "菲林斯获得相当于自身攻击力<b>8%</b>的元素精通，上限<b>160点</b>"
+        "note": "元素精通提升相当于自身攻击力的<b>8%</b>，上限<b>160点</b>"
       },
       "flins.reaction-blessing": {
         "alias": "月感电基础伤害",
-        "note": "全队感电转为<b>月感电</b>，菲林斯每100点攻击力提高<b>0.7%</b>月感电基础伤害，至多<b>14%</b>"
-      },
-      "flins.directEnergy.c1": {
-        "alias": "一命月感电回能",
-        "note": "<b>一命</b>，队员触发月感电时，菲林斯恢复<b>8点</b>能量，每<b>5.5秒</b>至多一次"
-      },
-      "flins.c1.northern-spear-array-cooldown": {
-        "alias": "一命强化E减冷却",
-        "note": "<b>一命</b>，强化战技的基础冷却缩短至<b>4秒</b>"
+        "note": "全队感电转为<b>月感电</b>并提升月兆1级，每<b>100点攻击力</b>使全队<b>月感电基础伤害</b>提升<b>0.7%</b>，上限<b>14%</b>，<b>2000攻击力</b>吃满"
       },
       "flins.c2.thunder-shred": {
         "alias": "二命满辉减雷抗",
-        "note": "<b>二命</b>，满辉下菲林斯在场时造成雷伤，使目标的<b>雷抗</b>降低<b>25%</b>，持续<b>7秒</b>"
+        "note": "<b>二命</b>，<b>满辉</b>下自身在场造成雷伤后<b>7秒</b>内，目标<b>雷抗</b>降低<b>25%</b>"
       },
       "flins.c4.attack-mastery-enhanced": {
         "alias": "四命加攻与精通",
-        "note": "<b>四命</b>，自身攻击力提高<b>20%</b>，攻击转精通的比例提高至<b>10%</b>，上限<b>220点</b>"
+        "note": "<b>四命</b>，自身攻击力提升<b>20%</b>，攻击转精通比例提升至<b>10%</b>，上限<b>220点</b>"
       },
       "flins.c6-personal-elevation": {
         "alias": "六命初辉自身擢升",
-        "note": "<b>六命</b>，初辉下菲林斯自身的<b>月感电</b>伤害擢升<b>35%</b>"
+        "note": "<b>六命</b>，<b>初辉</b>下自身造成的<b>月感电</b>伤害擢升<b>35%</b>"
       },
       "flins.c6-personal-gleam-elevation": {
         "alias": "六命满辉自身擢升",
-        "note": "<b>六命</b>，满辉下菲林斯自身的<b>月感电</b>伤害合计擢升<b>45%</b>"
+        "note": "<b>六命</b>，<b>满辉</b>下自身造成的<b>月感电</b>伤害合计擢升<b>45%</b>"
       },
       "flins.c6-team-gleam-elevation": {
         "alias": "六命满辉队友擢升",
-        "note": "<b>六命</b>，满辉下其他队员的<b>月感电</b>伤害擢升<b>10%</b>"
+        "note": "<b>六命</b>，<b>满辉</b>下其他队员造成的<b>月感电</b>伤害擢升<b>10%</b>"
       }
     }
   }

@@ -1294,7 +1294,6 @@
       },
       "faruzan.skill.hurricane-arrow": {
         "code": "e3",
-        "alias": "飓烈箭",
         "note": "<b>疾风示现</b>下的满蓄力<b>重击</b>，使用普攻天赋倍率，随后在命中处生成风涡"
       },
       "faruzan.normal.param5": {
@@ -1356,17 +1355,9 @@
         "alias": "风涡减风抗",
         "note": "解锁<b>迅捷流风</b>后，风涡命中降低该目标<b>30%风抗</b>，持续<b>4秒</b>，与爆发减抗共用效果"
       },
-      "faruzan.a1.hurricane-aim": {
-        "alias": "飓烈箭快蓄",
-        "note": "解锁<b>迅捷流风</b>后，<b>疾风示现</b>期间瞄准蓄力时间减少<b>60%</b>"
-      },
       "faruzan.hurricane-guard": {
         "alias": "风伤基础加伤",
         "note": "<b>祈风之赐</b>下，普攻、重击、下落、战技或爆发造成风伤时，获得<b>珐露珊基础攻击力的32%</b>作为基础伤害加值，每<b>0.8秒</b>至多一次"
-      },
-      "faruzan.directEnergy.c4": {
-        "alias": "四命风涡回能",
-        "note": "<b>四命</b>，风涡命中首个敌人回复<b>2点能量</b>，每多命中一名再回复<b>0.5点</b>，命中<b>5名</b>达到<b>4点</b>上限"
       },
       "faruzan.c6-wind-crit": {
         "alias": "六命风伤暴伤",

@@ -102,11 +102,11 @@
     "buffs": {
       "shimenawasreminiscence.static-attackPercent": {
         "alias": "2追忆加攻",
-        "note": "攻击力加成提高<b>18%</b>。"
+        "note": "攻击力加成提升<b>18%</b>"
       },
       "shimenawasreminiscence.energy-spent": {
         "alias": "4追忆耗能增伤",
-        "note": "施放<b>元素战技</b>时能量不低于<b>15</b>点则消耗15点，随后<b>10秒</b>内普攻/重击/下落伤害提高<b>50%</b>"
+        "note": "施放<b>元素战技</b>时能量不低于<b>15点</b>则消耗15点，随后<b>10秒</b>内普攻/重击/下落伤害提升<b>50%</b>"
       }
     }
   }

@@ -1167,7 +1167,7 @@
       "neuvillette.normal.param5": {
         "code": "z2",
         "alias": "水柱",
-        "note": "<b>衡平推裁</b>的单跳水伤，单段计算请用本轮首跳时的生命值上限"
+        "note": "<b>衡平推裁</b>每跳造成<b>水伤</b>，按本轮首跳时的生命值上限结算"
       },
       "neuvillette.c6.current-1": {
         "code": "6命z1",
@@ -1197,29 +1197,20 @@
       "neuvillette.burst.param2": {
         "code": "q2",
         "alias": "Q后续水瀑",
-        "note": "爆发随后降下两道<b>水瀑</b>，此处为其中一道"
+        "note": "爆发随后降下两道<b>水瀑</b>，单道造成范围水伤"
       }
     },
     "buffs": {
       "neuvillette.a0.dragon-glory": {
         "alias": "遗龙之荣倍率",
-        "note": "不同水反应各提供持续<b>30秒</b>的一层，1至3层使水柱倍率变为<b>110%/125%/160%</b>。一命自带常驻1层"
+        "note": "不同水反应各提供持续<b>30秒</b>的一层，1至3层使水柱倍率变为<b>110%/125%/160%</b>，一命自带常驻1层"
       },
       "neuvillette.ascension-four.hydro-bonus": {
         "alias": "血量水伤",
         "note": "当前生命每高于<b>30%</b>一个百分点，水伤加成增加<b>0.6%</b>，80%血量时达到上限30%"
       },
-      "neuvillette.underwater-sprint-speed": {
-        "scope": "exploration",
-        "alias": "水下冲刺移速",
-        "note": "队伍角色水下冲刺时移速提高<b>15%</b>，同类效果取高"
-      },
-      "neuvillette.c1.equitable-judgment-poise": {
-        "alias": "一命水柱抗打断",
-        "note": "<b>一命</b>，蓄力与喷射水柱时免疫常规打断"
-      },
       "neuvillette.c2.dragon-glory-crit": {
-        "alias": "二命水柱爆伤",
+        "alias": "二命水柱暴伤",
         "note": "<b>二命</b>，每层遗龙之荣为水柱增加<b>14%暴击伤害</b>，至多42%"
       }
     }

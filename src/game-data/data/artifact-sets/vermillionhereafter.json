@@ -96,7 +96,7 @@
     "buffs": {
       "vermillionhereafter.static-attackPercent": {
         "alias": "2辰砂加攻",
-        "note": "攻击力加成提高<b>18%</b>。"
+        "note": "攻击力加成提升<b>18%</b>"
       },
       "vermillionhereafter.nascent-light": {
         "alias": "4辰砂潜光加攻",

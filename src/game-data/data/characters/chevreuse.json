@@ -1245,7 +1245,7 @@
       "chevreuse.c2.chain-explosion-2": {
         "code": "2命2",
         "alias": "二命殉爆第二击",
-        "note": "<b>二命</b>，第二次殉爆与第一次倍率相同"
+        "note": "<b>二命</b>，触发第二次殉爆，造成与第一次倍率相同的<b>火伤</b>"
       },
       "chevreuse.burst.param1": {
         "code": "q榴弹",
@@ -1255,7 +1255,7 @@
       "chevreuse.burst.param2": {
         "code": "q小弹",
         "alias": "Q散弹单发",
-        "note": "榴弹命中后分裂为多枚<b>二重毁伤弹</b>，此处为单枚伤害"
+        "note": "榴弹命中后分裂为多枚<b>二重毁伤弹</b>，单枚造成<b>火伤</b>"
       }
     },
     "buffs": {
@@ -1266,15 +1266,6 @@
       "chevreuse.a1.overcharged-armament": {
         "alias": "装药后雷火加攻",
         "note": "发射<b>装药弹头</b>后，夏沃蕾每<b>1000生命上限</b>为队内火、雷角色提供<b>1%攻击力</b>，持续<b>30秒</b>，最多<b>40%</b>，可二次转化"
-      },
-      "chevreuse.stamina-sprint": {
-        "scope": "exploration",
-        "alias": "全队冲刺减体耗",
-        "note": "队伍角色冲刺体耗降低<b>20%</b>，同类固有天赋取最高值"
-      },
-      "chevreuse.directEnergy.c1": {
-        "alias": "一命超载回能",
-        "note": "<b>一命</b>，夏沃蕾以外带协同战法的前台角色触发超载时恢复<b>6点能量</b>，每<b>10秒</b>至多一次"
       },
       "chevreuse.c6.healing-element-bonus": {
         "alias": "六命治疗叠雷火伤",

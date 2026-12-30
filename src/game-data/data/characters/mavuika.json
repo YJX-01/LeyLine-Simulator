@@ -1955,22 +1955,22 @@
       "mavuika.normal.param1": {
         "code": "a1",
         "alias": "徒步A1",
-        "note": "徒步普攻第1段，造成<b>物理伤害</b>"
+        "note": "徒步普攻第一段，造成<b>物理伤害</b>"
       },
       "mavuika.normal.param2": {
         "code": "a2",
         "alias": "徒步A2",
-        "note": "徒步普攻第2段，连续<b>2击</b>"
+        "note": "徒步普攻第二段，连续造成<b>2击</b>物理伤害"
       },
       "mavuika.normal.param3": {
         "code": "a3",
         "alias": "徒步A3",
-        "note": "徒步普攻第3段，连续<b>3击</b>"
+        "note": "徒步普攻第三段，连续造成<b>3击</b>物理伤害"
       },
       "mavuika.normal.param4": {
         "code": "a4",
         "alias": "徒步A4",
-        "note": "徒步普攻第4段，造成<b>物理伤害</b>"
+        "note": "徒步普攻第四段，造成<b>物理伤害</b>"
       },
       "mavuika.normal.param5": {
         "code": "z1",
@@ -1978,17 +1978,17 @@
         "note": "徒步重击挥出一刀，造成<b>物理伤害</b>"
       },
       "mavuika.normal.param7": {
-        "code": "x空",
+        "code": "x1",
         "alias": "徒步下坠",
         "note": "徒步下落攻击途中命中造成的<b>物理伤害</b>"
       },
       "mavuika.normal.param8": {
-        "code": "x低",
+        "code": "x2",
         "alias": "徒步低空坠地",
         "note": "徒步低空下落攻击落地造成的<b>物理伤害</b>"
       },
       "mavuika.normal.param9": {
-        "code": "x高",
+        "code": "x3",
         "alias": "徒步高空坠地",
         "note": "徒步高空下落攻击落地造成的<b>物理伤害</b>"
       },
@@ -2005,27 +2005,27 @@
       "mavuika.skill.param4": {
         "code": "骑a1",
         "alias": "骑车A1",
-        "note": "骑车普攻第1段，造成夜魂性质的<b>火伤</b>"
+        "note": "骑车普攻第一段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param5": {
         "code": "骑a2",
         "alias": "骑车A2",
-        "note": "骑车普攻第2段，造成夜魂性质的<b>火伤</b>"
+        "note": "骑车普攻第二段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param6": {
         "code": "骑a3",
         "alias": "骑车A3",
-        "note": "骑车普攻第3段，造成夜魂性质的<b>火伤</b>"
+        "note": "骑车普攻第三段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param7": {
         "code": "骑a4",
         "alias": "骑车A4",
-        "note": "骑车普攻第4段，造成夜魂性质的<b>火伤</b>"
+        "note": "骑车普攻第四段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param8": {
         "code": "骑a5",
         "alias": "骑车A5",
-        "note": "骑车普攻第5段，造成夜魂性质的<b>火伤</b>"
+        "note": "骑车普攻第五段，造成夜魂性质的<b>火伤</b>"
       },
       "mavuika.skill.param9": {
         "code": "骑冲",
@@ -2035,7 +2035,7 @@
       "mavuika.skill.param10": {
         "code": "骑z转",
         "alias": "骑车转圈",
-        "note": "长按重击时的单次转圈伤害，<b>死生之炉</b>内计入战意加成"
+        "note": "长按重击转圈造成夜魂性质的<b>火伤</b>，<b>死生之炉</b>内计入战意加成"
       },
       "mavuika.skill.param11": {
         "code": "骑z终",
@@ -2078,22 +2078,19 @@
       },
       "mavuika.nightsoul-burst": {
         "alias": "夜魂迸发加攻",
-        "note": "附近队伍角色触发<b>夜魂迸发</b>后，自身攻击力提高<b>30%</b>，持续<b>10秒</b>"
+        "note": "附近队伍角色触发<b>夜魂迸发</b>后，自身攻击力提升<b>30%</b>，持续<b>10秒</b>"
       },
       "mavuika.kiongozi-damage": {
         "alias": "Q场上增伤",
         "note": "施放<b>元素爆发</b>后为场上角色增伤，每点有效战意提供<b>0.2%</b>，至多<b>40%</b>，在<b>20秒</b>内降至0"
       },
-      "mavuika.utility.nightsoul-transmission-cooldown": {
-        "scope": "exploration"
-      },
       "mavuika.c1-fighting-spirit-attack": {
         "alias": "一命战意加攻",
-        "note": "<b>一命</b>，获得战意后自身攻击力提高<b>40%</b>，持续<b>8秒</b>"
+        "note": "<b>一命</b>，获得战意后自身攻击力提升<b>40%</b>，持续<b>8秒</b>"
       },
       "mavuika.c2-base-attack": {
         "alias": "二命加白值",
-        "note": "<b>二命</b>，夜魂加持期间基础攻击力提高<b>200</b>"
+        "note": "<b>二命</b>，夜魂加持期间基础攻击力提升<b>200点</b>"
       },
       "mavuika.c2-ring-defense": {
         "alias": "二命火环减防",
@@ -2113,7 +2110,7 @@
       },
       "mavuika.c4-kiongozi": {
         "alias": "四命Q场上增伤",
-        "note": "<b>四命</b>，按施放时战意每点增伤<b>0.2%</b>，额外提高<b>10%</b>，合计<b>30%–50%</b>且不衰减"
+        "note": "<b>四命</b>，按施放时战意每点增伤<b>0.2%</b>，额外提升<b>10%</b>，合计<b>30%–50%</b>且不衰减"
       }
     }
   }

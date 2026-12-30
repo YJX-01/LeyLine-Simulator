@@ -785,7 +785,7 @@
     "buffs": {
       "scrolloftheheroofcindercity.base-anemo": {
         "alias": "4勇者风伤基础",
-        "note": "触发自身对应元素相关且涉及<b>风</b>的反应后15秒（后台可触发），全队获得<b>12%</b>风伤，同名不叠加。"
+        "note": "触发自身对应元素相关且涉及<b>风</b>的反应后15秒（后台可触发），全队获得<b>12%</b>风伤，同名不叠加"
       },
       "scrolloftheheroofcindercity.nightsoul-anemo": {
         "alias": "4勇者风伤夜魂",
@@ -793,7 +793,7 @@
       },
       "scrolloftheheroofcindercity.base-geo": {
         "alias": "4勇者岩伤基础",
-        "note": "触发自身对应元素相关且涉及<b>岩</b>的反应后15秒（后台可触发），全队获得<b>12%</b>岩伤，同名不叠加。"
+        "note": "触发自身对应元素相关且涉及<b>岩</b>的反应后15秒（后台可触发），全队获得<b>12%</b>岩伤，同名不叠加"
       },
       "scrolloftheheroofcindercity.nightsoul-geo": {
         "alias": "4勇者岩伤夜魂",
@@ -801,7 +801,7 @@
       },
       "scrolloftheheroofcindercity.base-electro": {
         "alias": "4勇者雷伤基础",
-        "note": "触发自身对应元素相关且涉及<b>雷</b>的反应后15秒（后台可触发），全队获得<b>12%</b>雷伤，同名不叠加。"
+        "note": "触发自身对应元素相关且涉及<b>雷</b>的反应后15秒（后台可触发），全队获得<b>12%</b>雷伤，同名不叠加"
       },
       "scrolloftheheroofcindercity.nightsoul-electro": {
         "alias": "4勇者雷伤夜魂",
@@ -809,7 +809,7 @@
       },
       "scrolloftheheroofcindercity.base-hydro": {
         "alias": "4勇者水伤基础",
-        "note": "触发自身对应元素相关且涉及<b>水</b>的反应后15秒（后台可触发），全队获得<b>12%</b>水伤，同名不叠加。"
+        "note": "触发自身对应元素相关且涉及<b>水</b>的反应后15秒（后台可触发），全队获得<b>12%</b>水伤，同名不叠加"
       },
       "scrolloftheheroofcindercity.nightsoul-hydro": {
         "alias": "4勇者水伤夜魂",
@@ -817,7 +817,7 @@
       },
       "scrolloftheheroofcindercity.base-pyro": {
         "alias": "4勇者火伤基础",
-        "note": "触发自身对应元素相关且涉及<b>火</b>的反应后15秒（后台可触发），全队获得<b>12%</b>火伤，同名不叠加。"
+        "note": "触发自身对应元素相关且涉及<b>火</b>的反应后15秒（后台可触发），全队获得<b>12%</b>火伤，同名不叠加"
       },
       "scrolloftheheroofcindercity.nightsoul-pyro": {
         "alias": "4勇者火伤夜魂",
@@ -825,7 +825,7 @@
       },
       "scrolloftheheroofcindercity.base-cryo": {
         "alias": "4勇者冰伤基础",
-        "note": "触发自身对应元素相关且涉及<b>冰</b>的反应后15秒（后台可触发），全队获得<b>12%</b>冰伤，同名不叠加。"
+        "note": "触发自身对应元素相关且涉及<b>冰</b>的反应后15秒（后台可触发），全队获得<b>12%</b>冰伤，同名不叠加"
       },
       "scrolloftheheroofcindercity.nightsoul-cryo": {
         "alias": "4勇者冰伤夜魂",
@@ -833,7 +833,7 @@
       },
       "scrolloftheheroofcindercity.base-dendro": {
         "alias": "4勇者草伤基础",
-        "note": "触发自身对应元素相关且涉及<b>草</b>的反应后15秒（后台可触发），全队获得<b>12%</b>草伤，同名不叠加。"
+        "note": "触发自身对应元素相关且涉及<b>草</b>的反应后15秒（后台可触发），全队获得<b>12%</b>草伤，同名不叠加"
       },
       "scrolloftheheroofcindercity.nightsoul-dendro": {
         "alias": "4勇者草伤夜魂",

@@ -1324,11 +1324,10 @@
       "emilie.skill.param5": {
         "code": "芒性",
         "alias": "E芒性追击",
-        "note": "战技造匣后追加<b>芒性战技草伤</b>，间隔<b>10秒</b>，不附着"
+        "note": "战技造匣后追加造成<b>芒性战技草伤</b>，间隔<b>10秒</b>，不附着"
       },
       "emilie.a0.clear-dew": {
         "code": "清露",
-        "alias": "清露香氛",
         "note": "二阶匣每消耗<b>2枚香韵</b>造成<b>600%攻击力</b>的范围草伤，不计战技伤害"
       },
       "emilie.burst.param1": {
@@ -1341,10 +1340,6 @@
       "emilie.a1.burning-enemy": {
         "alias": "对燃烧目标增伤",
         "note": "每<b>1000攻击力</b>对燃烧目标增伤<b>15%</b>，<b>2400攻击力</b>叠满<b>36%</b>"
-      },
-      "emilie.passive.burning-pyro-resistance": {
-        "alias": "队友燃烧火抗",
-        "note": "自身的柔灯之匣在场时，附近队友对燃烧伤害的<b>火抗</b>提升<b>85%</b>"
       },
       "emilie.c1.perfume-bonus": {
         "alias": "一命战技与清露增伤",

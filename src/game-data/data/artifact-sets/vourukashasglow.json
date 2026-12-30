@@ -91,7 +91,7 @@
     "buffs": {
       "vourukashasglow.static-hpPercent": {
         "alias": "2花海生命",
-        "note": "生命值加成提高<b>20%</b>。"
+        "note": "生命值加成提升<b>20%</b>"
       },
       "vourukashasglow.base": {
         "alias": "4花海战技爆发",

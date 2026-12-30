@@ -1355,17 +1355,17 @@
       "jahoda.burst.param2": {
         "code": "q2",
         "alias": "协调器攻击",
-        "note": "<b>满辉</b>下协调器单次转化元素伤害，适用于未记录火元素时"
+        "note": "<b>满辉</b>下协调器触发单次转化元素伤害，适用于未记录火元素时"
       },
       "jahoda.a1.coordinator-pyro-boost": {
         "code": "q火",
         "alias": "协调器火强化",
-        "note": "<b>满辉</b>下记录火元素后，协调器单次转化元素伤害为原本的<b>130%</b>"
+        "note": "<b>满辉</b>下记录火元素后，协调器触发单次转化元素伤害，倍率为原本的<b>130%</b>"
       },
       "jahoda.normal.param4": {
         "code": "z1",
         "alias": "未蓄满瞄准",
-        "note": "未蓄满的瞄准射击造成物理伤害"
+        "note": "未蓄满的瞄准射击，造成<b>物理伤害</b>"
       },
       "jahoda.normal.param5": {
         "code": "z2",
@@ -1375,50 +1375,42 @@
       "jahoda.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "普攻第一段的物理伤害"
+        "note": "普攻第一段，造成<b>物理伤害</b>"
       },
       "jahoda.normal.param2": {
         "code": "a2",
         "alias": "普攻二段单箭",
-        "note": "普攻第二段连射两箭，此处为单箭物理伤害"
+        "note": "普攻第二段连射两箭，造成单箭<b>物理伤害</b>"
       },
       "jahoda.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "普攻第三段的物理伤害"
+        "note": "普攻第三段，造成<b>物理伤害</b>"
       },
       "jahoda.normal.param6": {
         "code": "x1",
         "alias": "下落期间",
-        "note": "下落途中命中敌人造成的物理伤害"
+        "note": "下落途中命中敌人，造成<b>物理伤害</b>"
       },
       "jahoda.normal.param7": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "低空落地造成的范围物理伤害"
+        "note": "低空落地，造成范围<b>物理伤害</b>"
       },
       "jahoda.normal.param8": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "高空落地造成的范围物理伤害"
+        "note": "高空落地，造成范围<b>物理伤害</b>"
       }
     },
     "buffs": {
-      "jahoda.directEnergy.t1": {
-        "alias": "猫猫球命中回能",
-        "note": "<b>满辉</b>下猫猫球命中时为雅珂达恢复<b>2点</b>能量，每<b>3.5秒</b>至多一次"
-      },
       "jahoda.a1.coordinator-mastery": {
         "alias": "治疗加精通",
-        "note": "协调器治疗生命值高于<b>70%</b>的场上角色后，该角色精通提高<b>100点</b>，持续<b>6秒</b>"
-      },
-      "jahoda.directEnergy.c4": {
-        "alias": "四命转化回能",
-        "note": "<b>四命</b>，协调器发生元素转化时，为雅珂达恢复<b>4点</b>能量"
+        "note": "协调器治疗生命值高于<b>70%</b>的场上角色后，该角色精通提升<b>100点</b>，持续<b>6秒</b>"
       },
       "jahoda.c6.full-bottle-crit": {
         "alias": "六命满瓶双暴",
-        "note": "<b>六命</b>，满辉下秘藏瓶装满后的<b>20秒</b>内，附近月兆角色获得<b>5%</b>暴击率和<b>40%</b>暴击伤害"
+        "note": "<b>六命</b>，<b>满辉</b>下秘藏瓶装满后<b>20秒</b>内，附近<b>月兆角色</b>暴击率提升<b>5%</b>、暴伤提升<b>40%</b>"
       }
     }
   }

@@ -1658,7 +1658,7 @@
       "yumemizukimizuki.skill.param4": {
         "code": "e1",
         "alias": "E起手风伤",
-        "note": "施放<b>战技</b>进入<b>梦浮</b>状态的瞬间范围<b>风伤</b>"
+        "note": "施放<b>战技</b>进入<b>梦浮</b>状态瞬间造成范围<b>风伤</b>"
       },
       "yumemizukimizuki.skill.param1": {
         "code": "e2",
@@ -1698,27 +1698,27 @@
       "yumemizukimizuki.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "普攻第一段<b>风伤</b>"
+        "note": "普攻第一段造成<b>风伤</b>"
       },
       "yumemizukimizuki.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "普攻第二段<b>风伤</b>"
+        "note": "普攻第二段造成<b>风伤</b>"
       },
       "yumemizukimizuki.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "普攻第三段<b>风伤</b>"
+        "note": "普攻第三段造成<b>风伤</b>"
       },
       "yumemizukimizuki.normal.param4": {
         "code": "z1",
         "alias": "重击",
-        "note": "重击范围<b>风伤</b>"
+        "note": "重击造成范围<b>风伤</b>"
       },
       "yumemizukimizuki.normal.param6": {
         "code": "x1",
         "alias": "下坠期间",
-        "note": "空中下落路径<b>风伤</b>"
+        "note": "空中下落路径造成<b>风伤</b>"
       },
       "yumemizukimizuki.normal.param7": {
         "code": "x2",
@@ -1734,15 +1734,15 @@
     "buffs": {
       "yumemizukimizuki.dreamdrifter-reactions": {
         "alias": "E梦浮扩散与星扩散增伤",
-        "note": "<b>战技</b>的<b>梦浮</b>期间，按瑞希每<b>100</b>点元素精通提升全队<b>扩散</b>与<b>星扩散</b>反应伤害"
+        "note": "<b>战技</b>的<b>梦浮</b>期间，按每<b>100点</b>元素精通提升全队<b>扩散</b>与<b>星扩散</b>反应伤害"
       },
       "yumemizukimizuki.enhanced-mastery": {
         "alias": "梦浮全队+10%精通",
         "note": "<b>梦浮</b>期间，按瑞希自身可转化精通的<b>10%</b>提升附近全队<b>元素精通</b>（不可二次转化）"
       },
       "yumemizukimizuki.dream-element-hit": {
-        "alias": "梦浮队友加100精通",
-        "note": "<b>梦浮</b>期间，其他队友火/水/冰/雷攻击命中敌人时，瑞希自身<b>元素精通</b>提升<b>100</b>点，持续<b>4秒</b>"
+        "alias": "梦浮自身加100精通",
+        "note": "<b>梦浮</b>期间，其他队友火/水/冰/雷攻击命中敌人时，自身<b>元素精通</b>提升<b>100点</b>，持续<b>4秒</b>"
       },
       "yumemizukimizuki.c1-night": {
         "alias": "一命二十三夜待增伤",
@@ -1756,17 +1756,13 @@
         "alias": "二命梦浮五色减抗",
         "note": "<b>二命</b>，<b>梦浮</b>期间，使附近敌人火/水/冰/雷/风抗性降低<b>20%</b>"
       },
-      "yumemizukimizuki.directEnergy.c4": {
-        "alias": "四命拾取点心回能",
-        "note": "<b>四命</b>，拾取<b>大招点心</b>为瑞希恢复<b>5</b>点能量，单轮Q至多<b>4次</b>"
-      },
       "yumemizukimizuki.c6-critical": {
         "alias": "六命梦浮扩散双暴",
         "note": "<b>六命</b>，<b>梦浮</b>状态下，全队<b>扩散</b>固定享<b>30%暴击率/100%暴伤</b>，<b>星扩散</b>提升<b>10%暴击率/20%暴伤</b>"
       },
       "yumemizukimizuki.c6-em-crit": {
         "alias": "六命超500精通转双暴",
-        "note": "<b>六命</b>，自身超过<b>500</b>的精通每点转<b>0.04%</b>暴击率/<b>0.16%</b>暴击伤害，<b>1000</b>精通达<b>+20%/+80%</b>上限（不计入二次转化精通）"
+        "note": "<b>六命</b>，超过<b>500点</b>的精通每点转为<b>0.04%</b>暴击率与<b>0.16%</b>暴击伤害，<b>1000点</b>精通达<b>20%</b>暴击率与<b>80%</b>暴伤上限（不计入二次转化精通）"
       }
     }
   }

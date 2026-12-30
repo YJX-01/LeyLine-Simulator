@@ -1,4 +1,4 @@
-import { grantedBuildEffects } from '@leyline/engine';
+import { grantedBuildEffects, isGrantVisibleInView } from '@leyline/engine';
 import {
   definitionKey,
   type Build,
@@ -171,8 +171,8 @@ function collectBoundEffects(
     directSummaries.push(`影响「${names}」倍率或伤害判定`);
   }
 
-  // 3. Unlocked buff / passive / constellation effects referencing this stateKey (names only, no numbers)
-  const unlockedGrants = grantedBuildEffects(build);
+  // 3. Unlocked combat-visible buff / passive / constellation effects referencing this stateKey (names only, no numbers)
+  const unlockedGrants = grantedBuildEffects(build).filter(grant => isGrantVisibleInView(grant, 'timeline-combat'));
   const exclusiveGroupKey = (stacking: EffectGrant['effect']['stacking']) => `${stacking.group}|${stacking.scope}`;
   const maxPriorityByGroup = new Map<string, number>();
   for (const grant of unlockedGrants) {

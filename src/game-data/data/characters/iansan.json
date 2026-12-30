@@ -1255,27 +1255,33 @@
       },
       "iansan.normal.param1": {
         "alias": "普攻一段",
-        "note": "第1段<b>物伤</b>"
+        "note": "普攻第一段，造成<b>物伤</b>",
+        "code": "a1"
       },
       "iansan.normal.param2": {
         "alias": "普攻二段",
-        "note": "第2段<b>物伤</b>"
+        "note": "普攻第二段，造成<b>物伤</b>",
+        "code": "a2"
       },
       "iansan.normal.param3": {
         "alias": "普攻三段",
-        "note": "第3段<b>物伤</b>"
+        "note": "普攻第三段，造成<b>物伤</b>",
+        "code": "a3"
       },
       "iansan.normal.param7": {
         "alias": "下坠擦伤",
-        "note": "<b>下坠擦伤</b>造成的物伤"
+        "note": "<b>下坠擦伤</b>造成的物伤",
+        "code": "x1"
       },
       "iansan.normal.param8": {
         "alias": "低空坠地",
-        "note": "<b>低空坠地</b>造成的物伤"
+        "note": "<b>低空坠地</b>造成的物伤",
+        "code": "x2"
       },
       "iansan.normal.param9": {
         "alias": "高空坠地",
-        "note": "<b>高空坠地</b>造成的物伤"
+        "note": "<b>高空坠地</b>造成的物伤",
+        "code": "x3"
       }
     },
     "buffs": {
@@ -1290,13 +1296,6 @@
       "iansan.a0.standard-movement": {
         "alias": "标准动作自加攻",
         "note": "夜魂重击命中后自加攻<b>20%</b>，二命施放元素爆发也可触发，持续<b>15秒</b>且夜魂结束时消失"
-      },
-      "iansan.a3.terrain-leap-immunity": {
-        "scope": "exploration"
-      },
-      "iansan.directEnergy.c1": {
-        "alias": "一命夜魂回能",
-        "note": "<b>一命</b>，战斗中每消耗<b>6点夜魂</b>恢复<b>15点能量</b>，<b>18秒</b>限一次"
       },
       "iansan.c2.standard-movement-team": {
         "alias": "二命前台加攻",

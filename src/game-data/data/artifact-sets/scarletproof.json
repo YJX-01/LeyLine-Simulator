@@ -79,7 +79,7 @@
     "buffs": {
       "scarletproof.static-attackPercent": {
         "alias": "2血红加攻",
-        "note": "攻击力加成提高<b>18%</b>。"
+        "note": "攻击力加成提升<b>18%</b>"
       },
       "scarletproof.stellar": {
         "alias": "4血红星扩散",

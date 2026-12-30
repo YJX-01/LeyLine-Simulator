@@ -1274,37 +1274,37 @@
       "lynette.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "普攻一段，受<b>六命风附魔</b>影响"
+        "note": "普攻一段造成<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "普攻二段，受<b>六命风附魔</b>影响"
+        "note": "普攻二段造成<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param3": {
         "code": "a3-1",
         "alias": "普攻三段第一击",
-        "note": "普攻三段第一击，受<b>六命风附魔</b>影响"
+        "note": "普攻三段第一击造成<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param4": {
         "code": "a3-2",
         "alias": "普攻三段第二击",
-        "note": "普攻三段第二击，受<b>六命风附魔</b>影响"
+        "note": "普攻三段第二击造成<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param5": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "普攻四段，受<b>六命风附魔</b>影响"
+        "note": "普攻四段造成<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param6": {
         "code": "z1",
         "alias": "重击第一击",
-        "note": "重击第一击，受<b>六命风附魔</b>影响"
+        "note": "重击第一击造成<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param7": {
         "code": "z2",
         "alias": "重击第二击",
-        "note": "重击第二击，受<b>六命风附魔</b>影响"
+        "note": "重击第二击造成<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param9": {
         "code": "x1",
@@ -1314,12 +1314,12 @@
       "lynette.normal.param10": {
         "code": "x2",
         "alias": "低空坠地",
-        "note": "低空坠地，受<b>六命风附魔</b>影响"
+        "note": "低空坠地造成范围<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       },
       "lynette.normal.param11": {
         "code": "x3",
         "alias": "高空坠地",
-        "note": "高空坠地，受<b>六命风附魔</b>影响"
+        "note": "高空坠地造成范围<b>物理伤害</b>，受<b>六命风附魔</b>影响"
       }
     },
     "buffs": {
@@ -1329,10 +1329,7 @@
       },
       "lynette.a1.box-converted-bonus": {
         "alias": "转化后Q增伤",
-        "note": "<b>猫猫盒</b>转化后，琳妮特的<b>爆发伤害提高15%</b>，持续至猫猫盒消失"
-      },
-      "lynette.recovery-orb-stamina": {
-        "scope": "exploration"
+        "note": "<b>猫猫盒</b>转化后，<b>爆发伤害</b>提升<b>15%</b>，持续至猫猫盒消失"
       },
       "lynette.c6.enigma-anemo": {
         "alias": "六命风附魔与风伤",

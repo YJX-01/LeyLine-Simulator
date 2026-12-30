@@ -1709,27 +1709,33 @@
       },
       "varesa.normal.param16": {
         "alias": "激情高空坠地",
-        "note": "<b>炽热激情</b>下高空落地的<b>雷伤</b>"
+        "note": "<b>炽热激情</b>下高空落地的<b>雷伤</b>",
+        "code": "激x3"
       },
       "varesa.normal.param15": {
         "alias": "激情低空坠地",
-        "note": "<b>炽热激情</b>下低空落地的<b>雷伤</b>"
+        "note": "<b>炽热激情</b>下低空落地的<b>雷伤</b>",
+        "code": "激x2"
       },
       "varesa.normal.param14": {
         "alias": "激情下坠擦伤",
-        "note": "<b>炽热激情</b>下坠途中命中的<b>雷伤</b>"
+        "note": "<b>炽热激情</b>下坠途中命中的<b>雷伤</b>",
+        "code": "激x1"
       },
       "varesa.normal.param8": {
         "alias": "常态高空坠地",
-        "note": "常态高空落地的<b>雷伤</b>"
+        "note": "常态高空落地的<b>雷伤</b>",
+        "code": "x3"
       },
       "varesa.normal.param7": {
         "alias": "常态低空坠地",
-        "note": "常态低空落地的<b>雷伤</b>"
+        "note": "常态低空落地的<b>雷伤</b>",
+        "code": "x2"
       },
       "varesa.normal.param6": {
         "alias": "常态下坠擦伤",
-        "note": "常态下坠途中命中的<b>雷伤</b>"
+        "note": "常态下坠途中命中的<b>雷伤</b>",
+        "code": "x1"
       },
       "varesa.burst.param1": {
         "code": "大q1",
@@ -1744,44 +1750,52 @@
       "varesa.skill.param1": {
         "code": "e1",
         "alias": "常态e突进",
-        "note": "常态施放<b>战技</b>突进的<b>雷伤</b>"
+        "note": "常态施放<b>战技</b>突进造成<b>雷伤</b>"
       },
       "varesa.skill.param2": {
         "code": "e2",
         "alias": "激情E突进",
-        "note": "<b>炽热激情</b>下施放<b>战技</b>突进的<b>雷伤</b>"
+        "note": "<b>炽热激情</b>下施放<b>战技</b>突进造成<b>雷伤</b>"
       },
       "varesa.normal.param1": {
         "alias": "普攻一段",
-        "note": "第1段<b>雷伤</b>"
+        "note": "常态普攻第一段造成<b>雷伤</b>",
+        "code": "a1"
       },
       "varesa.normal.param2": {
         "alias": "普攻二段",
-        "note": "第2段<b>雷伤</b>"
+        "note": "常态普攻第二段造成<b>雷伤</b>",
+        "code": "a2"
       },
       "varesa.normal.param3": {
         "alias": "普攻三段",
-        "note": "第3段<b>雷伤</b>"
+        "note": "常态普攻第三段造成<b>雷伤</b>",
+        "code": "a3"
       },
       "varesa.normal.param4": {
         "alias": "常态重击",
-        "note": "<b>常态重击</b>造成的雷伤"
+        "note": "<b>常态重击</b>造成的雷伤",
+        "code": "z1"
       },
       "varesa.normal.param9": {
         "alias": "激情普攻一段",
-        "note": "<b>炽热激情</b>下的第1段<b>雷伤</b>"
+        "note": "<b>炽热激情</b>下普攻第一段造成<b>雷伤</b>",
+        "code": "激a1"
       },
       "varesa.normal.param10": {
         "alias": "激情普攻二段",
-        "note": "<b>炽热激情</b>下的第2段<b>雷伤</b>"
+        "note": "<b>炽热激情</b>下普攻第二段造成<b>雷伤</b>",
+        "code": "激a2"
       },
       "varesa.normal.param11": {
         "alias": "激情普攻三段",
-        "note": "<b>炽热激情</b>下的第3段<b>雷伤</b>"
+        "note": "<b>炽热激情</b>下普攻第三段造成<b>雷伤</b>",
+        "code": "激a3"
       },
       "varesa.normal.param12": {
         "alias": "激情重击",
-        "note": "<b>炽热激情</b>下的<b>重击雷伤</b>"
+        "note": "<b>炽热激情</b>下施放重击造成<b>雷伤</b>",
+        "code": "激z1"
       }
     },
     "buffs": {
@@ -1797,26 +1811,9 @@
         "alias": "夜魂迸发加攻",
         "note": "队伍触发<b>夜魂迸发</b>后瓦雷莎加攻<b>35%</b>，每层持续<b>12秒</b>，最多<b>2层</b>"
       },
-      "varesa.a3.terrain-leap-immunity": {
-        "scope": "exploration"
-      },
-      "varesa.a4.food-phlogiston": {
-        "scope": "exploration"
-      },
-      "varesa.a4.sprint-stamina-cost": {
-        "scope": "exploration"
-      },
       "varesa.c1.rainbow-crash-constant": {
         "alias": "一命虹色坠击",
         "note": "<b>一命</b>，坠地冲击统一附加<b>180%攻击力</b>基础伤害，小Q自身触发并消耗<b>虹色坠击</b>"
-      },
-      "varesa.directEnergy.c2": {
-        "alias": "二命坠地回能",
-        "note": "<b>二命</b>，下落后可进入<b>极限驱动</b>，坠地冲击命中恢复<b>11.5点能量</b>"
-      },
-      "varesa.c2.limit-drive-poise": {
-        "alias": "二命极限驱动抗打断",
-        "note": "<b>二命</b>，<b>极限驱动</b>期间提高抗打断"
       },
       "varesa.c4.refined-valor": {
         "alias": "四命常态大Q加坠地",
@@ -1829,10 +1826,6 @@
       "varesa.c6.fiery-crit": {
         "alias": "六命下落和Q双暴",
         "note": "<b>六命</b>，下落与元素爆发获得<b>10%暴击率</b>与<b>100%暴击伤害</b>"
-      },
-      "varesa.directEnergy.c6": {
-        "alias": "六命极限驱动回能",
-        "note": "<b>六命</b>，每次进入<b>极限驱动</b>恢复<b>30点能量</b>"
       }
     }
   }

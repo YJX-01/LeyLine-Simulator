@@ -1393,7 +1393,7 @@
       "sucrose.burst.param1": {
         "code": "q1",
         "alias": "大风灵持续风伤",
-        "note": "<b>大风灵</b>每次跃动的范围风伤，通常3次，二命延长至4次"
+        "note": "<b>大风灵</b>每次跃动造成范围<b>风伤</b>，通常3次，二命延长至4次"
       },
       "sucrose.burst.param2": {
         "code": "q2",
@@ -1402,23 +1402,23 @@
       },
       "sucrose.normal.param1": {
         "code": "a1",
-        "alias": "普攻1段",
-        "note": "普通攻击第1段的<b>风伤</b>"
+        "alias": "普攻一段",
+        "note": "普攻第一段，造成<b>风伤</b>"
       },
       "sucrose.normal.param2": {
         "code": "a2",
-        "alias": "普攻2段",
-        "note": "普通攻击第2段的<b>风伤</b>"
+        "alias": "普攻二段",
+        "note": "普攻第二段，造成<b>风伤</b>"
       },
       "sucrose.normal.param3": {
         "code": "a3",
-        "alias": "普攻3段",
-        "note": "普通攻击第3段的<b>风伤</b>"
+        "alias": "普攻三段",
+        "note": "普攻第三段，造成<b>风伤</b>"
       },
       "sucrose.normal.param4": {
         "code": "a4",
-        "alias": "普攻4段",
-        "note": "普通攻击第4段的<b>风伤</b>"
+        "alias": "普攻四段",
+        "note": "普攻第四段，造成<b>风伤</b>"
       },
       "sucrose.normal.param5": {
         "code": "z1",
@@ -1444,19 +1444,19 @@
     "buffs": {
       "sucrose.a0.catalyst-conversion-pyro": {
         "alias": "火扩散加精通",
-        "note": "砂糖扩散火元素（含星扩散）后，火元素队友的精通提高<b>50点</b>，持续8秒"
+        "note": "触发火元素扩散（含星扩散）后<b>8秒</b>内，火元素队友元素精通提升<b>50点</b>"
       },
       "sucrose.a0.catalyst-conversion-hydro": {
         "alias": "水扩散加精通",
-        "note": "砂糖扩散水元素（含星扩散）后，水元素队友的精通提高<b>50点</b>，持续8秒"
+        "note": "触发水元素扩散（含星扩散）后<b>8秒</b>内，水元素队友元素精通提升<b>50点</b>"
       },
       "sucrose.a0.catalyst-conversion-cryo": {
         "alias": "冰扩散加精通",
-        "note": "砂糖扩散冰元素（含星扩散）后，冰元素队友的精通提高<b>50点</b>，持续8秒"
+        "note": "触发冰元素扩散（含星扩散）后<b>8秒</b>内，冰元素队友元素精通提升<b>50点</b>"
       },
       "sucrose.a0.catalyst-conversion-electro": {
         "alias": "雷扩散加精通",
-        "note": "砂糖扩散雷元素（含星扩散）后，雷元素队友的精通提高<b>50点</b>，持续8秒"
+        "note": "触发雷元素扩散（含星扩散）后<b>8秒</b>内，雷元素队友元素精通提升<b>50点</b>"
       },
       "sucrose.a1.mollis-favonius": {
         "alias": "战技爆发分享精通",
@@ -1464,11 +1464,11 @@
       },
       "sucrose.hexerei.small-spirit-damage": {
         "alias": "秘仪小风灵全队增伤",
-        "note": "<b>秘仪</b>下施放战技后，全队的普攻、重击、下落、战技和爆发伤害提高<b>5.71428%</b>，持续15秒"
+        "note": "<b>秘仪</b>下施放战技后，全队的普攻、重击、下落、战技和爆发伤害提升<b>5.71428%</b>，持续15秒"
       },
       "sucrose.hexerei.large-spirit-damage": {
         "alias": "秘仪大风灵魔导增伤",
-        "note": "<b>秘仪</b>下施放爆发后，魔导角色的普攻、重击、下落、战技和爆发伤害提高<b>7.14285%</b>，持续20秒"
+        "note": "<b>秘仪</b>下施放爆发后，魔导角色的普攻、重击、下落、战技和爆发伤害提升<b>7.14285%</b>，持续20秒"
       },
       "sucrose.c6.spirit-bonus-pyro": {
         "alias": "六命染火加火伤",

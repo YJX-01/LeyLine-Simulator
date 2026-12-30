@@ -1169,39 +1169,12 @@
       "dahlia.skill.param1": {
         "code": "e1",
         "alias": "秘迹爆炸",
-        "note": "敌人触碰<b>雾雨秘迹</b>会引发范围<b>水伤</b>。队友触碰时则被弹起"
+        "note": "敌人触碰<b>雾雨秘迹</b>时造成范围<b>水伤</b>，队友触碰则被弹起"
       },
       "dahlia.burst.param1": {
         "code": "q1",
         "alias": "Q起手",
         "note": "施放<b>元素爆发</b>时造成一次范围<b>水伤</b>，同时施加西风之眷并生成圣眷护盾"
-      }
-    },
-    "buffs": {
-      "dahlia.shield-absorption": {
-        "alias": "圣眷护盾",
-        "note": "施放<b>纯耀的祷咏</b>唤出圣眷护盾，基于塔利雅生命值上限吸收伤害，并对<b>水元素伤害</b>有<b>250%</b>吸收效果"
-      },
-      "dahlia.a1.favonian-favor-speed": {
-        "alias": "西风之眷攻速",
-        "note": "<b>西风之眷</b>下的场上角色获得攻速提升，按塔利雅每<b>1000点生命上限</b>提升<b>0.5%</b>，至多<b>20%</b>"
-      },
-      "dahlia.swift-stride": {
-        "scope": "exploration",
-        "alias": "白天迅行移速",
-        "note": "固有天赋<b>归风相随的巡礼</b>效果，白天（6时至18时）在非秘境、征讨领域或深境螺旋场景中移动速度提高<b>10%</b>，同类效果无法叠加"
-      },
-      "dahlia.directEnergy.c1": {
-        "alias": "一命祝颂回能",
-        "note": "<b>一命</b>，<b>无瑕之引</b>效果，塔利雅每获得1层<b>祝颂</b>恢复<b>2.5点</b>元素能量"
-      },
-      "dahlia.c2.sacred-favor-strength": {
-        "alias": "二命护盾强效",
-        "note": "<b>二命</b>，<b>眷怜启应</b>效果，消耗<b>祝颂</b>重唤圣眷护盾后，受护盾庇护的角色<b>护盾强效提升25%</b>，持续12秒"
-      },
-      "dahlia.c6.favonian-favor-speed": {
-        "alias": "六命西风加攻速",
-        "note": "<b>六命</b>，<b>愿一切欢睦陪伴你</b>效果，处于<b>西风之眷</b>效果影响下的当前场上角色<b>攻击速度提升10%</b>"
       }
     }
   }

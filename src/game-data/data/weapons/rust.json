@@ -275,7 +275,7 @@
     "buffs": {
       "rust.normal.damageBonus": {
         "alias": "弓藏普攻大幅增伤",
-        "note": "<b>普通攻击</b>造成的伤害提高<b>40(精1)~80(精5)%</b>。"
+        "note": "<b>普通攻击</b>造成的伤害提升<b>40(精1)~80(精5)%</b>"
       },
       "rust.charged.damageBonus": {
         "alias": "弓藏重击伤害降低",

@@ -92,7 +92,7 @@
     "buffs": {
       "disenchantmentindeepshadow.static-attackPercent": {
         "alias": "2幻灭加攻",
-        "note": "攻击力加成提高<b>18%</b>。"
+        "note": "攻击力加成提升<b>18%</b>"
       },
       "disenchantmentindeepshadow.superconduct": {
         "alias": "4幻灭超导增伤",
@@ -104,7 +104,7 @@
       },
       "disenchantmentindeepshadow.conditioned-crit": {
         "alias": "4幻灭超导暴击",
-        "note": "攻击受<b>超导</b>或<b>星超导</b>影响的敌人时，本次攻击暴击率提高<b>16%</b>"
+        "note": "攻击受<b>超导</b>或<b>星超导</b>影响的敌人时，本次攻击暴击率提升<b>16%</b>"
       }
     }
   }

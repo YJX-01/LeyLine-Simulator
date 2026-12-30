@@ -114,7 +114,7 @@
     "buffs": {
       "noblesseoblige.burst-bonus.bonus": {
         "alias": "2宗室爆发增伤",
-        "note": "元素爆发伤害加成提高<b>20%</b>。"
+        "note": "元素爆发伤害加成提升<b>20%</b>"
       },
       "noblesseoblige.burst-team-attack.team-attack": {
         "alias": "4宗室全队加攻",

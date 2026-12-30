@@ -77,7 +77,7 @@
     "buffs": {
       "deepwoodmemories.static-dendroBonus": {
         "alias": "2草套草伤",
-        "note": "草元素伤害加成提高<b>15%</b>。"
+        "note": "草元素伤害加成提升<b>15%</b>"
       },
       "deepwoodmemories.resistance": {
         "alias": "4草套减草抗",

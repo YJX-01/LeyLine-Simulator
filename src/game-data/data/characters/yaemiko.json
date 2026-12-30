@@ -1455,22 +1455,22 @@
       "yaemiko.skill.param1": {
         "code": "e1",
         "alias": "壹阶杀生樱",
-        "note": "单株未连接"
+        "note": "单株未连接的<b>杀生樱</b>落雷，造成<b>雷伤</b>"
       },
       "yaemiko.skill.param2": {
         "code": "e2",
         "alias": "贰阶杀生樱",
-        "note": "两株相连或<b>二命</b>起手"
+        "note": "两株相连或<b>二命</b>起手的<b>杀生樱</b>落雷，造成<b>雷伤</b>"
       },
       "yaemiko.skill.param3": {
         "code": "e3",
         "alias": "叁阶杀生樱",
-        "note": "三株相连"
+        "note": "三株相连的<b>杀生樱</b>落雷，造成<b>雷伤</b>"
       },
       "yaemiko.skill.param4": {
         "code": "e4",
         "alias": "肆阶杀生樱",
-        "note": "<b>二命</b>三株相连"
+        "note": "<b>二命</b>三株相连的<b>杀生樱</b>落雷，造成<b>雷伤</b>"
       },
       "yaemiko.a4.enhanced-bolt-stellar": {
         "code": "e星",
@@ -1512,11 +1512,11 @@
         "note": "<b>一命</b>，触发星超导/超导或造成星超导伤害后，附近全队获得<b>50%</b>雷伤与<b>50%</b>星超导增伤，持续<b>10秒</b>"
       },
       "yaemiko.c2.mastery-owner": {
-        "alias": "二命杀生樱自身加精通",
+        "alias": "二命杀生樱加精通",
         "note": "<b>二命</b>，杀生樱在场时，按在场最高1至4阶为自身提升<b>60/90/120/200</b>点元素精通"
       },
       "yaemiko.c2.mastery-team": {
-        "alias": "二命杀生樱前台队友加精通",
+        "alias": "二命杀生樱加精通",
         "note": "<b>二命</b>，杀生樱在场时，按在场最高1至4阶为前台队友提升<b>60/90/120/200</b>点元素精通"
       },
       "yaemiko.c4.sakura-electro": {
@@ -1529,7 +1529,7 @@
       },
       "yaemiko.forbidden-art": {
         "alias": "六命杀生樱无视防御",
-        "note": "<b>六命</b>，杀生樱攻击时无视敌人<b>60%</b>防御力"
+        "note": "<b>六命</b>，杀生樱攻击时无视敌人<b>60%防御力</b>"
       },
       "yaemiko.c6.stellar-conduct-crit-damage": {
         "alias": "六命星超导暴伤",

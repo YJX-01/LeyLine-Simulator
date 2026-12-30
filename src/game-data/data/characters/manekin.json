@@ -700,7 +700,7 @@
       "manekin.normal.param3": {
         "code": "a3",
         "alias": "普攻三段单击",
-        "note": "第三段普攻连斩两次，此处计算其中一击的<b>物理伤害</b>"
+        "note": "第三段普攻连斩两次，单击造成<b>物理伤害</b>"
       },
       "manekin.normal.param4": {
         "code": "a4",

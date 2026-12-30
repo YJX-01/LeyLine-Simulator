@@ -305,7 +305,7 @@
     "buffs": {
       "absolution.critDamage": {
         "alias": "赦罪暴伤",
-        "note": "暴击伤害提高<b>20(精1)~40(精5)%</b>。"
+        "note": "暴击伤害提升<b>20(精1)~40(精5)%</b>"
       },
       "absolution.bond-damage": {
         "alias": "赦罪生命之契增伤",

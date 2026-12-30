@@ -1281,27 +1281,27 @@
       "lumine-pyro.normal.param1": {
         "code": "a1",
         "alias": "普攻一段",
-        "note": "第1段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
+        "note": "第一段普攻造成<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param2": {
         "code": "a2",
         "alias": "普攻二段",
-        "note": "第2段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
+        "note": "第二段普攻造成<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param3": {
         "code": "a3",
         "alias": "普攻三段",
-        "note": "第3段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
+        "note": "第三段普攻造成<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param4": {
         "code": "a4",
         "alias": "普攻四段",
-        "note": "第4段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
+        "note": "第四段普攻造成<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param5": {
         "code": "a5",
         "alias": "普攻五段",
-        "note": "第5段<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
+        "note": "第五段普攻造成<b>物伤</b>，六命夜魂加持下转为<b>火伤</b>"
       },
       "lumine-pyro.normal.param6": {
         "code": "z1",
@@ -1345,15 +1345,18 @@
       },
       "lumine-pyro.normal.param9": {
         "alias": "下坠擦伤",
-        "note": "<b>下坠擦伤</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
+        "note": "<b>下坠擦伤</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>",
+        "code": "x1"
       },
       "lumine-pyro.normal.param10": {
         "alias": "低空坠地",
-        "note": "<b>低空坠地</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
+        "note": "<b>低空坠地</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>",
+        "code": "x2"
       },
       "lumine-pyro.normal.param11": {
         "alias": "高空坠地",
-        "note": "<b>高空坠地</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>"
+        "note": "<b>高空坠地</b>造成的物伤，六命夜魂加持下转为<b>火伤</b>",
+        "code": "x3"
       }
     },
     "buffs": {
@@ -1371,7 +1374,7 @@
       },
       "lumine-pyro.traveler.enhanced-resonance.dendro": {
         "alias": "共鸣草精通",
-        "note": "汲取草元素力量，旅行者元素精通提升<b>60</b>点"
+        "note": "汲取草元素力量，元素精通提升<b>60点</b>"
       },
       "lumine-pyro.traveler.enhanced-resonance.hydro": {
         "alias": "共鸣水生命",
@@ -1387,19 +1390,11 @@
       },
       "lumine-pyro.traveler.enhanced-attribute.first": {
         "alias": "旅途初阶加成",
-        "note": "基础攻击力提升<b>3</b>点"
+        "note": "基础攻击力提升<b>3点</b>"
       },
       "lumine-pyro.traveler.enhanced-attribute.second": {
         "alias": "旅途进阶加成",
-        "note": "基础攻击力提升<b>7</b>点、基础生命值提升<b>50</b>点、精通提升<b>15</b>点"
-      },
-      "lumine-pyro.directEnergy.p1.flame": {
-        "alias": "火反应回能",
-        "note": "火槛内前台对敌触发火反应时，旅行者恢复<b>5点能量</b>，<b>12秒</b>限一次"
-      },
-      "lumine-pyro.directEnergy.p1.nightsoul": {
-        "alias": "夜魂迸发回能",
-        "note": "队伍触发<b>夜魂迸发</b>时，旅行者恢复<b>4点能量</b>"
+        "note": "基础攻击力提升<b>7点</b>、基础生命值提升<b>50点</b>、精通提升<b>15点</b>"
       },
       "lumine-pyro.c1.raging-fire": {
         "alias": "一命火槛前台增伤",
@@ -1410,8 +1405,8 @@
         "note": "<b>四命</b>，施放<b>元素爆发</b>后获得<b>20%火伤加成</b>，持续<b>9秒</b>"
       },
       "lumine-pyro.c6.sacred-flame-crit": {
-        "alias": "六命火附魔爆伤",
-        "note": "<b>六命</b>，夜魂加持下普攻、重击与下落转为不可覆盖的<b>夜魂火伤</b>，暴伤提高<b>40%</b>"
+        "alias": "六命火附魔暴伤",
+        "note": "<b>六命</b>，夜魂加持下普攻、重击与下落转为不可覆盖的<b>夜魂火伤</b>，暴伤提升<b>40%</b>"
       }
     }
   }

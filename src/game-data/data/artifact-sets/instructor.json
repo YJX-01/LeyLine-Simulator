@@ -79,11 +79,11 @@
     "buffs": {
       "instructor.static-elementalMastery": {
         "alias": "2教官精通",
-        "note": "元素精通提高<b>80点</b>。"
+        "note": "元素精通提升<b>80点</b>"
       },
       "instructor.reaction-mastery": {
         "alias": "4教官全队精通",
-        "note": "装备者<b>在场</b>触发元素反应后，全队元素精通提高<b>120</b>点，持续<b>8秒</b>"
+        "note": "装备者<b>在场</b>触发元素反应后，全队元素精通提升<b>120点</b>，持续<b>8秒</b>"
       }
     }
   }

@@ -1458,13 +1458,13 @@
       },
       "alhaitham.normal.param3": {
         "code": "a3-1",
-        "alias": "普攻三段1击",
-        "note": "<b>溯因反绎法</b>第三段第1击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+        "alias": "普攻三段第一击",
+        "note": "<b>溯因反绎法</b>第三段第一击，持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
       },
       "alhaitham.normal.param4": {
         "code": "a3-2",
-        "alias": "普攻三段2击",
-        "note": "<b>溯因反绎法</b>第三段第2击；持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+        "alias": "普攻三段第二击",
+        "note": "<b>溯因反绎法</b>第三段第二击，持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
       },
       "alhaitham.normal.param5": {
         "code": "a4",
@@ -1478,13 +1478,13 @@
       },
       "alhaitham.normal.param7": {
         "code": "z1",
-        "alias": "重击第1击",
-        "note": "重击两连挥斩的第1击，可触发<b>四因订顽</b>产生1枚<b>琢光镜</b>（每12秒至多一次）；持镜时转为<b>草元素伤害</b>"
+        "alias": "重击第一击",
+        "note": "重击两连挥斩的第一击，可触发<b>四因订顽</b>产生1枚<b>琢光镜</b>，每<b>12秒</b>至多一次，持镜时转为<b>草元素伤害</b>"
       },
       "alhaitham.normal.param8": {
         "code": "z2",
-        "alias": "重击第2击",
-        "note": "重击两连挥斩的第2击，持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
+        "alias": "重击第二击",
+        "note": "重击两连挥斩的第二击，持有<b>琢光镜</b>时转为无法被附魔覆盖的<b>草元素伤害</b>"
       },
       "alhaitham.normal.param10": {
         "code": "x1",
@@ -1531,10 +1531,6 @@
       "alhaitham.a1.mysteries-laid-bare": {
         "alias": "精通转光幕与Q增伤",
         "note": "每点精通使<b>光幕</b>和<b>爆发</b>增伤<b>0.1%</b>，上限<b>100%</b>，可二次转化精通"
-      },
-      "alhaitham.c1.intuition-cooldown": {
-        "alias": "一命光幕减E冷却",
-        "note": "<b>一命</b>，光幕命中后战技冷却缩短<b>1.2秒</b>，每秒至多一次"
       },
       "alhaitham.c2.mirror-mastery": {
         "alias": "二命造镜加精通",

@@ -213,7 +213,7 @@
     "buffs": {
       "archaicpetra.static-geoBonus": {
         "alias": "2磐岩岩伤",
-        "note": "岩元素伤害加成提高<b>15%</b>。"
+        "note": "岩元素伤害加成提升<b>15%</b>"
       },
       "archaicpetra.crystal-pyro": {
         "alias": "4磐岩火伤",

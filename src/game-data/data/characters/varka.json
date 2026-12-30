@@ -3157,7 +3157,7 @@
       "varka.skill.param14": {
         "code": "四风右",
         "alias": "强化E右手",
-        "note": "<b>四风将起</b>的右手战技伤害，按队伍火、水、雷、冰顺序转化"
+        "note": "<b>四风将起</b>右手斩击造成战技伤害，按队伍火、水、雷、冰顺序转化"
       },
       "varka.skill.param15": {
         "code": "四风左",
@@ -3177,7 +3177,7 @@
       "varka.skill.param12": {
         "code": "eZ右",
         "alias": "狂飙重击右手",
-        "note": "<b>狂飙突进</b>期间的常规重击，右手可按火、水、雷、冰顺序转化"
+        "note": "<b>狂飙突进</b>期间施放常规重击造成伤害，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param13": {
         "code": "eZ左",
@@ -3196,13 +3196,13 @@
       },
       "varka.normal.param10": {
         "code": "z1",
-        "alias": "常态重击第1击",
-        "note": "常态重击第一击的<b>物理伤害</b>"
+        "alias": "常态重击第一击",
+        "note": "常态重击第一击造成<b>物理伤害</b>"
       },
       "varka.normal.param11": {
         "code": "z2",
-        "alias": "常态重击第2击",
-        "note": "常态重击第二击的<b>物理伤害</b>"
+        "alias": "常态重击第二击",
+        "note": "常态重击第二击造成<b>物理伤害</b>"
       },
       "varka.skill.param1": {
         "code": "e1",
@@ -3212,7 +3212,7 @@
       "varka.skill.param3": {
         "code": "eA1右",
         "alias": "狂飙A1段右手",
-        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
+        "note": "<b>狂飙突进</b>期间施放普攻造成伤害，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param5": {
         "code": "eA2左",
@@ -3222,7 +3222,7 @@
       "varka.skill.param4": {
         "code": "eA2右",
         "alias": "狂飙A2段右手",
-        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
+        "note": "<b>狂飙突进</b>期间施放普攻造成伤害，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param7": {
         "code": "eA3左",
@@ -3232,12 +3232,12 @@
       "varka.skill.param6": {
         "code": "eA3右",
         "alias": "狂飙A3段右手",
-        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
+        "note": "<b>狂飙突进</b>期间施放普攻造成伤害，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param8": {
         "code": "eA4右",
         "alias": "狂飙A4段右手",
-        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
+        "note": "<b>狂飙突进</b>期间施放普攻造成伤害，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param9": {
         "code": "eA4左",
@@ -3247,7 +3247,7 @@
       "varka.skill.param10": {
         "code": "eA5右",
         "alias": "狂飙A5段右手",
-        "note": "<b>狂飙突进</b>期间的普攻，右手可按火、水、雷、冰顺序转化"
+        "note": "<b>狂飙突进</b>期间施放普攻造成伤害，右手可按火、水、雷、冰顺序转化"
       },
       "varka.skill.param11": {
         "code": "eA5左",
@@ -3257,47 +3257,47 @@
       "varka.normal.param1": {
         "code": "a1",
         "alias": "常态A1段",
-        "note": "常态普攻第1段的<b>物理伤害</b>"
+        "note": "常态普攻第一段造成<b>物理伤害</b>"
       },
       "varka.normal.param3": {
         "code": "a2-1",
-        "alias": "常态A2段第1击",
-        "note": "常态普攻第2段第1击的<b>物理伤害</b>"
+        "alias": "常态A2段第一击",
+        "note": "常态普攻第二段第一击造成<b>物理伤害</b>"
       },
       "varka.normal.param2": {
         "code": "a2-2",
-        "alias": "常态A2段第2击",
-        "note": "常态普攻第2段第2击的<b>物理伤害</b>"
+        "alias": "常态A2段第二击",
+        "note": "常态普攻第二段第二击造成<b>物理伤害</b>"
       },
       "varka.normal.param5": {
         "code": "a3-1",
-        "alias": "常态A3段第1击",
-        "note": "常态普攻第3段第1击的<b>物理伤害</b>"
+        "alias": "常态A3段第一击",
+        "note": "常态普攻第三段第一击造成<b>物理伤害</b>"
       },
       "varka.normal.param4": {
         "code": "a3-2",
-        "alias": "常态A3段第2击",
-        "note": "常态普攻第3段第2击的<b>物理伤害</b>"
+        "alias": "常态A3段第二击",
+        "note": "常态普攻第三段第二击造成<b>物理伤害</b>"
       },
       "varka.normal.param6": {
         "code": "a4-1",
-        "alias": "常态A4段第1击",
-        "note": "常态普攻第4段第1击的<b>物理伤害</b>"
+        "alias": "常态A4段第一击",
+        "note": "常态普攻第四段第一击造成<b>物理伤害</b>"
       },
       "varka.normal.param7": {
         "code": "a4-2",
-        "alias": "常态A4段第2击",
-        "note": "常态普攻第4段第2击的<b>物理伤害</b>"
+        "alias": "常态A4段第二击",
+        "note": "常态普攻第四段第二击造成<b>物理伤害</b>"
       },
       "varka.normal.param8": {
         "code": "a5-1",
-        "alias": "常态A5段第1击",
-        "note": "常态普攻第5段第1击的<b>物理伤害</b>"
+        "alias": "常态A5段第一击",
+        "note": "常态普攻第五段第一击造成<b>物理伤害</b>"
       },
       "varka.normal.param9": {
         "code": "a5-2",
-        "alias": "常态A5段第2击",
-        "note": "常态普攻第5段第2击的<b>物理伤害</b>"
+        "alias": "常态A5段第二击",
+        "note": "常态普攻第五段第二击造成<b>物理伤害</b>"
       },
       "varka.burst.param1": {
         "code": "q1",
@@ -3389,10 +3389,6 @@
       "varka.c6-azure-oath": {
         "alias": "六命苍牙暴伤",
         "note": "<b>六命</b>，每层<b>苍牙之誓</b>使法尔伽暴击伤害提升<b>20%</b>，最多<b>80%</b>，二命追击也可享受"
-      },
-      "varka.hexerei.four-winds-cooldown": {
-        "alias": "秘仪强化E减冷却",
-        "note": "<b>魔导秘仪</b>下，狂飙普攻命中后，<b>四风将起</b>的剩余冷却缩短<b>1秒</b>"
       }
     }
   }

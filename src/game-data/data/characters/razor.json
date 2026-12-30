@@ -1748,43 +1748,43 @@
       },
       "razor.burst.wolf.1": {
         "code": "q2",
-        "alias": "狼魂协同1段",
-        "note": "随普攻第1段触发，按对应普攻倍率与狼魂倍率计算<b>爆发雷伤</b>"
+        "alias": "狼魂协同一段",
+        "note": "随普攻第一段触发，按对应普攻倍率与狼魂倍率造成<b>爆发雷伤</b>"
       },
       "razor.burst.wolf.2": {
         "code": "q3",
-        "alias": "狼魂协同2段",
-        "note": "随普攻第2段触发，按对应普攻倍率与狼魂倍率计算<b>爆发雷伤</b>"
+        "alias": "狼魂协同二段",
+        "note": "随普攻第二段触发，按对应普攻倍率与狼魂倍率造成<b>爆发雷伤</b>"
       },
       "razor.burst.wolf.3": {
         "code": "q4",
-        "alias": "狼魂协同3段",
-        "note": "随普攻第3段触发，按对应普攻倍率与狼魂倍率计算<b>爆发雷伤</b>"
+        "alias": "狼魂协同三段",
+        "note": "随普攻第三段触发，按对应普攻倍率与狼魂倍率造成<b>爆发雷伤</b>"
       },
       "razor.burst.wolf.4": {
         "code": "q5",
-        "alias": "狼魂协同4段",
-        "note": "随普攻第4段触发，按对应普攻倍率与狼魂倍率计算<b>爆发雷伤</b>"
+        "alias": "狼魂协同四段",
+        "note": "随普攻第四段触发，按对应普攻倍率与狼魂倍率造成<b>爆发雷伤</b>"
       },
       "razor.normal.param1": {
         "code": "a1",
-        "alias": "普攻1段",
-        "note": "大剑普攻第1段的<b>物理伤害</b>"
+        "alias": "普攻一段",
+        "note": "大剑普攻第一段，造成<b>物理伤害</b>"
       },
       "razor.normal.param2": {
         "code": "a2",
-        "alias": "普攻2段",
-        "note": "大剑普攻第2段的<b>物理伤害</b>"
+        "alias": "普攻二段",
+        "note": "大剑普攻第二段，造成<b>物理伤害</b>"
       },
       "razor.normal.param3": {
         "code": "a3",
-        "alias": "普攻3段",
-        "note": "大剑普攻第3段的<b>物理伤害</b>"
+        "alias": "普攻三段",
+        "note": "大剑普攻第三段，造成<b>物理伤害</b>"
       },
       "razor.normal.param4": {
         "code": "a4",
-        "alias": "普攻4段",
-        "note": "大剑普攻第4段的<b>物理伤害</b>"
+        "alias": "普攻四段",
+        "note": "大剑普攻第四段，造成<b>物理伤害</b>"
       },
       "razor.skill.param1": {
         "code": "e1",
@@ -1797,7 +1797,7 @@
         "note": "长按<b>战技</b>造成范围<b>雷伤</b>，消耗已有的雷之印恢复能量"
       },
       "razor.c6.lupus-fulgur": {
-        "code": "追加1",
+        "code": "6命追",
         "alias": "六命普攻落雷",
         "note": "<b>六命</b>，每10秒使下一次普攻追加<b>100%攻击力</b>的雷伤，雷狼未在场时命中可获得雷之印"
       },
@@ -1810,40 +1810,11 @@
     "buffs": {
       "razor.t1.electro-sigil-recharge": {
         "alias": "雷之印加充能",
-        "note": "每枚<b>雷之印</b>提高雷泽的元素充能效率，最多3枚"
-      },
-      "razor.directEnergy.t1": {
-        "alias": "长按E清印回能",
-        "note": "长按战技时，每消耗一枚<b>雷之印</b>恢复<b>5点能量</b>"
-      },
-      "razor.t2.wolf-within-benefits": {
-        "alias": "雷狼攻速与雷抗",
-        "note": "雷狼在场时，雷泽获得<b>普通攻击攻速</b>与<b>雷抗</b>"
-      },
-      "razor.directEnergy.t2": {
-        "alias": "Q清印回能",
-        "note": "施放元素爆发时，每消耗一枚<b>雷之印</b>恢复<b>5点能量</b>"
-      },
-      "razor.directEnergy.burstExit": {
-        "alias": "提前退场回能",
-        "note": "元素爆发期间提前退场时，按剩余时间为雷泽返还至多<b>10点能量</b>"
-      },
-      "razor.a1.claw-and-thunder-cooldown": {
-        "alias": "战技减冷却",
-        "note": "自身战技冷却时间缩短<b>18%</b>"
-      },
-      "razor.skillReset": {
-        "alias": "Q重置战技",
-        "note": "施放<b>元素爆发</b>时重置战技冷却"
+        "note": "每枚<b>雷之印</b>提升雷泽的元素充能效率，最多3枚"
       },
       "razor.a1.hunger-recharge": {
         "alias": "低能量加充能",
-        "note": "雷泽能量低于一半时，元素充能效率提高<b>30%</b>"
-      },
-      "razor.stamina-sprint": {
-        "scope": "exploration",
-        "alias": "冲刺省体力",
-        "note": "全队冲刺体力消耗降低<b>20%</b>，同类天赋无法叠加"
+        "note": "元素能量低于<b>50%</b>时，元素充能效率提升<b>30%</b>"
       },
       "razor.c1.wolf-instinct": {
         "alias": "一命拾球增伤",
@@ -1864,10 +1835,6 @@
       "razor.hexerei.wolf-damage": {
         "alias": "课业狼魂加伤",
         "note": "完成魔女的课业后，每段<b>狼魂协同</b>额外计入<b>70%攻击力</b>"
-      },
-      "razor.directEnergy.sigil-overflow": {
-        "alias": "秘仪溢印回能",
-        "note": "<b>魔导秘仪</b>下，雷之印溢出触发落雷时，雷泽恢复<b>7点能量</b>"
       }
     }
   }

@@ -1678,32 +1678,32 @@
       },
       "raidenshogun.burst.param5": {
         "code": "q2",
-        "alias": "梦想一心1段",
+        "alias": "梦想一心一段",
         "note": "<b>梦想一心</b>状态下第一段普通攻击斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
       },
       "raidenshogun.burst.param6": {
         "code": "q3",
-        "alias": "梦想一心2段",
+        "alias": "梦想一心二段",
         "note": "<b>梦想一心</b>状态下第二段普通攻击斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
       },
       "raidenshogun.burst.param7": {
         "code": "q4",
-        "alias": "梦想一心3段",
+        "alias": "梦想一心三段",
         "note": "<b>梦想一心</b>状态下第三段普通攻击斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
       },
       "raidenshogun.burst.param8": {
         "code": "q5",
-        "alias": "梦想一心4段1击",
-        "note": "<b>梦想一心</b>状态下第四段普通攻击第1击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+        "alias": "梦想一心四段第一击",
+        "note": "<b>梦想一心</b>状态下第四段普通攻击第一击，造成<b>元素爆发伤害</b>并计入愿力倍率叠加"
       },
       "raidenshogun.burst.param9": {
         "code": "q6",
-        "alias": "梦想一心4段2击",
-        "note": "<b>梦想一心</b>状态下第四段普通攻击第2击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
+        "alias": "梦想一心四段第二击",
+        "note": "<b>梦想一心</b>状态下第四段普通攻击第二击，造成<b>元素爆发伤害</b>并计入愿力倍率叠加"
       },
       "raidenshogun.burst.param10": {
         "code": "q7",
-        "alias": "梦想一心5段",
+        "alias": "梦想一心五段",
         "note": "<b>梦想一心</b>状态下第五段普通攻击终结斩击（计入愿力倍率叠加，视为<b>元素爆发伤害</b>）"
       },
       "raidenshogun.burst.param11": {
@@ -1749,7 +1749,7 @@
       },
       "raidenshogun.a1.enlightened-electro": {
         "alias": "充能转雷伤",
-        "note": "雷电将军超过<b>100%</b>的充能效率，每<b>1%</b>提供<b>0.4%雷伤</b>"
+        "note": "元素充能效率超过<b>100%</b>的部分，每<b>1%</b>提升<b>0.4%雷伤</b>"
       },
       "raidenshogun.c2.musou-defense-ignore": {
         "alias": "二命拔刀无视防御",
@@ -1758,10 +1758,6 @@
       "raidenshogun.c4.musou-retirement": {
         "alias": "四命Q结束队友加攻",
         "note": "<b>四命</b>，梦想一心结束后，附近其他队员获得<b>30%攻击力</b>，持续<b>10秒</b>"
-      },
-      "raidenshogun.c6.wishbearer-cooldown": {
-        "alias": "六命Q期间队友减冷却",
-        "note": "<b>六命</b>，梦想一心期间攻击命中，为附近其他队员减少<b>1秒</b>爆发冷却，每秒至多一次、整轮至多<b>5次</b>"
       }
     }
   }

@@ -2020,22 +2020,22 @@
       "lohen.skill.param17": {
         "code": "e镂骨",
         "alias": "强化E单段",
-        "note": "欢悦攒满后施放，四次<b>冰伤</b>中的一击，按本次<b>争胜</b>点数提高伤害"
+        "note": "欢悦攒满后施放，造成四次<b>冰伤</b>中的一击，按本次<b>争胜</b>点数提升伤害"
       },
       "lohen.burst.param1": {
         "code": "q1",
         "alias": "爆发单段",
-        "note": "连续六次<b>冰伤</b>中的一击，按消耗的<b>争胜</b>提高伤害"
+        "note": "连续六次攻击中的单段，造成<b>冰伤</b>，按消耗的<b>争胜</b>提升伤害"
       },
       "lohen.normal.param1": {
         "code": "a1",
         "alias": "常态A1段",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "note": "常态普攻造成<b>物理伤害</b>"
       },
       "lohen.normal.param2": {
         "code": "a2",
         "alias": "常态A2段",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "note": "常态普攻造成<b>物理伤害</b>"
       },
       "lohen.normal.param3": {
         "code": "a3",
@@ -2045,17 +2045,17 @@
       "lohen.normal.param4": {
         "code": "a4",
         "alias": "常态A4段",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "note": "常态普攻造成<b>物理伤害</b>"
       },
       "lohen.normal.param5": {
         "code": "a5-1",
-        "alias": "常态A5段第1击",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "alias": "常态A5段第一击",
+        "note": "常态普攻造成<b>物理伤害</b>"
       },
       "lohen.normal.param6": {
         "code": "a5-2",
-        "alias": "常态A5段第2击",
-        "note": "常态普攻的<b>物理伤害</b>"
+        "alias": "常态A5段第二击",
+        "note": "常态普攻造成<b>物理伤害</b>"
       },
       "lohen.normal.param9": {
         "code": "x1",
@@ -2075,12 +2075,12 @@
       "lohen.skill.param1": {
         "code": "eA1",
         "alias": "奇谋A1段",
-        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
+        "note": "<b>奇谋</b>期间的普攻造成<b>冰伤</b>"
       },
       "lohen.skill.param2": {
         "code": "eA2",
         "alias": "奇谋A2段",
-        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
+        "note": "<b>奇谋</b>期间的普攻造成<b>冰伤</b>"
       },
       "lohen.skill.param3": {
         "code": "eA3",
@@ -2090,17 +2090,17 @@
       "lohen.skill.param4": {
         "code": "eA4",
         "alias": "奇谋A4段",
-        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
+        "note": "<b>奇谋</b>期间的普攻造成<b>冰伤</b>"
       },
       "lohen.skill.param5": {
         "code": "eA5-1",
-        "alias": "奇谋A5段第1击",
-        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
+        "alias": "奇谋A5段第一击",
+        "note": "<b>奇谋</b>期间的普攻造成<b>冰伤</b>"
       },
       "lohen.skill.param6": {
         "code": "eA5-2",
-        "alias": "奇谋A5段第2击",
-        "note": "<b>奇谋</b>期间的普攻<b>冰伤</b>"
+        "alias": "奇谋A5段第二击",
+        "note": "<b>奇谋</b>期间的普攻造成<b>冰伤</b>"
       },
       "lohen.normal.param7": {
         "code": "z1",
@@ -2143,20 +2143,20 @@
         "note": "填写本次爆发消耗的<b>争胜</b>点数，四命起在奇谋中按上限结算"
       },
       "lohen.a1.cryo-reaction-owner": {
-        "alias": "冰反应加攻（洛恩）",
+        "alias": "冰反应加攻",
         "note": "<b>奇谋</b>期间，其他队友触发冰相关反应，使洛恩攻击力提升<b>15%</b>，持续<b>8秒</b>"
       },
       "lohen.a1.cryo-reaction-teammate": {
-        "alias": "冰反应加攻（队友）",
+        "alias": "冰反应加攻",
         "note": "<b>奇谋</b>期间，触发冰相关反应的队友自身攻击力提升<b>15%</b>，持续<b>8秒</b>"
       },
       "lohen.c2.baneblade-mastery": {
         "alias": "二命队友精通",
-        "note": "<b>二命</b>，触发破邪追击后，其他队友获得<b>200</b>点精通，持续<b>8秒</b>"
+        "note": "<b>二命</b>，触发破邪追击后其他队友获得<b>200点精通</b>，持续<b>8秒</b>"
       },
       "lohen.c4.burst-will-cap": {
         "alias": "四命爆发满争胜",
-        "note": "<b>四命</b>，在<b>奇谋</b>中施放元素爆发时按<b>300</b>点争胜结算"
+        "note": "<b>四命</b>，在<b>奇谋</b>中施放元素爆发时按<b>300点争胜</b>结算"
       },
       "lohen.c6.special-crit": {
         "alias": "六命强化E与爆发暴伤",
@@ -2168,7 +2168,7 @@
       },
       "lohen.high-spirits": {
         "alias": "乘兴战技加级",
-        "note": "施放战技后，洛恩的<b>战技等级提高1级</b>，持续9秒。施放时若其他队员有任一天赋等级达到洛恩的战技等级，延长至<b>15秒</b>。每18秒至多触发一次"
+        "note": "施放<b>战技</b>后<b>战技等级提升1级</b>，持续<b>9秒</b>；若其他队员有任一天赋等级达到当前战技等级则延长至<b>15秒</b>，<b>18秒CD</b>"
       }
     }
   }

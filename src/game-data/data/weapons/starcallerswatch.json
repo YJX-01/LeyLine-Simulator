@@ -313,7 +313,7 @@
     "buffs": {
       "starcallerswatch.mastery": {
         "alias": "祭星精通",
-        "note": "元素精通提高<b>100(精1)~200(精5)点</b>。"
+        "note": "元素精通提升<b>100(精1)~200(精5)点</b>"
       },
       "starcallerswatch.night-mirror": {
         "alias": "祭星照夜之镜",

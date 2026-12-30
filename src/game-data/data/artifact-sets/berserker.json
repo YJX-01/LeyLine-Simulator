@@ -70,7 +70,7 @@
     "buffs": {
       "berserker.static-critRate": {
         "alias": "2战狂暴击",
-        "note": "提高<b>12%</b>暴击率"
+        "note": "暴击率提升<b>12%</b>"
       },
       "berserker.4": {
         "alias": "4战狂低血暴击",

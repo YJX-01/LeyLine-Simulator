@@ -1515,9 +1515,6 @@
         "alias": "仙力助推坠地加伤",
         "note": "仙力助推使场上角色的下落坠地冲击追加闲云<b>200%攻击力</b>的基础伤害，上限<b>9000</b>，一次冲击只加成一名敌人"
       },
-      "xianyun.glide-speed": {
-        "scope": "exploration"
-      },
       "xianyun.c2.skyladder-attack": {
         "alias": "二命步天梯加攻",
         "note": "<b>二命</b>，施放步天梯后，闲云获得<b>20%攻击力</b>，持续<b>15秒</b>"

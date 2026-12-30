@@ -53,7 +53,7 @@
     "buffs": {
       "resolutionofsojourner.static-attackPercent": {
         "alias": "2行者加攻",
-        "note": "攻击力加成提高<b>18%</b>。"
+        "note": "攻击力加成提升<b>18%</b>"
       },
       "resolutionofsojourner.critRate": {
         "alias": "4行者重击暴击",

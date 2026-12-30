@@ -344,7 +344,7 @@
     "buffs": {
       "rangegauge.resistance-attack": {
         "alias": "测距规抗争标记加攻",
-        "note": "受治疗/治疗积攒团结标记（至多<b>3枚</b>），施放<b>战技/爆发</b>消耗并在<b>10秒</b>内按枚数提升<b>攻击力</b>（15秒冷却）"
+        "note": "受治疗或治疗时积攒<b>团结标记</b>，施放<b>战技</b>或<b>爆发</b>消耗后<b>10秒</b>内按枚数提升<b>攻击力</b>，至多<b>3枚</b>，<b>15秒CD</b>"
       },
       "rangegauge.resistance-elements": {
         "alias": "测距规抗争全元素增伤",
