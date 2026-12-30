@@ -1,14 +1,51 @@
 import { splitStateOverrideAt, upsertStateOverrideInterval } from '@leyline/engine';
 import { safeParseProjectEdit, type Project, type StateOverride, type Value } from '@leyline/schema';
+import { TIMELINE_MAX_MS } from '../../../../entities/project/timeline';
 
 export type TimelineStateOverrideEdit =
   | { kind: 'create'; actor: string; stateKey: string; startMs: number; endMs?: number; disabled?: boolean; value: Value }
   | { kind: 'update'; id: string; patch: Partial<Omit<StateOverride, 'id' | 'actor'>> }
   | { kind: 'toggle-disabled'; id: string; disabled: boolean }
   | { kind: 'split'; id: string; splitMs: number }
+  | { kind: 'trim-start'; id: string; startMs: number }
   | { kind: 'trim-end'; id: string; endMs: number }
   | { kind: 'ungroup'; id: string }
   | { kind: 'delete'; id: string };
+
+function compareStateOverrides(a: StateOverride, b: StateOverride): number {
+  return (
+    a.startMs - b.startMs
+    || (a.endMs ?? Number.POSITIVE_INFINITY) - (b.endMs ?? Number.POSITIVE_INFINITY)
+    || (a.actor < b.actor ? -1 : a.actor > b.actor ? 1 : 0)
+    || (a.stateKey < b.stateKey ? -1 : a.stateKey > b.stateKey ? 1 : 0)
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
+}
+
+/**
+ * Returns the earliest `startMs` strictly after `entry.startMs` among overrides sharing `(actor, stateKey)`.
+ */
+function findNextStateOverrideStartMs(
+  overrides: readonly StateOverride[] | undefined,
+  entry: Pick<StateOverride, 'actor' | 'stateKey' | 'startMs'>,
+): number | undefined {
+  let nextStart: number | undefined;
+  for (const item of overrides ?? []) {
+    if (item.actor !== entry.actor || item.stateKey !== entry.stateKey || item.startMs <= entry.startMs) continue;
+    if (nextStart === undefined || item.startMs < nextStart) nextStart = item.startMs;
+  }
+  return nextStart;
+}
+
+/**
+ * Resolves the effective exclusive right boundary of a state override, accounting for later same-key keyframes.
+ */
+export function effectiveStateOverrideEndMs(
+  overrides: readonly StateOverride[] | undefined,
+  entry: Pick<StateOverride, 'actor' | 'stateKey' | 'startMs' | 'endMs'>,
+): number {
+  return entry.endMs ?? findNextStateOverrideStartMs(overrides, entry) ?? TIMELINE_MAX_MS;
+}
 
 function nextStateOverrideId(project: Project): string {
   const existing = new Set<string>([
@@ -105,20 +142,35 @@ function splitStateOverride(project: Project, id: string, splitMs: number): Stat
   return tail;
 }
 
-function trimStateOverrideEnd(project: Project, id: string, endMs: number): boolean {
+function trimStateOverrideEdge(
+  project: Project,
+  id: string,
+  edge: 'start' | 'end',
+  targetMs: number,
+): boolean {
   const list = project.stateOverrides ?? [];
   const entry = list.find(item => item.id === id);
   if (!entry) return false;
-  const cutMs = Math.round(endMs);
-  if (!Number.isFinite(cutMs) || cutMs <= entry.startMs || (entry.endMs !== undefined && cutMs >= entry.endMs)) {
+  const cutMs = Math.round(targetMs);
+  if (!Number.isFinite(cutMs) || cutMs <= entry.startMs || cutMs >= effectiveStateOverrideEndMs(list, entry)) {
     return false;
   }
-  const updated: StateOverride = { ...entry, endMs: cutMs };
-  const candidate: Project = {
-    ...project,
-    stateOverrides: list.map(item => ({ ...item })),
-  };
-  upsertStateOverrideInterval(candidate, updated);
+  let candidate: Project;
+  if (edge === 'start' && entry.endMs === undefined) {
+    // Update open-ended keyframes in place so upsertStateOverrideInterval cannot wipe later same-key entries.
+    const next = list.map(item => (item.id === id ? { ...item, startMs: cutMs } : { ...item }));
+    next.sort(compareStateOverrides);
+    candidate = { ...project, stateOverrides: next };
+  } else {
+    const updated: StateOverride = edge === 'start'
+      ? { ...entry, startMs: cutMs }
+      : { ...entry, endMs: cutMs };
+    candidate = {
+      ...project,
+      stateOverrides: list.map(item => ({ ...item })),
+    };
+    upsertStateOverrideInterval(candidate, updated);
+  }
   const parsed = safeParseProjectEdit(project, candidate);
   if (!parsed.success) throw parsed.error;
   if (parsed.data.stateOverrides?.length) project.stateOverrides = parsed.data.stateOverrides;
@@ -181,8 +233,10 @@ export function applyStateOverrideEdit(
       const tail = splitStateOverride(project, edit.id, edit.splitMs);
       return tail ? { createdId: tail.id, changed: true } : { changed: false };
     }
+    case 'trim-start':
+      return { changed: trimStateOverrideEdge(project, edit.id, 'start', edit.startMs) };
     case 'trim-end':
-      return { changed: trimStateOverrideEnd(project, edit.id, edit.endMs) };
+      return { changed: trimStateOverrideEdge(project, edit.id, 'end', edit.endMs) };
     case 'ungroup':
       return { changed: ungroupStateOverride(project, edit.id) };
     case 'delete':

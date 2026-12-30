@@ -3,19 +3,24 @@ import type { ComputedRef } from 'vue';
 import type { Enemy, Project, ProjectTimingSettings, TimelineBuff, Value } from '@leyline/schema';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
+  applyTimelineCutAtCursor,
   defaultOverrideValueForVariable,
+  effectiveStateOverrideEndMs,
   prepareProjectFromTeam,
+  resolveTimelineCutTargets,
   type ActorStateVariableOption,
   type ProjectedBuffBar,
   type ProjectedStateItem,
+  type TimelineCutMode,
+  type TimelineCutResult,
   type TimelineProjection,
 } from '../domain';
 import {
   addTimelineBuff,
   editProjectBuff,
+  formatLockedLayerMessage,
   formatTimelineTime,
   sortTimelineRecords,
-  TIMELINE_MAX_MS,
 } from '../../../entities/project/timeline';
 import { applyTimelineStateOverrideEdit } from './timeline-command-context';
 import { addFieldChange, addParticlePickup } from '../../../entities/combat/project/mutations';
@@ -333,13 +338,13 @@ export function createTimelineEditorStateBuffActions(ctx: {
 
   function handleSplitStateAtCursor(item: ProjectedStateItem): boolean {
     if (editor.lockedLayers.state) {
-      statusHint.value = '已取消操作：状态层已锁定';
+      statusHint.value = formatLockedLayerMessage(['state'], false);
       return false;
     }
     const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
     if (!existing) return false;
     const cutMs = Math.round(editor.cursorMs);
-    if (!(cutMs > existing.startMs && cutMs < (existing.endMs ?? TIMELINE_MAX_MS))) {
+    if (!(cutMs > existing.startMs && cutMs < effectiveStateOverrideEndMs(axis.project.stateOverrides, existing))) {
       return false;
     }
     try {
@@ -359,37 +364,71 @@ export function createTimelineEditorStateBuffActions(ctx: {
     }
   }
 
-  function handleTrimStateToCursor(item: ProjectedStateItem): boolean {
+  function handleTrimStateAtCursor(item: ProjectedStateItem, edge: 'start' | 'end'): boolean {
     if (editor.lockedLayers.state) {
-      statusHint.value = '已取消操作：状态层已锁定';
+      statusHint.value = formatLockedLayerMessage(['state'], false);
       return false;
     }
     const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
     if (!existing) return false;
     const cutMs = Math.round(editor.cursorMs);
-    if (!(cutMs > existing.startMs && (existing.endMs === undefined || cutMs < existing.endMs))) {
+    const effectiveEndMs = effectiveStateOverrideEndMs(axis.project.stateOverrides, existing);
+    if (!(cutMs > existing.startMs && cutMs < effectiveEndMs)) {
       return false;
     }
     try {
-      const outcome = applyTimelineStateOverrideEdit(axis, editor, {
-        kind: 'trim-end',
-        id: existing.id,
-        endMs: cutMs,
-      });
+      const outcome = applyTimelineStateOverrideEdit(
+        axis,
+        editor,
+        edge === 'start'
+          ? { kind: 'trim-start', id: existing.id, startMs: cutMs }
+          : { kind: 'trim-end', id: existing.id, endMs: cutMs },
+      );
       if (outcome.status === 'applied' && outcome.changed !== false) {
+        const timeText = formatTimelineTime(cutMs, editor.timeUnit, editor.fps);
+        statusHint.value = `已向${edge === 'start' ? '左' : '右'}剪裁状态条（${timeText}）`;
         error.value = '';
         return true;
       }
       return false;
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '截断状态条失败。';
+      error.value = cause instanceof Error ? cause.message : '剪裁状态条失败。';
+      return false;
+    }
+  }
+
+  function handleTrimBuffAtCursor(bar: ProjectedBuffBar, edge: 'start' | 'end'): boolean {
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = formatLockedLayerMessage(['buffs'], false);
+      return false;
+    }
+    if (!bar.meta.isConfirmedRecord || !bar.recordId) return false;
+    const existing = axis.project.buffs?.find(entry => entry.id === bar.recordId);
+    if (!existing) return false;
+    const cutMs = Math.round(editor.cursorMs);
+    if (!(cutMs > existing.startMs && cutMs < existing.endMs)) return false;
+    try {
+      axis.command(draft => {
+        editProjectBuff(draft, {
+          kind: 'set-range',
+          id: existing.id,
+          startMs: edge === 'start' ? cutMs : existing.startMs,
+          endMs: edge === 'end' ? cutMs : existing.endMs,
+        });
+      }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+      const timeText = formatTimelineTime(cutMs, editor.timeUnit, editor.fps);
+      statusHint.value = `已向${edge === 'start' ? '左' : '右'}剪裁增益条（${timeText}）`;
+      error.value = '';
+      return true;
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '剪裁增益条失败。';
       return false;
     }
   }
 
   function handleSplitBuffAtCursor(bar: ProjectedBuffBar, recipientId?: string): boolean {
     if (editor.lockedLayers.buffs) {
-      statusHint.value = '已取消操作：增益层已锁定';
+      statusHint.value = formatLockedLayerMessage(['buffs'], false);
       return false;
     }
     if (!bar.meta.isConfirmedRecord || !bar.recordId) return false;
@@ -432,38 +471,73 @@ export function createTimelineEditorStateBuffActions(ctx: {
     }
   }
 
-  function handleSplitAtCursor(): boolean {
-    if (editor.selectedIds.length > 1) return false;
-    const singleId = editor.selectedIds.length === 1 ? editor.selectedIds[0] : '';
-    const stateId = editor.selectedStateItemId
-      || (singleId && axis.project.stateOverrides?.some(entry => entry.id === singleId) ? singleId : '');
-    if (stateId) {
-      for (const lane of projection.value.byActor.values()) {
-        const item = lane.states.find(entry => entry.overrideId === stateId);
-        if (item) return handleSplitStateAtCursor(item);
+  function handleCutAtCursor(mode: TimelineCutMode): boolean {
+    const cutMs = Math.round(editor.cursorMs);
+    const resolution = resolveTimelineCutTargets({
+      project: axis.project,
+      projection: projection.value,
+      cursorMs: cutMs,
+      selectedIds: editor.selectedIds,
+      selectedBuffBarId: editor.selectedBuffBarId,
+      selectedStateItemId: editor.selectedStateItemId,
+      visibleLayers: editor.visibleLayers,
+      lockedLayers: editor.lockedLayers,
+      collapsedActors: editor.collapsedActors,
+    });
+    if (resolution.targets.length === 0) {
+      if (resolution.lockedLayers.length > 0) {
+        statusHint.value = formatLockedLayerMessage(resolution.lockedLayers, false);
       }
       return false;
     }
-    let buffBar: ProjectedBuffBar | undefined;
-    if (editor.selectedBuffBarId) {
-      for (const lane of projection.value.byActor.values()) {
-        const match = lane.buffs.find(bar => bar.id === editor.selectedBuffBarId);
-        if (match) {
-          buffBar = match;
-          break;
+    try {
+      let cutResult: TimelineCutResult = {
+        affectedCount: 0,
+        createdIds: [],
+        createdBuffs: [],
+        createdStateIds: [],
+      };
+      axis.command(draft => {
+        cutResult = applyTimelineCutAtCursor(draft, resolution.targets, mode, cutMs);
+      }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
+      if (cutResult.affectedCount === 0) return false;
+      if (mode === 'split' && resolution.scope === 'selection' && cutResult.createdIds.length > 0) {
+        if (cutResult.createdIds.length === 1) {
+          if (cutResult.createdBuffs.length === 1) {
+            const created = cutResult.createdBuffs[0];
+            const createdBar = findProjectedBuffBarByRecordId(
+              projection.value,
+              created.laneId,
+              created.id,
+              Boolean(created.globalKind),
+            );
+            if (createdBar) editor.selectBuffBar(createdBar.id, [created.id]);
+            else editor.setSelection([created.id]);
+            axis.selectedId = created.id;
+          } else if (cutResult.createdStateIds.length === 1) {
+            const createdId = cutResult.createdStateIds[0];
+            editor.selectStateItem(createdId, [createdId]);
+            axis.selectedId = createdId;
+          }
+        } else {
+          editor.setSelection(cutResult.createdIds);
+          axis.selectedId = cutResult.createdIds[0];
         }
       }
-      buffBar ??= projection.value.globalBuffs.find(bar => bar.id === editor.selectedBuffBarId);
-    } else if (singleId && axis.project.buffs?.some(entry => entry.id === singleId)) {
-      buffBar = findProjectedBuffBarByRecordId(
-        projection.value,
-        axis.actorId,
-        singleId,
-        editor.focusGlobalBuffs,
-      );
+      const timeText = formatTimelineTime(cutMs, editor.timeUnit, editor.fps);
+      const actionVerb = mode === 'trim-left' ? '向左剪裁' : mode === 'trim-right' ? '向右剪裁' : '拆分';
+      statusHint.value = `已${actionVerb} ${cutResult.affectedCount} 项（${timeText}）`;
+      error.value = '';
+      return true;
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '播放头剪裁失败。';
+      return false;
     }
-    return buffBar ? handleSplitBuffAtCursor(buffBar) : false;
   }
+
+  const handleTrimLeftAtCursor = () => handleCutAtCursor('trim-left');
+  const handleSplitAtCursor = () => handleCutAtCursor('split');
+  const handleTrimRightAtCursor = () => handleCutAtCursor('trim-right');
 
   return {
     handleRecordBuffChoice,
@@ -474,10 +548,13 @@ export function createTimelineEditorStateBuffActions(ctx: {
     handleCreateStateOverride,
     handleQuickStateChoice,
     handleResizeInterval,
+    handleTrimLeftAtCursor,
     handleSplitAtCursor,
+    handleTrimRightAtCursor,
     handleSplitStateAtCursor,
     handleSplitBuffAtCursor,
-    handleTrimStateToCursor,
+    handleTrimBuffAtCursor,
+    handleTrimStateAtCursor,
     handleUpdateEnemy: (nextEnemy: Enemy) => {
       axis.command(draft => {
         draft.enemy = nextEnemy;

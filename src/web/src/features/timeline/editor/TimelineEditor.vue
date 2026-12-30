@@ -21,6 +21,7 @@ import {
   listActorStateVariables,
   pasteTimelineSnippet,
   projectTimelineView,
+  resolveTimelineCutTargets,
   runRepeatTimelineSelection,
 } from '../domain';
 import {
@@ -152,6 +153,27 @@ const projection = computed(() =>
   }),
 );
 
+const cutPreview = computed(() => {
+  const resolved = resolveTimelineCutTargets({
+    project: axis.project,
+    projection: projection.value,
+    cursorMs: editor.cursorMs,
+    selectedIds: editor.selectedIds,
+    selectedBuffBarId: editor.selectedBuffBarId,
+    selectedStateItemId: editor.selectedStateItemId,
+    visibleLayers: editor.visibleLayers,
+    lockedLayers: editor.lockedLayers,
+    collapsedActors: editor.collapsedActors,
+  });
+  return {
+    count: resolved.targets.length,
+    scope: resolved.scope,
+    ...(resolved.targets.length === 0 && resolved.lockedLayers.length > 0
+      ? { lockedReason: formatLockedLayerMessage(resolved.lockedLayers, false) }
+      : {}),
+  };
+});
+
 const onFieldActorId = computed(() => onFieldResolver.value.resolveAt(editor.cursorMs).actorId);
 
 const pickerActors = computed(() =>
@@ -256,7 +278,8 @@ const {
   handleRecordBuffChoice, handleUpdateEnemy, openMonsterEditor, handleParticlePickup, handleEnergyReading,
   handleSelectBuffBar, handleSelectStateItem, handleQuickStateChoice,
   handleMoveBuffToActor, handleResizeInterval, handleResizeBuff,
-  handleSplitAtCursor, handleSplitStateAtCursor, handleSplitBuffAtCursor, handleTrimStateToCursor,
+  handleTrimLeftAtCursor, handleSplitAtCursor, handleTrimRightAtCursor,
+  handleSplitStateAtCursor, handleSplitBuffAtCursor, handleTrimBuffAtCursor, handleTrimStateAtCursor,
   handleSaveProjectTiming, handleSaveDefaultTiming, handleResetDefaultTiming, loadSavedTeam,
 } = stateBuffActions;
 
@@ -456,7 +479,9 @@ const commandActions = {
     copySelection: copyActiveSelection,
     pasteClipboard,
     cloneSelection: cloneActiveSelection,
+    trimLeftAtCursor: handleTrimLeftAtCursor,
     splitAtCursor: handleSplitAtCursor,
+    trimRightAtCursor: handleTrimRightAtCursor,
   },
 };
 
@@ -479,7 +504,8 @@ const {
     onOpenInsertSnippetDialog: openInsertSnippetDialog,
     onSplitStateAtCursor: handleSplitStateAtCursor,
     onSplitBuffAtCursor: handleSplitBuffAtCursor,
-    onTrimStateToCursor: handleTrimStateToCursor,
+    onTrimBuffAtCursor: handleTrimBuffAtCursor,
+    onTrimStateAtCursor: handleTrimStateAtCursor,
   },
   onOpenAnalysis: (target, payload) => emit('open-analysis', target, payload),
 });
@@ -532,6 +558,7 @@ onBeforeUnmount(() => {
       :quick-damages="damageChoicesBundle.quick"
       :quick-buffs="buffChoicesBundle.quick"
       :quick-states="activeActorStates"
+      :cut-preview="cutPreview"
       @select-actor="selectActorSmart"
       @select-action="handleSelectPaletteAction"
       @toggle-stance="handleToggleStance"
@@ -551,6 +578,9 @@ onBeforeUnmount(() => {
       @toggle-permanent-buffs="editor.toggleShowPermanentBuffs()"
       @open-repeat="openRepeatDialog()"
       @open-snippets="openInsertSnippetDialog()"
+      @trim-left-at-cursor="handleTrimLeftAtCursor()"
+      @split-at-cursor="handleSplitAtCursor()"
+      @trim-right-at-cursor="handleTrimRightAtCursor()"
       @update-orientation="editor.setOrientation($event)"
       @update-time-unit="editor.setTimeUnit($event)"
       @update-fps="editor.setFps($event)"
@@ -672,6 +702,7 @@ onBeforeUnmount(() => {
 
     <ContextMenu
       v-if="contextMenu"
+      compact
       :x="contextMenu.x"
       :y="contextMenu.y"
       :label="contextMenu.label"

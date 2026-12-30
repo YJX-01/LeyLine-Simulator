@@ -27,8 +27,10 @@ import {
   type Project,
   type StateOverride,
 } from '@leyline/schema';
+import { storageKeyFor } from '@leyline/schema/version';
 import {
   applyStateOverrideEdit,
+  applyTimelineCutAtCursor,
   buildActorActionPalette,
   buildTimelineBuffChoices,
   buildTimelineBuffInspection,
@@ -45,6 +47,7 @@ import {
   pasteTimelineSnippet,
   projectTimelineBuffBars,
   projectTimelineView,
+  resolveTimelineCutTargets,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
@@ -59,13 +62,18 @@ import {
   addQuickAction,
   addTimelineBuff,
   buildTimelineDamageDiagnosis,
+  defaultTimelineShortcutBindings,
   editProjectBuff,
+  eventToShortcutCombo,
   newTimelineTiming,
   removeTimelineBuffsForActor,
+  TIMELINE_MAX_MS,
 } from '../../src/web/src/entities/project/timeline';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
+import { createTimelineContextMenuHandlers, type ActiveContextMenu } from '../../src/web/src/features/timeline/composables/context-menu-handlers';
 import { createTimelineEditorRecordActions } from '../../src/web/src/features/timeline/composables/editor-record-actions';
 import { createTimelineEditorStateBuffActions } from '../../src/web/src/features/timeline/composables/editor-state-buff-actions';
+import { createTimelineKeydownHandler } from '../../src/web/src/features/timeline/composables/keyboard-shortcuts';
 import { hydrateProjectActorActions } from '../../src/web/src/entities/combat/project/hydration';
 import { setDamageSelected } from '../../src/web/src/entities/combat/project/mutations';
 import type { AxisRequest, AxisResponse } from '../../src/web/src/entities/project/timeline/timeline-task';
@@ -1182,5 +1190,766 @@ describe('timeline NLE v2 row locking, manual stacks, repeat rounds, and snippet
     expect(dst.objective.damageIds).toContain(pastedKaeyaHit.id);
     expect(dst.buffs).toMatchObject([{ actorId: 'barbara-new', recipientId: 'kaeya-new', parentId: pastedBarb.id, startMs: 4500, endMs: 16500 }]);
     expect(dst.stateOverrides).toMatchObject([{ actor: 'kaeya-new', parentId: pastedKaeyaAct.id, startMs: 5000, endMs: 17000 }]);
+  });
+});
+
+describe('timeline playhead trim-left, split, trim-right, and shortcut normalization', () => {
+  let aetherDendro: Build;
+
+  beforeAll(async () => {
+    aetherDendro = await loadTestBuild('aether-dendro', 'favoniussword');
+  });
+
+  function createStateBuffHarness(
+    store: ReturnType<typeof useTimelineProjectStore>,
+    editor: ReturnType<typeof useTimelineEditorStore>,
+    preferences: ReturnType<typeof useTimelinePreferencesStore>,
+  ) {
+    const statusHint = ref('');
+    const error = ref('');
+    const projection = computed(() => projectTimelineView(store.project, store.result, undefined, undefined, {
+      showPermanentBuffs: editor.showPermanentBuffs,
+    }));
+    const session = {
+      axis: store,
+      editor,
+      preferences,
+      feedback: {
+        error,
+        statusHint: computed({
+          get: () => statusHint.value,
+          set: value => { statusHint.value = value; },
+        }),
+      },
+    };
+    const actions = createTimelineEditorStateBuffActions({ session, projection });
+    return { session, statusHint, error, projection, actions };
+  }
+
+  function createMemoryStorage(seed: Record<string, string> = {}): Storage {
+    const data = new Map<string, string>(Object.entries(seed));
+    return {
+      get length() { return data.size; },
+      clear: () => { data.clear(); },
+      getItem: (key: string) => data.get(key) ?? null,
+      key: (index: number) => [...data.keys()][index] ?? null,
+      removeItem: (key: string) => { data.delete(key); },
+      setItem: (key: string, value: string) => { data.set(key, value); },
+    };
+  }
+
+  function makeKeyEvent(init: Partial<Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'repeat'>>) {
+    const preventDefault = vi.fn();
+    const event = {
+      key: '',
+      code: '',
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      shiftKey: false,
+      repeat: false,
+      target: null,
+      preventDefault,
+      ...init,
+    } as unknown as KeyboardEvent;
+    return { event, preventDefault };
+  }
+
+  it('trims and splits single parented buff/state cards and protects open-ended state overrides and boundaries', () => {
+    const project = createEmptyProject('single-cut-axis', newTimelineTiming());
+    project.enemy = createDefaultEnemy();
+    const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    const e1 = addSkillAction(project, kid, 'kaeya.skill', 1000);
+    const buffRef = grantedBuildEffects(kaeya)[0].effect.buff ?? grantedBuildEffects(kaeya)[0].effect.identity;
+    const b1 = addTimelineBuff(project, { actorId: kid, ref: buffRef, startMs: 1000, endMs: 5000, parentId: e1 });
+    project.stateOverrides = [
+      {
+        id: 'st-finite',
+        actor: kid,
+        stateKey: 'test.finite',
+        startMs: 1000,
+        endMs: 5000,
+        parentId: e1,
+        value: { kind: 'boolean', value: true },
+      },
+      {
+        id: 'st-open',
+        actor: kid,
+        stateKey: 'test.open',
+        startMs: 1000,
+        parentId: e1,
+        value: { kind: 'boolean', value: true },
+      },
+      {
+        id: 'st-next',
+        actor: kid,
+        stateKey: 'test.open',
+        startMs: 6000,
+        endMs: 9000,
+        value: { kind: 'boolean', value: false },
+      },
+    ];
+
+    // Buff card with parentId: trim-left/trim-right keep id & parentId; split keeps left id & parentId and clears tail parentId.
+    const buffDraft = clonePlain(project);
+    expect(applyTimelineCutAtCursor(buffDraft, [{ kind: 'buff', id: b1, laneId: kid }], 'trim-left', 2000).affectedCount).toBe(1);
+    expect(buffDraft.buffs!.find(item => item.id === b1)).toMatchObject({ id: b1, startMs: 2000, endMs: 5000, parentId: e1 });
+
+    expect(applyTimelineCutAtCursor(buffDraft, [{ kind: 'buff', id: b1, laneId: kid }], 'trim-right', 4000).affectedCount).toBe(1);
+    expect(buffDraft.buffs!.find(item => item.id === b1)).toMatchObject({ id: b1, startMs: 2000, endMs: 4000, parentId: e1 });
+
+    const buffSplit = applyTimelineCutAtCursor(buffDraft, [{ kind: 'buff', id: b1, laneId: kid }], 'split', 3000);
+    expect(buffSplit.affectedCount).toBe(1);
+    expect(buffSplit.createdBuffs).toHaveLength(1);
+    const buffTailId = buffSplit.createdBuffs[0].id;
+    expect(buffTailId).not.toBe(b1);
+    expect(buffDraft.buffs!.find(item => item.id === b1)).toMatchObject({ id: b1, startMs: 2000, endMs: 3000, parentId: e1 });
+    const buffTail = buffDraft.buffs!.find(item => item.id === buffTailId)!;
+    expect(buffTail).toMatchObject({ startMs: 3000, endMs: 4000 });
+    expect(buffTail.parentId).toBeUndefined();
+    expect(projectSchema.safeParse(buffDraft).success).toBe(true);
+
+    // Finite state card with parentId follows the same id/parentId retention rules.
+    const stateDraft = clonePlain(project);
+    expect(applyStateOverrideEdit(stateDraft, { kind: 'trim-start', id: 'st-finite', startMs: 2000 })).toEqual({ changed: true });
+    expect(stateDraft.stateOverrides!.find(item => item.id === 'st-finite')).toMatchObject({ id: 'st-finite', startMs: 2000, endMs: 5000, parentId: e1 });
+
+    expect(applyStateOverrideEdit(stateDraft, { kind: 'trim-end', id: 'st-finite', endMs: 4000 })).toEqual({ changed: true });
+    expect(stateDraft.stateOverrides!.find(item => item.id === 'st-finite')).toMatchObject({ id: 'st-finite', startMs: 2000, endMs: 4000, parentId: e1 });
+
+    const finiteSplit = applyStateOverrideEdit(stateDraft, { kind: 'split', id: 'st-finite', splitMs: 3000 });
+    expect(finiteSplit.changed).toBe(true);
+    expect(finiteSplit.createdId).toBeDefined();
+    expect(finiteSplit.createdId).not.toBe('st-finite');
+    expect(stateDraft.stateOverrides!.find(item => item.id === 'st-finite')).toMatchObject({ id: 'st-finite', startMs: 2000, endMs: 3000, parentId: e1 });
+    const finiteTail = stateDraft.stateOverrides!.find(item => item.id === finiteSplit.createdId)!;
+    expect(finiteTail).toMatchObject({ startMs: 3000, endMs: 4000 });
+    expect(finiteTail.parentId).toBeUndefined();
+
+    // Open-ended state bar followed by same-(actor, stateKey) entry at 6000ms.
+    const openDraft = clonePlain(project);
+    expect(applyStateOverrideEdit(openDraft, { kind: 'trim-start', id: 'st-open', startMs: 2500 })).toEqual({ changed: true });
+    const trimmedOpen = openDraft.stateOverrides!.find(item => item.id === 'st-open')!;
+    expect(trimmedOpen.startMs).toBe(2500);
+    expect(trimmedOpen.endMs).toBeUndefined();
+    expect(trimmedOpen.parentId).toBe(e1);
+    expect(openDraft.stateOverrides!.find(item => item.id === 'st-next')).toMatchObject({
+      id: 'st-next',
+      actor: kid,
+      stateKey: 'test.open',
+      startMs: 6000,
+      endMs: 9000,
+      value: { kind: 'boolean', value: false },
+    });
+
+    // Right trim at or past nextStart is safely skipped without overwriting the later same-key override.
+    expect(applyStateOverrideEdit(openDraft, { kind: 'trim-end', id: 'st-open', endMs: 6000 })).toEqual({ changed: false });
+    expect(applyStateOverrideEdit(openDraft, { kind: 'trim-end', id: 'st-open', endMs: 7200 })).toEqual({ changed: false });
+    expect(openDraft.stateOverrides!.find(item => item.id === 'st-open')?.endMs).toBeUndefined();
+    expect(openDraft.stateOverrides!.find(item => item.id === 'st-next')).toMatchObject({ startMs: 6000, endMs: 9000 });
+
+    // Right trim strictly before nextStart truncates open-ended override to [startMs, cutMs) without affecting st-next.
+    expect(applyStateOverrideEdit(openDraft, { kind: 'trim-end', id: 'st-open', endMs: 4500 })).toEqual({ changed: true });
+    expect(openDraft.stateOverrides!.find(item => item.id === 'st-open')).toMatchObject({ id: 'st-open', startMs: 2500, endMs: 4500, parentId: e1 });
+    expect(openDraft.stateOverrides!.find(item => item.id === 'st-next')).toMatchObject({ startMs: 6000, endMs: 9000 });
+    expect(projectSchema.safeParse(openDraft).success).toBe(true);
+
+    // Splitting an open-ended override strictly before nextStart preserves parentId on the left,
+    // leaves the new right tail open-ended without parentId, and keeps st-next intact.
+    const openSplitDraft = clonePlain(project);
+    const openSplit = applyStateOverrideEdit(openSplitDraft, { kind: 'split', id: 'st-open', splitMs: 3500 });
+    expect(openSplit.changed).toBe(true);
+    expect(openSplit.createdId).toBeDefined();
+    expect(openSplit.createdId).not.toBe('st-open');
+    expect(openSplitDraft.stateOverrides!.find(item => item.id === 'st-open')).toMatchObject({
+      id: 'st-open',
+      startMs: 1000,
+      endMs: 3500,
+      parentId: e1,
+      value: { kind: 'boolean', value: true },
+    });
+    const openTail = openSplitDraft.stateOverrides!.find(item => item.id === openSplit.createdId)!;
+    expect(openTail).toMatchObject({
+      actor: kid,
+      stateKey: 'test.open',
+      startMs: 3500,
+      value: { kind: 'boolean', value: true },
+    });
+    expect(openTail.endMs).toBeUndefined();
+    expect(openTail.parentId).toBeUndefined();
+    expect(openSplitDraft.stateOverrides!.find(item => item.id === 'st-next')).toMatchObject({
+      id: 'st-next',
+      actor: kid,
+      stateKey: 'test.open',
+      startMs: 6000,
+      endMs: 9000,
+      value: { kind: 'boolean', value: false },
+    });
+    expect(projectSchema.safeParse(openSplitDraft).success).toBe(true);
+
+    // Boundary and out-of-range cuts are strict no-ops and never delete cards.
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    const preferences = useTimelinePreferencesStore();
+    store.replaceProject(project);
+    const { actions } = createStateBuffHarness(store, editor, preferences);
+    const snapshot = clonePlain({ buffs: store.project.buffs, stateOverrides: store.project.stateOverrides });
+
+    // Split through handleSplitAtCursor also preserves st-open parentId on left, open-ended tail, and st-next.
+    editor.setSelection(['st-open']);
+    store.selectedId = 'st-open';
+    editor.setCursor(3500);
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    expect(store.project.stateOverrides!.find(item => item.id === 'st-open')).toMatchObject({
+      id: 'st-open',
+      startMs: 1000,
+      endMs: 3500,
+      parentId: e1,
+    });
+    const createdOpenTail = store.project.stateOverrides!.find(item => !snapshot.stateOverrides!.some(orig => orig.id === item.id))!;
+    expect(createdOpenTail.startMs).toBe(3500);
+    expect(createdOpenTail.endMs).toBeUndefined();
+    expect(createdOpenTail.parentId).toBeUndefined();
+    expect(store.project.stateOverrides!.find(item => item.id === 'st-next')).toMatchObject({
+      id: 'st-next',
+      actor: kid,
+      stateKey: 'test.open',
+      startMs: 6000,
+      endMs: 9000,
+      value: { kind: 'boolean', value: false },
+    });
+    store.undo();
+    expect(store.project.stateOverrides).toEqual(snapshot.stateOverrides);
+
+    for (const [id, kind, cuts] of [
+      [b1, 'buff', [500, 1000, 5000, 5500]],
+      ['st-finite', 'state', [500, 1000, 5000, 5500]],
+      ['st-open', 'state', [500, 1000, 6000, 7500]],
+    ] as const) {
+      editor.setSelection([id]);
+      store.selectedId = id;
+      for (const cutMs of cuts) {
+        editor.setCursor(cutMs);
+        expect(actions.handleTrimLeftAtCursor(), `${kind}:${id} trim-left@${cutMs}`).toBe(false);
+        expect(actions.handleSplitAtCursor(), `${kind}:${id} split@${cutMs}`).toBe(false);
+        expect(actions.handleTrimRightAtCursor(), `${kind}:${id} trim-right@${cutMs}`).toBe(false);
+        expect(store.project.buffs).toEqual(snapshot.buffs);
+        expect(store.project.stateOverrides).toEqual(snapshot.stateOverrides);
+      }
+    }
+
+    // Open-ended state bar with no later same-key override is safe (no-op) at TIMELINE_MAX_MS.
+    const unboundedProject = createEmptyProject('unbounded-open-state-axis', newTimelineTiming());
+    unboundedProject.enemy = createDefaultEnemy();
+    const uKid = addActorFromBuild(unboundedProject, structuredClone(kaeya), '凯亚');
+    unboundedProject.stateOverrides = [
+      { id: 'st-unbounded', actor: uKid, stateKey: 'test.unbounded', startMs: 0, value: { kind: 'boolean', value: true } },
+    ];
+    store.replaceProject(unboundedProject);
+    const unboundedSnapshot = clonePlain(store.project.stateOverrides);
+    expect(TIMELINE_MAX_MS).toBe(3_600_000);
+    editor.setSelection(['st-unbounded']);
+    store.selectedId = 'st-unbounded';
+    editor.setCursor(TIMELINE_MAX_MS);
+    expect(actions.handleTrimLeftAtCursor()).toBe(false);
+    expect(actions.handleSplitAtCursor()).toBe(false);
+    expect(actions.handleTrimRightAtCursor()).toBe(false);
+    expect(store.canUndo).toBe(false);
+    expect(store.project.stateOverrides).toEqual(unboundedSnapshot);
+  });
+
+  it('handles multi-selection batches, global playhead scope, single-undo rollback, selection updates, and layer locks', () => {
+    const project = createEmptyProject('cut-scope-matrix', newTimelineTiming());
+    project.enemy = createDefaultEnemy();
+    const d1 = addActorFromBuild(project, structuredClone(aetherDendro), '草主1');
+    const d2 = addActorFromBuild(project, structuredClone(aetherDendro), '草主2');
+    const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    addActorFromBuild(project, structuredClone(jean), '琴');
+    const actRec = addSkillAction(project, d1, aetherDendro.character.talents.find(t => t.category === 'skill')!.id, 1000);
+
+    const dendroRef = grantedBuildEffects(aetherDendro)[0].effect.buff ?? grantedBuildEffects(aetherDendro)[0].effect.identity;
+    const kaeyaRef = grantedBuildEffects(kaeya)[0].effect.buff ?? grantedBuildEffects(kaeya)[0].effect.identity;
+    const globalChoice = buildTimelineBuffChoices(project, d1).all.find(choice => choice.globalKind === 'resonance' && choice.ref.id === 'resonance.dendro.first');
+    expect(globalChoice).toBeDefined();
+
+    const bVis = addTimelineBuff(project, { actorId: d1, ref: dendroRef, startMs: 1000, endMs: 5000 });
+    const bGlobal = addTimelineBuff(project, { actorId: d1, ref: globalChoice!.ref, startMs: 1000, endMs: 5000 });
+    const bDisabled = addTimelineBuff(project, { actorId: kid, ref: kaeyaRef, startMs: 1000, endMs: 5000 });
+    project.buffs!.find(entry => entry.id === bDisabled)!.disabled = true;
+    const bCollapsed = addTimelineBuff(project, { actorId: d2, ref: dendroRef, startMs: 1000, endMs: 5000 });
+
+    project.stateOverrides = [
+      { id: 'st-vis', actor: d1, stateKey: 'test.vis', startMs: 1000, endMs: 5000, value: { kind: 'boolean', value: true } },
+      { id: 'st-disabled', actor: kid, stateKey: 'test.disabled', startMs: 1000, endMs: 5000, disabled: true, value: { kind: 'boolean', value: true } },
+      { id: 'st-collapsed', actor: d2, stateKey: 'test.collapsed', startMs: 1000, endMs: 5000, value: { kind: 'boolean', value: true } },
+    ];
+
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    const preferences = useTimelinePreferencesStore();
+    store.replaceProject(project);
+    editor.showPermanentBuffs = true;
+    const { statusHint, projection, actions } = createStateBuffHarness(store, editor, preferences);
+
+    // Preconditions: confirmed non-permanent global buff and read-only permanent buff are both projected.
+    expect(projection.value.globalBuffs.some(bar => bar.recordId === bGlobal && bar.meta.isConfirmedRecord && !bar.meta.permanent && bar.globalKind === 'resonance')).toBe(true);
+    const permanentBars = projection.value.globalBuffs.filter(bar => bar.meta.permanent);
+    expect(permanentBars.length).toBeGreaterThan(0);
+    const initialBuffs = clonePlain(store.project.buffs);
+    const initialStates = clonePlain(store.project.stateOverrides);
+
+    // Layer lock protection: locking target layers rejects edits with lock hint and leaves undo stack clean.
+    editor.lockedLayers.buffs = true;
+    editor.lockedLayers.state = true;
+    editor.setSelection([bVis, 'st-vis']);
+    editor.setCursor(3000);
+    expect(actions.handleTrimLeftAtCursor()).toBe(false);
+    expect(statusHint.value).toContain('锁定');
+    expect(actions.handleSplitAtCursor()).toBe(false);
+    expect(statusHint.value).toContain('锁定');
+    expect(actions.handleTrimRightAtCursor()).toBe(false);
+    expect(statusHint.value).toContain('锁定');
+    expect(store.canUndo).toBe(false);
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+
+    // Single-layer lock: locking only state still trims/splits unlocked buffs.
+    editor.lockedLayers.buffs = false;
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    expect(store.project.buffs!.filter(entry => entry.id === bVis || entry.startMs === 3000)).toHaveLength(2);
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-vis')).toMatchObject({ startMs: 1000, endMs: 5000 });
+    expect(editor.selectedIds).toHaveLength(1);
+    expect(editor.selectedIds[0]).not.toBe(bVis);
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+    editor.lockedLayers.state = false;
+
+    // Multi-selection batch trim-left, trim-right, and split across buffs + state cards with single-undo rollback.
+    const multiIds = [bVis, bDisabled, 'st-vis', 'st-disabled'];
+    editor.setSelection(multiIds);
+    editor.setCursor(2000);
+    expect(actions.handleTrimLeftAtCursor()).toBe(true);
+    expect(store.project.buffs!.find(entry => entry.id === bVis)).toMatchObject({ startMs: 2000, endMs: 5000 });
+    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ startMs: 2000, endMs: 5000, disabled: true });
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-vis')).toMatchObject({ startMs: 2000, endMs: 5000 });
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-disabled')).toMatchObject({ startMs: 2000, endMs: 5000, disabled: true });
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+
+    editor.setCursor(4000);
+    expect(actions.handleTrimRightAtCursor()).toBe(true);
+    expect(store.project.buffs!.find(entry => entry.id === bVis)).toMatchObject({ startMs: 1000, endMs: 4000 });
+    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ startMs: 1000, endMs: 4000, disabled: true });
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-vis')).toMatchObject({ startMs: 1000, endMs: 4000 });
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-disabled')).toMatchObject({ startMs: 1000, endMs: 4000, disabled: true });
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+
+    editor.setCursor(3000);
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    const createdBuffTails = store.project.buffs!.filter(entry => !initialBuffs!.some(orig => orig.id === entry.id));
+    const createdStateTails = store.project.stateOverrides!.filter(entry => !initialStates!.some(orig => orig.id === entry.id));
+    expect(createdBuffTails).toHaveLength(2);
+    expect(createdStateTails).toHaveLength(2);
+    expect(createdBuffTails.filter(entry => entry.disabled)).toHaveLength(1);
+    expect(createdStateTails.filter(entry => entry.disabled)).toHaveLength(1);
+    expect(new Set(editor.selectedIds)).toEqual(new Set([...createdBuffTails, ...createdStateTails].map(entry => entry.id)));
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+
+    // Single selection split updates selectedBuffBarId / selectedStateItemId to the new right segment.
+    const visBuffBar = projection.value.byActor.get(d1)!.buffs.find(bar => bar.recordId === bVis)!;
+    actions.handleSelectBuffBar(visBuffBar, false, false);
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    const newBuffTailId = store.project.buffs!.find(entry => !initialBuffs!.some(orig => orig.id === entry.id))!.id;
+    expect(editor.selectedIds).toEqual([newBuffTailId]);
+    expect(store.selectedId).toBe(newBuffTailId);
+    expect(projection.value.byActor.get(d1)!.buffs.find(bar => bar.id === editor.selectedBuffBarId)?.recordId).toBe(newBuffTailId);
+    store.undo();
+
+    const visStateItem = projection.value.byActor.get(d1)!.states.find(item => item.overrideId === 'st-vis')!;
+    actions.handleSelectStateItem(visStateItem, false, false);
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    const newStateTailId = store.project.stateOverrides!.find(entry => !initialStates!.some(orig => orig.id === entry.id))!.id;
+    expect(editor.selectedIds).toEqual([newStateTailId]);
+    expect(store.selectedId).toBe(newStateTailId);
+    expect(editor.selectedStateItemId).toBe(newStateTailId);
+    store.undo();
+
+    const globalBuffBar = projection.value.globalBuffs.find(bar => bar.recordId === bGlobal)!;
+    expect(globalBuffBar.laneId).toBe('global');
+    actions.handleSelectBuffBar(globalBuffBar, false, false);
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    const newGlobalTailId = store.project.buffs!.find(entry => !initialBuffs!.some(orig => orig.id === entry.id))!.id;
+    const newGlobalTailBar = projection.value.globalBuffs.find(bar => bar.recordId === newGlobalTailId)!;
+    expect(editor.selectedIds).toEqual([newGlobalTailId]);
+    expect(store.selectedId).toBe(newGlobalTailId);
+    expect(editor.selectedBuffBarId).toBe(newGlobalTailBar.id);
+    expect(newGlobalTailBar.laneId).toBe('global');
+    store.undo();
+
+    // Global playhead scope: collapsed actor, hidden layer, and permanent buffs are skipped;
+    // visible uncollapsed buffs/states, global buff, and disabled cards are hit in one undo.
+    editor.collapsedActors = { [d2]: true };
+    editor.visibleLayers.state = false;
+    editor.setSelection([]);
+    store.selectedId = '';
+    editor.setCursor(2000);
+    const hiddenStateResolution = resolveTimelineCutTargets({
+      project: store.project,
+      projection: projection.value,
+      cursorMs: 2000,
+      selectedIds: editor.selectedIds,
+      selectedBuffBarId: editor.selectedBuffBarId,
+      selectedStateItemId: editor.selectedStateItemId,
+      visibleLayers: editor.visibleLayers,
+      lockedLayers: editor.lockedLayers,
+      collapsedActors: editor.collapsedActors,
+    });
+    expect(hiddenStateResolution.scope).toBe('playhead');
+    expect(new Set(hiddenStateResolution.targets.map(target => target.id))).toEqual(new Set([bVis, bGlobal, bDisabled]));
+    expect(actions.handleTrimLeftAtCursor()).toBe(true);
+    expect(store.project.buffs!.find(entry => entry.id === bVis)).toMatchObject({ startMs: 2000, endMs: 5000 });
+    expect(store.project.buffs!.find(entry => entry.id === bGlobal)).toMatchObject({ startMs: 2000, endMs: 5000 });
+    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ startMs: 2000, endMs: 5000, disabled: true });
+    expect(store.project.buffs!.find(entry => entry.id === bCollapsed)).toMatchObject({ startMs: 1000, endMs: 5000 });
+    expect(store.project.stateOverrides).toEqual(initialStates);
+    expect(projection.value.globalBuffs.filter(bar => bar.meta.permanent).map(bar => bar.id)).toEqual(permanentBars.map(bar => bar.id));
+    expect(editor.selectedIds).toEqual([]);
+    expect(store.selectedId).toBe('');
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+
+    // Empty selection split preserves empty selection and rolls back in one undo.
+    editor.setSelection([]);
+    store.selectedId = '';
+    editor.setCursor(3000);
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    expect(store.project.buffs!.filter(entry => !initialBuffs!.some(orig => orig.id === entry.id))).toHaveLength(3);
+    expect(editor.selectedIds).toEqual([]);
+    expect(store.selectedId).toBe('');
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+
+    // Non-cuttable selection (only an action record) falls back to playhead scope and preserves action selection.
+    editor.visibleLayers.state = true;
+    editor.setSelection([actRec]);
+    store.selectedId = actRec;
+    editor.setCursor(2000);
+    expect(actions.handleTrimLeftAtCursor()).toBe(true);
+    expect(store.project.buffs!.find(entry => entry.id === bVis)?.startMs).toBe(2000);
+    expect(store.project.buffs!.find(entry => entry.id === bGlobal)?.startMs).toBe(2000);
+    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ startMs: 2000, disabled: true });
+    expect(store.project.buffs!.find(entry => entry.id === bCollapsed)?.startMs).toBe(1000);
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-vis')?.startMs).toBe(2000);
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-disabled')).toMatchObject({ startMs: 2000, disabled: true });
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-collapsed')?.startMs).toBe(1000);
+    expect(editor.selectedIds).toEqual([actRec]);
+    expect(store.selectedId).toBe(actRec);
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+
+    editor.setCursor(4000);
+    expect(actions.handleTrimRightAtCursor()).toBe(true);
+    expect(store.project.buffs!.find(entry => entry.id === bVis)?.endMs).toBe(4000);
+    expect(store.project.buffs!.find(entry => entry.id === bGlobal)?.endMs).toBe(4000);
+    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ endMs: 4000, disabled: true });
+    expect(store.project.buffs!.find(entry => entry.id === bCollapsed)?.endMs).toBe(5000);
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-vis')?.endMs).toBe(4000);
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-disabled')).toMatchObject({ endMs: 4000, disabled: true });
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-collapsed')?.endMs).toBe(5000);
+    expect(editor.selectedIds).toEqual([actRec]);
+    expect(store.selectedId).toBe(actRec);
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+
+    editor.setCursor(3000);
+    expect(actions.handleSplitAtCursor()).toBe(true);
+    expect(store.project.buffs!.filter(entry => !initialBuffs!.some(orig => orig.id === entry.id))).toHaveLength(3);
+    expect(store.project.stateOverrides!.filter(entry => !initialStates!.some(orig => orig.id === entry.id))).toHaveLength(2);
+    expect(store.project.buffs!.find(entry => entry.id === bCollapsed)).toMatchObject({ startMs: 1000, endMs: 5000 });
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-collapsed')).toMatchObject({ startMs: 1000, endMs: 5000 });
+    expect(editor.selectedIds).toEqual([actRec]);
+    expect(store.selectedId).toBe(actRec);
+    store.undo();
+    expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
+  });
+
+  it('exposes symmetric trim/split context menu actions gated by playhead and layer locks', () => {
+    const project = createEmptyProject('cut-context-menu-axis', newTimelineTiming());
+    project.enemy = createDefaultEnemy();
+    const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    const buffRef = grantedBuildEffects(kaeya)[0].effect.buff ?? grantedBuildEffects(kaeya)[0].effect.identity;
+    const b1 = addTimelineBuff(project, { actorId: kid, ref: buffRef, startMs: 1000, endMs: 5000 });
+    project.stateOverrides = [
+      { id: 'st-1', actor: kid, stateKey: 'test.flag', startMs: 1000, endMs: 5000, value: { kind: 'boolean', value: true } },
+    ];
+
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    const preferences = useTimelinePreferencesStore();
+    store.replaceProject(project);
+    const { session, projection, actions } = createStateBuffHarness(store, editor, preferences);
+    const contextMenu = ref<ActiveContextMenu | null>(null);
+    const buffChoices = computed(() => buildTimelineBuffChoices(store.project, store.actorId || kid));
+    const menuHandlers = createTimelineContextMenuHandlers({
+      session,
+      choices: { projection, buffChoices },
+      contextMenu,
+      transport: { pause: vi.fn(), fitScale: vi.fn(), locateRecord: vi.fn() },
+      actions: {
+        records: {
+          selectActorSmart: vi.fn(),
+          handleQuickAction: vi.fn(),
+          handleMoveRecord: vi.fn(),
+          isRecordLocked: () => false,
+          handleClearSelection: () => editor.setSelection([]),
+        },
+        inserts: {
+          recordDamageChoice: vi.fn(),
+          recordBuffChoice: vi.fn(),
+          quickStateChoice: vi.fn(),
+          selectBuffBar: actions.handleSelectBuffBar,
+        },
+        clipboard: {
+          deleteSelection: () => false,
+          cutSelection: () => false,
+          copySelection: () => false,
+          pasteClipboard: vi.fn(),
+          cloneSelection: vi.fn(),
+          trimLeftAtCursor: actions.handleTrimLeftAtCursor,
+          splitAtCursor: actions.handleSplitAtCursor,
+          trimRightAtCursor: actions.handleTrimRightAtCursor,
+        },
+      },
+      nleActions: {
+        onOpenRepeatDialog: vi.fn(),
+        onOpenSaveSnippetDialog: vi.fn(),
+        onOpenInsertSnippetDialog: vi.fn(),
+        onSplitStateAtCursor: actions.handleSplitStateAtCursor,
+        onSplitBuffAtCursor: actions.handleSplitBuffAtCursor,
+        onTrimBuffAtCursor: actions.handleTrimBuffAtCursor,
+        onTrimStateAtCursor: actions.handleTrimStateAtCursor,
+      },
+    });
+
+    const mouseEvent = { clientX: 120, clientY: 80 } as MouseEvent;
+    const cutIds = ['trim-start', 'split-at-cursor', 'trim-end'];
+    const readCutOptions = () => cutIds.map(id => {
+      const opt = contextMenu.value?.options.find(item => item.id === id);
+      expect(opt, `missing context menu option ${id}`).toBeDefined();
+      return opt!;
+    });
+
+    // Buff card menu: enabled inside playhead, applies all three actions, disabled outside/at boundary or when locked.
+    const getBuffBar = () => projection.value.byActor.get(kid)!.buffs.find(bar => bar.recordId === b1)!;
+    editor.setCursor(2500);
+    menuHandlers.openBuffContextMenu(mouseEvent, getBuffBar());
+    expect(readCutOptions().every(opt => !opt.disabled)).toBe(true);
+    menuHandlers.handleContextMenuSelect('trim-start');
+    expect(store.project.buffs!.find(entry => entry.id === b1)).toMatchObject({ startMs: 2500, endMs: 5000 });
+
+    editor.setCursor(4000);
+    menuHandlers.openBuffContextMenu(mouseEvent, getBuffBar());
+    menuHandlers.handleContextMenuSelect('trim-end');
+    expect(store.project.buffs!.find(entry => entry.id === b1)).toMatchObject({ startMs: 2500, endMs: 4000 });
+
+    editor.setCursor(3200);
+    menuHandlers.openBuffContextMenu(mouseEvent, getBuffBar());
+    menuHandlers.handleContextMenuSelect('split-at-cursor');
+    expect(store.project.buffs!.filter(entry => entry.startMs === 2500 || entry.startMs === 3200)).toMatchObject([
+      { id: b1, startMs: 2500, endMs: 3200 },
+      { startMs: 3200, endMs: 4000 },
+    ]);
+
+    editor.setCursor(500);
+    menuHandlers.openBuffContextMenu(mouseEvent, getBuffBar());
+    expect(readCutOptions().every(opt => opt.disabled === true)).toBe(true);
+    editor.setCursor(2500);
+    menuHandlers.openBuffContextMenu(mouseEvent, getBuffBar());
+    expect(readCutOptions().every(opt => opt.disabled === true)).toBe(true);
+    editor.setCursor(2800);
+    editor.lockedLayers.buffs = true;
+    menuHandlers.openBuffContextMenu(mouseEvent, getBuffBar());
+    expect(readCutOptions().every(opt => opt.disabled === true)).toBe(true);
+    editor.lockedLayers.buffs = false;
+
+    // State card menu: symmetric items, playhead gating, lock gating, and working actions.
+    const getStateItem = () => projection.value.byActor.get(kid)!.states.find(item => item.overrideId === 'st-1')!;
+    editor.setCursor(2500);
+    menuHandlers.openStateContextMenu(mouseEvent, getStateItem());
+    expect(readCutOptions().every(opt => !opt.disabled)).toBe(true);
+    menuHandlers.handleContextMenuSelect('trim-start');
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-1')).toMatchObject({ startMs: 2500, endMs: 5000 });
+
+    editor.setCursor(4000);
+    menuHandlers.openStateContextMenu(mouseEvent, getStateItem());
+    menuHandlers.handleContextMenuSelect('trim-end');
+    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-1')).toMatchObject({ startMs: 2500, endMs: 4000 });
+
+    editor.setCursor(3200);
+    menuHandlers.openStateContextMenu(mouseEvent, getStateItem());
+    menuHandlers.handleContextMenuSelect('split-at-cursor');
+    expect(store.project.stateOverrides!.filter(entry => entry.startMs === 2500 || entry.startMs === 3200)).toMatchObject([
+      { id: 'st-1', startMs: 2500, endMs: 3200 },
+      { startMs: 3200, endMs: 4000 },
+    ]);
+
+    editor.setCursor(500);
+    menuHandlers.openStateContextMenu(mouseEvent, getStateItem());
+    expect(readCutOptions().every(opt => opt.disabled === true)).toBe(true);
+    editor.setCursor(2500);
+    menuHandlers.openStateContextMenu(mouseEvent, getStateItem());
+    expect(readCutOptions().every(opt => opt.disabled === true)).toBe(true);
+    editor.setCursor(2800);
+    editor.lockedLayers.state = true;
+    menuHandlers.openStateContextMenu(mouseEvent, getStateItem());
+    expect(readCutOptions().every(opt => opt.disabled === true)).toBe(true);
+  });
+
+  it('normalizes bracket/backslash and IME shortcuts, preserves legacy S fallback rules, and migrates old preferences', () => {
+    expect(eventToShortcutCombo({ key: '[', code: 'BracketLeft', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe('[');
+    expect(eventToShortcutCombo({ key: ']', code: 'BracketRight', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe(']');
+    expect(eventToShortcutCombo({ key: '\\', code: 'Backslash', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe('\\');
+    expect(eventToShortcutCombo({ key: '【', code: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe('[');
+    expect(eventToShortcutCombo({ key: '】', code: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe(']');
+    expect(eventToShortcutCombo({ key: '、', code: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe('\\');
+    expect(eventToShortcutCombo({ key: 'Process', code: 'BracketLeft', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe('[');
+    expect(eventToShortcutCombo({ key: 'Process', code: 'BracketRight', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe(']');
+    expect(eventToShortcutCombo({ key: 'Process', code: 'Backslash', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })).toBe('\\');
+    expect(eventToShortcutCombo({ key: '{', code: 'BracketLeft', ctrlKey: false, metaKey: false, altKey: false, shiftKey: true })).toBe('Shift+[');
+    expect(eventToShortcutCombo({ key: '}', code: 'BracketRight', ctrlKey: false, metaKey: false, altKey: false, shiftKey: true })).toBe('Shift+]');
+    expect(eventToShortcutCombo({ key: '|', code: 'Backslash', ctrlKey: false, metaKey: false, altKey: false, shiftKey: true })).toBe('Shift+\\');
+    expect(eventToShortcutCombo({ key: 'Process', code: 'BracketLeft', ctrlKey: false, metaKey: false, altKey: false, shiftKey: true })).toBe('Shift+[');
+
+    vi.stubGlobal('document', { querySelector: () => null });
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
+    const preferences = useTimelinePreferencesStore();
+    const { session, projection } = createStateBuffHarness(store, editor, preferences);
+    const trimLeftAtCursor = vi.fn(() => true);
+    const splitAtCursor = vi.fn(() => true);
+    const trimRightAtCursor = vi.fn(() => true);
+    const handleKeydown = createTimelineKeydownHandler({
+      session,
+      choices: {
+        projection,
+        damageChoices: computed(() => ({ quick: [] })),
+        buffChoices: computed(() => ({ all: [], quick: [] })),
+      },
+      transport: { pause: vi.fn(), togglePlay: vi.fn(), fitScale: vi.fn() },
+      actions: {
+        records: {
+          selectActorSmart: vi.fn(),
+          handleQuickAction: vi.fn(),
+          handleMoveRecord: vi.fn(),
+          isRecordLocked: () => false,
+          handleClearSelection: vi.fn(),
+        },
+        inserts: {
+          recordDamageChoice: vi.fn(),
+          recordBuffChoice: vi.fn(),
+          quickStateChoice: vi.fn(),
+          selectBuffBar: vi.fn(),
+        },
+        clipboard: {
+          deleteSelection: () => false,
+          cutSelection: () => false,
+          copySelection: () => false,
+          pasteClipboard: vi.fn(),
+          cloneSelection: vi.fn(),
+          trimLeftAtCursor,
+          splitAtCursor,
+          trimRightAtCursor,
+        },
+      },
+      clearContextMenu: vi.fn(),
+    });
+
+    const leftEv = makeKeyEvent({ key: '[', code: 'BracketLeft' });
+    handleKeydown(leftEv.event);
+    expect(trimLeftAtCursor).toHaveBeenCalledTimes(1);
+    expect(leftEv.preventDefault).toHaveBeenCalledTimes(1);
+
+    const splitEv = makeKeyEvent({ key: '\\', code: 'Backslash' });
+    handleKeydown(splitEv.event);
+    expect(splitAtCursor).toHaveBeenCalledTimes(1);
+    expect(splitEv.preventDefault).toHaveBeenCalledTimes(1);
+
+    const rightEv = makeKeyEvent({ key: ']', code: 'BracketRight' });
+    handleKeydown(rightEv.event);
+    expect(trimRightAtCursor).toHaveBeenCalledTimes(1);
+    expect(rightEv.preventDefault).toHaveBeenCalledTimes(1);
+
+    // Shift-modified brackets/backslash do not trigger bare cut shortcuts.
+    handleKeydown(makeKeyEvent({ key: '{', code: 'BracketLeft', shiftKey: true }).event);
+    handleKeydown(makeKeyEvent({ key: '|', code: 'Backslash', shiftKey: true }).event);
+    handleKeydown(makeKeyEvent({ key: '}', code: 'BracketRight', shiftKey: true }).event);
+    expect(trimLeftAtCursor).toHaveBeenCalledTimes(1);
+    expect(splitAtCursor).toHaveBeenCalledTimes(1);
+    expect(trimRightAtCursor).toHaveBeenCalledTimes(1);
+
+    // Legacy 'S' triggers split when splitAtCursor is default '\' and 'S' is unbound.
+    handleKeydown(makeKeyEvent({ key: 's', code: 'KeyS' }).event);
+    expect(splitAtCursor).toHaveBeenCalledTimes(2);
+
+    // Rebinding splitAtCursor disables legacy 'S' fallback.
+    preferences.setTimelineShortcut('splitAtCursor', 'K');
+    handleKeydown(makeKeyEvent({ key: 's', code: 'KeyS' }).event);
+    expect(splitAtCursor).toHaveBeenCalledTimes(2);
+    handleKeydown(makeKeyEvent({ key: 'k', code: 'KeyK' }).event);
+    expect(splitAtCursor).toHaveBeenCalledTimes(3);
+
+    // Binding 'S' to another action also disables legacy 'S' fallback even when splitAtCursor is '\'.
+    preferences.resetTimelineShortcut('splitAtCursor');
+    preferences.setTimelineShortcut('addMarker', 'S');
+    handleKeydown(makeKeyEvent({ key: 's', code: 'KeyS' }).event);
+    expect(splitAtCursor).toHaveBeenCalledTimes(3);
+
+    // Preferences migration for legacy localStorage payloads.
+    const shortcutKey = storageKeyFor('timeline-shortcuts');
+    const loadPrefsFromStorage = (savedBindings: Record<string, string>) => {
+      vi.stubGlobal('localStorage', createMemoryStorage({
+        [shortcutKey]: JSON.stringify({ enabled: true, showBadges: true, bindings: savedBindings }),
+      }));
+      const freshPinia = createPinia();
+      setActivePinia(freshPinia);
+      try {
+        return { ...useTimelinePreferencesStore().timelineShortcuts.bindings };
+      } finally {
+        disposePinia(freshPinia);
+        setActivePinia(pinia);
+      }
+    };
+
+    const legacyBindings: Record<string, string> = { ...defaultTimelineShortcutBindings() };
+    delete legacyBindings.trimLeftAtCursor;
+    delete legacyBindings.trimRightAtCursor;
+    legacyBindings.splitAtCursor = 'S';
+    const migrated = loadPrefsFromStorage(legacyBindings);
+    expect(migrated.splitAtCursor).toBe('\\');
+    expect(migrated.trimLeftAtCursor).toBe('[');
+    expect(migrated.trimRightAtCursor).toBe(']');
+
+    const explicitWithNewKeys = loadPrefsFromStorage({
+      ...defaultTimelineShortcutBindings(),
+      trimLeftAtCursor: '[',
+      trimRightAtCursor: ']',
+      splitAtCursor: 'S',
+    });
+    expect(explicitWithNewKeys.splitAtCursor).toBe('S');
+
+    const customLegacySplit: Record<string, string> = { ...defaultTimelineShortcutBindings() };
+    delete customLegacySplit.trimLeftAtCursor;
+    delete customLegacySplit.trimRightAtCursor;
+    customLegacySplit.splitAtCursor = 'K';
+    expect(loadPrefsFromStorage(customLegacySplit).splitAtCursor).toBe('K');
   });
 });

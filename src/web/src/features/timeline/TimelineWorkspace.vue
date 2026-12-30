@@ -180,6 +180,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
     </template>
     <ContextMenu
       v-if="axisMoreMenu"
+      compact
       :x="axisMoreMenu.x"
       :y="axisMoreMenu.y"
       label="更多轴项目操作"

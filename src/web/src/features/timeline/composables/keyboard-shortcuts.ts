@@ -10,6 +10,7 @@ import {
 import {
   clampScale,
   matchesShortcutEvent,
+  normalizeShortcutCombo,
   stepMsForNavigation,
   type PaletteSlotId,
   type QuickActionKind,
@@ -48,7 +49,9 @@ export type TimelineEditorCommandActions = {
     copySelection: () => boolean;
     pasteClipboard: (targetMs?: number) => void;
     cloneSelection: () => void;
+    trimLeftAtCursor?: () => boolean;
     splitAtCursor?: () => boolean;
+    trimRightAtCursor?: () => boolean;
   };
 };
 
@@ -192,12 +195,31 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       run(() => clipboard.cloneSelection());
       return;
     }
-    if (match('splitAtCursor')) {
+    if (match('trimLeftAtCursor')) {
+      if (event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      if (clipboard.trimLeftAtCursor?.()) event.preventDefault();
+      return;
+    }
+    const isLegacySplitS = bindings.splitAtCursor === '\\'
+      && !Object.values(bindings).some(combo => normalizeShortcutCombo(combo) === 'S')
+      && matchesShortcutEvent(event, 'S');
+    if (match('splitAtCursor') || isLegacySplitS) {
       if (event.repeat) {
         event.preventDefault();
         return;
       }
       if (clipboard.splitAtCursor?.()) event.preventDefault();
+      return;
+    }
+    if (match('trimRightAtCursor')) {
+      if (event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      if (clipboard.trimRightAtCursor?.()) event.preventDefault();
       return;
     }
     if (match('openShortcuts')) {

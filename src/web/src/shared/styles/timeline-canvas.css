@@ -432,6 +432,70 @@
     padding: 0 var(--space-3);
   }
 
+  .studio-deck .trim-cut-cluster {
+    display: inline-flex;
+    align-items: center;
+    height: var(--control-height-md);
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+    background: var(--surface-raised);
+    overflow: hidden;
+
+    & > button {
+      --button-hover-border: var(--primary-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: calc(var(--control-height-md) - 2px);
+      min-height: 0;
+      padding: 0 7px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--font-timeline-compact);
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+
+      &:last-child {
+        border-right: 0;
+      }
+
+      & svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.85;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+
+      &:enabled:hover {
+        color: var(--primary-deep);
+        background: var(--primary-light);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+      }
+
+      &:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+    }
+
+    &.is-vertical > button svg {
+      transform: rotate(90deg);
+    }
+  }
+
   .studio-deck .zoom-btn {
     min-width: 26px;
     padding: 0 5px;

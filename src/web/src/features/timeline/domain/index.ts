@@ -55,6 +55,12 @@ export {
   type SnapTarget,
 } from './nle/snap';
 export {
+  applyTimelineCutAtCursor,
+  resolveTimelineCutTargets,
+  type TimelineCutMode,
+  type TimelineCutResult,
+} from './nle/trim-split';
+export {
   buffBarDisplayLabel,
   buffBarScopeBadge,
   computeTimelineDurationMs,

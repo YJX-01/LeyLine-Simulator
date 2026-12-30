@@ -1627,9 +1627,34 @@
     & .danger {
       color: var(--danger-deep);
 
-      &:hover,
+      &:enabled:hover,
       &:focus-visible {
         background: var(--danger-light);
+      }
+    }
+
+    &[data-density='compact'] {
+      width: max-content;
+      min-width: 156px;
+      max-width: min(260px, calc(100vw - 16px));
+      gap: var(--space-1);
+      padding: var(--space-2);
+
+      & button {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-sm);
+        font-size: var(--font-timeline-compact);
+        line-height: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      & button:disabled {
+        opacity: 0.48;
+        cursor: default;
       }
     }
   }

@@ -111,6 +111,14 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
     if (savedBindings.toggleInspectorCollapse === undefined && defaults.bindings.fitScale === 'F') {
       defaults.bindings.fitScale = 'L';
     }
+    // Migrate legacy default splitAtCursor ('S') to '\' when trimLeftAtCursor/trimRightAtCursor were introduced on '[' / ']'.
+    if (
+      savedBindings.trimLeftAtCursor === undefined
+      && savedBindings.trimRightAtCursor === undefined
+      && defaults.bindings.splitAtCursor === 'S'
+    ) {
+      defaults.bindings.splitAtCursor = '\\';
+    }
   }
   return defaults;
 }

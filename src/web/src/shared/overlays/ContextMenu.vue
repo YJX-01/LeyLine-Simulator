@@ -10,6 +10,7 @@ const props = defineProps<{
   x: number;
   y: number;
   label: string;
+  compact?: boolean;
   options: {
     id: string;
     label: string;
@@ -109,6 +110,7 @@ onBeforeUnmount(() => {
       role="menu"
       tabindex="-1"
       :aria-label="label"
+      :data-density="compact ? 'compact' : undefined"
       :style="{ left: `${left}px`, top: `${top}px` }"
       @keydown="key"
       @contextmenu.prevent

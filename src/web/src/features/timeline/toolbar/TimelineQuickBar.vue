@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Project } from '@leyline/schema';
 import type {
   ActorStateVariableOption,
+  TimelineCutMode,
   TimelineQuickDamageOption,
 } from '../domain';
 import {
@@ -51,6 +52,11 @@ const props = defineProps<{
   quickDamages: readonly TimelineQuickDamageOption[];
   quickBuffs: readonly QuickBuffOption[];
   quickStates?: readonly ActorStateVariableOption[];
+  cutPreview?: {
+    count: number;
+    scope: 'selection' | 'playhead';
+    lockedReason?: string;
+  };
 }>();
 
 const emit = defineEmits<{
@@ -73,6 +79,9 @@ const emit = defineEmits<{
   'toggle-permanent-buffs': [];
   'open-repeat': [];
   'open-snippets': [];
+  'trim-left-at-cursor': [];
+  'split-at-cursor': [];
+  'trim-right-at-cursor': [];
   'update-orientation': [orientation: TimelineOrientation];
   'update-time-unit': [unit: TimeUnit];
   'update-fps': [fps: number];
@@ -104,6 +113,61 @@ const cycleModeKeyLabel = computed(() =>
 const zoomOutKey = computed(() => preferences.shortcutKeycap('zoomOut'));
 const zoomInKey = computed(() => preferences.shortcutKeycap('zoomIn'));
 const playKey = computed(() => preferences.shortcutKeycap('playPause'));
+function enabledShortcutKeycap(actionId: TimelineShortcutActionId): string {
+  return preferences.timelineShortcuts.enabled ? preferences.shortcutKeycap(actionId) : '';
+}
+
+const trimLeftKey = computed(() => enabledShortcutKeycap('trimLeftAtCursor'));
+const splitKey = computed(() => enabledShortcutKeycap('splitAtCursor'));
+const trimRightKey = computed(() => enabledShortcutKeycap('trimRightAtCursor'));
+const cutDisabled = computed(() => (props.cutPreview?.count ?? 0) === 0);
+
+function shortcutTitleSuffix(actionId: TimelineShortcutActionId): string {
+  if (!preferences.timelineShortcuts.enabled) return '';
+  const combo = preferences.timelineShortcuts.bindings[actionId] ?? '';
+  const keycap = formatShortcutKeycap(combo);
+  return keycap ? ` (${keycap})` : '';
+}
+
+const cutButtonMeta: Readonly<Record<TimelineCutMode, {
+  label: string;
+  actionId: TimelineShortcutActionId;
+  emptyHint: string;
+  describe: (scopeLabel: string, count: number, vertical: boolean) => string;
+}>> = {
+  'trim-left': {
+    label: '向左剪裁至播放头',
+    actionId: 'trimLeftAtCursor',
+    emptyHint: '将播放头移至可编辑的增益或状态卡片内部即可剪裁',
+    describe: (scopeLabel, count, vertical) =>
+      `裁掉播放头${vertical ? '上方' : '左侧'}，将${scopeLabel} ${count} 张增益/状态卡起点对齐播放头`,
+  },
+  split: {
+    label: '在播放头拆分',
+    actionId: 'splitAtCursor',
+    emptyHint: '将播放头移至可编辑的增益或状态卡片内部即可拆分',
+    describe: (scopeLabel, count) =>
+      `将${scopeLabel} ${count} 张增益/状态卡在播放头处一分为二`,
+  },
+  'trim-right': {
+    label: '向右剪裁至播放头',
+    actionId: 'trimRightAtCursor',
+    emptyHint: '将播放头移至可编辑的增益或状态卡片内部即可剪裁',
+    describe: (scopeLabel, count, vertical) =>
+      `裁掉播放头${vertical ? '下方' : '右侧'}，将${scopeLabel} ${count} 张增益/状态卡终点对齐播放头`,
+  },
+};
+
+function cutButtonTitle(mode: TimelineCutMode): string {
+  const meta = cutButtonMeta[mode];
+  const count = props.cutPreview?.count ?? 0;
+  const scopeLabel = props.cutPreview?.scope === 'selection' ? '所选' : '播放头处';
+  const title = `${meta.label}${shortcutTitleSuffix(meta.actionId)}`;
+  const detail = count > 0
+    ? meta.describe(scopeLabel, count, props.orientation === 'vertical')
+    : props.cutPreview?.lockedReason || meta.emptyHint;
+  return `${title}\n${detail}`;
+}
 
 const formattedCursorInput = computed(() => formatCursorInputValue(props.cursorMs, props.timeUnit, props.fps));
 const cursorStep = computed(() => cursorInputStep(props.timeUnit));
@@ -264,6 +328,59 @@ defineExpose({
       </div>
 
       <div class="meta-right">
+        <div
+          class="trim-cut-cluster"
+          :class="{ 'is-vertical': orientation === 'vertical' }"
+          role="group"
+          aria-label="播放头剪裁增益与状态"
+        >
+          <button
+            type="button"
+            data-testid="timeline-trim-left"
+            aria-label="向左剪裁至播放头"
+            :disabled="cutDisabled"
+            :title="cutButtonTitle('trim-left')"
+            @click="emit('trim-left-at-cursor')"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 3v18" />
+              <path d="M10 7h9v10h-9" />
+              <path d="M4 12h4M6 10l2 2-2 2" />
+            </svg>
+            <UiBadge v-if="trimLeftKey" variant="kbd">{{ trimLeftKey }}</UiBadge>
+          </button>
+          <button
+            type="button"
+            data-testid="timeline-split-cursor"
+            aria-label="在播放头拆分"
+            :disabled="cutDisabled"
+            :title="cutButtonTitle('split')"
+            @click="emit('split-at-cursor')"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v18" />
+              <path d="M9 7H4v10h5" />
+              <path d="M15 7h5v10h-5" />
+            </svg>
+            <UiBadge v-if="splitKey" variant="kbd">{{ splitKey }}</UiBadge>
+          </button>
+          <button
+            type="button"
+            data-testid="timeline-trim-right"
+            aria-label="向右剪裁至播放头"
+            :disabled="cutDisabled"
+            :title="cutButtonTitle('trim-right')"
+            @click="emit('trim-right-at-cursor')"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 3v18" />
+              <path d="M5 7h9v10H5" />
+              <path d="M20 12h-4M18 10l-2 2 2 2" />
+            </svg>
+            <UiBadge v-if="trimRightKey" variant="kbd">{{ trimRightKey }}</UiBadge>
+          </button>
+        </div>
+
         <ChoiceGroup
           joined
           small

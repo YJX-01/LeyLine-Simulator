@@ -98,14 +98,25 @@ export function applyTimelineStateOverrideEdit(
       }
       return { status: 'applied', changed: false };
     }
+    case 'trim-start': {
+      let changed = false;
+      axis.command(draft => {
+        changed = applyStateOverrideEdit(draft, edit).changed;
+      }, cmdOptions);
+      if (changed) {
+        editor.statusHint = '已向左剪裁状态条';
+        return { status: 'applied', changed: true, message: '已向左剪裁状态条' };
+      }
+      return { status: 'applied', changed: false };
+    }
     case 'trim-end': {
       let changed = false;
       axis.command(draft => {
         changed = applyStateOverrideEdit(draft, edit).changed;
       }, cmdOptions);
       if (changed) {
-        editor.statusHint = '已截断状态条';
-        return { status: 'applied', changed: true, message: '已截断状态条' };
+        editor.statusHint = '已向右剪裁状态条';
+        return { status: 'applied', changed: true, message: '已向右剪裁状态条' };
       }
       return { status: 'applied', changed: false };
     }

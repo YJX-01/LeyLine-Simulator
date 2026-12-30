@@ -417,3 +417,254 @@ test('splits a state bar on the same row, repeats the round, and round-trips a s
   await expect(page.locator('[data-testid="toast-item"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('supports trim/split cluster, playhead batch cut shortcuts, vertical icon rotation, and compact context menu', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.getByTestId('workspace-nav-timeline').click();
+  const timeline = page.getByRole('region', { name: '时间轴', exact: true });
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  await expect(editor).toBeVisible({ timeout: 25000 });
+
+  await timeline.getByRole('button', { name: '从队伍载入', exact: true }).first().click();
+  const teamPicker = page.getByRole('dialog', { name: '从队伍载入', exact: true });
+  await teamPicker.getByRole('button', { name: '选择队伍 芭芭拉状态示例队', exact: true }).click();
+  await expect(teamPicker).toHaveCount(0);
+  await expect(editor.getByTestId('timeline-actor-header')).toHaveCount(1);
+
+  const canvas = editor.getByTestId('timeline-canvas-scroll');
+  const cursorInput = editor.getByLabel('标注光标时间', { exact: true });
+  const setCursorSec = async (sec: number) => {
+    await cursorInput.fill(String(sec));
+    await cursorInput.press('Enter');
+    await expect(cursorInput).toHaveValue(sec.toFixed(2));
+  };
+
+  // Record Barbara E so Singing Loop state bar is projected on the state lane.
+  await canvas.focus();
+  await page.keyboard.press('e');
+  await expect(editor.locator('[data-testid="timeline-record"][data-record-kind="action"]')).toHaveCount(1);
+
+  const ensureLayerOn = async (name: '增益层' | '状态层') => {
+    const toggle = editor.getByRole('button', { name, exact: true });
+    if ((await toggle.getAttribute('aria-pressed')) !== 'true') {
+      await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  };
+  await ensureLayerOn('增益层');
+  await ensureLayerOn('状态层');
+
+  // Switch input mode to Buffs and insert a finite 0s-12s buff card via the picker.
+  await editor.getByRole('button', { name: '当前快捷输入模式', exact: true }).click();
+  await page.locator('[data-mode-id="buffs"]').click();
+  await editor.getByRole('button', { name: '更多增益', exact: true }).click();
+  const buffPicker = page.getByRole('dialog', { name: '选择增益', exact: true });
+  await buffPicker.getByLabel('增益起始时间（秒）', { exact: true }).fill('0');
+  await buffPicker.getByLabel('增益持续时长（秒）', { exact: true }).fill('12');
+  await buffPicker.locator('[data-card-action="select"]', { hasText: '讨龙切人接力加攻' }).click();
+  await expect(buffPicker).toHaveCount(0);
+
+  const readCutItems = async (): Promise<{
+    buffs: { id: string; startMs: number; endMs: number }[];
+    states: { id: string; startMs: number; endMs: number | null }[];
+  }> => page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useTimelineProjectStore } = await import('/src/entities/project/stores/timeline-project.ts');
+    const store = useTimelineProjectStore();
+    const bySpan = (a: { id: string; startMs: number; endMs: number | null }, b: { id: string; startMs: number; endMs: number | null }) =>
+      a.startMs - b.startMs || (a.endMs ?? Infinity) - (b.endMs ?? Infinity) || a.id.localeCompare(b.id);
+    const buffs = (store.project.buffs ?? [])
+      .map((entry: { id: string; startMs: number; endMs: number }) => ({
+        id: entry.id,
+        startMs: entry.startMs,
+        endMs: entry.endMs,
+      }))
+      .sort(bySpan);
+    const states = (store.project.stateOverrides ?? [])
+      .map((entry: { id: string; startMs: number; endMs?: number }) => ({
+        id: entry.id,
+        startMs: entry.startMs,
+        endMs: (entry.endMs ?? null) as number | null,
+      }))
+      .sort(bySpan);
+    return { buffs, states };
+  });
+
+  const initial = await readCutItems();
+  expect(initial.buffs).toHaveLength(1);
+  expect(initial.states).toHaveLength(1);
+  expect(initial.buffs[0]).toMatchObject({ startMs: 0, endMs: 12000 });
+  expect(initial.states[0].startMs).toBe(0);
+  const initialStateEndMs = initial.states[0].endMs;
+  expect(initialStateEndMs).not.toBeNull();
+  expect(initialStateEndMs!).toBeGreaterThan(8000);
+
+  // Verify trim/split cluster visibility and placement to the left of the orientation toggle.
+  const cluster = editor.locator('.trim-cut-cluster');
+  const trimLeftBtn = editor.getByTestId('timeline-trim-left');
+  const splitBtn = editor.getByTestId('timeline-split-cursor');
+  const trimRightBtn = editor.getByTestId('timeline-trim-right');
+  const orientChoice = editor.locator('.orient-choice');
+  await expect(trimLeftBtn).toBeVisible();
+  await expect(splitBtn).toBeVisible();
+  await expect(trimRightBtn).toBeVisible();
+  const trimRightBox = await trimRightBtn.boundingBox();
+  const orientBox = await orientChoice.boundingBox();
+  expect(trimRightBox).not.toBeNull();
+  expect(orientBox).not.toBeNull();
+  expect(trimRightBox!.x + trimRightBox!.width).toBeLessThanOrEqual(orientBox!.x + 2);
+
+  // Playhead at card edge (0.00s): all three buttons are disabled.
+  await setCursorSec(0);
+  await expect(trimLeftBtn).toBeDisabled();
+  await expect(splitBtn).toBeDisabled();
+  await expect(trimRightBtn).toBeDisabled();
+
+  // Playhead inside both cards (4.00s) with no selection: buttons enable, trim-left updates both, Ctrl+Z restores both.
+  await setCursorSec(4);
+  await canvas.focus();
+  await page.keyboard.press('Escape');
+  await expect(editor.locator('.buff-bar.selected')).toHaveCount(0);
+  await expect(editor.locator('.state-bar.selected')).toHaveCount(0);
+  await expect(trimLeftBtn).toBeEnabled();
+  await expect(splitBtn).toBeEnabled();
+  await expect(trimRightBtn).toBeEnabled();
+
+  await trimLeftBtn.click();
+  await expect.poll(readCutItems).toEqual({
+    buffs: [{ id: initial.buffs[0].id, startMs: 4000, endMs: 12000 }],
+    states: [{ id: initial.states[0].id, startMs: 4000, endMs: initialStateEndMs }],
+  });
+
+  await canvas.focus();
+  await page.keyboard.press('Control+z');
+  await expect.poll(readCutItems).toEqual(initial);
+
+  // Unselected batch split/trim shortcuts: '\' at 6.00s, ']' at 8.00s, '[' at 2.00s.
+  await setCursorSec(6);
+  await canvas.focus();
+  await page.keyboard.press('\\');
+  await expect.poll(async () => {
+    const snap = await readCutItems();
+    return { buffCount: snap.buffs.length, stateCount: snap.states.length };
+  }).toEqual({ buffCount: 2, stateCount: 2 });
+  await expect(editor.locator('.buff-bar.selected')).toHaveCount(0);
+  await expect(editor.locator('.state-bar.selected')).toHaveCount(0);
+  const afterSplit = await readCutItems();
+  expect(afterSplit.buffs.map(item => [item.startMs, item.endMs])).toEqual([[0, 6000], [6000, 12000]]);
+  expect(afterSplit.states.map(item => [item.startMs, item.endMs])).toEqual([[0, 6000], [6000, initialStateEndMs]]);
+
+  await setCursorSec(8);
+  await canvas.focus();
+  await page.keyboard.press(']');
+  await expect.poll(async () => {
+    const snap = await readCutItems();
+    return {
+      buffs: snap.buffs.map(item => [item.startMs, item.endMs]),
+      states: snap.states.map(item => [item.startMs, item.endMs]),
+    };
+  }).toEqual({
+    buffs: [[0, 6000], [6000, 8000]],
+    states: [[0, 6000], [6000, 8000]],
+  });
+
+  await setCursorSec(2);
+  await canvas.focus();
+  await page.keyboard.press('[');
+  const afterBatchTrim = await readCutItems();
+  expect(afterBatchTrim.buffs.map(item => [item.startMs, item.endMs])).toEqual([[2000, 6000], [6000, 8000]]);
+  expect(afterBatchTrim.states.map(item => [item.startMs, item.endMs])).toEqual([[2000, 6000], [6000, 8000]]);
+
+  // Vertical orientation rotates all three cut cluster SVG icons by 90deg.
+  await orientChoice.getByRole('button', { name: '竖排', exact: true }).click();
+  await expect(cluster).toHaveClass(/\bis-vertical\b/);
+  const transforms = await cluster.locator('button svg').evaluateAll(els =>
+    els.map(el => getComputedStyle(el).transform),
+  );
+  expect(transforms).toEqual([
+    'matrix(0, 1, -1, 0, 0, 0)',
+    'matrix(0, 1, -1, 0, 0, 0)',
+    'matrix(0, 1, -1, 0, 0, 0)',
+  ]);
+  await orientChoice.getByRole('button', { name: '横排', exact: true }).click();
+  await expect(cluster).not.toHaveClass(/\bis-vertical\b/);
+
+  // Compact context menu with symmetric trim/split items on both buff and state cards.
+  const firstBuffId = afterBatchTrim.buffs[0].id;
+  const firstStateId = afterBatchTrim.states[0].id;
+  const firstBuffBar = editor.locator(`.buff-bar[data-record-id="${firstBuffId}"]`);
+  const firstStateBar = editor.locator(`.state-bar[data-record-id="${firstStateId}"]`);
+  const assertCompactCutMenu = async (expectedEnabled: boolean) => {
+    const menu = page.locator('[role="menu"]');
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute('data-density', 'compact');
+    const menuItemMetrics = await menu.locator('[role="menuitem"]').evaluateAll(els =>
+      els.map(el => {
+        const style = getComputedStyle(el);
+        return { fontSize: style.fontSize, height: style.height };
+      }),
+    );
+    expect(menuItemMetrics.length).toBeGreaterThanOrEqual(3);
+    expect(menuItemMetrics.every(metric => metric.fontSize === '12px')).toBe(true);
+    expect(menuItemMetrics.every(metric => metric.height === '28px')).toBe(true);
+    for (const action of ['trim-start', 'split-at-cursor', 'trim-end']) {
+      const item = menu.locator(`[data-action="${action}"]`);
+      await expect(item).toBeVisible();
+      if (expectedEnabled) await expect(item).toBeEnabled();
+      else await expect(item).toBeDisabled();
+    }
+    return menu;
+  };
+
+  await setCursorSec(4);
+  await firstBuffBar.click({ button: 'right' });
+  const buffMenuInside = await assertCompactCutMenu(true);
+  await buffMenuInside.locator('[data-action="trim-end"]').click();
+  await expect.poll(async () => (await readCutItems()).buffs.find(item => item.id === firstBuffId)).toEqual({
+    id: firstBuffId,
+    startMs: 2000,
+    endMs: 4000,
+  });
+
+  await firstStateBar.click({ button: 'right' });
+  const stateMenuInside = await assertCompactCutMenu(true);
+  await stateMenuInside.locator('[data-action="trim-start"]').click();
+  await expect.poll(async () => (await readCutItems()).states.find(item => item.id === firstStateId)).toEqual({
+    id: firstStateId,
+    startMs: 4000,
+    endMs: 6000,
+  });
+
+  // Move playhead outside both cards and verify all three menu actions become disabled.
+  await setCursorSec(1);
+  await firstBuffBar.click({ button: 'right' });
+  await assertCompactCutMenu(false);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[role="menu"]')).toHaveCount(0);
+
+  await firstStateBar.click({ button: 'right' });
+  await assertCompactCutMenu(false);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[role="menu"]')).toHaveCount(0);
+
+  // Header "更多" dropdown also uses compact menu density and 12px / 28px items.
+  await timeline.getByRole('button', { name: '更多', exact: true }).click();
+  const moreMenu = page.locator('[role="menu"]');
+  await expect(moreMenu).toBeVisible();
+  await expect(moreMenu).toHaveAttribute('data-density', 'compact');
+  const moreMenuItemMetrics = await moreMenu.locator('[role="menuitem"]').evaluateAll(els =>
+    els.map(el => {
+      const style = getComputedStyle(el);
+      return { fontSize: style.fontSize, height: style.height };
+    }),
+  );
+  expect(moreMenuItemMetrics.length).toBeGreaterThan(0);
+  expect(moreMenuItemMetrics.every(metric => metric.fontSize === '12px')).toBe(true);
+  expect(moreMenuItemMetrics.every(metric => metric.height === '28px')).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[role="menu"]')).toHaveCount(0);
+
+  expect(errors).toEqual([]);
+});
