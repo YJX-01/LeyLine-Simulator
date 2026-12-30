@@ -8,17 +8,13 @@
   },
   "stances": [
     {
-      "id": "love",
-      "role": "alt",
-      "entersOnActionIds": [
-        "anastasya.skill.tap"
-      ]
-    },
-    {
       "id": "honor",
       "role": "enhanced",
       "entersOnActionIds": [
         "anastasya.skill.hold"
+      ],
+      "exitsOnActionIds": [
+        "anastasya.skill.tap"
       ]
     }
   ],
@@ -1334,9 +1330,7 @@
       "skillId": "anastasya.burst",
       "kind": "skill",
       "variant": "triumph",
-      "stance": "love",
       "layer": "L3",
-      "slotOrder": 1,
       "durationMs": 433,
       "cancelAfterMs": 433,
       "frames": {
@@ -1547,7 +1541,6 @@
       "skillId": "anastasya.burst",
       "kind": "burst",
       "variant": "love",
-      "slotOrder": 1,
       "durationMs": 1817,
       "cancelAfterMs": 1817,
       "frames": {
@@ -1617,7 +1610,7 @@
       "skillId": "anastasya.burst",
       "kind": "burst",
       "variant": "honor",
-      "slotOrder": 2,
+      "stance": "honor",
       "durationMs": 1800,
       "cancelAfterMs": 1767,
       "frames": {

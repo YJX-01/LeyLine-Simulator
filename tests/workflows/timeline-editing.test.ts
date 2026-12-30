@@ -817,6 +817,20 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     };
 
     const selfBuff = await setupAnastasyaSkill(anaTeam, anaId, 'anastasya.skill.hold');
+    // Anastasya uses 2 stances (常态 / 强化态): hold enters honor, tap exits honor; L3 特E and Q follow the active stance.
+    const anaBasePalette = buildActorActionPalette(anaTeam, anaId, null, 1);
+    expect(anaBasePalette.stances.map(s => [s.id, s.label])).toEqual([['__base__', '常态'], ['honor', '强化态']]);
+    expect(anaBasePalette.stances[1].entersOnActionIds).toEqual(['anastasya.skill.hold']);
+    expect(anaBasePalette.stances[1].exitsOnActionIds).toEqual(['anastasya.skill.tap']);
+    expect(anaBasePalette.l3Specials.find(s => s.slotId === 'special-skill')?.options.map(o => o.actionId)).toEqual(['anastasya.skill.triumph']);
+    expect(anaBasePalette.l2Core.find(s => s.slotId === 'burst')?.options.map(o => o.actionId)).toEqual(['anastasya.burst.love']);
+    const anaHonorPalette = buildActorActionPalette(anaTeam, anaId, 'honor', 1);
+    expect(anaHonorPalette.l3Specials.find(s => s.slotId === 'special-skill')?.options.map(o => o.actionId)).toEqual([
+      'anastasya.skill.doom',
+      'anastasya.skill.doom.2',
+      'anastasya.skill.doom.3',
+    ]);
+    expect(anaHonorPalette.l2Core.find(s => s.slotId === 'burst')?.options.map(o => o.actionId)).toEqual(['anastasya.burst.honor']);
     const unsealedEval = evaluateTimeline(anaTeam);
     const unsealedBar = projectTimelineBuffBars(anaTeam, unsealedEval).byActor.get(anaId)!.find(b => b.recordId === selfBuff.id)!;
     const unsealed = buildTimelineBuffInspection(anaTeam, unsealedEval, unsealedBar);

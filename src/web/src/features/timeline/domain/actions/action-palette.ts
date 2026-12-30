@@ -91,11 +91,14 @@ function resolveActorStances(
       entersOnActionIds: [],
       exitsOnActionIds: [],
     });
-    explicitStances.forEach((stance, idx) => {
+    const totalEnhanced = explicitStances.filter(s => s.role !== 'alt').length;
+    let altCount = 0;
+    let enhancedCount = 0;
+    explicitStances.forEach(stance => {
       const label = stance.role === 'alt'
-        ? `态${idx + 2}`
-        : explicitStances.length > 1
-          ? `强化态${idx + 1}`
+        ? `态${++altCount + 1}`
+        : totalEnhanced > 1
+          ? `强化态${++enhancedCount}`
           : '强化态';
       stances.push({
         id: stance.id,
