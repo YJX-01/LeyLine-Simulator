@@ -3,7 +3,6 @@ import type { Project, StateOverride, TimelineBuff } from '@leyline/schema';
 import {
   editProjectBuff,
   type EditableLayerId,
-  type TimelineLayerId,
 } from '../../../../entities/project/timeline';
 import {
   applyStateOverrideEdit,
@@ -19,7 +18,7 @@ type TimelineCutTarget =
   | { kind: 'state'; id: string; actorId: string };
 
 interface TimelineCutResolution {
-  scope: 'selection' | 'playhead';
+  hasSelection: boolean;
   targets: TimelineCutTarget[];
   lockedLayers: EditableLayerId[];
 }
@@ -62,9 +61,7 @@ export function resolveTimelineCutTargets(params: {
   selectedIds: readonly string[];
   selectedBuffBarId?: string;
   selectedStateItemId?: string;
-  visibleLayers: Readonly<Record<TimelineLayerId, boolean>>;
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>;
-  collapsedActors: Readonly<Record<string, boolean>>;
 }): TimelineCutResolution {
   const {
     project,
@@ -73,9 +70,7 @@ export function resolveTimelineCutTargets(params: {
     selectedIds,
     selectedBuffBarId,
     selectedStateItemId,
-    visibleLayers,
     lockedLayers,
-    collapsedActors,
   } = params;
   const cutMs = Math.round(cursorMs);
   const buffsById = new Map<string, TimelineBuff>((project.buffs ?? []).map(entry => [entry.id, entry]));
@@ -116,74 +111,43 @@ export function resolveTimelineCutTargets(params: {
     pushSelected('state', selectedStateItemId);
   }
 
+  if (selectedEditable.length === 0) {
+    return {
+      hasSelection: false,
+      targets: [],
+      lockedLayers: [],
+    };
+  }
+
   const targets: TimelineCutTarget[] = [];
   let hasLockedBuffs = false;
   let hasLockedState = false;
 
-  const considerBuff = (entry: TimelineBuff | undefined, bar: ProjectedBuffBar | undefined) => {
-    if (!entry || !(cutMs > entry.startMs && cutMs < entry.endMs)) return;
-    if (lockedLayers.buffs) {
-      hasLockedBuffs = true;
-      return;
-    }
-    targets.push(toBuffCutTarget(entry, bar));
-  };
-
-  const considerState = (entry: StateOverride | undefined) => {
-    if (!entry || !(cutMs > entry.startMs && cutMs < effectiveStateOverrideEndMs(project.stateOverrides, entry))) {
-      return;
-    }
-    if (lockedLayers.state) {
-      hasLockedState = true;
-      return;
-    }
-    targets.push({ kind: 'state', id: entry.id, actorId: entry.actor });
-  };
-
-  if (selectedEditable.length > 0) {
-    for (const ref of selectedEditable) {
-      if (ref.kind === 'buff') {
-        const bar = selectedBuffBar?.recordId === ref.id ? selectedBuffBar : barByRecordId.get(ref.id);
-        considerBuff(buffsById.get(ref.id), bar);
-      } else {
-        considerState(statesById.get(ref.id));
+  for (const ref of selectedEditable) {
+    if (ref.kind === 'buff') {
+      const entry = buffsById.get(ref.id);
+      if (!entry || !(cutMs > entry.startMs && cutMs < entry.endMs)) continue;
+      if (lockedLayers.buffs) {
+        hasLockedBuffs = true;
+        continue;
       }
-    }
-    return {
-      scope: 'selection',
-      targets,
-      lockedLayers: buildBlockedLayers(hasLockedBuffs, hasLockedState),
-    };
-  }
-
-  if (visibleLayers.buffs) {
-    const seenBuffIds = new Set<string>();
-    const considerBar = (bar: ProjectedBuffBar) => {
-      if (!isEditableBuffBar(bar) || seenBuffIds.has(bar.recordId)) return;
-      seenBuffIds.add(bar.recordId);
-      considerBuff(buffsById.get(bar.recordId), bar);
-    };
-    for (const bar of projection.globalBuffs) considerBar(bar);
-    for (const [actorId, lane] of projection.byActor.entries()) {
-      if (collapsedActors[actorId]) continue;
-      for (const bar of lane.buffs) considerBar(bar);
-    }
-  }
-
-  if (visibleLayers.state) {
-    const seenStateIds = new Set<string>();
-    for (const [actorId, lane] of projection.byActor.entries()) {
-      if (collapsedActors[actorId]) continue;
-      for (const item of lane.states) {
-        if (seenStateIds.has(item.overrideId)) continue;
-        seenStateIds.add(item.overrideId);
-        considerState(statesById.get(item.overrideId));
+      const bar = selectedBuffBar?.recordId === ref.id ? selectedBuffBar : barByRecordId.get(ref.id);
+      targets.push(toBuffCutTarget(entry, bar));
+    } else {
+      const entry = statesById.get(ref.id);
+      if (!entry || !(cutMs > entry.startMs && cutMs < effectiveStateOverrideEndMs(project.stateOverrides, entry))) {
+        continue;
       }
+      if (lockedLayers.state) {
+        hasLockedState = true;
+        continue;
+      }
+      targets.push({ kind: 'state', id: entry.id, actorId: entry.actor });
     }
   }
 
   return {
-    scope: 'playhead',
+    hasSelection: true,
     targets,
     lockedLayers: buildBlockedLayers(hasLockedBuffs, hasLockedState),
   };

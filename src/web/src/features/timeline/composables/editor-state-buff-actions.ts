@@ -480,9 +480,7 @@ export function createTimelineEditorStateBuffActions(ctx: {
       selectedIds: editor.selectedIds,
       selectedBuffBarId: editor.selectedBuffBarId,
       selectedStateItemId: editor.selectedStateItemId,
-      visibleLayers: editor.visibleLayers,
       lockedLayers: editor.lockedLayers,
-      collapsedActors: editor.collapsedActors,
     });
     if (resolution.targets.length === 0) {
       if (resolution.lockedLayers.length > 0) {
@@ -501,7 +499,7 @@ export function createTimelineEditorStateBuffActions(ctx: {
         cutResult = applyTimelineCutAtCursor(draft, resolution.targets, mode, cutMs);
       }, { skipSpawn: true, skipBuffSpawn: true, skipStateSpawn: true });
       if (cutResult.affectedCount === 0) return false;
-      if (mode === 'split' && resolution.scope === 'selection' && cutResult.createdIds.length > 0) {
+      if (mode === 'split' && cutResult.createdIds.length > 0) {
         if (cutResult.createdIds.length === 1) {
           if (cutResult.createdBuffs.length === 1) {
             const created = cutResult.createdBuffs[0];

@@ -404,7 +404,7 @@
       min-width: 18px;
       height: 18px;
       min-height: 18px;
-      padding: 0 var(--space-2);
+      padding: 0 var(--space-2) var(--space-1);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       background: var(--surface-glass);
@@ -414,11 +414,39 @@
       line-height: 1;
       box-shadow: inset 0 -1px 0 var(--surface-active);
 
+      & > span {
+        display: inline-block;
+      }
+
+      &[data-kbd-glyph='bracket-left'] > span {
+        transform: translate(-0.5px, -1px);
+      }
+
+      &[data-kbd-glyph='bracket-right'] > span {
+        transform: translate(0.5px, -1px);
+      }
+
+      &[data-kbd-glyph='backslash'] > span {
+        transform: translateY(-0.75px);
+      }
+
+      &[data-kbd-glyph='backtick'] > span {
+        transform: translateY(2.5px);
+      }
+
+      &[data-kbd-glyph='minus'] > span {
+        transform: translateY(-0.75px);
+      }
+
+      &[data-kbd-glyph='plus'] > span {
+        transform: translateY(-0.5px);
+      }
+
       &[data-size='sm'] {
         min-width: 15px;
         height: 15px;
         min-height: 15px;
-        padding: 0 3px;
+        padding: 0 3px 1px;
         font-size: var(--font-badge-mini);
         border-radius: 3px;
       }

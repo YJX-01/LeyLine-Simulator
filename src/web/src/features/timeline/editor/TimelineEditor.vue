@@ -161,13 +161,11 @@ const cutPreview = computed(() => {
     selectedIds: editor.selectedIds,
     selectedBuffBarId: editor.selectedBuffBarId,
     selectedStateItemId: editor.selectedStateItemId,
-    visibleLayers: editor.visibleLayers,
     lockedLayers: editor.lockedLayers,
-    collapsedActors: editor.collapsedActors,
   });
   return {
     count: resolved.targets.length,
-    scope: resolved.scope,
+    hasSelection: resolved.hasSelection,
     ...(resolved.targets.length === 0 && resolved.lockedLayers.length > 0
       ? { lockedReason: formatLockedLayerMessage(resolved.lockedLayers, false) }
       : {}),

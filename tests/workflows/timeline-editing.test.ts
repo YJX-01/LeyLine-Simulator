@@ -1458,7 +1458,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     expect(store.project.stateOverrides).toEqual(unboundedSnapshot);
   });
 
-  it('handles multi-selection batches, global playhead scope, single-undo rollback, selection updates, and layer locks', () => {
+  it('handles multi-selection batches, empty-selection guard, single-undo rollback, selection updates, and layer locks', () => {
     const project = createEmptyProject('cut-scope-matrix', newTimelineTiming());
     project.enemy = createDefaultEnemy();
     const d1 = addActorFromBuild(project, structuredClone(aetherDendro), '草主1');
@@ -1592,91 +1592,61 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     expect(newGlobalTailBar.laneId).toBe('global');
     store.undo();
 
-    // Global playhead scope: collapsed actor, hidden layer, and permanent buffs are skipped;
-    // visible uncollapsed buffs/states, global buff, and disabled cards are hit in one undo.
-    editor.collapsedActors = { [d2]: true };
-    editor.visibleLayers.state = false;
+    // Empty selection, permanent-buff-only selection, and non-cuttable action selection must not cut anything.
     editor.setSelection([]);
     store.selectedId = '';
-    editor.setCursor(2000);
-    const hiddenStateResolution = resolveTimelineCutTargets({
+    editor.setCursor(3000);
+    const emptyResolution = resolveTimelineCutTargets({
       project: store.project,
       projection: projection.value,
-      cursorMs: 2000,
+      cursorMs: 3000,
       selectedIds: editor.selectedIds,
       selectedBuffBarId: editor.selectedBuffBarId,
       selectedStateItemId: editor.selectedStateItemId,
-      visibleLayers: editor.visibleLayers,
       lockedLayers: editor.lockedLayers,
-      collapsedActors: editor.collapsedActors,
     });
-    expect(hiddenStateResolution.scope).toBe('playhead');
-    expect(new Set(hiddenStateResolution.targets.map(target => target.id))).toEqual(new Set([bVis, bGlobal, bDisabled]));
-    expect(actions.handleTrimLeftAtCursor()).toBe(true);
-    expect(store.project.buffs!.find(entry => entry.id === bVis)).toMatchObject({ startMs: 2000, endMs: 5000 });
-    expect(store.project.buffs!.find(entry => entry.id === bGlobal)).toMatchObject({ startMs: 2000, endMs: 5000 });
-    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ startMs: 2000, endMs: 5000, disabled: true });
-    expect(store.project.buffs!.find(entry => entry.id === bCollapsed)).toMatchObject({ startMs: 1000, endMs: 5000 });
+    expect(emptyResolution).toEqual({ hasSelection: false, targets: [], lockedLayers: [] });
+    expect(actions.handleTrimLeftAtCursor()).toBe(false);
+    expect(actions.handleSplitAtCursor()).toBe(false);
+    expect(actions.handleTrimRightAtCursor()).toBe(false);
+    expect(store.project.buffs).toEqual(initialBuffs);
     expect(store.project.stateOverrides).toEqual(initialStates);
-    expect(projection.value.globalBuffs.filter(bar => bar.meta.permanent).map(bar => bar.id)).toEqual(permanentBars.map(bar => bar.id));
-    expect(editor.selectedIds).toEqual([]);
-    expect(store.selectedId).toBe('');
-    store.undo();
-    expect(store.project.buffs).toEqual(initialBuffs);
 
-    // Empty selection split preserves empty selection and rolls back in one undo.
-    editor.setSelection([]);
-    store.selectedId = '';
-    editor.setCursor(3000);
-    expect(actions.handleSplitAtCursor()).toBe(true);
-    expect(store.project.buffs!.filter(entry => !initialBuffs!.some(orig => orig.id === entry.id))).toHaveLength(3);
-    expect(editor.selectedIds).toEqual([]);
-    expect(store.selectedId).toBe('');
-    store.undo();
+    actions.handleSelectBuffBar(permanentBars[0], false, false);
+    expect(actions.handleTrimLeftAtCursor()).toBe(false);
+    expect(actions.handleSplitAtCursor()).toBe(false);
+    expect(actions.handleTrimRightAtCursor()).toBe(false);
     expect(store.project.buffs).toEqual(initialBuffs);
+    expect(store.project.stateOverrides).toEqual(initialStates);
 
-    // Non-cuttable selection (only an action record) falls back to playhead scope and preserves action selection.
-    editor.visibleLayers.state = true;
     editor.setSelection([actRec]);
     store.selectedId = actRec;
-    editor.setCursor(2000);
-    expect(actions.handleTrimLeftAtCursor()).toBe(true);
-    expect(store.project.buffs!.find(entry => entry.id === bVis)?.startMs).toBe(2000);
-    expect(store.project.buffs!.find(entry => entry.id === bGlobal)?.startMs).toBe(2000);
-    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ startMs: 2000, disabled: true });
-    expect(store.project.buffs!.find(entry => entry.id === bCollapsed)?.startMs).toBe(1000);
-    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-vis')?.startMs).toBe(2000);
-    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-disabled')).toMatchObject({ startMs: 2000, disabled: true });
-    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-collapsed')?.startMs).toBe(1000);
-    expect(editor.selectedIds).toEqual([actRec]);
-    expect(store.selectedId).toBe(actRec);
-    store.undo();
+    const actionOnlyResolution = resolveTimelineCutTargets({
+      project: store.project,
+      projection: projection.value,
+      cursorMs: 3000,
+      selectedIds: editor.selectedIds,
+      selectedBuffBarId: editor.selectedBuffBarId,
+      selectedStateItemId: editor.selectedStateItemId,
+      lockedLayers: editor.lockedLayers,
+    });
+    expect(actionOnlyResolution).toEqual({ hasSelection: false, targets: [], lockedLayers: [] });
+    expect(actions.handleTrimLeftAtCursor()).toBe(false);
+    expect(actions.handleSplitAtCursor()).toBe(false);
+    expect(actions.handleTrimRightAtCursor()).toBe(false);
     expect(store.project.buffs).toEqual(initialBuffs);
     expect(store.project.stateOverrides).toEqual(initialStates);
-
-    editor.setCursor(4000);
-    expect(actions.handleTrimRightAtCursor()).toBe(true);
-    expect(store.project.buffs!.find(entry => entry.id === bVis)?.endMs).toBe(4000);
-    expect(store.project.buffs!.find(entry => entry.id === bGlobal)?.endMs).toBe(4000);
-    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ endMs: 4000, disabled: true });
-    expect(store.project.buffs!.find(entry => entry.id === bCollapsed)?.endMs).toBe(5000);
-    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-vis')?.endMs).toBe(4000);
-    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-disabled')).toMatchObject({ endMs: 4000, disabled: true });
-    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-collapsed')?.endMs).toBe(5000);
     expect(editor.selectedIds).toEqual([actRec]);
     expect(store.selectedId).toBe(actRec);
-    store.undo();
-    expect(store.project.buffs).toEqual(initialBuffs);
-    expect(store.project.stateOverrides).toEqual(initialStates);
 
+    // Non-selected buff/state cards stay untouched when only a subset is selected.
+    editor.setSelection([bVis, bGlobal]);
     editor.setCursor(3000);
     expect(actions.handleSplitAtCursor()).toBe(true);
-    expect(store.project.buffs!.filter(entry => !initialBuffs!.some(orig => orig.id === entry.id))).toHaveLength(3);
-    expect(store.project.stateOverrides!.filter(entry => !initialStates!.some(orig => orig.id === entry.id))).toHaveLength(2);
+    expect(store.project.buffs!.filter(entry => !initialBuffs!.some(orig => orig.id === entry.id))).toHaveLength(2);
     expect(store.project.buffs!.find(entry => entry.id === bCollapsed)).toMatchObject({ startMs: 1000, endMs: 5000 });
-    expect(store.project.stateOverrides!.find(entry => entry.id === 'st-collapsed')).toMatchObject({ startMs: 1000, endMs: 5000 });
-    expect(editor.selectedIds).toEqual([actRec]);
-    expect(store.selectedId).toBe(actRec);
+    expect(store.project.buffs!.find(entry => entry.id === bDisabled)).toMatchObject({ startMs: 1000, endMs: 5000, disabled: true });
+    expect(store.project.stateOverrides).toEqual(initialStates);
     store.undo();
     expect(store.project.buffs).toEqual(initialBuffs);
     expect(store.project.stateOverrides).toEqual(initialStates);

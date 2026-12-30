@@ -54,7 +54,7 @@ const props = defineProps<{
   quickStates?: readonly ActorStateVariableOption[];
   cutPreview?: {
     count: number;
-    scope: 'selection' | 'playhead';
+    hasSelection: boolean;
     lockedReason?: string;
   };
 }>();
@@ -131,41 +131,43 @@ function shortcutTitleSuffix(actionId: TimelineShortcutActionId): string {
 
 const cutButtonMeta: Readonly<Record<TimelineCutMode, {
   label: string;
+  verb: string;
   actionId: TimelineShortcutActionId;
-  emptyHint: string;
-  describe: (scopeLabel: string, count: number, vertical: boolean) => string;
+  describe: (count: number, vertical: boolean) => string;
 }>> = {
   'trim-left': {
     label: '向左剪裁至播放头',
+    verb: '剪裁',
     actionId: 'trimLeftAtCursor',
-    emptyHint: '将播放头移至可编辑的增益或状态卡片内部即可剪裁',
-    describe: (scopeLabel, count, vertical) =>
-      `裁掉播放头${vertical ? '上方' : '左侧'}，将${scopeLabel} ${count} 张增益/状态卡起点对齐播放头`,
+    describe: (count, vertical) =>
+      `裁掉播放头${vertical ? '上方' : '左侧'}，将所选 ${count} 张增益/状态卡起点对齐播放头`,
   },
   split: {
     label: '在播放头拆分',
+    verb: '拆分',
     actionId: 'splitAtCursor',
-    emptyHint: '将播放头移至可编辑的增益或状态卡片内部即可拆分',
-    describe: (scopeLabel, count) =>
-      `将${scopeLabel} ${count} 张增益/状态卡在播放头处一分为二`,
+    describe: count =>
+      `将所选 ${count} 张增益/状态卡在播放头处一分为二`,
   },
   'trim-right': {
     label: '向右剪裁至播放头',
+    verb: '剪裁',
     actionId: 'trimRightAtCursor',
-    emptyHint: '将播放头移至可编辑的增益或状态卡片内部即可剪裁',
-    describe: (scopeLabel, count, vertical) =>
-      `裁掉播放头${vertical ? '下方' : '右侧'}，将${scopeLabel} ${count} 张增益/状态卡终点对齐播放头`,
+    describe: (count, vertical) =>
+      `裁掉播放头${vertical ? '下方' : '右侧'}，将所选 ${count} 张增益/状态卡终点对齐播放头`,
   },
 };
 
 function cutButtonTitle(mode: TimelineCutMode): string {
   const meta = cutButtonMeta[mode];
   const count = props.cutPreview?.count ?? 0;
-  const scopeLabel = props.cutPreview?.scope === 'selection' ? '所选' : '播放头处';
   const title = `${meta.label}${shortcutTitleSuffix(meta.actionId)}`;
   const detail = count > 0
-    ? meta.describe(scopeLabel, count, props.orientation === 'vertical')
-    : props.cutPreview?.lockedReason || meta.emptyHint;
+    ? meta.describe(count, props.orientation === 'vertical')
+    : props.cutPreview?.lockedReason
+      || (props.cutPreview?.hasSelection
+        ? `将播放头移至所选增益或状态卡片内部即可${meta.verb}`
+        : `请先选中要${meta.verb}的增益或状态卡片`);
   return `${title}\n${detail}`;
 }
 

@@ -522,12 +522,31 @@ test('supports trim/split cluster, playhead batch cut shortcuts, vertical icon r
   await expect(splitBtn).toBeDisabled();
   await expect(trimRightBtn).toBeDisabled();
 
-  // Playhead inside both cards (4.00s) with no selection: buttons enable, trim-left updates both, Ctrl+Z restores both.
+  // Playhead inside both cards (4.00s) with NO buff/state selected: all three buttons stay disabled and shortcuts are no-op.
   await setCursorSec(4);
   await canvas.focus();
   await page.keyboard.press('Escape');
   await expect(editor.locator('.buff-bar.selected')).toHaveCount(0);
   await expect(editor.locator('.state-bar.selected')).toHaveCount(0);
+  await expect(trimLeftBtn).toBeDisabled();
+  await expect(splitBtn).toBeDisabled();
+  await expect(trimRightBtn).toBeDisabled();
+  await page.keyboard.press('[');
+  await page.keyboard.press('\\');
+  await page.keyboard.press(']');
+  await page.keyboard.press('s');
+  expect(await readCutItems()).toEqual(initial);
+
+  // Select both the buff bar and the state bar via Ctrl+click: buttons enable, trim-left updates both, Ctrl+Z restores both.
+  const initialBuffBar = editor.locator(`.buff-bar[data-record-id="${initial.buffs[0].id}"]`);
+  const initialStateBar = editor.locator(`.state-bar[data-record-id="${initial.states[0].id}"]`);
+  const selectBothInitialBars = async () => {
+    await initialBuffBar.click();
+    await initialStateBar.click({ modifiers: ['Control'] });
+    await expect(initialBuffBar).toHaveClass(/\bselected\b/);
+    await expect(initialStateBar).toHaveClass(/\bselected\b/);
+  };
+  await selectBothInitialBars();
   await expect(trimLeftBtn).toBeEnabled();
   await expect(splitBtn).toBeEnabled();
   await expect(trimRightBtn).toBeEnabled();
@@ -542,7 +561,8 @@ test('supports trim/split cluster, playhead batch cut shortcuts, vertical icon r
   await page.keyboard.press('Control+z');
   await expect.poll(readCutItems).toEqual(initial);
 
-  // Unselected batch split/trim shortcuts: '\' at 6.00s, ']' at 8.00s, '[' at 2.00s.
+  // Multi-selected split/trim shortcuts: '\' at 6.00s splits both & selects right tails, ']' trims tails at 8.00s, '[' trims heads at 2.00s.
+  await selectBothInitialBars();
   await setCursorSec(6);
   await canvas.focus();
   await page.keyboard.press('\\');
@@ -550,12 +570,13 @@ test('supports trim/split cluster, playhead batch cut shortcuts, vertical icon r
     const snap = await readCutItems();
     return { buffCount: snap.buffs.length, stateCount: snap.states.length };
   }).toEqual({ buffCount: 2, stateCount: 2 });
-  await expect(editor.locator('.buff-bar.selected')).toHaveCount(0);
-  await expect(editor.locator('.state-bar.selected')).toHaveCount(0);
+  await expect(editor.locator('.buff-bar.selected')).toHaveCount(1);
+  await expect(editor.locator('.state-bar.selected')).toHaveCount(1);
   const afterSplit = await readCutItems();
   expect(afterSplit.buffs.map(item => [item.startMs, item.endMs])).toEqual([[0, 6000], [6000, 12000]]);
   expect(afterSplit.states.map(item => [item.startMs, item.endMs])).toEqual([[0, 6000], [6000, initialStateEndMs]]);
 
+  // Both right tails are already selected after split: ']' at 8.00s trims both right tails.
   await setCursorSec(8);
   await canvas.focus();
   await page.keyboard.press(']');
@@ -570,12 +591,23 @@ test('supports trim/split cluster, playhead batch cut shortcuts, vertical icon r
     states: [[0, 6000], [6000, 8000]],
   });
 
+  // Select both left segments and press '[' at 2.00s to trim their start edges.
+  await editor.locator(`.buff-bar[data-record-id="${afterSplit.buffs[0].id}"]`).click();
+  await editor.locator(`.state-bar[data-record-id="${afterSplit.states[0].id}"]`).click({ modifiers: ['Control'] });
   await setCursorSec(2);
   await canvas.focus();
   await page.keyboard.press('[');
+  await expect.poll(async () => {
+    const snap = await readCutItems();
+    return {
+      buffs: snap.buffs.map(item => [item.startMs, item.endMs]),
+      states: snap.states.map(item => [item.startMs, item.endMs]),
+    };
+  }).toEqual({
+    buffs: [[2000, 6000], [6000, 8000]],
+    states: [[2000, 6000], [6000, 8000]],
+  });
   const afterBatchTrim = await readCutItems();
-  expect(afterBatchTrim.buffs.map(item => [item.startMs, item.endMs])).toEqual([[2000, 6000], [6000, 8000]]);
-  expect(afterBatchTrim.states.map(item => [item.startMs, item.endMs])).toEqual([[2000, 6000], [6000, 8000]]);
 
   // Vertical orientation rotates all three cut cluster SVG icons by 90deg.
   await orientChoice.getByRole('button', { name: '竖排', exact: true }).click();
