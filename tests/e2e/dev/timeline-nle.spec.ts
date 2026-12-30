@@ -698,5 +698,64 @@ test('supports trim/split cluster, playhead batch cut shortcuts, vertical icon r
   await page.keyboard.press('Escape');
   await expect(page.locator('[role="menu"]')).toHaveCount(0);
 
+  // Markers are removed, Permanent Buffs sits at the end of layer chips (F8), Floating Inspector moved to row 2,
+  // 'i' opens the snippet library dialog, and representative button titles carry two-line CelticTooltip text.
+  await expect(page.getByRole('button', { name: '标记' })).toHaveCount(0);
+  const lastLayerToggle = editor.locator('.layer-chips [data-testid="timeline-layer-toggle"]').last();
+  await expect(lastLayerToggle).toHaveAttribute('aria-label', '显示常驻增益');
+  await expect(lastLayerToggle).toContainText('F8');
+  const snippetsToolBtn = editor.getByRole('button', { name: '轴片段', exact: true });
+  await expect(snippetsToolBtn).toContainText('I');
+  const floatingToggleBtn = editor.locator('[data-testid="timeline-tool-btn"]', { hasText: '开关浮窗' });
+  await expect(floatingToggleBtn).toBeVisible();
+  await expect(timeline.locator('.axis-unified-bar').getByRole('button', { name: '开关浮窗' })).toHaveCount(0);
+
+  // Undo and Redo moved from row 1 (.axis-unified-bar) into row 3 (.deck-row-meta .history-cluster).
+  const undoBtn = editor.locator('.deck-row-meta [data-testid="timeline-undo"]');
+  const redoBtn = editor.locator('.deck-row-meta [data-testid="timeline-redo"]');
+  await expect(undoBtn).toBeVisible();
+  await expect(redoBtn).toBeVisible();
+  await expect(timeline.locator('.axis-unified-bar').getByRole('button', { name: '撤销' })).toHaveCount(0);
+  await expect(timeline.locator('.axis-unified-bar').getByRole('button', { name: '重做' })).toHaveCount(0);
+  await expect(undoBtn).toBeEnabled();
+  await undoBtn.click();
+  await expect(redoBtn).toBeEnabled();
+  await redoBtn.click();
+
+  const floatingWasPressed = await floatingToggleBtn.getAttribute('aria-pressed');
+  await floatingToggleBtn.click();
+  await expect(floatingToggleBtn).toHaveAttribute('aria-pressed', floatingWasPressed === 'true' ? 'false' : 'true');
+  await floatingToggleBtn.click();
+  await expect(floatingToggleBtn).toHaveAttribute('aria-pressed', floatingWasPressed ?? 'false');
+
+  await canvas.focus();
+  const permBefore = await lastLayerToggle.getAttribute('aria-pressed');
+  await page.keyboard.press('F8');
+  await expect(lastLayerToggle).toHaveAttribute('aria-pressed', permBefore === 'true' ? 'false' : 'true');
+  await page.keyboard.press('F8');
+  await expect(lastLayerToggle).toHaveAttribute('aria-pressed', permBefore ?? 'false');
+
+  await page.keyboard.press('i');
+  const snippetLibrary = page.getByRole('dialog', { name: '轴片段库', exact: true });
+  await expect(snippetLibrary).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(snippetLibrary).toHaveCount(0);
+
+  const tooltipButtons = [
+    timeline.getByRole('button', { name: '轴列表', exact: true }),
+    lastLayerToggle,
+    editor.getByRole('button', { name: '重复轮次', exact: true }),
+    snippetsToolBtn,
+    editor.getByRole('button', { name: '全览', exact: true }),
+    floatingToggleBtn,
+    undoBtn,
+    redoBtn,
+    editor.getByRole('button', { name: '放大时间轴', exact: true }),
+  ];
+  for (const button of tooltipButtons) {
+    const title = await button.getAttribute('title');
+    expect(title).toContain('\n');
+  }
+
   expect(errors).toEqual([]);
 });

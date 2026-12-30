@@ -5,7 +5,6 @@ import type {
   EditableLayerId,
   FocusLayerId,
   TimelineLayerId,
-  TimelineMarker,
   TimelineOrientation,
   TimelineTimeRange,
   TimeUnit,
@@ -50,7 +49,6 @@ export type TimelineCanvasInteractionSource = {
   lockedLayers: Record<EditableLayerId, boolean>;
   collapsedActors: Record<string, boolean>;
   selectedIds: readonly string[];
-  markers: readonly TimelineMarker[];
   timeRange?: TimelineTimeRange | null;
   cursorMs: number;
   scale: number;

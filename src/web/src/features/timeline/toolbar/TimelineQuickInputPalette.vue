@@ -147,7 +147,7 @@ function isPopoverVisible(slot: PaletteKeySlot): boolean {
 }
 
 function slotTooltip(slot: PaletteKeySlot): string {
-  const key = slot.shortcutId ? preferences.shortcutKeycap(slot.shortcutId) : '';
+  const key = slot.shortcutId ? preferences.enabledShortcutLabel(slot.shortcutId) : '';
   const parts = [slot.tip];
   if (key) parts.push(`快捷键 ${key}`);
   if (isMultiOptionSlot(slot)) {
@@ -157,6 +157,8 @@ function slotTooltip(slot: PaletteKeySlot): string {
     parts.push(`子项：${hints}`);
   } else if (isChannelSlot(slot)) {
     parts.push('点击或按键输入持续时长（回车默认 1s）');
+  } else if (parts.length === 1) {
+    parts.push('点击将此动作录入至当前播放头');
   }
   return parts.join('\n');
 }
@@ -352,29 +354,41 @@ const monsterSummary = computed(() => {
 
 function slotKeycap(index: number, fallback?: string): string {
   const id = quickSlotShortcutIds[index];
-  if (id) return preferences.shortcutKeycap(id);
-  return fallback ?? '';
+  if (id) return preferences.enabledShortcutKeycap(id);
+  return preferences.timelineShortcuts.enabled && preferences.timelineShortcuts.showBadges ? (fallback ?? '') : '';
+}
+
+function slotKeyLabel(index: number, fallback?: string): string {
+  const id = quickSlotShortcutIds[index];
+  if (id) return preferences.enabledShortcutLabel(id);
+  return preferences.timelineShortcuts.enabled ? (fallback ?? '') : '';
 }
 
 function damageOptionTooltip(option: TimelineQuickDamageOption, index: number): string {
-  const key = slotKeycap(index, option.shortcutKey);
+  const key = slotKeyLabel(index, option.shortcutKey);
   const lines = [`${option.choice.icon.title} ${option.choice.name}`];
   if (key) lines.push(`快捷键 ${key}`);
   if (option.choice.scaling) lines.push(`倍率 ${option.choice.scaling}`);
   if (option.choice.note) lines.push(option.choice.note);
+  if (lines.length === 1) lines.push('点击将此伤害录入至当前播放头');
   return lines.join('\n');
 }
 
 function buffOptionTooltip(option: QuickBuffOption, index: number): string {
-  const key = slotKeycap(index, option.shortcutKey);
-  return `${option.label}${key ? `\n快捷键 ${key}` : ''}\n${option.display.summary}`;
+  const key = slotKeyLabel(index, option.shortcutKey);
+  const lines = [option.label];
+  if (key) lines.push(`快捷键 ${key}`);
+  if (option.display.summary) lines.push(option.display.summary);
+  if (lines.length === 1) lines.push('点击将此增益录入至当前播放头');
+  return lines.join('\n');
 }
 
 function stateOptionTooltip(option: ActorStateVariableOption, index: number): string {
-  const key = slotKeycap(index);
+  const key = slotKeyLabel(index);
   const lines = [option.label];
   if (key) lines.push(`快捷键 ${key}`);
   if (option.defaultDurationMs) lines.push(`默认持续 ${(option.defaultDurationMs / 1000).toFixed(option.defaultDurationMs % 1000 === 0 ? 0 : 2)}s`);
+  if (lines.length === 1) lines.push('点击将此状态录入至当前播放头');
   return lines.join('\n');
 }
 
@@ -397,7 +411,7 @@ const quickLayerConfig = computed<{
       tone: 'primary',
       emptyHint: '当前角色暂无可录伤害',
       moreLabel: '更多伤害',
-      moreTitle: '打开完整伤害选择器（支持搜索、武器/圣遗物触发与独立反应）',
+      moreTitle: '更多伤害\n打开完整伤害选择器（支持搜索、武器/圣遗物触发与独立反应）',
       items: props.quickDamages.map((option, index) => ({
         key: `${option.choice.skillId}-${option.choice.ref.hitId}`,
         label: option.shortLabel,
@@ -413,7 +427,7 @@ const quickLayerConfig = computed<{
       tone: 'special',
       emptyHint: props.focusGlobalBuffs ? '当前队伍暂无可手动添加的全局增益' : '当前队伍暂无可手动触发的限时增益',
       moreLabel: '更多增益',
-      moreTitle: '打开全部队伍增益选择器',
+      moreTitle: '更多增益\n打开全部队伍增益选择器',
       items: props.quickBuffs.map((option, index) => ({
         key: option.key,
         label: option.label,
@@ -429,7 +443,7 @@ const quickLayerConfig = computed<{
       tone: 'primary',
       emptyHint: '当前角色暂无特殊状态',
       moreLabel: '更多状态',
-      moreTitle: '打开全部角色状态选择器',
+      moreTitle: '更多状态\n打开全部角色状态选择器',
       items: (props.quickStates ?? []).slice(0, 6).map((option, index) => ({
         key: option.key,
         label: option.label,
@@ -482,11 +496,11 @@ const quickLayerConfig = computed<{
                 </span>
                 <span class="key-cap-label">{{ slot.label }}</span>
                 <UiBadge
-                  v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)"
+                  v-if="slot.shortcutId && preferences.enabledShortcutKeycap(slot.shortcutId)"
                   variant="kbd"
                   :class="{ 'on-solid': slot.prime }"
                 >
-                  {{ preferences.shortcutKeycap(slot.shortcutId) }}
+                  {{ preferences.enabledShortcutKeycap(slot.shortcutId) }}
                 </UiBadge>
                 <span v-if="group.hasOverlays && hasSlotIndicator(slot)" class="slot-caret" aria-hidden="true">▾</span>
               </UiButton>
@@ -507,8 +521,8 @@ const quickLayerConfig = computed<{
                 @click="handleSlotClick(slot)"
               >
                 <span>{{ slot.label }}</span>
-                <UiBadge v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)" variant="kbd">
-                  {{ preferences.shortcutKeycap(slot.shortcutId) }}
+                <UiBadge v-if="slot.shortcutId && preferences.enabledShortcutKeycap(slot.shortcutId)" variant="kbd">
+                  {{ preferences.enabledShortcutKeycap(slot.shortcutId) }}
                 </UiBadge>
                 <span v-if="group.hasOverlays && hasSlotIndicator(slot)" class="slot-caret" aria-hidden="true">▾</span>
               </button>
@@ -557,7 +571,7 @@ const quickLayerConfig = computed<{
               class="act-secondary stance-toggle-btn"
               :class="{ 'is-stance': isInExtendedStance }"
               :aria-pressed="isInExtendedStance"
-              :title="`当前姿态：${currentStanceOption.label}（点击切换）`"
+              :title="`当前姿态：${currentStanceOption.label}\n点击切换角色姿态`"
               @click="handleCycleStance"
             >
               <span>{{ currentStanceOption.label }}</span>
@@ -603,7 +617,7 @@ const quickLayerConfig = computed<{
         <UiButton
           size="md"
           tone="danger"
-          title="调整怪物等级、减防、无视防御与各元素抗性"
+          title="调整怪物抗性&#10;设置怪物等级、减防、无视防御与各元素抗性"
           @click="emit('open-monster-editor')"
         >
           调整怪物抗性
@@ -620,7 +634,13 @@ const quickLayerConfig = computed<{
           aria-label="能量读数"
           placeholder="能量"
         >
-        <UiButton variant="soft" size="md" :disabled="energyReading === ''" @click="submitEnergy">
+        <UiButton
+          variant="soft"
+          size="md"
+          title="记录能量&#10;在播放头处记录当前角色的元素能量读数"
+          :disabled="energyReading === ''"
+          @click="submitEnergy"
+        >
           记录能量
         </UiButton>
       </template>

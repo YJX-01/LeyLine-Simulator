@@ -130,7 +130,7 @@ const showEstimatedBadge = computed(() =>
         v-if="!locked"
         class="resize-handle"
         :class="startEdgeClass"
-        title="拖动调整开始时间"
+        title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('resizestart', $event, 'start')"
       ></span>
       <span v-if="isMicroAction" class="sr-only">{{ label }}</span>
@@ -141,7 +141,7 @@ const showEstimatedBadge = computed(() =>
         v-if="!locked"
         class="resize-handle"
         :class="endEdgeClass"
-        title="拖动调整结束时间"
+        title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('resizestart', $event, 'end')"
       ></span>
     </span>

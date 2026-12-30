@@ -163,7 +163,6 @@ export function useTimelineCanvasInteraction(
       collapsedActors: source.collapsedActors,
       focusLayer: source.focusLayer,
       cursorMs: options.includePlayhead ? source.cursorMs : undefined,
-      markers: source.markers,
       excludeIds: options.excludeIds,
     });
   }

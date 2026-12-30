@@ -51,10 +51,15 @@ import TimelineSnippetDialog from '../toolbar/TimelineSnippetDialog.vue';
 import TimelineStateOverrideDialog from '../toolbar/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../toolbar/TimelineTeamPickerDialog.vue';
 
+defineProps<{
+  floatingInspectorOpen?: boolean;
+}>();
+
 const emit = defineEmits<{
   'navigate-team': [];
   'navigate-settings': [];
   'open-analysis': [target: 'analysis' | 'optimizer', payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange }];
+  'toggle-floating-inspector': [];
 }>();
 
 const accountStore = useAccountStore();
@@ -480,6 +485,7 @@ const commandActions = {
     trimLeftAtCursor: handleTrimLeftAtCursor,
     splitAtCursor: handleSplitAtCursor,
     trimRightAtCursor: handleTrimRightAtCursor,
+    openSnippets: () => openInsertSnippetDialog(),
   },
 };
 
@@ -551,6 +557,9 @@ onBeforeUnmount(() => {
       :cursor-ms="editor.cursorMs"
       :scale="editor.scale"
       :playing="playing"
+      :can-undo="axis.canUndo"
+      :can-redo="axis.canRedo"
+      :floating-inspector-open="floatingInspectorOpen"
       :combo-step="editor.comboStep"
       :action-palette="activeActorActionPalette"
       :quick-damages="damageChoicesBundle.quick"
@@ -574,8 +583,11 @@ onBeforeUnmount(() => {
       @focus-layer="editor.setFocusLayer($event)"
       @toggle-cycle-mode="editor.toggleCycleInputMode($event)"
       @toggle-permanent-buffs="editor.toggleShowPermanentBuffs()"
+      @toggle-floating-inspector="emit('toggle-floating-inspector')"
       @open-repeat="openRepeatDialog()"
       @open-snippets="openInsertSnippetDialog()"
+      @undo="axis.undo()"
+      @redo="axis.redo()"
       @trim-left-at-cursor="handleTrimLeftAtCursor()"
       @split-at-cursor="handleSplitAtCursor()"
       @trim-right-at-cursor="handleTrimRightAtCursor()"
@@ -587,7 +599,6 @@ onBeforeUnmount(() => {
       @fit-scale="fitScale"
       @open-settings="editor.openSettings('delay')"
       @toggle-play="togglePlay"
-      @add-marker="editor.addOrJumpMarker()"
       @open-team-picker="editor.teamPickerOpen = true"
     />
 
@@ -606,7 +617,6 @@ onBeforeUnmount(() => {
       :selected-ids="editor.selectedIds"
       :selected-buff-bar-id="editor.selectedBuffBarId"
       :selected-state-item-id="editor.selectedStateItemId"
-      :markers="editor.markers"
       :time-range="editor.timeRange"
       :cursor-ms="editor.cursorMs"
       :scale="editor.scale"

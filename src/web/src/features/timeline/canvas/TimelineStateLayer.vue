@@ -130,7 +130,7 @@ function itemTooltip(item: ProjectedStateItem): string {
       <span
         v-if="!locked"
         class="state-resize-handle left"
-        title="拖动调整开始时间"
+        title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'start')"
       ></span>
       <span class="state-label">{{ item.variable.label }}</span>
@@ -147,7 +147,7 @@ function itemTooltip(item: ProjectedStateItem): string {
       <span
         v-if="!locked"
         class="state-resize-handle right"
-        title="拖动调整结束时间"
+        title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'end')"
       ></span>
     </div>
@@ -189,14 +189,14 @@ function itemTooltip(item: ProjectedStateItem): string {
       <span
         v-if="!locked"
         class="state-resize-handle top"
-        title="拖动调整开始时间"
+        title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'start')"
       ></span>
       <span class="v-state-label">{{ item.label }}</span>
       <span
         v-if="!locked"
         class="state-resize-handle bottom"
-        title="拖动调整结束时间"
+        title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'end')"
       ></span>
     </div>

@@ -109,7 +109,6 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
       :track-length-px="trackLengthPx"
       :cursor-px="cursorPx"
       :ticks="ticks"
-      :markers="canvasProps.markers"
       :time-range="effectiveTimeRange"
       :ruler-ghost="rulerGhost"
       :snap-guides="snapGuides"
@@ -143,13 +142,6 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
       v-if="globalTimeRangeStyle"
       :class="isHorizontal ? 'global-time-range' : 'v-global-time-range'"
       :style="globalTimeRangeStyle"
-      aria-hidden="true"
-    ></span>
-    <span
-      v-for="marker in canvasProps.markers"
-      :key="`${isHorizontal ? 'line' : 'vm-global'}-${marker.id}`"
-      :class="isHorizontal ? 'global-marker-line' : 'v-global-marker'"
-      :style="globalPosStyle(pxAt(marker.timeMs))"
       aria-hidden="true"
     ></span>
     <span
@@ -192,7 +184,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
       l1-label="全局"
       l2-icon="attackPercent"
       l2-label="增益"
-      head-title="全局增益轨（元素共鸣、月兆满辉与极星辉域，点击聚焦即可快捷添加）"
+      head-title="全局增益轨&#10;元素共鸣、月兆满辉与极星辉域，点击聚焦即可快捷添加"
       :focused="canvasProps.focusLayer === 'buffs' && Boolean(canvasProps.focusGlobalBuffs)"
       clickable
       :lane-style="isHorizontal ? globalBuffLaneStyle : undefined"
@@ -239,7 +231,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
       l1-label="目标"
       l2-icon="elementalMastery"
       l2-label="附着"
-      head-title="目标附着层"
+      head-title="目标附着层&#10;观测目标身上的元素附着记录"
       :vertical-width-px="isHorizontal ? undefined : 96"
       :track-length-px="isHorizontal ? undefined : trackLengthPx"
       :row-class="isHorizontal ? 'aura-row' : undefined"
@@ -281,7 +273,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
             data-testid="timeline-actor-header"
             :aria-expanded="!canvasProps.collapsedActors[actor.id]"
             :aria-label="`${canvasProps.collapsedActors[actor.id] ? '展开' : '收起'}${actorDisplayName(actor)}子轨`"
-            :title="`${actorDisplayName(actor)}（点击${canvasProps.collapsedActors[actor.id] ? '展开' : '收起'}子轨）`"
+            :title="`${actorDisplayName(actor)}\n点击${canvasProps.collapsedActors[actor.id] ? '展开' : '收起'}角色子轨`"
             @click="host.toggleCollapse(actor.id)"
           >
             <GameIcon
@@ -304,7 +296,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
                 `${isHorizontal ? 'head' : 'vhead'}-${sub.id}`,
               ]"
               :style="subHeadStyle(actor.id, sub.id)"
-              :title="`${actorDisplayName(actor)} ${sub.label}轨`"
+              :title="`${actorDisplayName(actor)} ${sub.label}轨\n点击聚焦至该轨道录入模式`"
               @click="host.focusLayer(sub.id as FocusLayerId, actor.id)"
             >
               <span :class="isHorizontal ? 'lane-head-lbl' : 'v-sub-lbl'">
@@ -317,7 +309,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
                 class="head-icon-btn"
                 :aria-pressed="canvasProps.lockedLayers[sub.id as EditableLayerId]"
                 :aria-label="`${canvasProps.lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
-                :title="`${canvasProps.lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层`"
+                :title="`${canvasProps.lockedLayers[sub.id as EditableLayerId] ? '解锁' : '锁定'}${sub.label}层\n${canvasProps.lockedLayers[sub.id as EditableLayerId] ? '允许编辑该图层上的记录与区间' : '锁定后防止误改或误删该图层内容'}`"
                 @click.stop="host.toggleLock(sub.id as EditableLayerId)"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">

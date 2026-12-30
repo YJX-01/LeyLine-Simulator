@@ -8,10 +8,9 @@ export type TimelineShortcutActionId =
   | 'layerAuras'
   | 'layerMonster'
   | 'layerState'
+  | 'togglePermanentBuffs'
   | 'playPause'
   | 'cycleInputMode'
-  | 'togglePermanentBuffs'
-  | 'addMarker'
   | 'zoomIn'
   | 'zoomOut'
   | 'fitScale'
@@ -44,6 +43,7 @@ export type TimelineShortcutActionId =
   | 'cut'
   | 'paste'
   | 'clone'
+  | 'openSnippets'
   | 'delete'
   | 'trimLeftAtCursor'
   | 'splitAtCursor'
@@ -82,11 +82,10 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'layerAuras', group: 'layers', label: '附着层显隐', defaultKey: 'F5', scope: 'global' },
   { id: 'layerMonster', group: 'layers', label: '怪物层显隐', defaultKey: 'F6', scope: 'global' },
   { id: 'layerState', group: 'layers', label: '状态层显隐', defaultKey: 'F7', scope: 'global' },
+  { id: 'togglePermanentBuffs', group: 'layers', label: '常驻增益显隐', defaultKey: 'F8', scope: 'global' },
 
   { id: 'playPause', group: 'transport', label: '播放 / 暂停', defaultKey: 'Space', scope: 'global' },
   { id: 'cycleInputMode', group: 'transport', label: '循环切换输入模式', defaultKey: '`', scope: 'global' },
-  { id: 'togglePermanentBuffs', group: 'transport', label: '显示 / 隐藏常驻增益', defaultKey: 'B', scope: 'global' },
-  { id: 'addMarker', group: 'transport', label: '添加 / 移除时间标记', defaultKey: 'M', scope: 'global' },
   { id: 'zoomOut', group: 'transport', label: '缩小时间轴', defaultKey: '-', scope: 'global' },
   { id: 'zoomIn', group: 'transport', label: '放大时间轴', defaultKey: '+', scope: 'global' },
   { id: 'fitScale', group: 'transport', label: '全览', defaultKey: 'L', scope: 'global' },
@@ -122,6 +121,7 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'cut', group: 'editing', label: '剪切选区', defaultKey: 'Ctrl+X', scope: 'global' },
   { id: 'paste', group: 'editing', label: '粘贴至播放头', defaultKey: 'Ctrl+V', scope: 'global' },
   { id: 'clone', group: 'editing', label: '紧接末尾克隆', defaultKey: 'Ctrl+D', scope: 'global' },
+  { id: 'openSnippets', group: 'editing', label: '插入轴片段', defaultKey: 'I', scope: 'global' },
   { id: 'delete', group: 'editing', label: '删除选中记录', defaultKey: 'Delete', scope: 'global' },
   { id: 'trimLeftAtCursor', group: 'editing', label: '向左剪裁至播放头', defaultKey: '[', scope: 'global' },
   { id: 'splitAtCursor', group: 'editing', label: '在播放头拆分', defaultKey: '\\', scope: 'global' },

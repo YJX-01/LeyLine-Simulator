@@ -6,7 +6,7 @@ import {
   type TimelineOrientation,
   type TimeUnit,
 } from '../../../entities/project/timeline';
-import type { TimelineMarker, TimelineTimeRange } from '../../../entities/project/timeline';
+import type { TimelineTimeRange } from '../../../entities/project/timeline';
 import type { RulerGhostState } from '../composables/use-timeline-canvas-interaction';
 
 defineProps<{
@@ -16,7 +16,6 @@ defineProps<{
   trackLengthPx: number;
   cursorPx: number;
   ticks: readonly RulerTick[];
-  markers: readonly TimelineMarker[];
   timeRange?: TimelineTimeRange | null;
   rulerGhost: RulerGhostState | null;
   snapGuides?: readonly SnapGuide[];
@@ -35,7 +34,7 @@ const emit = defineEmits<{
 
 <template>
   <div v-if="orientation === 'horizontal'" class="h-ruler-row">
-    <div class="h-sticky-head ruler-head" title="时间标尺（拖动搓轴 / Shift+拖动框选区间 / 右键菜单）">
+    <div class="h-sticky-head ruler-head" title="时间标尺&#10;拖动搓轴 / Shift+拖动框选区间 / 右键菜单">
       <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
       <span class="ruler-unit-tag">{{ timeUnit === 'ms' ? 'ms' : timeUnit === 'frame' ? `${fps}f` : 's' }}</span>
     </div>
@@ -50,11 +49,12 @@ const emit = defineEmits<{
         v-if="timeRange && timeRange.endMs > timeRange.startMs"
         class="h-time-range"
         :style="{ left: `${pxAt(timeRange.startMs)}px`, width: `${Math.max(4, pxAt(timeRange.endMs) - pxAt(timeRange.startMs))}px` }"
-        :title="`时间区间 ${formatTimelineTime(timeRange.startMs, timeUnit, fps)} – ${formatTimelineTime(timeRange.endMs, timeUnit, fps)}（${formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps)}）`"
+        :title="`时间区间 ${formatTimelineTime(timeRange.startMs, timeUnit, fps)} – ${formatTimelineTime(timeRange.endMs, timeUnit, fps)}\n跨度 ${formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps)}`"
       >
         <span
           class="h-range-handle is-start"
           aria-label="调整时间区间起点"
+          title="调整区间起点&#10;拖动边缘修改时间区间起点"
           @pointerdown.stop="emit('time-range-resizestart', $event, 'start')"
         ></span>
         <button
@@ -62,13 +62,14 @@ const emit = defineEmits<{
           type="button"
           class="h-range-label"
           data-ui-badge="mini"
-          title="查看区间伤害汇总"
+          title="区间伤害汇总&#10;点击在详情面板查看该时间区间统计"
           @pointerdown.stop
           @click.stop="emit('inspect-time-range')"
         >{{ formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps) }}</button>
         <span
           class="h-range-handle is-end"
           aria-label="调整时间区间终点"
+          title="调整区间终点&#10;拖动边缘修改时间区间终点"
           @pointerdown.stop="emit('time-range-resizestart', $event, 'end')"
         ></span>
       </div>
@@ -79,15 +80,6 @@ const emit = defineEmits<{
         :style="{ left: `${tick.posPx}px` }"
       >
         <span v-if="tick.major" class="tick-lbl">{{ tick.label }}</span>
-      </span>
-      <span
-        v-for="marker in markers"
-        :key="marker.id"
-        class="marker-flag"
-        data-ui-badge="normal"
-        :style="{ left: `${pxAt(marker.timeMs)}px` }"
-      >
-        {{ marker.label }}
       </span>
       <span v-if="rulerGhost" class="ruler-ghost-line" :style="{ left: `${rulerGhost.posPx}px` }" aria-hidden="true"></span>
       <span v-if="rulerGhost" class="ruler-ghost-pill" :class="{ snapped: rulerGhost.snapped }" data-ui-badge="normal" :style="{ left: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
@@ -104,7 +96,7 @@ const emit = defineEmits<{
   </div>
 
   <div v-else class="v-ruler-col">
-    <div class="v-col-head v-ruler-head" title="时间标尺（拖动搓轴 / Shift+拖动框选区间 / 右键菜单）">
+    <div class="v-col-head v-ruler-head" title="时间标尺&#10;拖动搓轴 / Shift+拖动框选区间 / 右键菜单">
       <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
       <span class="ruler-unit-tag">{{ timeUnit === 'ms' ? 'ms' : timeUnit === 'frame' ? `${fps}f` : 's' }}</span>
     </div>
@@ -120,11 +112,12 @@ const emit = defineEmits<{
         v-if="timeRange && timeRange.endMs > timeRange.startMs"
         class="v-time-range"
         :style="{ top: `${pxAt(timeRange.startMs)}px`, height: `${Math.max(4, pxAt(timeRange.endMs) - pxAt(timeRange.startMs))}px` }"
-        :title="`时间区间 ${formatTimelineTime(timeRange.startMs, timeUnit, fps)} – ${formatTimelineTime(timeRange.endMs, timeUnit, fps)}（${formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps)}）`"
+        :title="`时间区间 ${formatTimelineTime(timeRange.startMs, timeUnit, fps)} – ${formatTimelineTime(timeRange.endMs, timeUnit, fps)}\n跨度 ${formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps)}`"
       >
         <span
           class="v-range-handle is-start"
           aria-label="调整时间区间起点"
+          title="调整区间起点&#10;拖动边缘修改时间区间起点"
           @pointerdown.stop="emit('time-range-resizestart', $event, 'start')"
         ></span>
         <button
@@ -132,13 +125,14 @@ const emit = defineEmits<{
           type="button"
           class="v-range-label"
           data-ui-badge="mini"
-          title="查看区间伤害汇总"
+          title="区间伤害汇总&#10;点击在详情面板查看该时间区间统计"
           @pointerdown.stop
           @click.stop="emit('inspect-time-range')"
         >{{ formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps) }}</button>
         <span
           class="v-range-handle is-end"
           aria-label="调整时间区间终点"
+          title="调整区间终点&#10;拖动边缘修改时间区间终点"
           @pointerdown.stop="emit('time-range-resizestart', $event, 'end')"
         ></span>
       </div>
@@ -150,15 +144,6 @@ const emit = defineEmits<{
       >
         <span v-if="tick.major" class="v-tick-lbl">{{ tick.label }}</span>
       </div>
-      <span
-        v-for="marker in markers"
-        :key="marker.id"
-        class="v-marker-flag"
-        data-ui-badge="mini"
-        :style="{ top: `${pxAt(marker.timeMs)}px` }"
-      >
-        {{ marker.label }}
-      </span>
       <span v-if="rulerGhost" class="v-ghost-line" :style="{ top: `${rulerGhost.posPx}px` }" aria-hidden="true"></span>
       <span v-if="rulerGhost" class="v-ghost-pill" :class="{ snapped: rulerGhost.snapped }" data-ui-badge="mini" :style="{ top: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
       <span

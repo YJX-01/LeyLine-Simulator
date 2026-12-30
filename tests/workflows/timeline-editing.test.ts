@@ -65,9 +65,11 @@ import {
   defaultTimelineShortcutBindings,
   editProjectBuff,
   eventToShortcutCombo,
+  findShortcutConflicts,
   newTimelineTiming,
   removeTimelineBuffsForActor,
   TIMELINE_MAX_MS,
+  TIMELINE_SHORTCUT_DEFS,
 } from '../../src/web/src/entities/project/timeline';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import { createTimelineContextMenuHandlers, type ActiveContextMenu } from '../../src/web/src/features/timeline/composables/context-menu-handlers';
@@ -1807,6 +1809,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     const trimLeftAtCursor = vi.fn(() => true);
     const splitAtCursor = vi.fn(() => true);
     const trimRightAtCursor = vi.fn(() => true);
+    const openSnippets = vi.fn();
     const handleKeydown = createTimelineKeydownHandler({
       session,
       choices: {
@@ -1838,6 +1841,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
           trimLeftAtCursor,
           splitAtCursor,
           trimRightAtCursor,
+          openSnippets,
         },
       },
       clearContextMenu: vi.fn(),
@@ -1877,11 +1881,45 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     handleKeydown(makeKeyEvent({ key: 'k', code: 'KeyK' }).event);
     expect(splitAtCursor).toHaveBeenCalledTimes(3);
 
+    // Default shortcut definitions exclude addMarker, assign F8/I without conflicts, and dispatch F8/I cleanly.
+    expect(TIMELINE_SHORTCUT_DEFS.some(def => (def.id as string) === 'addMarker')).toBe(false);
+    expect(findShortcutConflicts(defaultTimelineShortcutBindings()).size).toBe(0);
+    expect(defaultTimelineShortcutBindings().togglePermanentBuffs).toBe('F8');
+    expect(defaultTimelineShortcutBindings().openSnippets).toBe('I');
+    const snippetsEv = makeKeyEvent({ key: 'i', code: 'KeyI' });
+    handleKeydown(snippetsEv.event);
+    expect(openSnippets).toHaveBeenCalledTimes(1);
+    expect(snippetsEv.preventDefault).toHaveBeenCalledTimes(1);
+
+    const permanentBefore = editor.showPermanentBuffs;
+    const f8Ev = makeKeyEvent({ key: 'F8', code: 'F8' });
+    handleKeydown(f8Ev.event);
+    expect(editor.showPermanentBuffs).toBe(!permanentBefore);
+    expect(f8Ev.preventDefault).toHaveBeenCalledTimes(1);
+
+    // Disabled global shortcuts suppress keydown dispatch and enabledShortcut* display helpers.
+    preferences.timelineShortcuts.enabled = false;
+    handleKeydown(makeKeyEvent({ key: 'i', code: 'KeyI' }).event);
+    expect(openSnippets).toHaveBeenCalledTimes(1);
+    expect(preferences.enabledShortcutKeycap('openSnippets')).toBe('');
+    expect(preferences.enabledShortcutLabel('delete')).toBe('');
+    expect(preferences.shortcutTitleSuffix('togglePermanentBuffs')).toBe('');
+    preferences.timelineShortcuts.enabled = true;
+    expect(preferences.enabledShortcutLabel('delete')).toBe('Del');
+    expect(preferences.shortcutTitleSuffix('openSnippets')).toBe(' (I)');
+
+    // Open modal dialogs suppress timeline shortcut dispatch.
+    vi.stubGlobal('document', { querySelector: (sel: string) => (sel.includes('dialog[open]') ? {} : null) });
+    handleKeydown(makeKeyEvent({ key: 'i', code: 'KeyI' }).event);
+    expect(openSnippets).toHaveBeenCalledTimes(1);
+    vi.stubGlobal('document', { querySelector: () => null });
+
     // Binding 'S' to another action also disables legacy 'S' fallback even when splitAtCursor is '\'.
     preferences.resetTimelineShortcut('splitAtCursor');
-    preferences.setTimelineShortcut('addMarker', 'S');
+    preferences.setTimelineShortcut('openSnippets', 'S');
     handleKeydown(makeKeyEvent({ key: 's', code: 'KeyS' }).event);
     expect(splitAtCursor).toHaveBeenCalledTimes(3);
+    preferences.resetTimelineShortcut('openSnippets');
 
     // Preferences migration for legacy localStorage payloads.
     const shortcutKey = storageKeyFor('timeline-shortcuts');
@@ -1921,5 +1959,29 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     delete customLegacySplit.trimRightAtCursor;
     customLegacySplit.splitAtCursor = 'K';
     expect(loadPrefsFromStorage(customLegacySplit).splitAtCursor).toBe('K');
+
+    const legacyPermanentBindings: Record<string, string> = { ...defaultTimelineShortcutBindings(), addMarker: 'M' };
+    delete legacyPermanentBindings.openSnippets;
+    legacyPermanentBindings.togglePermanentBuffs = 'B';
+    const migratedPermanent = loadPrefsFromStorage(legacyPermanentBindings);
+    expect(migratedPermanent.togglePermanentBuffs).toBe('F8');
+    expect(migratedPermanent.openSnippets).toBe('I');
+    expect('addMarker' in migratedPermanent).toBe(false);
+
+    // Custom permanent buff binding is preserved; existing F8 or I bindings prevent silent migration conflicts.
+    const customPermanentBindings: Record<string, string> = { ...defaultTimelineShortcutBindings() };
+    delete customPermanentBindings.openSnippets;
+    customPermanentBindings.togglePermanentBuffs = 'P';
+    expect(loadPrefsFromStorage(customPermanentBindings).togglePermanentBuffs).toBe('P');
+
+    const conflictLegacyBindings: Record<string, string> = { ...defaultTimelineShortcutBindings() };
+    delete conflictLegacyBindings.openSnippets;
+    conflictLegacyBindings.togglePermanentBuffs = 'B';
+    conflictLegacyBindings.fitScale = 'F8';
+    conflictLegacyBindings.clone = 'I';
+    const migratedConflictSafe = loadPrefsFromStorage(conflictLegacyBindings);
+    expect(migratedConflictSafe.togglePermanentBuffs).toBe('B');
+    expect(migratedConflictSafe.openSnippets).toBe('');
+    expect(findShortcutConflicts(migratedConflictSafe).size).toBe(0);
   });
 });

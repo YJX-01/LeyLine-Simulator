@@ -19,7 +19,6 @@ import {
   normalizeTimeRange,
   resolveLayerVisibilityFocus,
   toggleCycleInputModeList,
-  toggleMarkerAtCursor,
   toggleSelectionId,
   updateActorStanceMap,
   type TimelineEditorPrefs,
@@ -28,7 +27,6 @@ import {
   type FocusLayerId,
   type TimelineClipboard,
   type TimelineLayerId,
-  type TimelineMarker,
   type TimelineOrientation,
   type TimelineTimeRange,
   type TimeUnit,
@@ -53,7 +51,6 @@ function createEditorRefs(saved: TimelineEditorPrefs) {
     selectedStateItemId: ref(''),
     timeRange: ref<TimelineTimeRange | null>(null),
     customDurations: ref<Record<string, number>>({}),
-    markers: ref<TimelineMarker[]>([]),
     clipboard: ref<TimelineClipboard | null>(null),
     comboStep: ref(1),
     actorStances: ref<Record<string, string | null>>({}),
@@ -84,7 +81,6 @@ function applySessionSnapshot(refs: ReturnType<typeof createEditorRefs>, next: T
   refs.selectedStateItemId.value = next.selectedStateItemId ?? '';
   refs.timeRange.value = next.timeRange ?? null;
   refs.customDurations.value = next.customDurations;
-  refs.markers.value = next.markers;
   refs.clipboard.value = next.clipboard;
   refs.comboStep.value = next.comboStep;
   refs.actorStances.value = next.actorStances ?? {};
@@ -103,7 +99,6 @@ function readSessionSnapshot(refs: ReturnType<typeof createEditorRefs>): Timelin
     selectedStateItemId: refs.selectedStateItemId.value,
     timeRange: refs.timeRange.value,
     customDurations: refs.customDurations.value,
-    markers: refs.markers.value,
     clipboard: refs.clipboard.value,
     comboStep: refs.comboStep.value,
     actorStances: refs.actorStances.value,
@@ -151,7 +146,6 @@ export const useTimelineEditorStore = defineStore('timeline-editor', () => {
     refs.selectedStateItemId.value = '';
     refs.timeRange.value = null;
     refs.customDurations.value = {};
-    refs.markers.value = [];
     refs.comboStep.value = 1;
     refs.actorStances.value = {};
     refs.pendingSmartSwitch.value = false;
@@ -232,11 +226,6 @@ export const useTimelineEditorStore = defineStore('timeline-editor', () => {
       refs.selectedIds.value = toggleSelectionId(refs.selectedIds.value, id);
       if (!options?.preserveBuffBar) refs.selectedBuffBarId.value = '';
       if (!options?.preserveStateItem) refs.selectedStateItemId.value = '';
-    },
-    addOrJumpMarker: () => {
-      const res = toggleMarkerAtCursor(refs.markers.value, refs.cursorMs.value);
-      refs.markers.value = res.markers;
-      return res.action;
     },
     toggleDockCollapsed: () => { refs.dockCollapsed.value = !refs.dockCollapsed.value; },
     setActorStance: (actorId: string, stanceId: string | null) => {

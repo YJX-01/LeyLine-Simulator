@@ -119,6 +119,22 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
     ) {
       defaults.bindings.splitAtCursor = '\\';
     }
+    // Migrate legacy default togglePermanentBuffs ('B') to 'F8' when permanent buffs moved beside layer chips,
+    // avoiding a silent conflict if the user already bound 'F8' to another action.
+    if (
+      savedBindings.openSnippets === undefined
+      && defaults.bindings.togglePermanentBuffs === 'B'
+      && !Object.values(defaults.bindings).includes('F8')
+    ) {
+      defaults.bindings.togglePermanentBuffs = 'F8';
+    }
+    // Avoid introducing a silent conflict if the user already bound 'I' before openSnippets was added.
+    if (
+      savedBindings.openSnippets === undefined
+      && Object.entries(defaults.bindings).some(([id, key]) => id !== 'openSnippets' && key === 'I')
+    ) {
+      defaults.bindings.openSnippets = '';
+    }
   }
   return defaults;
 }
@@ -164,6 +180,17 @@ export const useTimelinePreferencesStore = defineStore('timeline-preferences', (
     if (!timelineShortcuts.value.showBadges) return '';
     return formatShortcutKeycap(timelineShortcuts.value.bindings[actionId] ?? '');
   }
+  function enabledShortcutKeycap(actionId: TimelineShortcutActionId): string {
+    return timelineShortcuts.value.enabled ? shortcutKeycap(actionId) : '';
+  }
+  function enabledShortcutLabel(actionId: TimelineShortcutActionId): string {
+    if (!timelineShortcuts.value.enabled) return '';
+    return formatShortcutKeycap(timelineShortcuts.value.bindings[actionId] ?? '');
+  }
+  function shortcutTitleSuffix(actionId: TimelineShortcutActionId): string {
+    const label = enabledShortcutLabel(actionId);
+    return label ? ` (${label})` : '';
+  }
 
   return {
     timelineAutosave,
@@ -178,5 +205,8 @@ export const useTimelinePreferencesStore = defineStore('timeline-preferences', (
     resetTimelineShortcuts,
     resetTimelineShortcutBindings,
     shortcutKeycap,
+    enabledShortcutKeycap,
+    enabledShortcutLabel,
+    shortcutTitleSuffix,
   };
 });

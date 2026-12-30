@@ -102,13 +102,11 @@ export {
   parseTimelineEditorPrefs,
   resolveLayerVisibilityFocus,
   toggleCycleInputModeList,
-  toggleMarkerAtCursor,
   toggleSelectionId,
   updateActorStanceMap,
   type TimelineEditorPrefs,
   type TimelineEditorSessionSnapshot,
   type TimelineClipboard,
-  type TimelineMarker,
   type TimelineTimeRange,
 } from './editor-state';
 export {

@@ -43,7 +43,7 @@ const cycleLabels = computed(() =>
 
 const triggerTooltip = computed(() => {
   const keyText = props.cycleKeyLabel;
-  if (!keyText) return `当前输入模式：${activeOption.value.label}`;
+  if (!keyText) return `当前输入模式：${activeOption.value.label}\n点击切换动作、伤害、增益、充能、怪物或状态录入`;
   if (!cycleLabels.value.length) {
     return `当前输入模式：${activeOption.value.label}\n在下拉中勾选需要按 ${keyText} 循环切换的模式`;
   }
@@ -234,7 +234,7 @@ defineExpose({ close: () => close(false) });
           </button>
           <label
             class="mode-cycle-check"
-            :title="cycleSet.has(option.id) ? `${option.label}：参与循环切换` : `${option.label}：不参与循环切换`"
+            :title="`${option.label}：${cycleSet.has(option.id) ? '参与循环切换' : '不参与循环切换'}\n勾选后按切换键时包含此模式`"
           >
             <input
               type="checkbox"

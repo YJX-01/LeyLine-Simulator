@@ -74,7 +74,7 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
     l1-label="怪物"
     l2-icon="defense"
     :l2-label="orientation === 'horizontal' ? '怪物' : '抗性'"
-    head-title="怪物抗性轨，点击聚焦并调整怪物等级与元素抗性"
+    head-title="怪物抗性轨&#10;点击聚焦并调整怪物等级与元素抗性"
     :focused="focusLayer === 'monster'"
     clickable
     :track-length-px="trackLengthPx"

@@ -189,7 +189,7 @@ const energyConnectorsV = computed(() =>
       :key="`${warn.timeMs}-${index}`"
       class="energy-warn-line"
       :style="{ left: `${posPx(warn.timeMs)}px` }"
-      :title="warn.label"
+      :title="`能量预警\n${warn.label}`"
     ></span>
   </template>
 
@@ -232,7 +232,7 @@ const energyConnectorsV = computed(() =>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle left"
-        title="拖动调整开始时间"
+        title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
       ></span>
       <span
@@ -254,7 +254,7 @@ const energyConnectorsV = computed(() =>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle right"
-        title="拖动调整结束时间"
+        title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'end')"
       ></span>
     </div>
@@ -295,7 +295,7 @@ const energyConnectorsV = computed(() =>
       :key="`${warn.timeMs}-${index}`"
       class="energy-warn-line-v"
       :style="{ top: `${posPx(warn.timeMs)}px` }"
-      :title="warn.label"
+      :title="`能量预警\n${warn.label}`"
     ></span>
   </template>
 
@@ -338,7 +338,7 @@ const energyConnectorsV = computed(() =>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle top"
-        title="拖动调整开始时间"
+        title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
       ></span>
       <span
@@ -360,7 +360,7 @@ const energyConnectorsV = computed(() =>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle bottom"
-        title="拖动调整结束时间"
+        title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'end')"
       ></span>
     </div>

@@ -103,8 +103,8 @@ const emit = defineEmits<{
 }>();
 
 const preferences = useTimelinePreferencesStore();
-const deleteKey = computed(() => preferences.shortcutKeycap('delete'));
-const collapseKey = computed(() => preferences.shortcutKeycap('toggleInspectorCollapse'));
+const deleteKey = computed(() => preferences.enabledShortcutLabel('delete'));
+const collapseKey = computed(() => preferences.enabledShortcutLabel('toggleInspectorCollapse'));
 const panelRef = ref<HTMLElement>();
 const { dragging, floatingStyle, startDrag: startPanelDrag } = useFloatingPanelDrag(
   panelRef,
@@ -320,7 +320,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
       @pointerdown="startPanelDrag"
     >
       <div class="ui-cluster" data-gap="xs">
-        <span v-if="dock === 'floating'" class="drag-grip" aria-hidden="true" title="拖动悬浮栏">⋮⋮</span>
+        <span v-if="dock === 'floating'" class="drag-grip" aria-hidden="true" title="拖动悬浮栏&#10;按住拖动以调整悬浮详情栏位置">⋮⋮</span>
         <UiButton
           v-if="isCollapsible"
           variant="soft"
@@ -329,7 +329,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           class="head-ic"
           :aria-expanded="!collapsed"
           :aria-label="collapsed ? '展开详情面板' : '收起详情面板'"
-          :title="`${collapsed ? '展开详情面板' : '收起详情面板'}${collapseKey ? ` (${collapseKey})` : ''}`"
+          :title="`${collapsed ? '展开详情面板' : '收起详情面板'}${collapseKey ? ` (${collapseKey})` : ''}\n${collapsed ? '展开所选记录或实时面板详情' : '折叠详情栏以腾出更多画布空间'}`"
           @click="emit('toggle-collapse')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -357,23 +357,24 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
 
       <div class="ui-cluster" data-gap="xs">
         <template v-if="selected && selected.kind === 'damage' && !multiSelection && !buffInspection && !selectedStateItem">
-          <UiButton variant="soft" tone="primary" size="sm" aria-label="转到伤害分析" title="转到伤害分析" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</UiButton>
-          <UiButton variant="soft" tone="primary" size="sm" aria-label="转到圣遗物优化" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</UiButton>
+          <UiButton variant="soft" tone="primary" size="sm" aria-label="转到伤害分析" title="转到伤害分析&#10;在伤害分析页查看该条伤害的乘区与边际拆解" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</UiButton>
+          <UiButton variant="soft" tone="primary" size="sm" aria-label="转到圣遗物优化" title="转到圣遗物优化&#10;以该条伤害作为目标进入圣遗物配装优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</UiButton>
         </template>
-        <UiButton v-if="buffInspection?.triggerRecordId" variant="soft" tone="primary" size="sm" @click="emit('jump-record', buffInspection.triggerRecordId)">定位上级</UiButton>
+        <UiButton v-if="buffInspection?.triggerRecordId" variant="soft" tone="primary" size="sm" title="定位上级&#10;选中触发此增益的上级动作记录" @click="emit('jump-record', buffInspection.triggerRecordId)">定位上级</UiButton>
         <UiButton
           v-else-if="selectedStateItem?.parentId && selectedStateParentExists && !multiSelection && !buffInspection"
           variant="soft"
           tone="primary"
           size="sm"
           aria-label="定位上级"
+          title="定位上级&#10;选中触发此状态的上级动作记录"
           @click="emit('jump-record', selectedStateItem.parentId)"
         >
           定位上级
         </UiButton>
         <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">
-          <UiButton v-if="selectedDerivedParentExists" variant="soft" tone="primary" size="sm" aria-label="定位上级" @click="emit('jump-record', selected.derivedFrom.actionRecordId)">定位上级</UiButton>
-          <UiButton variant="soft" tone="info" size="sm" :disabled="locked" aria-label="移出组" title="解除与上级的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</UiButton>
+          <UiButton v-if="selectedDerivedParentExists" variant="soft" tone="primary" size="sm" aria-label="定位上级" title="定位上级&#10;选中派生此记录的上级动作" @click="emit('jump-record', selected.derivedFrom.actionRecordId)">定位上级</UiButton>
+          <UiButton variant="soft" tone="info" size="sm" :disabled="locked" aria-label="移出组" title="移出组合&#10;解除与上级动作的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</UiButton>
         </template>
         <UiButton
           v-if="deleteAction"
@@ -383,7 +384,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           class="head-del-btn"
           :disabled="locked"
           :aria-label="deleteAction.label"
-          :title="`${deleteAction.label}${deleteKey ? ` (${deleteKey})` : ''}`"
+          :title="`${deleteAction.label}${deleteKey ? ` (${deleteKey})` : ''}\n删除当前选中的记录或区间`"
           @click="deleteAction.run()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
@@ -392,6 +393,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           v-if="dock === 'floating'"
           class="head-close"
           label="关闭详情悬浮栏"
+          title="关闭详情悬浮栏&#10;隐藏悬浮详情面板（可在工具栏重新打开）"
           @click="emit('close')"
         />
       </div>

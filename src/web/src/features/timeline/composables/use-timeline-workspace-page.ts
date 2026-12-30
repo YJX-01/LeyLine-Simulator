@@ -18,7 +18,6 @@ import {
 } from '../domain';
 import {
   editProjectBuff,
-  formatShortcutKeycap,
   isRecordOnLockedLayer,
   type TimelineBatchContext,
   type TimelineProjectBuffEdit,
@@ -31,10 +30,6 @@ import { useTimelinePreferencesStore } from '../../../entities/project/stores/ti
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
-
-interface TimelineWorkspacePageProps {
-  narrow: boolean;
-}
 
 interface TimelineWorkspaceStores {
   axisStore: ReturnType<typeof useTimelineProjectStore>;
@@ -222,13 +217,6 @@ function createWorkspaceStatus({ axisStore, axisEditorStore }: TimelineWorkspace
       : undefined,
   });
 
-  const undoKey = computed(() =>
-    preferences.timelineShortcuts.enabled ? formatShortcutKeycap(preferences.timelineShortcuts.bindings.undo ?? '') : '',
-  );
-  const redoKey = computed(() =>
-    preferences.timelineShortcuts.enabled ? formatShortcutKeycap(preferences.timelineShortcuts.bindings.redo ?? '') : '',
-  );
-
   const saveBadgeText = computed(() => {
     if (axisStore.saveState === 'saved') return '已保存';
     if (axisStore.saveState === 'autosaved' && axisStore.lastAutosaveAt) {
@@ -261,7 +249,7 @@ function createWorkspaceStatus({ axisStore, axisEditorStore }: TimelineWorkspace
     return `有未保存的更改\n${policy}`;
   });
 
-  return { showBusyIndicator, undoKey, redoKey, saveBadgeText, saveBadgeState, saveBadgeTone, saveBadgeTooltip };
+  return { showBusyIndicator, saveBadgeText, saveBadgeState, saveBadgeTone, saveBadgeTooltip };
 }
 
 function createWorkspaceInspectorCommands(
@@ -394,7 +382,7 @@ function createWorkspaceInspectorCommands(
   };
 }
 
-export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
+export function useTimelineWorkspacePage() {
   const accountStore = useAccountStore();
   const axisStore = useTimelineProjectStore();
   const axisEditorStore = useTimelineEditorStore();
@@ -441,12 +429,6 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
 
   const axisMoreOptions = computed(() => {
     const items: { id: string; label: string; disabled?: boolean }[] = [];
-    if (props.narrow) {
-      items.push(
-        { id: 'undo', label: '撤销', disabled: !axisStore.canUndo },
-        { id: 'redo', label: '重做', disabled: !axisStore.canRedo },
-      );
-    }
     if (axisStore.savedTimelineId) {
       items.push({ id: 'save-as-new', label: '另存为新轴', disabled: axisStore.busy });
     }
@@ -471,9 +453,7 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
 
   function handleAxisMoreSelect(actionId: string) {
     axisMoreMenu.value = null;
-    if (actionId === 'undo') axisStore.undo();
-    else if (actionId === 'redo') axisStore.redo();
-    else if (actionId === 'save-as-new') void axisStore.saveToLibrary({ asNew: true });
+    if (actionId === 'save-as-new') void axisStore.saveToLibrary({ asNew: true });
     else if (actionId === 'open-local') switchGuard.requestLeave(() => { void openProject(); });
     else if (actionId === 'export-file') void axisStore.saveProject();
     else if (actionId === 'edit-team') candidateTeamOpen.value = true;

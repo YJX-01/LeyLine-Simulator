@@ -294,7 +294,6 @@ function buildGlobalBuffLaneContextMenu(
     { id: 'open-global-picker', label: '选择更多全局增益…', tone: 'primary', disabled: locked },
     { id: 'paste', label: '在此粘贴', disabled: !canPaste },
     ...(hasInsertSnippet ? [{ id: 'insert-snippet', label: '在此处插入片段…' }] : []),
-    { id: 'marker', label: '在此添加时间标记' },
     { id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' },
   ];
   appendTimeRangeContextOptions(options, range.activeRange, range.rangeDamageIds, Boolean(range.handlers.openAnalysis));
@@ -326,7 +325,6 @@ function buildActorLaneContextMenu(
     { id: 'add-swap', label: '在此插入切人', disabled: !actorId },
     { id: 'paste', label: '在此粘贴', disabled: !canPaste },
     ...(hasInsertSnippet ? [{ id: 'insert-snippet', label: '在此处插入片段…' }] : []),
-    { id: 'marker', label: '在此添加时间标记' },
   ];
   if (editableLayer) options.push({ id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' });
   appendTimeRangeContextOptions(options, range.activeRange, range.rangeDamageIds, Boolean(range.handlers.openAnalysis));
@@ -349,7 +347,6 @@ function buildRulerContextMenu(
 ): ActiveContextMenu {
   const { clampedMs, range } = state;
   const options: ContextMenuOption[] = [
-    { id: 'marker', label: '在此添加时间标记', tone: 'primary' },
     { id: 'range-start', label: '设为时间区间起点', tone: 'primary', disabled: clampedMs >= TIMELINE_MAX_MS },
     { id: 'range-end', label: '设为时间区间终点', tone: 'primary', disabled: clampedMs <= 0 },
   ];
@@ -471,9 +468,6 @@ function createLaneContextMenu(
         clipboard.pasteClipboard(timeMs);
       } else if (actionId === 'insert-snippet') {
         ctx.nleActions?.onOpenInsertSnippetDialog(Number.isFinite(timeMs) ? timeMs : editor.cursorMs);
-      } else if (actionId === 'marker') {
-        editor.setCursor(timeMs);
-        editor.addOrJumpMarker();
       } else if (actionId === 'lock') {
         editor.toggleLayerLock('buffs');
       }
@@ -515,9 +509,6 @@ function createLaneContextMenu(
       clipboard.pasteClipboard(timeMs);
     } else if (actionId === 'insert-snippet') {
       ctx.nleActions?.onOpenInsertSnippetDialog(Number.isFinite(timeMs) ? timeMs : editor.cursorMs);
-    } else if (actionId === 'marker') {
-      editor.setCursor(timeMs);
-      editor.addOrJumpMarker();
     } else if (actionId === 'lock' && editableLayer) {
       editor.toggleLayerLock(editableLayer);
     }
@@ -761,10 +752,7 @@ export function createTimelineContextMenuHandlers(ctx: {
       editor.inspectorOpen = true;
     };
     contextMenu.value = buildRulerContextMenu({ x: event.clientX, y: event.clientY }, { clampedMs, range }, actionId => {
-      if (actionId === 'marker') {
-        editor.setCursor(clampedMs);
-        editor.addOrJumpMarker();
-      } else if (actionId === 'range-start' && clampedMs < TIMELINE_MAX_MS) {
+      if (actionId === 'range-start' && clampedMs < TIMELINE_MAX_MS) {
         const fallbackEnd = Math.min(TIMELINE_MAX_MS, Math.max(clampedMs + 5000, ...axis.project.timeline.map(entry => entry.timeMs)));
         const nextEnd = activeRange && clampedMs < activeRange.endMs ? activeRange.endMs : fallbackEnd;
         if (nextEnd > clampedMs) focusTimeRange({ startMs: clampedMs, endMs: nextEnd });

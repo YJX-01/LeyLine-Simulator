@@ -19,7 +19,6 @@ export interface TimelineClipboard {
   objectiveSelectedIds?: string[];
 }
 
-export type TimelineMarker = { id: string; timeMs: number; label: string };
 export type TimelineTimeRange = { startMs: number; endMs: number };
 
 export type TimelineEditorSessionSnapshot = {
@@ -31,7 +30,6 @@ export type TimelineEditorSessionSnapshot = {
   selectedStateItemId?: string;
   timeRange?: TimelineTimeRange | null;
   customDurations: Record<string, number>;
-  markers: TimelineMarker[];
   clipboard: TimelineClipboard | null;
   comboStep: number;
   actorStances?: Record<string, string | null>;
@@ -130,20 +128,6 @@ export function toggleSelectionId(selectedIds: readonly string[], id: string): s
   return [...next];
 }
 
-export function toggleMarkerAtCursor(
-  markers: readonly TimelineMarker[],
-  cursorMs: number,
-): { action: 'added' | 'removed'; markers: TimelineMarker[] } {
-  const existing = markers.find(marker => Math.abs(marker.timeMs - cursorMs) <= 20);
-  if (existing) return { action: 'removed', markers: markers.filter(marker => marker.id !== existing.id) };
-  const index = markers.length + 1;
-  return {
-    action: 'added',
-    markers: [...markers, { id: `marker-${Date.now()}-${index}`, timeMs: cursorMs, label: `标记 ${index}` }]
-      .sort((a, b) => a.timeMs - b.timeMs),
-  };
-}
-
 export function updateActorStanceMap(
   current: Readonly<Record<string, string | null>>,
   actorId: string,
@@ -197,7 +181,6 @@ export function cloneTimelineEditorSessionSnapshot(
     selectedStateItemId: snapshot.selectedStateItemId ?? '',
     timeRange: snapshot.timeRange ? { ...snapshot.timeRange } : null,
     customDurations: { ...snapshot.customDurations },
-    markers: snapshot.markers.map(marker => ({ ...marker })),
     clipboard: cloneTimelineClipboard(snapshot.clipboard),
     comboStep: snapshot.comboStep,
     actorStances: { ...(snapshot.actorStances ?? {}) },
@@ -215,7 +198,6 @@ export function createDefaultTimelineEditorSessionSnapshot(): TimelineEditorSess
     selectedStateItemId: '',
     timeRange: null,
     customDurations: {},
-    markers: [],
     clipboard: null,
     comboStep: 1,
     actorStances: {},

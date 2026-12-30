@@ -50,15 +50,6 @@
     font-size: var(--font-timeline-compact);
   }
 
-  .axis-page .axis-icon-btn {
-    width: var(--control-height-md);
-    padding: 0;
-  }
-
-  .axis-page .axis-float-toggle[aria-pressed='true'] {
-    border-color: var(--primary-primary);
-  }
-
   .axis-page .ui-badge[data-variant='kbd'].on-solid {
     border-color: var(--surface-raised-half);
     background: var(--surface-on-solid);
@@ -432,7 +423,7 @@
     padding: 0 var(--space-3);
   }
 
-  .studio-deck .trim-cut-cluster {
+  .studio-deck :is(.history-cluster, .trim-cut-cluster) {
     display: inline-flex;
     align-items: center;
     height: var(--control-height-md);
@@ -490,10 +481,15 @@
         cursor: not-allowed;
       }
     }
+  }
 
-    &.is-vertical > button svg {
-      transform: rotate(90deg);
-    }
+  .studio-deck .history-cluster > button {
+    width: var(--control-height-md);
+    padding: 0;
+  }
+
+  .studio-deck .trim-cut-cluster.is-vertical > button svg {
+    transform: rotate(90deg);
   }
 
   .studio-deck .zoom-btn {
@@ -1334,14 +1330,14 @@
     stroke-width: 1;
   }
 
-  .canvas-shell :is(.global-time-range, .global-marker-line, .global-playhead, .global-snap-guide) {
+  .canvas-shell :is(.global-time-range, .global-playhead, .global-snap-guide) {
     position: absolute;
     top: 34px;
     bottom: 0;
     pointer-events: none;
   }
 
-  .canvas-shell :is(.v-global-time-range, .v-global-marker, .v-global-playhead, .v-global-snap) {
+  .canvas-shell :is(.v-global-time-range, .v-global-playhead, .v-global-snap) {
     position: absolute;
     left: 64px;
     right: 0;
@@ -1359,16 +1355,6 @@
 
   .canvas-shell .v-global-time-range {
     border-block: 1px dashed var(--info-deep);
-  }
-
-  .canvas-shell .global-marker-line {
-    border-left: 1px dashed var(--warning-primary);
-    z-index: 4;
-  }
-
-  .canvas-shell .v-global-marker {
-    border-top: 1px dashed var(--warning-primary);
-    z-index: 4;
   }
 
   .canvas-shell :is(.global-playhead, .h-playhead) {
@@ -1517,35 +1503,6 @@
   .canvas-shell .h-tick-minor {
     height: 4px;
     background: var(--border-subtle);
-  }
-
-  .canvas-shell :is(.marker-flag, .v-marker-flag) {
-    position: absolute;
-    border-radius: 3px;
-    background: var(--warning-light);
-    border: 1px solid var(--warning-primary);
-    color: var(--warning-deep);
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    pointer-events: none;
-  }
-
-  .canvas-shell .marker-flag {
-    bottom: 2px;
-    padding: 0 5px;
-    height: 17px;
-    font-size: var(--font-badge);
-    z-index: 10;
-  }
-
-  .canvas-shell .v-marker-flag {
-    right: 2px;
-    transform: translateY(-50%);
-    padding: 0 4px;
-    height: 15px;
-    font-size: var(--font-badge-mini);
-    z-index: 9;
   }
 
   .canvas-shell :is(.ruler-ghost-line, .v-ghost-line) {

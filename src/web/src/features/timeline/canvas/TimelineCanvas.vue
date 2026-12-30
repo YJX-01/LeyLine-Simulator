@@ -9,7 +9,7 @@ import type {
   TimelineOrientation,
   TimeUnit,
 } from '../../../entities/project/timeline';
-import type { TimelineMarker, TimelineTimeRange } from '../../../entities/project/timeline';
+import type { TimelineTimeRange } from '../../../entities/project/timeline';
 import { provideTimelineCanvasContext } from '../composables/use-timeline-canvas-context';
 import { useTimelineCanvasInteraction } from '../composables/use-timeline-canvas-interaction';
 import { useTimelineCanvasViewport } from '../composables/use-timeline-canvas-viewport';
@@ -28,7 +28,6 @@ const props = defineProps<{
   selectedIds: readonly string[];
   selectedBuffBarId?: string;
   selectedStateItemId?: string;
-  markers: readonly TimelineMarker[];
   timeRange?: TimelineTimeRange | null;
   cursorMs: number;
   scale: number;

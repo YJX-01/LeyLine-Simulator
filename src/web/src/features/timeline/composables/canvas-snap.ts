@@ -18,7 +18,6 @@ import { runPointerSession } from './pointer-session';
 const FALLBACK_SNAP_LABEL: Partial<Record<SnapKind, string>> = {
   origin: '轴起点',
   playhead: '播放头',
-  marker: '标记',
   'action-edge': '动作边',
   'cooldown-ready': '冷却就绪',
   damage: '伤害点',

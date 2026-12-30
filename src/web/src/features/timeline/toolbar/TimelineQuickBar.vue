@@ -10,7 +10,6 @@ import {
   clampScale,
   cursorInputStep,
   formatCursorInputValue,
-  formatShortcutKeycap,
   parseCursorInputValue,
   type ActorActionPalette,
   type FocusLayerId,
@@ -47,6 +46,9 @@ const props = defineProps<{
   cursorMs: number;
   scale: number;
   playing: boolean;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  floatingInspectorOpen?: boolean;
   comboStep: number;
   actionPalette?: ActorActionPalette | null;
   quickDamages: readonly TimelineQuickDamageOption[];
@@ -77,8 +79,11 @@ const emit = defineEmits<{
   'focus-layer': [layer: FocusLayerId];
   'toggle-cycle-mode': [layer: FocusLayerId];
   'toggle-permanent-buffs': [];
+  'toggle-floating-inspector': [];
   'open-repeat': [];
   'open-snippets': [];
+  undo: [];
+  redo: [];
   'trim-left-at-cursor': [];
   'split-at-cursor': [];
   'trim-right-at-cursor': [];
@@ -90,7 +95,6 @@ const emit = defineEmits<{
   'fit-scale': [];
   'open-settings': [];
   'toggle-play': [];
-  'add-marker': [];
   'open-team-picker': [];
 }>();
 
@@ -104,30 +108,15 @@ watch(() => props.fps, next => { fpsDraft.value = String(next); });
 
 const actorShortcutIds: readonly TimelineShortcutActionId[] = ['actor1', 'actor2', 'actor3', 'actor4'];
 
-const cycleModeKey = computed(() => preferences.shortcutKeycap('cycleInputMode'));
-const cycleModeKeyLabel = computed(() =>
-  preferences.timelineShortcuts.enabled
-    ? formatShortcutKeycap(preferences.timelineShortcuts.bindings.cycleInputMode ?? '')
-    : '',
-);
-const zoomOutKey = computed(() => preferences.shortcutKeycap('zoomOut'));
-const zoomInKey = computed(() => preferences.shortcutKeycap('zoomIn'));
-const playKey = computed(() => preferences.shortcutKeycap('playPause'));
-function enabledShortcutKeycap(actionId: TimelineShortcutActionId): string {
-  return preferences.timelineShortcuts.enabled ? preferences.shortcutKeycap(actionId) : '';
-}
+const cycleModeKey = computed(() => preferences.enabledShortcutKeycap('cycleInputMode'));
+const cycleModeKeyLabel = computed(() => preferences.enabledShortcutLabel('cycleInputMode'));
+const zoomOutKey = computed(() => preferences.enabledShortcutKeycap('zoomOut'));
+const zoomInKey = computed(() => preferences.enabledShortcutKeycap('zoomIn'));
 
-const trimLeftKey = computed(() => enabledShortcutKeycap('trimLeftAtCursor'));
-const splitKey = computed(() => enabledShortcutKeycap('splitAtCursor'));
-const trimRightKey = computed(() => enabledShortcutKeycap('trimRightAtCursor'));
+const trimLeftKey = computed(() => preferences.enabledShortcutKeycap('trimLeftAtCursor'));
+const splitKey = computed(() => preferences.enabledShortcutKeycap('splitAtCursor'));
+const trimRightKey = computed(() => preferences.enabledShortcutKeycap('trimRightAtCursor'));
 const cutDisabled = computed(() => (props.cutPreview?.count ?? 0) === 0);
-
-function shortcutTitleSuffix(actionId: TimelineShortcutActionId): string {
-  if (!preferences.timelineShortcuts.enabled) return '';
-  const combo = preferences.timelineShortcuts.bindings[actionId] ?? '';
-  const keycap = formatShortcutKeycap(combo);
-  return keycap ? ` (${keycap})` : '';
-}
 
 const cutButtonMeta: Readonly<Record<TimelineCutMode, {
   label: string;
@@ -161,7 +150,7 @@ const cutButtonMeta: Readonly<Record<TimelineCutMode, {
 function cutButtonTitle(mode: TimelineCutMode): string {
   const meta = cutButtonMeta[mode];
   const count = props.cutPreview?.count ?? 0;
-  const title = `${meta.label}${shortcutTitleSuffix(meta.actionId)}`;
+  const title = `${meta.label}${preferences.shortcutTitleSuffix(meta.actionId)}`;
   const detail = count > 0
     ? meta.describe(count, props.orientation === 'vertical')
     : props.cutPreview?.lockedReason
@@ -191,7 +180,7 @@ const cursorInputTitle = computed(() => {
 
 function actorShortcut(index: number): string {
   const actionId = actorShortcutIds[index];
-  return actionId ? preferences.shortcutKeycap(actionId) : '';
+  return actionId ? preferences.enabledShortcutKeycap(actionId) : '';
 }
 
 function actorTitle(actor: Project['candidate']['actors'][number], index: number): string {
@@ -199,7 +188,8 @@ function actorTitle(actor: Project['candidate']['actors'][number], index: number
   const element = actor.build?.character.identity.element ?? actor.element;
   const elText = element ? realElementLabel(element) : '';
   const fieldText = props.onFieldActorId === actor.id ? '当前站场' : '按下技能键自动补切人';
-  const key = actorShortcut(index);
+  const actionId = actorShortcutIds[index];
+  const key = actionId ? preferences.enabledShortcutLabel(actionId) : '';
   return `${name}${elText ? ` (${elText})` : ''}${key ? `\n快捷键 ${key}` : ''}\n${fieldText}`;
 }
 
@@ -278,9 +268,10 @@ defineExpose({
       :focus-layer="focusLayer"
       :visible-layers="visibleLayers"
       :show-permanent-buffs="showPermanentBuffs"
+      :floating-inspector-open="floatingInspectorOpen"
       @toggle-layer="emit('toggle-layer', $event)"
-      @add-marker="emit('add-marker')"
       @toggle-permanent-buffs="emit('toggle-permanent-buffs')"
+      @toggle-floating-inspector="emit('toggle-floating-inspector')"
       @open-repeat="emit('open-repeat')"
       @open-snippets="emit('open-snippets')"
       @fit-scale="emit('fit-scale')"
@@ -330,6 +321,29 @@ defineExpose({
       </div>
 
       <div class="meta-right">
+        <div class="history-cluster" role="group" aria-label="撤销与重做">
+          <button
+            type="button"
+            data-testid="timeline-undo"
+            aria-label="撤销"
+            :disabled="!canUndo"
+            :title="`撤销${preferences.shortcutTitleSuffix('undo')}\n撤回上一步时间轴编辑操作`"
+            @click="emit('undo')"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 1 1 0 12h-3" /></svg>
+          </button>
+          <button
+            type="button"
+            data-testid="timeline-redo"
+            aria-label="重做"
+            :disabled="!canRedo"
+            :title="`重做${preferences.shortcutTitleSuffix('redo')}\n恢复已撤回的时间轴编辑操作`"
+            @click="emit('redo')"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 1 0 0 12h3" /></svg>
+          </button>
+        </div>
+
         <div
           class="trim-cut-cluster"
           :class="{ 'is-vertical': orientation === 'vertical' }"
@@ -390,7 +404,10 @@ defineExpose({
           label="排版方向切换"
           tone="primary"
           :model-value="orientation"
-          :options="[{ value: 'horizontal', label: '横排' }, { value: 'vertical', label: '竖排' }]"
+          :options="[
+            { value: 'horizontal', label: '横排', title: '横排视图\n时间轴按从左到右横向排布' },
+            { value: 'vertical', label: '竖排', title: '竖排视图\n时间轴按从上到下纵向排布' },
+          ]"
           @update:model-value="emit('update-orientation', $event as TimelineOrientation)"
         />
 
@@ -400,7 +417,7 @@ defineExpose({
             size="md"
             class="zoom-btn"
             aria-label="缩小时间轴"
-            :title="`缩小时间轴${zoomOutKey ? ` (${zoomOutKey})` : ''}`"
+            :title="`缩小时间轴${preferences.shortcutTitleSuffix('zoomOut')}\n拉远时间标尺以查看更多时段`"
             @click="emit('update-scale', clampScale(scale * 0.85))"
           >
             <span>−</span>
@@ -412,6 +429,7 @@ defineExpose({
             min="24"
             max="240"
             aria-label="时间轴缩放"
+            title="时间轴缩放&#10;拖动调整时间标尺显示比例"
             :value="scale"
             @input="handleScaleInput"
             @pointerup="releaseSliderFocus"
@@ -422,7 +440,7 @@ defineExpose({
             size="md"
             class="zoom-btn"
             aria-label="放大时间轴"
-            :title="`放大时间轴${zoomInKey ? ` (${zoomInKey})` : ''}`"
+            :title="`放大时间轴${preferences.shortcutTitleSuffix('zoomIn')}\n拉近时间标尺以精细对齐毫秒与帧`"
             @click="emit('update-scale', clampScale(scale * 1.18))"
           >
             <span>+</span>
@@ -436,7 +454,7 @@ defineExpose({
           :tone="playing ? 'danger' : 'primary'"
           :pressed="playing"
           :aria-label="playing ? '暂停播放头' : '播放时间轴'"
-          :title="`${playing ? '暂停播放头' : '播放时间轴'}${playKey ? ` (${playKey})` : ''}`"
+          :title="`${playing ? '暂停播放头' : '播放时间轴'}${preferences.shortcutTitleSuffix('playPause')}\n${playing ? '停止实时推进播放头' : '按真实时间推进播放头预览轴节奏'}`"
           @click="emit('toggle-play')"
         >
           <svg v-if="playing" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>

@@ -14,8 +14,8 @@ const TimelineEditor = defineAsyncComponent(() => import('./editor/TimelineEdito
 const TeamWorkspace = defineAsyncComponent(() => import('./candidate-team/TeamWorkspace.vue'));
 const SavedTimelineList = defineAsyncComponent(() => import('../../entities/project/ui/SavedTimelineList.vue'));
 
-const props = defineProps<{
-  narrow: boolean;
+defineProps<{
+  narrow?: boolean;
   title: string;
 }>();
 
@@ -43,8 +43,6 @@ const {
   selectedResult,
   selectedTarget,
   selectedLocked,
-  undoKey,
-  redoKey,
   selectedBuffBar,
   selectedStateItem,
   onFieldActorId,
@@ -76,7 +74,7 @@ const {
   selectRangeDamages,
   requestLeave,
   closeCandidateTeam,
-} = useTimelineWorkspacePage(props);
+} = useTimelineWorkspacePage();
 
 defineExpose({ requestLeave, closeCandidateTeam });
 </script>
@@ -90,7 +88,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
           size="md"
           tone="info"
           aria-haspopup="dialog"
-          title="查看并打开本机已保存的时间轴"
+          title="轴列表&#10;查看并打开本机已保存的时间轴"
           @click="timelineListOpen = true"
         >
           轴列表
@@ -117,61 +115,27 @@ defineExpose({ requestLeave, closeCandidateTeam });
         <span v-else-if="axisEditorStore.statusHint" class="library-page-status axis-status-hint" role="status" aria-live="polite" :title="axisEditorStore.statusHint">{{ axisEditorStore.statusHint }}</span>
       </div>
       <div class="library-page-actions ui-cluster axis-unified-bar">
-        <UiButton variant="soft" size="md" tone="info" title="从队伍库载入整支队伍" @click="openTeamPicker">
+        <UiButton variant="soft" size="md" tone="info" title="从队伍载入&#10;从队伍库载入整支队伍" @click="openTeamPicker">
           从队伍载入
         </UiButton>
-        <UiButton
-          v-if="!narrow"
-          variant="soft"
-          size="md"
-          class="axis-icon-btn"
-          aria-label="撤销"
-          :title="`撤销${undoKey ? ` (${undoKey})` : ''}`"
-          :disabled="!axisStore.canUndo"
-          @click="axisStore.undo()"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 1 1 0 12h-3" /></svg>
-        </UiButton>
-        <UiButton
-          v-if="!narrow"
-          variant="soft"
-          size="md"
-          class="axis-icon-btn"
-          aria-label="重做"
-          :title="`重做${redoKey ? ` (${redoKey})` : ''}`"
-          :disabled="!axisStore.canRedo"
-          @click="axisStore.redo()"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 1 0 0 12h3" /></svg>
-        </UiButton>
-        <UiButton
-          variant="soft"
-          size="md"
-          class="axis-float-toggle"
-          :pressed="floatingInspectorOpen"
-          title="打开或关闭悬浮详情窗"
-          @click="toggleFloatingInspector"
-        >
-          开关浮窗
-        </UiButton>
-        <UiButton v-if="showBusyIndicator" variant="soft" size="md" @click="axisStore.cancelRun()">取消计算</UiButton>
+        <UiButton v-if="showBusyIndicator" variant="soft" size="md" title="取消计算&#10;中止当前后台伤害与时间轴求值" @click="axisStore.cancelRun()">取消计算</UiButton>
         <UiButton
           variant="soft"
           size="md"
           tone="special"
-          title="创建新的空白时间轴项目"
+          title="新建轴&#10;创建新的空白时间轴项目"
           :disabled="axisStore.busy"
           @click="newAxis"
         >
           新建轴
         </UiButton>
-        <UiButton size="md" title="保存当前时间轴到本机轴列表" :disabled="axisStore.busy" @click="axisStore.saveToLibrary()">保存轴</UiButton>
+        <UiButton size="md" title="保存轴&#10;保存当前时间轴到本机轴列表" :disabled="axisStore.busy" @click="axisStore.saveToLibrary()">保存轴</UiButton>
         <UiButton
           variant="soft"
           size="md"
           aria-haspopup="menu"
           :aria-expanded="Boolean(axisMoreMenu)"
-          title="更多轴项目操作（导入/导出轴文件、调整队伍与重新计算）"
+          title="更多操作&#10;另存为新轴、导入/导出轴文件、调整队伍与重新计算"
           @click="openAxisMoreMenu"
         >
           更多
@@ -216,6 +180,8 @@ defineExpose({ requestLeave, closeCandidateTeam });
     <div class="axis-timeline">
       <section class="timeline-main library-section" aria-label="时间轴记录">
         <TimelineEditor
+          :floating-inspector-open="floatingInspectorOpen"
+          @toggle-floating-inspector="toggleFloatingInspector"
           @navigate-team="emit('navigate-team')"
           @navigate-settings="emit('navigate-settings')"
           @open-analysis="(target, payload) => emit('open-analysis', target, payload)"

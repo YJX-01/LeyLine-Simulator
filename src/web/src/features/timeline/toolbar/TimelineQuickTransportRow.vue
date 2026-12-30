@@ -9,12 +9,13 @@ const props = defineProps<{
   focusLayer: FocusLayerId;
   visibleLayers: Record<TimelineLayerId, boolean>;
   showPermanentBuffs: boolean;
+  floatingInspectorOpen?: boolean;
 }>();
 
 const emit = defineEmits<{
   'toggle-layer': [layer: TimelineLayerId];
-  'add-marker': [];
   'toggle-permanent-buffs': [];
+  'toggle-floating-inspector': [];
   'open-repeat': [];
   'open-snippets': [];
   'fit-scale': [];
@@ -33,16 +34,21 @@ const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; labe
   { id: 'state', actionId: 'layerState', label: '状态', statIcon: 'cooldownReduction', desc: '角色专属形态、层数与手动设定' },
 ];
 
-const markerKey = computed(() => preferences.shortcutKeycap('addMarker'));
-const permanentKey = computed(() => preferences.shortcutKeycap('togglePermanentBuffs'));
-const fitKey = computed(() => preferences.shortcutKeycap('fitScale'));
-const shortcutsKey = computed(() => preferences.shortcutKeycap('openShortcuts'));
+const permanentKey = computed(() => preferences.enabledShortcutKeycap('togglePermanentBuffs'));
+const snippetsKey = computed(() => preferences.enabledShortcutKeycap('openSnippets'));
+const fitKey = computed(() => preferences.enabledShortcutKeycap('fitScale'));
+
+const permanentTooltip = computed(() => {
+  const keySuffix = preferences.shortcutTitleSuffix('togglePermanentBuffs');
+  return props.showPermanentBuffs
+    ? `常驻增益${keySuffix}：已显示\n在角色轨与全局增益轨中显示生效中的常驻效果`
+    : `常驻增益${keySuffix}：已隐藏\n点击显示生效中的常驻机制增益与共鸣`;
+});
 
 function layerTooltip(def: (typeof layerDefs)[number]): string {
   const on = props.visibleLayers[def.id];
-  const key = preferences.shortcutKeycap(def.actionId);
-  const keyText = key ? ` (${key})` : '';
-  return `${def.label}层${keyText}：${on ? '已开启' : '已关闭'}\n${def.desc}`;
+  const keySuffix = preferences.shortcutTitleSuffix(def.actionId);
+  return `${def.label}层${keySuffix}：${on ? '已开启' : '已关闭'}\n${def.desc}`;
 }
 </script>
 
@@ -64,9 +70,25 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
       >
         <GameIcon kind="stats" :id="def.statIcon" :size="15" />
         <span>{{ def.label }}</span>
-        <UiBadge v-if="preferences.shortcutKeycap(def.actionId)" variant="kbd">
-          {{ preferences.shortcutKeycap(def.actionId) }}
+        <UiBadge v-if="preferences.enabledShortcutKeycap(def.actionId)" variant="kbd">
+          {{ preferences.enabledShortcutKeycap(def.actionId) }}
         </UiBadge>
+      </button>
+
+      <button
+        type="button"
+        class="layer-toggle"
+        data-testid="timeline-layer-toggle"
+        :data-active="showPermanentBuffs ? 'true' : 'false'"
+        :class="{ active: showPermanentBuffs }"
+        aria-label="显示常驻增益"
+        :aria-pressed="showPermanentBuffs"
+        :title="permanentTooltip"
+        @click="emit('toggle-permanent-buffs')"
+      >
+        <GameIcon kind="stats" id="attackPercent" :size="15" />
+        <span>常驻</span>
+        <UiBadge v-if="permanentKey" variant="kbd">{{ permanentKey }}</UiBadge>
       </button>
     </div>
 
@@ -76,30 +98,20 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
           type="button"
           class="axis-tool-btn compact-tool-btn"
           data-testid="timeline-tool-btn"
-          :title="`在当前播放头添加或移除标记点${markerKey ? ` (${markerKey})` : ''}`"
-          @click="emit('add-marker')"
+          :data-active="floatingInspectorOpen ? 'true' : 'false'"
+          :class="{ active: floatingInspectorOpen }"
+          :aria-pressed="Boolean(floatingInspectorOpen)"
+          aria-label="开关浮窗"
+          :title="floatingInspectorOpen
+            ? '开关浮窗：已开启\n点击关闭悬浮详情面板'
+            : '开关浮窗：已关闭\n点击打开悬浮详情面板'"
+          @click="emit('toggle-floating-inspector')"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 5-4 5H5Z" /><path d="M5 4v17" /></svg>
-          <span>标记</span>
-          <UiBadge v-if="markerKey" variant="kbd">{{ markerKey }}</UiBadge>
-        </button>
-
-        <button
-          type="button"
-          class="axis-tool-btn compact-tool-btn"
-          data-testid="timeline-tool-btn"
-          :data-active="showPermanentBuffs ? 'true' : 'false'"
-          :class="{ active: showPermanentBuffs }"
-          :aria-pressed="showPermanentBuffs"
-          aria-label="显示常驻增益"
-          :title="showPermanentBuffs
-            ? `常驻增益：已显示${permanentKey ? ` (${permanentKey})` : ''}\n在角色轨与全局增益轨中显示生效中的常驻效果`
-            : `常驻增益：已隐藏${permanentKey ? ` (${permanentKey})` : ''}\n点击显示生效中的常驻机制增益与共鸣`"
-          @click="emit('toggle-permanent-buffs')"
-        >
-          <GameIcon kind="stats" id="attackPercent" :size="14" />
-          <span>常驻</span>
-          <UiBadge v-if="permanentKey" variant="kbd">{{ permanentKey }}</UiBadge>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M15 4v16" />
+          </svg>
+          <span>开关浮窗</span>
         </button>
 
         <button
@@ -107,7 +119,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
           class="axis-tool-btn compact-tool-btn"
           data-testid="timeline-tool-btn"
           aria-label="重复轮次"
-          title="重复当前选区或整轴的轮次"
+          title="重复轮次&#10;将当前选区或整轴按周期平铺重复 1～10 轮"
           @click="emit('open-repeat')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -124,13 +136,14 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
           class="axis-tool-btn compact-tool-btn"
           data-testid="timeline-tool-btn"
           aria-label="轴片段"
-          title="打开轴片段库，管理或插入可复用片段"
+          :title="`轴片段${preferences.shortcutTitleSuffix('openSnippets')}\n打开轴片段库，管理或向播放头插入可复用片段`"
           @click="emit('open-snippets')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
           </svg>
           <span>轴片段</span>
+          <UiBadge v-if="snippetsKey" variant="kbd">{{ snippetsKey }}</UiBadge>
         </button>
 
         <button
@@ -138,7 +151,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
           class="axis-tool-btn compact-tool-btn"
           data-testid="timeline-tool-btn"
           aria-label="全览"
-          :title="`全览：适配全轴宽度${fitKey ? ` (${fitKey})` : ''}`"
+          :title="`全览${preferences.shortcutTitleSuffix('fitScale')}\n自动缩放画布以适配全轴宽度`"
           @click="emit('fit-scale')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
@@ -151,7 +164,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
           class="axis-tool-btn compact-tool-btn settings-gear-btn"
           data-testid="timeline-tool-btn"
           aria-label="时间轴设置"
-          :title="`时间轴设置（操作延迟与快捷键${shortcutsKey ? `，快捷键 ${shortcutsKey}` : ''}）`"
+          :title="`时间轴设置${preferences.shortcutTitleSuffix('openShortcuts')}\n配置操作延迟节奏与自定义快捷键`"
           @click="emit('open-settings')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">

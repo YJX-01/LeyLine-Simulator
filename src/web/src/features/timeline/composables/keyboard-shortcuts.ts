@@ -49,6 +49,7 @@ export type TimelineEditorCommandActions = {
     copySelection: () => boolean;
     pasteClipboard: (targetMs?: number) => void;
     cloneSelection: () => void;
+    openSnippets?: () => void;
     trimLeftAtCursor?: () => boolean;
     splitAtCursor?: () => boolean;
     trimRightAtCursor?: () => boolean;
@@ -195,6 +196,10 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       run(() => clipboard.cloneSelection());
       return;
     }
+    if (match('openSnippets')) {
+      if (clipboard.openSnippets) run(() => clipboard.openSnippets?.());
+      return;
+    }
     if (match('trimLeftAtCursor')) {
       if (event.repeat) {
         event.preventDefault();
@@ -302,12 +307,6 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       run(() => {
         editor.toggleShowPermanentBuffs();
         statusHint.value = editor.showPermanentBuffs ? '已显示常驻增益' : '已隐藏常驻增益';
-      });
-      return;
-    }
-    if (match('addMarker')) {
-      run(() => {
-        editor.addOrJumpMarker();
       });
       return;
     }

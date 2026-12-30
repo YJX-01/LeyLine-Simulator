@@ -17,7 +17,6 @@ import { collectDerivedDescendantRecordIds } from './grouping';
 
 type SemanticSnapKind =
   | 'playhead'
-  | 'marker'
   | 'action-edge'
   | 'cooldown-ready'
   | 'damage'
@@ -67,7 +66,6 @@ const SUB_TRACK_PRIORITY: readonly TimelineLayerId[] = ['action', 'damage', 'buf
 const SNAP_KIND_BONUS_PX: Readonly<Record<SemanticSnapKind, number>> = {
   origin: -1.6,
   playhead: -1.6,
-  marker: -1.5,
   'action-edge': -1.2,
   'cooldown-ready': -1.0,
   'buff-edge': -0.9,
@@ -115,7 +113,6 @@ export function collectTimelineSnapTargets(options: {
   collapsedActors?: Readonly<Record<string, boolean>>;
   focusLayer?: FocusLayerId;
   cursorMs?: number;
-  markers?: readonly { id: string; timeMs: number; label: string }[];
   excludeIds?: ReadonlySet<string>;
   includeOrigin?: boolean;
 }): SnapTarget[] {
@@ -125,7 +122,6 @@ export function collectTimelineSnapTargets(options: {
     collapsedActors,
     focusLayer,
     cursorMs,
-    markers,
     excludeIds,
     includeOrigin = true,
   } = options;
@@ -137,18 +133,6 @@ export function collectTimelineSnapTargets(options: {
 
   if (cursorMs !== undefined && Number.isFinite(cursorMs)) {
     targets.push({ timeMs: clampTimeMs(cursorMs), kind: 'playhead', label: '播放头' });
-  }
-
-  if (markers?.length) {
-    for (const marker of markers) {
-      if (excludeIds?.has(marker.id)) continue;
-      targets.push({
-        timeMs: clampTimeMs(marker.timeMs),
-        kind: 'marker',
-        sourceId: marker.id,
-        label: marker.label || '标记',
-      });
-    }
   }
 
   if (visibleLayers.monster) {
