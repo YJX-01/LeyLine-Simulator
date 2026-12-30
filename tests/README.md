@@ -36,7 +36,7 @@ tests/
 - `pnpm exec playwright test tests/e2e/dev/analysis-and-optimizer.spec.ts --project=chromium --workers=1 --reporter=line`
 - `node --test tests/content/modifier-matrix.test.mjs`
 
-开发浏览器检查前先执行 `pnpm data:build`；生产检查前先执行 `pnpm build && pnpm build:check` 与 `pnpm --filter @leyline/web build --base=/leyline/ --outDir=dist-subpath`（供 `/leyline/` 子路径检查使用）。浏览器与桌面检查必须独占 CPU 串行执行（`--project=chromium --workers=1`）；Windows 沙箱下建议追加 `--reporter=line` 并配置超时保护以防 Vite `webServer` teardown 挂起。Playwright 辅助代码的运行时映射位于 `tests/e2e/playwright-runtime.json`，类型检查统一使用仓库根 `tsconfig.json`。
+开发浏览器检查前先执行 `pnpm data:build`；生产检查前先执行 `pnpm build && pnpm build:check` 与 `pnpm --filter @leyline/web build --base=/leyline/ --outDir=dist-subpath`（供 `/leyline/` 子路径检查使用）。浏览器与桌面检查必须独占 CPU 串行执行（`--project=chromium --workers=1`）；代理、子代理与后台任务每次执行 Playwright 均**必须**显式附加外层超时保护/计时器（如 `NotificationTimeoutSeconds` 或 `--global-timeout`），Windows 沙箱下需追加 `--reporter=line`，并在结果输出完毕但 Vite `webServer` teardown 挂起时及时终止残留进程。Playwright 辅助代码的运行时映射位于 `tests/e2e/playwright-runtime.json`，类型检查统一使用仓库根 `tsconfig.json`。
 
 ## 工程规范与永久门禁
 
@@ -45,6 +45,7 @@ tests/
 - **真实 User Case 优先与零私有依赖**：严禁 `tests/**/*.{ts,mjs}` 引用 `.references/`；测试构筑与库存一律经 [test-fixtures.ts](helpers/test-fixtures.ts) 基于正式目录确定性生成。
 - **数据克隆与格式化**：严禁 `JSON.parse(JSON.stringify)`（冻结目录改写前用 `structuredClone`）；统一遵循 2 空格、单引号、分号、UTF-8 无 BOM、LF、单个末尾换行，严禁 TS AST 同行多语句压行与 `>220` 字符代码行。
 - **E2E 卫生**：`tests/e2e/**` 严禁 `page.screenshot(` 调试截图与领域 `localStorage`（仅允许 `library-preferences`、`inventory-density` 与 `localStorage.clear()`），账号状态统一通过 [vault-browser.ts](helpers/vault-browser.ts) 注入或校验 IndexedDB。
+- **Playwright 超时与外层计时器保护**：`playwright.config.ts` 强制声明有限正数 `globalTimeout` / `timeout` / `use.actionTimeout` / `use.navigationTimeout`（`playwright.production.config.ts` 与 `playwright.performance.config.ts` 通过展开继承），`tests/e2e/**` 严禁 `test.setTimeout(0)` 与 `test.slow()`，已纳入 `pnpm check` 永久门禁；代理与后台调用 Playwright 时必须显式配置外层超时 timer。
 - **轻量单测与命名**：`tests/engine/**` 与 `tests/workflows/**` 严禁显式写入 `>=10000` ms 测试超时（全局 `testTimeout: 10000`）；文件名使用 `kebab-case`，严禁新建 `*-helpers.ts` / `*-helpers.mjs` 或含阶段、批次、重构代号（`p1..p5`、`r1..r3`、`batchN`、`refactor`）的文件名。
 - **角色标识**：测试夹具保留正式规范角色 ID，注意 `vesna`（薇斯纳）与 `varesa`（瓦雷莎）为两名独立角色。
 

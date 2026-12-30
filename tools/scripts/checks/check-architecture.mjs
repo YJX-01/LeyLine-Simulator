@@ -8,7 +8,12 @@ import {
   findUnusedProductionExports,
 } from '../../lib/checks/architecture-rules.mjs';
 import { analyzeFileFormatting } from '../../lib/checks/formatting.mjs';
-import { checkEngineTestImport, checkTestAstNode, checkTestFileGates } from '../../lib/checks/test-gates.mjs';
+import {
+  checkEngineTestImport,
+  checkPlaywrightConfigGates,
+  checkTestAstNode,
+  checkTestFileGates,
+} from '../../lib/checks/test-gates.mjs';
 import {
   checkWebAstNode,
   checkWebCalculatorEngineReexport,
@@ -561,6 +566,7 @@ function scanSourceFile(path, configFiles) {
     ts.forEachChild(node, visit);
   }
   checkWebCalculatorEngineReexport(path, ast, fail);
+  checkPlaywrightConfigGates(path, ast, fail);
   visit(ast);
 }
 

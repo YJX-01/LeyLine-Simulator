@@ -6,11 +6,95 @@ const TEST_CODENAME_PATTERN = /(?:^|[-_.])(?:p[1-5]|r[1-3]|batch\d+|refactor)(?:
 const TEST_TIMEOUT_CALL_NAMES = new Set(['it', 'test', 'describe']);
 const TEST_TIMEOUT_MODIFIERS = new Set(['only', 'skip', 'concurrent', 'fails', 'sequential']);
 const TEST_TIMEOUT_MIN_MS = 10000;
+const PLAYWRIGHT_CONFIG_PATH = 'playwright.config.ts';
+const PLAYWRIGHT_CONFIG_LIMITS = [
+  { key: 'globalTimeout', max: 600000 },
+  { key: 'timeout', max: 180000 },
+];
+const PLAYWRIGHT_USE_LIMITS = [
+  { key: 'actionTimeout', max: 30000 },
+  { key: 'navigationTimeout', max: 60000 },
+];
 
 function readStaticNumericLiteral(node) {
   if (!node) return null;
   if (ts.isNumericLiteral(node)) return Number(node.text);
   return null;
+}
+
+function getObjectPropertyInitializer(objectLiteral, name) {
+  for (const prop of objectLiteral.properties) {
+    if (!ts.isPropertyAssignment(prop)) continue;
+    const propName = ts.isIdentifier(prop.name)
+      ? prop.name.text
+      : ts.isStringLiteralLike(prop.name) ? prop.name.text : null;
+    if (propName === name) return prop.initializer;
+  }
+  return undefined;
+}
+
+function checkPlaywrightTimeoutField(path, ast, objectLiteral, key, max, label, fail) {
+  const initializer = getObjectPropertyInitializer(objectLiteral, key);
+  if (!initializer) {
+    fail(path, `playwright.config.ts must explicitly declare ${label} as a finite positive numeric literal <= ${max}ms`);
+    return;
+  }
+  const line = ast.getLineAndCharacterOfPosition(initializer.getStart(ast)).line + 1;
+  const ms = readStaticNumericLiteral(initializer);
+  if (ms === null || !Number.isFinite(ms) || ms <= 0 || ms > max) {
+    fail(`${path}:${line}`, `playwright.config.ts ${label} must be a finite positive numeric literal <= ${max}ms`);
+  }
+}
+
+export function checkPlaywrightConfigGates(path, ast, fail) {
+  if (path !== PLAYWRIGHT_CONFIG_PATH) return;
+  const configObjects = [];
+  function visit(node) {
+    if (ts.isCallExpression(node)
+      && ts.isIdentifier(node.expression)
+      && node.expression.text === 'defineConfig'
+      && node.arguments[0]
+      && ts.isObjectLiteralExpression(node.arguments[0])) {
+      configObjects.push(node.arguments[0]);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  if (configObjects.length === 0) {
+    fail(path, 'playwright.config.ts must pass an object literal to defineConfig(...)');
+    return;
+  }
+  for (const configObject of configObjects) {
+    for (const { key, max } of PLAYWRIGHT_CONFIG_LIMITS) {
+      checkPlaywrightTimeoutField(path, ast, configObject, key, max, key, fail);
+    }
+    const useNode = getObjectPropertyInitializer(configObject, 'use');
+    if (!useNode || !ts.isObjectLiteralExpression(useNode)) {
+      fail(path, 'playwright.config.ts must declare use as an object literal with actionTimeout and navigationTimeout');
+      continue;
+    }
+    for (const { key, max } of PLAYWRIGHT_USE_LIMITS) {
+      checkPlaywrightTimeoutField(path, ast, useNode, key, max, `use.${key}`, fail);
+    }
+  }
+}
+
+function checkE2ETestTimeoutCall(path, callNode, ast, fail) {
+  const expr = callNode.expression;
+  if (!ts.isPropertyAccessExpression(expr)
+    || !ts.isIdentifier(expr.expression)
+    || expr.expression.text !== 'test') {
+    return;
+  }
+  const line = ast.getLineAndCharacterOfPosition(callNode.getStart(ast)).line + 1;
+  if (expr.name.text === 'setTimeout') {
+    const ms = readStaticNumericLiteral(callNode.arguments[0]);
+    if (ms === 0) {
+      fail(`${path}:${line}`, 'test.setTimeout(0) (unbounded timeout) is banned in tests/e2e');
+    }
+  } else if (expr.name.text === 'slow') {
+    fail(`${path}:${line}`, 'test.slow() (silent 3x timeout multiplier) is banned in tests/e2e');
+  }
 }
 
 function checkTestCallTimeout(path, callNode, ast, fail) {
@@ -127,6 +211,9 @@ export function checkTestAstNode(path, node, ast, fail, resolveLocalTarget) {
   if (path.startsWith('tests/e2e/') && ts.isIdentifier(node) && node.text === 'localStorage' && !isAllowedE2ELocalStorageAccess(node)) {
     const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
     fail(`${path}:${line}`, 'domain localStorage access is banned in tests/e2e; only library-preferences, inventory-density, and localStorage.clear() are allowed');
+  }
+  if (path.startsWith('tests/e2e/') && ts.isCallExpression(node)) {
+    checkE2ETestTimeoutCall(path, node, ast, fail);
   }
   const isUnitOrWorkflow = path.startsWith('tests/engine/') || path.startsWith('tests/workflows/');
   if (isUnitOrWorkflow && ts.isCallExpression(node)) {
