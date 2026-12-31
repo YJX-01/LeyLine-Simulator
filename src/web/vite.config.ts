@@ -61,6 +61,14 @@ export default defineConfig({
           const normalized = id.replaceAll('\\', '/');
           if (normalized.includes('/node_modules/zrender/')) return 'viz-zrender';
           if (normalized.includes('/node_modules/zod/')) return 'vendor-zod';
+          if (normalized.includes('/src/schema/src/version.ts')) return 'app-version';
+          if (
+            normalized.includes('/src/engine/src/calculation/core/')
+            || normalized.includes('/src/engine/src/calculation/runtime/')
+            || normalized.includes('/src/game-data/data/calculation/')
+          ) {
+            return 'calculation-engine';
+          }
           return undefined;
         },
       },
