@@ -1400,8 +1400,8 @@ describe('timeline NLE v2 row locking, manual stacks, repeat rounds, and snippet
     const mhBars = bars.filter(bar => bar.recordId === firstId || bar.recordId === tail.id || bar.recordId === recastId);
     expect(buildTimelineBuffInspection(project, evaluated, mhBars.find(bar => bar.recordId === firstId)!).stackSpec).toMatchObject({ mode: 'stacks', max: 3, value: 1 });
     expect(mhBars).toHaveLength(3);
-    expect(new Set(mhBars.map(bar => bar.row))).toEqual(new Set([0]));
-    expect(bars.find(bar => bar.recordId === fillerId)!.row).toBeGreaterThan(0);
+    expect(new Set(mhBars.map(bar => bar.row))).toEqual(new Set([1]));
+    expect(bars.find(bar => bar.recordId === fillerId)!.row).toBe(0);
     expect(mhBars.some(bar => bar.disabled)).toBe(true);
     expect(mhBars.map(bar => bar.meta.stacks).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual([1, 2, 3]);
   });
@@ -2265,5 +2265,46 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
     expect(migratedConflictSafe.togglePermanentBuffs).toBe('B');
     expect(migratedConflictSafe.openSnippets).toBe('');
     expect(findShortcutConflicts(migratedConflictSafe).size).toBe(0);
+  });
+});
+
+describe('buff row isolation', () => {
+  it('isolates distinct non-overlapping buffs into stable semantic rows across actor and global lanes', async () => {
+    const [kaeyaMh, aetherDendro] = await Promise.all([
+      attachFourPieceSet(kaeya, 'marechausseehunter'),
+      loadTestBuild('aether-dendro', 'favoniussword'),
+    ]);
+
+    const project = createEmptyProject('buff-row-isolation-1a');
+    project.enemy = createDefaultEnemy();
+    const kid = addActorFromBuild(project, kaeyaMh, '凯亚');
+    const bid = addActorFromBuild(project, structuredClone(barbaraTtds), '芭芭拉');
+    const ownRef = grantedBuildEffects(kaeya)[0].effect.buff ?? grantedBuildEffects(kaeya)[0].effect.identity;
+    const mhRef = { namespace: 'builtin' as const, id: 'marechausseehunter.hp-change' };
+    const ttdsRef = { namespace: 'builtin' as const, id: 'thrillingtalesofdragonslayers.handoff-attack' };
+
+    const ownId = addTimelineBuff(project, { actorId: kid, ref: ownRef, startMs: 0, endMs: 4000 });
+    const mhId = addTimelineBuff(project, { actorId: kid, ref: mhRef, startMs: 6000, endMs: 10000 });
+    const ttdsId = addTimelineBuff(project, { actorId: bid, recipientId: kid, ref: ttdsRef, startMs: 11000, endMs: 14000 });
+    const rowOf = (id: string) => projectTimelineBuffBars(project, evaluateTimeline(project)).byActor.get(kid)!.find(b => b.recordId === id)!.row;
+    expect([rowOf(ownId), rowOf(mhId), rowOf(ttdsId)]).toEqual([0, 1, 2]);
+
+    // Dragging the later artifact buff ahead of the earlier character buff must keep row order fixed.
+    Object.assign(project.buffs!.find(e => e.id === ownId)!, { startMs: 5000, endMs: 9000 });
+    Object.assign(project.buffs!.find(e => e.id === mhId)!, { startMs: 0, endMs: 3000 });
+    expect([rowOf(ownId), rowOf(mhId), rowOf(ttdsId)]).toEqual([0, 1, 2]);
+
+    // Global buffs lane also assigns distinct rows to non-overlapping resonances.
+    const globalProj = createEmptyProject('global-buff-row-isolation-1a');
+    globalProj.enemy = createDefaultEnemy();
+    const d1 = addActorFromBuild(globalProj, structuredClone(aetherDendro), '草主1');
+    addActorFromBuild(globalProj, structuredClone(aetherDendro), '草主2');
+    addActorFromBuild(globalProj, structuredClone(kaeya), '凯亚');
+    addActorFromBuild(globalProj, structuredClone(jean), '琴');
+    const choices = buildTimelineBuffChoices(globalProj, d1).all;
+    const g1 = addTimelineBuff(globalProj, { actorId: d1, ref: choices.find(c => c.ref.id === 'resonance.dendro.first')!.ref, startMs: 0, endMs: 4000 });
+    const g2 = addTimelineBuff(globalProj, { actorId: d1, ref: choices.find(c => c.ref.id === 'resonance.dendro.second')!.ref, startMs: 6000, endMs: 10000 });
+    const globalBars = projectTimelineBuffBars(globalProj, evaluateTimeline(globalProj)).globalBuffs;
+    expect(globalBars.find(b => b.recordId === g1)!.row).not.toBe(globalBars.find(b => b.recordId === g2)!.row);
   });
 });

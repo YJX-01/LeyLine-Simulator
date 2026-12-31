@@ -122,13 +122,42 @@ function fitsInRow(candidate: TimeInterval, existing: readonly TimeInterval[]): 
   return !existing.some(interval => intervalsOverlap(candidate, interval));
 }
 
+const BUFF_CATEGORY_ORDER: Record<ProjectedBuffBar['category'], number> = {
+  character: 0,
+  weapon: 1,
+  artifact: 2,
+  resonance: 3,
+  gleam: 4,
+  scene: 5,
+};
+
+function compareBuffCategory(a: ProjectedBuffBar, b: ProjectedBuffBar): number {
+  return BUFF_CATEGORY_ORDER[a.category] - BUFF_CATEGORY_ORDER[b.category];
+}
+
+function buffOwnRank(bar: ProjectedBuffBar): number {
+  return bar.globalKind || bar.ownerId === bar.laneId ? 0 : 1;
+}
+
+function compareBuffSemantic(a: ProjectedBuffBar, b: ProjectedBuffBar): number {
+  const rankDiff = buffOwnRank(a) - buffOwnRank(b);
+  if (rankDiff) return rankDiff;
+  const categoryDiff = compareBuffCategory(a, b);
+  if (categoryDiff) return categoryDiff;
+  // On the global lane, ownerId is an arbitrary first contributing actor ID.
+  if (a.globalKind || b.globalKind) {
+    return a.label.localeCompare(b.label, 'zh-CN') || a.ownerId.localeCompare(b.ownerId);
+  }
+  return a.ownerId.localeCompare(b.ownerId) || a.label.localeCompare(b.label, 'zh-CN');
+}
+
 function packBuffBarRows(bars: ProjectedBuffBar[]): { bars: ProjectedBuffBar[]; rowCount: number } {
   const timed = bars
     .filter(bar => !bar.meta.permanent)
-    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.label.localeCompare(b.label));
+    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.id.localeCompare(b.id));
   const permanent = bars
     .filter(bar => bar.meta.permanent)
-    .sort((a, b) => a.category.localeCompare(b.category) || a.label.localeCompare(b.label));
+    .sort((a, b) => compareBuffSemantic(a, b) || a.id.localeCompare(b.id));
 
   const groupsByKey = new Map<string, ProjectedBuffBar[]>();
   for (const bar of timed) {
@@ -138,55 +167,33 @@ function packBuffBarRows(bars: ProjectedBuffBar[]): { bars: ProjectedBuffBar[]; 
     else groupsByKey.set(buffKey, [bar]);
   }
 
+  // Sort strictly by semantic identity so dragging intervals never swaps rows.
   const groups = [...groupsByKey.entries()]
     .map(([buffKey, groupBars]) => ({
       buffKey,
+      first: groupBars[0],
       bars: groupBars,
-      startMs: groupBars[0].startMs,
-      endMs: Math.max(...groupBars.map(bar => bar.endMs)),
     }))
-    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.buffKey.localeCompare(b.buffKey));
+    .sort((a, b) => compareBuffSemantic(a.first, b.first) || a.buffKey.localeCompare(b.buffKey));
 
-  const rowIntervals: TimeInterval[][] = [];
+  // Keep every buffKey group on its own dedicated row(s); never mix distinct buffs.
+  let nextRow = 0;
   for (const group of groups) {
-    let selfOverlaps = false;
-    for (let i = 1; i < group.bars.length && !selfOverlaps; i++) {
-      for (let j = 0; j < i; j++) {
-        if (intervalsOverlap(group.bars[i], group.bars[j])) {
-          selfOverlaps = true;
-          break;
-        }
-      }
-    }
-
-    if (!selfOverlaps) {
-      let row = rowIntervals.findIndex(existing => group.bars.every(bar => fitsInRow(bar, existing)));
-      if (row === -1) {
-        row = rowIntervals.length;
-        rowIntervals.push([]);
-      }
-      for (const bar of group.bars) {
-        bar.row = row;
-        rowIntervals[row].push({ startMs: bar.startMs, endMs: bar.endMs });
-      }
-      continue;
-    }
-
-    // Fallback when a group contains internally overlapping bars (e.g., legacy/calculator snapshots).
+    const localRows: TimeInterval[][] = [];
     for (const bar of group.bars) {
-      let row = rowIntervals.findIndex(existing => fitsInRow(bar, existing));
-      if (row === -1) {
-        row = rowIntervals.length;
-        rowIntervals.push([]);
+      let localIdx = localRows.findIndex(existing => fitsInRow(bar, existing));
+      if (localIdx === -1) {
+        localIdx = localRows.length;
+        localRows.push([]);
       }
-      bar.row = row;
-      rowIntervals[row].push({ startMs: bar.startMs, endMs: bar.endMs });
+      bar.row = nextRow + localIdx;
+      localRows[localIdx].push({ startMs: bar.startMs, endMs: bar.endMs });
     }
+    nextRow += Math.max(1, localRows.length);
   }
 
-  let nextPermanentRow = rowIntervals.length;
-  for (const bar of permanent) bar.row = nextPermanentRow++;
-  return { bars: [...timed, ...permanent], rowCount: Math.max(1, nextPermanentRow) };
+  for (const bar of permanent) bar.row = nextRow++;
+  return { bars: [...timed, ...permanent], rowCount: Math.max(1, nextRow) };
 }
 
 function spanToProjectedBar(project: Project, span: ProjectedBuffSpan, laneId: string): ProjectedBuffBar {
