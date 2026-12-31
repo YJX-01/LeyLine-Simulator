@@ -185,13 +185,14 @@ export function splitStateOverrideAt(project: Project, id: string, splitMs: numb
 
 /**
  * Truncate any active `(actorId, stateKey)` entry covering `cutMs` so its right edge is `cutMs`.
- * Entries starting strictly at `cutMs` are removed.
+ * Entries starting strictly at `cutMs` are removed unless `options.dropAtStart` is `false`.
  */
 function trimStateOverridesAt(
   project: Project,
   actorId: string,
   stateKey: string,
   cutMs: number,
+  options?: { dropAtStart?: boolean },
 ): boolean {
   const existing = project.stateOverrides;
   if (!existing?.length) return false;
@@ -202,7 +203,7 @@ function trimStateOverridesAt(
       next.push(entry);
       continue;
     }
-    if (entry.startMs === cutMs) {
+    if (entry.startMs === cutMs && options?.dropAtStart !== false) {
       changed = true;
       continue;
     }
@@ -443,6 +444,35 @@ function resolveActorStateMachine(actorActions: Project['actorActions'], actorId
   return { machine, bundle: calc.bundle };
 }
 
+function upsertSpawnedStateOverride(
+  project: Project,
+  entry: Omit<StateOverride, 'id'>,
+  usedIds: Set<string>,
+): StateOverride | undefined {
+  let nextStartMs: number | undefined;
+  for (const other of project.stateOverrides ?? []) {
+    if (other.actor !== entry.actor || other.stateKey !== entry.stateKey) continue;
+    if (other.startMs === entry.startMs && other.parentId === undefined) return undefined;
+    if (other.startMs > entry.startMs && (nextStartMs === undefined || other.startMs < nextStartMs)) {
+      nextStartMs = other.startMs;
+    }
+  }
+  const clampedEndMs = nextStartMs !== undefined && (entry.endMs === undefined || entry.endMs > nextStartMs)
+    ? nextStartMs
+    : entry.endMs;
+  if (clampedEndMs !== undefined && clampedEndMs <= entry.startMs) return undefined;
+  const nextEntry: StateOverride = {
+    ...entry,
+    id: allocateStateOverrideId(usedIds, project.stateOverrides),
+  };
+  if (clampedEndMs !== undefined) {
+    nextEntry.endMs = clampedEndMs;
+  } else {
+    delete nextEntry.endMs;
+  }
+  return upsertStateOverrideInterval(project, nextEntry);
+}
+
 /**
  * Project declarative state changes into explicit `project.stateOverrides` bars for
  * the given records (and any hits derived from them) plus one-shot `leftField` clears
@@ -562,22 +592,27 @@ export function spawnStatesForRecords(
           if (update.value?.kind !== 'literal') continue;
           const dedupeKey = setDedupeKey(actorId, update.state, parentId, t, update.value.value);
           if (existingSetKeys.has(dedupeKey)) continue;
-          const entry: StateOverride = {
-            id: allocateStateOverrideId(usedIds, project.stateOverrides),
-            actor: actorId,
-            stateKey: update.state,
-            startMs: t,
-            ...(endMs !== undefined ? { endMs } : {}),
-            parentId,
-            value: update.value.value,
-          };
-          spawnedIds.add(upsertStateOverrideInterval(project, entry).id);
-          if (stateDef.expireUpdates.length > 0 && endMs !== undefined) {
-            for (const exp of stateDef.expireUpdates) {
-              const pair = stringPairKey(actorId, exp.state);
-              const existingCap = expireCaps.get(pair);
-              if (existingCap === undefined || endMs < existingCap) {
-                expireCaps.set(pair, endMs);
+          const inserted = upsertSpawnedStateOverride(
+            project,
+            {
+              actor: actorId,
+              stateKey: update.state,
+              startMs: t,
+              ...(endMs !== undefined ? { endMs } : {}),
+              parentId,
+              value: update.value.value,
+            },
+            usedIds,
+          );
+          if (inserted) {
+            spawnedIds.add(inserted.id);
+            if (stateDef.expireUpdates.length > 0 && inserted.endMs !== undefined) {
+              for (const exp of stateDef.expireUpdates) {
+                const pair = stringPairKey(actorId, exp.state);
+                const existingCap = expireCaps.get(pair);
+                if (existingCap === undefined || inserted.endMs < existingCap) {
+                  expireCaps.set(pair, inserted.endMs);
+                }
               }
             }
           }
@@ -616,16 +651,19 @@ export function spawnStatesForRecords(
           continue;
         }
 
-        const entry: StateOverride = {
-          id: allocateStateOverrideId(usedIds, project.stateOverrides),
-          actor: actorId,
-          stateKey: update.state,
-          startMs: t,
-          ...(endMs !== undefined ? { endMs } : {}),
-          parentId,
-          value: { kind: 'quantity', unit: stateDef.type.unit, value: nextNum },
-        };
-        spawnedIds.add(upsertStateOverrideInterval(project, entry).id);
+        const inserted = upsertSpawnedStateOverride(
+          project,
+          {
+            actor: actorId,
+            stateKey: update.state,
+            startMs: t,
+            ...(endMs !== undefined ? { endMs } : {}),
+            parentId,
+            value: { kind: 'quantity', unit: stateDef.type.unit, value: nextNum },
+          },
+          usedIds,
+        );
+        if (inserted) spawnedIds.add(inserted.id);
       }
     }
 
@@ -635,7 +673,7 @@ export function spawnStatesForRecords(
         const actorLen = Number(pair.slice(0, sep));
         const capActor = pair.slice(sep + 1, sep + 1 + actorLen);
         const capState = pair.slice(sep + 2 + actorLen);
-        trimStateOverridesAt(project, capActor, capState, capMs);
+        trimStateOverridesAt(project, capActor, capState, capMs, { dropAtStart: false });
       }
     }
   }

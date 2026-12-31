@@ -317,12 +317,35 @@ export function spawnBuffsForRecords(
   const orderedDrafts = [...drafts.values()].sort((a, b) => a.buff.startMs - b.buff.startMs);
   const spawnedIds = new Set<string>();
   for (const draft of orderedDrafts) {
+    const targetRecipient = draft.buff.recipientId ?? '';
+    let blocked = false;
+    let nextStartMs: number | undefined;
+    for (const ex of project.buffs ?? []) {
+      if (
+        ex.actorId !== draft.buff.actorId
+        || definitionKey(ex.buff) !== draft.buffKey
+        || (ex.recipientId ?? '') !== targetRecipient
+      ) {
+        continue;
+      }
+      if (ex.startMs === draft.buff.startMs && ex.parentId === undefined) {
+        blocked = true;
+        break;
+      }
+      if (ex.startMs > draft.buff.startMs && (nextStartMs === undefined || ex.startMs < nextStartMs)) {
+        nextStartMs = ex.startMs;
+      }
+    }
+    if (blocked) continue;
+    if (nextStartMs !== undefined) {
+      draft.buff.endMs = Math.min(draft.buff.endMs, nextStartMs);
+      if (draft.buff.endMs <= draft.buff.startMs) continue;
+    }
     if (project.buffs) {
       for (const item of project.buffs) usedIds.add(item.id);
     }
     draft.buff.id = allocateId();
     if (draft.multiMaxStacks !== undefined) {
-      const targetRecipient = draft.buff.recipientId ?? '';
       const active = (project.buffs ?? []).find(
         ex =>
           !ex.disabled

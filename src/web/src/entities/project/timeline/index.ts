@@ -26,6 +26,7 @@ export type {
 } from './timeline-action-types';
 export {
   addQuickAction,
+  inferDefaultStellarVariant,
   type QuickActionKind,
 } from './timeline-actions';
 export {

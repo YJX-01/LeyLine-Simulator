@@ -2268,7 +2268,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
   });
 });
 
-describe('buff row isolation and action/variant metadata filtering', () => {
+describe('buff row isolation, variant filtering, and grouped child refresh', () => {
   it('isolates distinct non-overlapping buffs into stable semantic rows across actor and global lanes', async () => {
     const [kaeyaMh, aetherDendro] = await Promise.all([
       attachFourPieceSet(kaeya, 'marechausseehunter'),
@@ -2308,21 +2308,24 @@ describe('buff row isolation and action/variant metadata filtering', () => {
     expect(globalBars.find(b => b.recordId === g1)!.row).not.toBe(globalBars.find(b => b.recordId === g2)!.row);
   });
 
-  it('reads action/variant metadata labels and filters no-op variants in action palette', async () => {
-    const [arlecchino, noelle, odetteC2, danicaC0] = await Promise.all([
+  it('filters no-op variants, syncs channel hold duration, and auto-selects stellar variant on action switch', async () => {
+    const [arlecchino, noelle, odetteC2, danicaC0, aetherCryo] = await Promise.all([
       loadTestBuild('arlecchino', 'favoniuslance'),
       loadTestBuild('noelle', 'whiteblind'),
       loadTestBuild('odette', 'favoniussword', { constellation: 2 }),
       loadTestBuild('danica', 'wastergreatsword', { constellation: 0 }),
+      loadTestBuild('aether-cryo', 'favoniussword'),
     ]);
 
-    const project = createEmptyProject('palette-metadata-labels');
+    const project = createEmptyProject('palette-and-channel-sync');
     project.enemy = createDefaultEnemy();
+    project.buffs = [];
     const arleId = addActorFromBuild(project, arlecchino, '阿蕾奇诺');
     const nid = addActorFromBuild(project, noelle, '诺艾尔');
     const oid = addActorFromBuild(project, odetteC2, '奥黛塔');
     const bid = addActorFromBuild(project, structuredClone(bennettNoblesse), '班尼特');
     addActorFromBuild(project, danicaC0, '达妮卡');
+    const tcId = addActorFromBuild(project, aetherCryo, '冰主');
     await hydrateProjectActorActions(project);
 
     const bennettPalette = buildActorActionPalette(project, bid);
@@ -2333,5 +2336,137 @@ describe('buff row isolation and action/variant metadata filtering', () => {
       .toContainEqual({ key: 'final', label: '重击终结', channel: null });
     expect(buildActorActionPalette(project, oid).selectableActions.find(a => a.actionId === 'odette.skill')!.variants.map(v => [v.key, v.label]))
       .toEqual([['stellar-conduct', '星超导'], ['stellar-swirl', '星扩散']]);
+
+    // Noelle charged channel -> final (channel: null) clears holdDurationMs; switching back restores default 1000ms.
+    const chargedId = addQuickAction(project, { actorId: nid, kind: 'charged', timeMs: 0, comboStep: 1, explicitAnchor: true }, 2500).recordId;
+    spawnActionChildren(project, [chargedId], { spawnBuffs: true, spawnStates: true });
+    const wbBuff = project.buffs!.find(b => b.parentId === chargedId && b.buff.id === 'whiteblind.normal-charged-stacks')!;
+    wbBuff.disabled = true;
+    editTimelineRecord(project, chargedId, { field: 'holdDurationMs', value: 1800 });
+    expect(project.buffs!.find(b => b.id === wbBuff.id)?.disabled).toBe(true);
+    editTimelineRecord(project, chargedId, { field: 'actionVariant', variant: 'final' });
+    expect(project.timeline.find(e => e.id === chargedId)!.holdDurationMs).toBeUndefined();
+    expect(project.timeline.filter(e => e.derivedFrom?.actionRecordId === chargedId).map(e => e.damage?.hit.hitId)).toEqual(['noelle.normal.param6']);
+    editTimelineRecord(project, chargedId, { field: 'actionVariant', variant: 'charged' });
+    expect(project.timeline.find(e => e.id === chargedId)!.holdDurationMs).toBe(1000);
+    expect(project.timeline.some(e => e.derivedFrom?.actionRecordId === chargedId && e.damage?.hit.hitId === 'noelle.normal.param5')).toBe(true);
+
+    // Switching Odette normal -> skill auto-selects stellar-conduct in Cryo+Electro team.
+    const n1Id = addQuickAction(project, { actorId: oid, kind: 'normal', timeMs: 4000, comboStep: 1, explicitAnchor: true }).recordId;
+    editTimelineRecord(project, n1Id, { field: 'actionDefinition', actionId: 'odette.skill' });
+    expect(project.timeline.find(e => e.id === n1Id)!.actionVariant).toBe('stellar-conduct');
+
+    // Aether-Cryo normal attack keeps default 'a1' rather than auto-selecting ineffective 'stellar-conduct'.
+    const tcN1Id = addQuickAction(project, { actorId: tcId, kind: 'normal', timeMs: 5000, comboStep: 1, explicitAnchor: true }).recordId;
+    expect(project.timeline.find(e => e.id === tcN1Id)!.actionVariant).toBe('a1');
+    expect(buildActorActionPalette(project, tcId).selectableActions.find(a => a.actionId === 'aether-cryo.normal.1')!.variants).toEqual([]);
+  });
+
+  it('refreshes grouped children cleanly without clobbering later casts or split tails and migrates matching hit edits', async () => {
+    const [odetteC2, danicaC0, arlecchino, eula, vesna] = await Promise.all([
+      loadTestBuild('odette', 'favoniussword', { constellation: 2 }),
+      loadTestBuild('danica', 'wastergreatsword', { constellation: 0 }),
+      loadTestBuild('arlecchino', 'favoniuslance'),
+      loadTestBuild('eula', 'favoniusgreatsword'),
+      loadTestBuild('vesna', 'favoniussword'),
+    ]);
+
+    // 1. Odette C2 E1 + E2 + split right tail + 3A hit migration + objective preservation.
+    const project = createEmptyProject('odette-refresh-integrity');
+    project.enemy = createDefaultEnemy();
+    project.buffs = [];
+    const oid = addActorFromBuild(project, odetteC2, '奥黛塔');
+    addActorFromBuild(project, danicaC0, '达妮卡');
+    await hydrateProjectActorActions(project);
+
+    const e1Id = addQuickAction(project, { actorId: oid, kind: 'skill', timeMs: 0, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(project, [e1Id], { spawnBuffs: true, spawnStates: true });
+    const e2Id = addQuickAction(project, { actorId: oid, kind: 'skill', timeMs: 12000, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(project, [e2Id], { spawnBuffs: true, spawnStates: true });
+
+    const e2Splendor = clonePlain(project.buffs!.find(b => b.parentId === e2Id && b.buff.id === 'odette.a1.splendor-reaction-damage')!);
+    const e1Splendor = project.buffs!.find(b => b.parentId === e1Id && b.buff.id === 'odette.a1.splendor-reaction-damage')!;
+    const splitTail = splitTimelineBuffInterval(project, e1Splendor.id, 8000)!;
+    splitTail.disabled = true;
+    const tailSnapshot = clonePlain(splitTail);
+
+    const e1Hits = () => project.timeline.filter(e => e.kind === 'damage' && e.derivedFrom?.actionRecordId === e1Id);
+    const sharedHits = () => e1Hits()
+      .filter(e => e.damage?.hit.hitId === 'odette.skill.param5')
+      .sort((a, b) => a.derivedFrom!.ordinal - b.derivedFrom!.ordinal);
+    const sharedHit = sharedHits()[2]!;
+    const conductOnlyHit = e1Hits().find(e => e.damage?.hit.hitId === 'odette.skill.param6')!;
+    const overriddenMs = sharedHit.timeMs + 123;
+    editTimelineRecord(project, sharedHit.id, { field: 'crit', value: 'critical' });
+    sharedHit.timeOverrideMs = overriddenMs;
+    sharedHit.timeMs = overriddenMs;
+    editTimelineRecord(project, conductOnlyHit.id, { field: 'crit', value: 'critical' });
+    editTimelineRecord(project, e1Id, { field: 'append-derived-hit', hitId: 'odette.normal.param1', offsetMs: 500 });
+    const customHitId = e1Hits().find(e => e.derivedFrom?.slotKey.startsWith('custom:'))!.id;
+    project.objective.damageIds = project.timeline.filter(e => e.kind === 'damage' && e.id !== sharedHit.id).map(e => e.id);
+
+    editTimelineRecord(project, e1Id, { field: 'actionVariant', variant: 'stellar-swirl' });
+    expect(project.buffs!.find(b => b.id === e2Splendor.id)).toEqual(e2Splendor);
+    expect(project.buffs!.find(b => b.id === tailSnapshot.id)).toEqual(tailSnapshot);
+    expect(project.buffs!.find(b => b.parentId === e1Id && b.buff.id === 'odette.a1.splendor-reaction-damage')).toMatchObject({ startMs: 383, endMs: 8000 });
+    expect(project.buffs!.some(b => b.parentId === e1Id && b.buff.id === 'odette.c2.mirror-shred-electro')).toBe(false);
+    expect(project.buffs!.some(b => b.parentId === e1Id && b.buff.id === 'odette.c2.mirror-shred-anemo')).toBe(true);
+
+    const migrated = sharedHits();
+    expect(migrated[0]!.damage).toMatchObject({ crit: 'expected' });
+    expect(migrated[0]!.timeOverrideMs).toBeUndefined();
+    expect(migrated[2]!.damage).toMatchObject({ crit: 'critical' });
+    expect(migrated[2]!.timeOverrideMs).toBe(overriddenMs);
+    expect(project.objective.damageIds).not.toContain(migrated[2]!.id);
+    expect(e1Hits().some(e => e.id === customHitId)).toBe(true);
+    expect(e1Hits().some(e => e.damage?.hit.hitId === 'odette.skill.param6')).toBe(false);
+    expect(e1Hits().some(e => e.damage?.hit.hitId === 'odette.skill.param7')).toBe(true);
+
+    // 2. Bennett Q -> E cleans child recipientId buff; Arlecchino CA1/CA2 preserves CA2 open state and CA -> N1 cleans child states.
+    const cleanProj = createEmptyProject('bennett-and-arle-cleanup');
+    cleanProj.enemy = createDefaultEnemy();
+    cleanProj.buffs = [];
+    const bid = addActorFromBuild(cleanProj, structuredClone(bennettNoblesse), '班尼特');
+    const arleId = addActorFromBuild(cleanProj, arlecchino, '阿蕾奇诺');
+    const eulaId = addActorFromBuild(cleanProj, eula, '优菈');
+    const vid = addActorFromBuild(cleanProj, vesna, '薇斯娜');
+    await hydrateProjectActorActions(cleanProj);
+
+    const qId = addQuickAction(cleanProj, { actorId: bid, kind: 'burst', timeMs: 0, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(cleanProj, [qId], { spawnBuffs: true, spawnStates: true });
+    expect(cleanProj.buffs!.some(b => b.parentId === qId && b.buff.id === 'bennett.inspiration' && b.recipientId === bid)).toBe(true);
+    editTimelineRecord(cleanProj, qId, { field: 'actionDefinition', actionId: 'bennett.skill' });
+    expect(cleanProj.buffs!.some(b => b.parentId === qId && b.buff.id === 'bennett.inspiration')).toBe(false);
+
+    const ca1Id = addQuickAction(cleanProj, { actorId: arleId, kind: 'charged', timeMs: 1000, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(cleanProj, [ca1Id], { spawnBuffs: true, spawnStates: true });
+    const ca1TimeMs = cleanProj.timeline.find(e => e.id === ca1Id)!.timeMs;
+    const ca2Id = addQuickAction(cleanProj, { actorId: arleId, kind: 'charged', timeMs: 3000, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(cleanProj, [ca2Id], { spawnBuffs: true, spawnStates: true });
+    const ca2Masque = clonePlain(cleanProj.stateOverrides!.find(s => s.parentId === ca2Id && s.stateKey === 'arlecchino.masqueRedDeath')!);
+
+    editTimelineRecord(cleanProj, ca1Id, { field: 'actionDefinition', actionId: 'arlecchino.charged' });
+    expect(cleanProj.stateOverrides!.find(s => s.id === ca2Masque.id)).toEqual(ca2Masque);
+    expect(cleanProj.stateOverrides!.find(s => s.parentId === ca1Id && s.stateKey === 'arlecchino.masqueRedDeath')).toMatchObject({ startMs: ca1TimeMs, endMs: ca2Masque.startMs });
+
+    editTimelineRecord(cleanProj, ca1Id, { field: 'actionDefinition', actionId: 'arlecchino.normal.1' });
+    expect((cleanProj.stateOverrides ?? []).filter(s => s.parentId === ca1Id)).toEqual([]);
+    expect(cleanProj.stateOverrides!.find(s => s.id === ca2Masque.id)).toEqual(ca2Masque);
+
+    const eulaEId = addQuickAction(cleanProj, { actorId: eulaId, kind: 'skill', timeMs: 0, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(cleanProj, [eulaEId], { spawnBuffs: true, spawnStates: true });
+    const eulaN1Id = addQuickAction(cleanProj, { actorId: eulaId, kind: 'normal', timeMs: 2000, comboStep: 1, explicitAnchor: true }).recordId;
+    const eulaN1TimeMs = cleanProj.timeline.find(e => e.id === eulaN1Id)!.timeMs;
+    spawnActionChildren(cleanProj, [eulaN1Id], { spawnBuffs: true, spawnStates: true });
+    editTimelineRecord(cleanProj, eulaN1Id, { field: 'actionDefinition', actionId: 'eula.skill.hold' });
+    expect(cleanProj.stateOverrides!.find(s => s.parentId === eulaEId && s.stateKey === 'eula.grimheartStacks')).toMatchObject({ endMs: eulaN1TimeMs });
+
+    const vesnaE1Id = addQuickAction(cleanProj, { actorId: vid, kind: 'skill', timeMs: 0, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(cleanProj, [vesnaE1Id], { spawnBuffs: true, spawnStates: true });
+    const vesnaE2Id = addQuickAction(cleanProj, { actorId: vid, kind: 'skill', timeMs: 8000, comboStep: 1, explicitAnchor: true }).recordId;
+    spawnActionChildren(cleanProj, [vesnaE2Id], { spawnBuffs: true, spawnStates: true });
+    const vesnaE2SwordQi = clonePlain(cleanProj.stateOverrides!.find(s => s.parentId === vesnaE2Id && s.stateKey === 'vesna.swordQiSixths')!);
+    editTimelineRecord(cleanProj, vesnaE1Id, { field: 'actionDefinition', actionId: 'vesna.skill-enter' });
+    expect(cleanProj.stateOverrides!.find(s => s.id === vesnaE2SwordQi.id)).toEqual(vesnaE2SwordQi);
   });
 });

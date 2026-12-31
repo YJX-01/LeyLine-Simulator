@@ -2,6 +2,7 @@ import {
   DEFAULT_SWAP_DURATION_MS,
   estimateActionTiming,
   inferOnFieldActorAt,
+  isActionVariantEffective,
   nextTimelineRecordId,
   resolveCharacterActionDef,
   summarizeTimelineSchedule,
@@ -9,6 +10,7 @@ import {
 } from '@leyline/engine';
 import {
   type ActionKind,
+  type ActionVariantOverride,
   type CancelActionKind,
   type Project,
 } from '@leyline/schema';
@@ -162,13 +164,13 @@ function resolveTalentAndVariant(
   return { explicitDef, talent, requestedVariant, nextComboStep };
 }
 
-function inferDefaultStellarVariant(
+export function inferDefaultStellarVariant(
   project: Project,
-  variants: Readonly<Record<string, unknown>> | undefined,
+  variants: Readonly<Record<string, ActionVariantOverride>> | undefined,
 ): 'stellar-conduct' | 'stellar-swirl' | undefined {
   if (!variants) return undefined;
-  const hasConductVariant = Object.prototype.hasOwnProperty.call(variants, 'stellar-conduct');
-  const hasSwirlVariant = Object.prototype.hasOwnProperty.call(variants, 'stellar-swirl');
+  const hasConductVariant = isActionVariantEffective(variants['stellar-conduct']);
+  const hasSwirlVariant = isActionVariantEffective(variants['stellar-swirl']);
   if (!hasConductVariant && !hasSwirlVariant) return undefined;
   const actors = project.candidate.actors;
   const teamElements = new Set(actors.map(actor => actor.build?.character.identity.element ?? actor.element));
