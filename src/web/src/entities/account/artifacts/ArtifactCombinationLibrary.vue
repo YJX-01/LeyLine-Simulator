@@ -94,23 +94,33 @@ const stats = (combination: ArtifactCombination) => props.stats ?? combination.s
 
 const shown = computed(() => {
   const term = query.value.trim();
-  const filtered = all.value
+  const indexById = new Map(all.value.map((item, index) => [item.id, index]));
+  const entries = all.value
     .filter(combination => name(combination).includes(term) || combination.referenceName.includes(term))
     .filter(combination =>
       (!referenceFilter.value.length || referenceFilter.value.includes(combination.referenceName))
       && (!selectedSets.value.length || combination.items.some(item => selectedSets.value.includes(item.real?.setId ?? '')))
       && (!favoriteFilter.value.length || favoriteFilter.value.includes(String(combination.favorite ?? 0))),
-    );
+    )
+    .map(combination => ({
+      combination,
+      index: indexById.get(combination.id) ?? 0,
+      rolls: sort.value === 'rolls' ? (effectiveTotal(combination.items, stats(combination), combination.basis) ?? -1) : 0,
+    }));
   const sign = direction.value === 'asc' ? 1 : -1;
-  return filtered.sort((a, b) => {
-    let difference = all.value.indexOf(a) - all.value.indexOf(b);
+  entries.sort((a, b) => {
     if (sort.value === 'rolls') {
-      difference = (effectiveTotal(a.items, stats(a), a.basis) ?? -1) - (effectiveTotal(b.items, stats(b), b.basis) ?? -1);
-    } else if (sort.value === 'favorite') {
-      difference = (a.favorite ?? 0) - (b.favorite ?? 0);
+      const rollDiff = a.rolls - b.rolls;
+      return (Math.abs(rollDiff) <= 1e-9 ? 0 : sign * rollDiff)
+        || (b.combination.favorite ?? 0) - (a.combination.favorite ?? 0)
+        || b.index - a.index;
     }
-    return sign * difference;
+    if (sort.value === 'favorite') {
+      return sign * ((a.combination.favorite ?? 0) - (b.combination.favorite ?? 0)) || b.index - a.index;
+    }
+    return sign * (a.index - b.index);
   });
+  return entries.map(entry => entry.combination);
 });
 
 const browse = useLibraryBrowse({
@@ -357,6 +367,7 @@ function closeEditor(deleted = false) {
       <SortPanel
         v-model="sort"
         v-model:direction="direction"
+        :direction-labels="sort === 'saved' ? { asc: '从早到晚', desc: '从晚到早' } : undefined"
         :options="[
           { value: 'rolls', label: '有效词条数' },
           { value: 'favorite', label: '收藏等级' },

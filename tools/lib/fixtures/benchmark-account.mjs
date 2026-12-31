@@ -13,7 +13,6 @@ const DEFAULT_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 export const BENCHMARK_ACCOUNT_ID = 'benchmark-full-c6-v1';
 export const BENCHMARK_ACCOUNT_NAME = '全角色满命测试号';
-export const BENCHMARK_ACCOUNT_NOTE = '全154角色满命 按有效属性分档 35主流配队';
 
 const ACCOUNT_SLOTS = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
 const SLOT_LABELS = {
@@ -515,7 +514,8 @@ async function buildCharacterEntry(charId, ctx) {
 }
 
 function buildBenchmarkTeams(characterLookup, schemas) {
-  return BENCHMARK_TEAMS.map(team => {
+  // Store oldest-to-newest so default team sort ("saved" desc / newest first) places newest meta teams at the top.
+  return [...BENCHMARK_TEAMS].reverse().map(team => {
     const projectId = `bench-proj-${team.id}`;
     const actors = [];
     const slots = [];
@@ -611,7 +611,7 @@ export async function buildBenchmarkAccountRecord(options = {}) {
       meta: {
         id: BENCHMARK_ACCOUNT_ID,
         name: BENCHMARK_ACCOUNT_NAME,
-        note: BENCHMARK_ACCOUNT_NOTE,
+        note: `全${characters.length}角色满命 按有效属性分档 ${teams.length}主流配队`,
         order: 0,
         createdAt: timestamp,
         updatedAt: timestamp,

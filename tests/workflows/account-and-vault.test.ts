@@ -41,6 +41,7 @@ import {
   uniqueNewAccountName,
 } from '../../src/web/src/entities/account/model/vault-records';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
+import { compareReleaseWithFavorite } from '../../src/web/src/shared/lib/catalog-release';
 import { addActorFromBuild, createEmptyProject } from '../../src/web/src/entities/combat/project/mutations';
 import { useAccountStore } from '../../src/web/src/entities/account/stores/account';
 import { useAccountLifecycleStore, useAccountSessionGuard } from '../../src/web/src/entities/account/stores/account-lifecycle';
@@ -580,5 +581,21 @@ describe('timeline snippet storage and account backup round-trip', () => {
     await store.applyImport(legacyPreview, { conflictMode: 'overwrite', replaceAll: true });
     expect(await listTimelineSnippets(firstId)).toEqual([]);
     expect(await listTimelineSnippets(secondId)).toEqual([]);
+  });
+
+  it('orders same-version release entries by higher favorite level before gameId in both directions', () => {
+    const rows = [
+      { id: 'v73-low', release: { version: '7.3', gameId: 10000130 }, favorite: 0 },
+      { id: 'v73-fav', release: { version: '7.3', gameId: 10000129 }, favorite: 2 },
+      { id: 'v72-fav3', release: { version: '7.2', gameId: 10000128 }, favorite: 3 },
+      { id: 'v73-mid', release: { version: '7.3', gameId: 10000131 }, favorite: 0 },
+      { id: 'unknown-fav', release: undefined, favorite: 1 },
+      { id: 'unknown-none', release: undefined, favorite: 0 },
+    ];
+    const desc = [...rows].sort((a, b) => compareReleaseWithFavorite(a.release, b.release, 'desc', a.favorite, b.favorite));
+    expect(desc.map(row => row.id)).toEqual(['v73-fav', 'v73-mid', 'v73-low', 'v72-fav3', 'unknown-fav', 'unknown-none']);
+
+    const asc = [...rows].sort((a, b) => compareReleaseWithFavorite(a.release, b.release, 'asc', a.favorite, b.favorite));
+    expect(asc.map(row => row.id)).toEqual(['unknown-fav', 'unknown-none', 'v72-fav3', 'v73-fav', 'v73-low', 'v73-mid']);
   });
 });

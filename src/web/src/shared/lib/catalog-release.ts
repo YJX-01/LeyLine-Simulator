@@ -40,9 +40,25 @@ export function releaseMetadata(group: 'characters' | 'weapons' | 'artifacts', i
   const entries = metadata[group] as Record<string, ReleaseMetadata>;
   return (id ? entries[id] ?? entries[elementalForm(id)?.baseId ?? ''] : undefined) ?? (name ? Object.values(entries).find(entry => entry.name === name) : undefined);
 }
-/** Comparator ordering entries newest-first by major/minor version then `gameId`, placing missing entries last. */
-export function compareReleaseNewest(a?: ReleaseMetadata, b?: ReleaseMetadata): number {
+function compareReleaseVersionNewest(a?: Pick<ReleaseMetadata, 'version'>, b?: Pick<ReleaseMetadata, 'version'>): number {
   if (!a || !b) return a ? -1 : b ? 1 : 0;
   const left = a.version.split('.').map(Number), right = b.version.split('.').map(Number);
-  return right[0] - left[0] || right[1] - left[1] || b.gameId - a.gameId;
+  return right[0] - left[0] || right[1] - left[1];
+}
+/** Comparator ordering entries newest-first by major/minor version then `gameId`, placing missing entries last. */
+export function compareReleaseNewest(a?: ReleaseMetadata, b?: ReleaseMetadata): number {
+  return compareReleaseVersionNewest(a, b) || (a && b ? b.gameId - a.gameId : 0);
+}
+/** Order release entries in `direction`, breaking same-version ties by higher favorite before `gameId`. */
+export function compareReleaseWithFavorite(
+  a: Pick<ReleaseMetadata, 'version' | 'gameId'> | undefined,
+  b: Pick<ReleaseMetadata, 'version' | 'gameId'> | undefined,
+  direction: 'asc' | 'desc',
+  favoriteA = 0,
+  favoriteB = 0,
+): number {
+  const sign = direction === 'desc' ? 1 : -1;
+  return sign * compareReleaseVersionNewest(a, b)
+    || favoriteB - favoriteA
+    || sign * (a && b ? b.gameId - a.gameId : 0);
 }

@@ -91,19 +91,32 @@ const storedPage = computed({
 const matches = computed(() => {
   const term = query.value.trim().toLowerCase();
   const { members: selectedMembers, favorites, order } = viewState.value;
-  const filtered = accountTeams.value.filter(team => {
-    const actors = team.project.candidate.actors;
-    if (selectedMembers.length && !actors.some(entry => selectedMembers.includes(teamMemberName(entry)))) return false;
-    if (favorites.length && !favorites.includes(String(team.favorite ?? 0))) return false;
-    return team.name.toLowerCase().includes(term)
-      || actors.some(entry => teamMemberName(entry).toLowerCase().includes(term));
-  });
-  if (order.sort === 'saved') return order.direction === 'asc' ? filtered : [...filtered].reverse();
+  const filtered = accountTeams.value
+    .map((team, index) => ({ team, index }))
+    .filter(({ team }) => {
+      const actors = team.project.candidate.actors;
+      if (selectedMembers.length && !actors.some(entry => selectedMembers.includes(teamMemberName(entry)))) return false;
+      if (favorites.length && !favorites.includes(String(team.favorite ?? 0))) return false;
+      return team.name.toLowerCase().includes(term)
+        || actors.some(entry => teamMemberName(entry).toLowerCase().includes(term));
+    });
+  if (order.sort === 'saved') {
+    const list = order.direction === 'asc' ? filtered : [...filtered].reverse();
+    return list.map(entry => entry.team);
+  }
   const sign = order.direction === 'asc' ? 1 : -1;
   if (order.sort === 'favorite') {
-    return filtered.sort((a, b) => sign * ((a.favorite ?? 0) - (b.favorite ?? 0)));
+    return filtered
+      .sort((a, b) => sign * ((a.team.favorite ?? 0) - (b.team.favorite ?? 0)) || b.index - a.index)
+      .map(entry => entry.team);
   }
-  return filtered.sort((a, b) => sign * a.name.localeCompare(b.name, 'zh-CN', { numeric: true }));
+  return filtered
+    .sort((a, b) =>
+      sign * a.team.name.localeCompare(b.team.name, 'zh-CN', { numeric: true })
+      || (b.team.favorite ?? 0) - (a.team.favorite ?? 0)
+      || b.index - a.index,
+    )
+    .map(entry => entry.team);
 });
 
 const browse = useLibraryBrowse({
@@ -133,7 +146,7 @@ const browse = useLibraryBrowse({
 function changeSort(key: string) {
   if (sort.value === key) return;
   sort.value = key;
-  direction.value = key === 'favorite' ? 'desc' : teamSortDefaults.direction;
+  direction.value = key === 'name' ? 'asc' : 'desc';
 }
 
 const activeTeam = shallowRef<SavedTeam | 'new'>();

@@ -11,7 +11,7 @@ import {
 } from '../../../shared/platform/local-storage';
 
 export const configurationSortDefaults = { key: 'rolls', direction: 'desc' } as const;
-export const teamSortDefaults = { key: 'saved', direction: 'asc' } as const;
+export const teamSortDefaults = { key: 'saved', direction: 'desc' } as const;
 
 interface LibrarySortState {
   sort: string;

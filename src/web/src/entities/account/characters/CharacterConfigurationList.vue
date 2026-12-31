@@ -200,10 +200,12 @@ const configurations = computed(() => {
   const sign = direction.value === 'asc' ? 1 : -1;
   return matches.sort((a, b) => {
     const byPreference = Number(!!a.presetId) - Number(!!b.presetId);
-    if (sort.value === 'preferred') return byPreference;
+    const byFavorite = favoriteLevel(b) - favoriteLevel(a);
+    if (sort.value === 'preferred') return byPreference || byFavorite;
     if (sort.value === 'favorite') return sign * (favoriteLevel(a) - favoriteLevel(b)) || byPreference;
-    const byRolls = sign * (presentations.value.get(a.id)!.total - presentations.value.get(b.id)!.total);
-    return byRolls || byPreference;
+    const rollDiff = presentations.value.get(a.id)!.total - presentations.value.get(b.id)!.total;
+    const byRolls = Math.abs(rollDiff) <= 1e-9 ? 0 : sign * rollDiff;
+    return byRolls || byFavorite || byPreference;
   });
 });
 

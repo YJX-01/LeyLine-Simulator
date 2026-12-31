@@ -1,4 +1,4 @@
-/** Mainstream C6 benchmark presets, tiered effective-roll budgets, and 35 meta teams. */
+/** Mainstream C6 benchmark presets, tiered effective-roll budgets, and 38 meta teams. */
 
 export const ARCHETYPES = {
   atkCritOnly: {
@@ -104,6 +104,7 @@ export const SET_CR_BONUSES = {
   adaycarvedfromrisingwinds: 0.20,
   scarletproof: 0.16,
   disenchantmentindeepshadow: 0.16,
+  epochaladvent: 0.40,
 };
 
 export const CHARACTER_BUILD_PRESETS = {
@@ -614,6 +615,16 @@ export const CHARACTER_BUILD_PRESETS = {
     weapon: 'whitelakefrostfeather', set: 'disenchantmentindeepshadow',
     sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr',
   },
+
+  // Snezhnaya 7.3
+  danica: {
+    weapon: 'torrentsofspring', set: 'tenacityofthemillelith',
+    sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr',
+  },
+  anastasya: {
+    weapon: 'silverdawn', set: 'epochaladvent',
+    sands: 'attackPercent', goblet: 'attackPercent', circlet: 'critAuto', archetype: 'atkCritEmEr',
+  },
 };
 
 const ELEMENT_GOBLET = {
@@ -669,6 +680,9 @@ export function resolveCharacterPreset(character) {
 
 // Newest complete lineups first, by the release version of their latest member.
 export const BENCHMARK_TEAMS = [
+  { id: 'anastasya-stellar-superconduct', name: '女皇星超导', members: ['anastasya', 'danica', 'odette', 'mitya'] },
+  { id: 'sandrone-anastasya-superconduct', name: '桑多涅女皇星超导', members: ['sandrone', 'anastasya', 'danica', 'odette'] },
+  { id: 'vesna-anastasya-swirl', name: '薇斯纳女皇星扩散', members: ['vesna', 'anastasya', 'odette', 'vodyanitsa'] },
   { id: 'mitya-stellar-superconduct', name: '米提亚星超导', members: ['mitya', 'odette', 'yaemiko', 'valeriy'] },
   { id: 'sandrone-stellar-superconduct', name: '桑多涅星超导', members: ['sandrone', 'mitya', 'odette', 'alyosha'] },
   { id: 'wriothesley-stellar-superconduct', name: '莱欧斯利星超导', members: ['wriothesley', 'odette', 'mitya', 'nicole'] },

@@ -10,7 +10,12 @@ import {
   hasCharacterInformation,
 } from '../model/loadouts';
 import { teamArtifactEntries, teamMemberName, type TeamMember } from '../model/team-members';
-import { characterListGroup, releaseMetadata, compareReleaseNewest, loadAccountGameData } from '../../../shared/lib/catalog-release';
+import {
+  characterListGroup,
+  compareReleaseWithFavorite,
+  loadAccountGameData,
+  releaseMetadata,
+} from '../../../shared/lib/catalog-release';
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { bindLibraryFilter, useLibraryPreferencesStore } from '../stores/library-preferences';
@@ -234,21 +239,27 @@ const visibleCharacters = computed(() => {
     const idB = b.build?.character.id ?? catalog.value?.characters.find(item => item.name === b.name)?.id;
     const groupDiff = characterListGroup(idA) - characterListGroup(idB);
     if (groupDiff) return groupDiff;
+    const favA = loadouts.favoriteLevel(account.value.id, a.id);
+    const favB = loadouts.favoriteLevel(account.value.id, b.id);
+    if (sort.value === 'release') {
+      return compareReleaseWithFavorite(characterRelease(a), characterRelease(b), sortDirection.value, favA, favB)
+        || a.name.localeCompare(b.name, 'zh-CN');
+    }
     let orderDiff = 0;
     if (sort.value === 'favorite') {
-      orderDiff = loadouts.favoriteLevel(account.value.id, b.id) - loadouts.favoriteLevel(account.value.id, a.id);
-    } else if (sort.value === 'release') {
-      orderDiff = compareReleaseNewest(characterRelease(a), characterRelease(b));
+      orderDiff = favB - favA;
     } else if (sort.value === 'level') {
       orderDiff = (b.build?.level ?? -1) - (a.build?.level ?? -1);
     } else if (sort.value === 'constellation') {
       orderDiff = (b.build?.constellation ?? -1) - (a.build?.constellation ?? -1);
     } else if (sort.value === 'rolls') {
-      orderDiff = roleRolls(b) - roleRolls(a);
+      const rollDiff = roleRolls(b) - roleRolls(a);
+      orderDiff = Math.abs(rollDiff) <= 1e-9 ? 0 : rollDiff;
     } else if (sort.value === 'name') {
       orderDiff = b.name.localeCompare(a.name, 'zh-CN');
     }
-    return sign * orderDiff || a.name.localeCompare(b.name, 'zh-CN');
+    const byFavorite = sort.value === 'favorite' ? 0 : favB - favA;
+    return sign * orderDiff || byFavorite || a.name.localeCompare(b.name, 'zh-CN');
   });
 });
 

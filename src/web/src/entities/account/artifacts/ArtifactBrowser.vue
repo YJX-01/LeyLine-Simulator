@@ -12,7 +12,7 @@ import {
 import { accountStatLabels } from '../../../shared/lib/workbench-labels';
 import { accountConfigurations } from '../model/loadouts';
 import { artifactReferences } from '../model/artifacts';
-import { releaseMetadata, compareReleaseNewest, loadAccountGameData } from '../../../shared/lib/catalog-release';
+import { compareReleaseWithFavorite, loadAccountGameData, releaseMetadata } from '../../../shared/lib/catalog-release';
 import { useAccountStore } from '../stores/account';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
@@ -180,22 +180,31 @@ const filtered = computed(() => {
 });
 
 const sortedItems = computed(() => {
-  const items = filtered.value.map((item, index) => ({ item, index }));
+  const items = filtered.value.map((item, index) => ({
+    item,
+    index,
+    favorite: combinations.artifactFavoriteLevel(inventory.value.id, item.id),
+  }));
   const sign = sortDirection.value === 'asc' ? 1 : -1;
   items.sort((a, b) => {
-    let order = a.index - b.index;
-    if (sort.value === 'favorite') {
-      order = combinations.artifactFavoriteLevel(inventory.value.id, a.item.id)
-        - combinations.artifactFavoriteLevel(inventory.value.id, b.item.id);
-    } else if (sort.value === 'release') {
-      order = -compareReleaseNewest(
+    if (sort.value === 'release') {
+      return compareReleaseWithFavorite(
         releaseMetadata('artifacts', a.item.real?.setId),
         releaseMetadata('artifacts', b.item.real?.setId),
-      );
-    } else if (sort.value === 'level') {
-      order = (a.item.real?.level ?? 0) - (b.item.real?.level ?? 0);
+        sortDirection.value,
+        a.favorite,
+        b.favorite,
+      ) || a.index - b.index;
     }
-    return sign * order || a.index - b.index;
+    if (sort.value === 'favorite') {
+      return sign * (a.favorite - b.favorite) || a.index - b.index;
+    }
+    if (sort.value === 'level') {
+      return sign * ((a.item.real?.level ?? 0) - (b.item.real?.level ?? 0))
+        || b.favorite - a.favorite
+        || a.index - b.index;
+    }
+    return sign * (a.index - b.index);
   });
   return items.map(entry => entry.item);
 });

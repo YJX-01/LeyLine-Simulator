@@ -76,6 +76,9 @@ test('filters, searches, persists character favorites, and updates weapon config
 
   await page.reload();
   await page.getByTestId('workspace-nav-characters').click();
+  await expect(page.getByTestId('character-card').nth(0)).toContainText('薇斯纳');
+  await expect(page.getByTestId('character-card').nth(1)).toContainText('枫原万叶');
+  await expect(page.getByTestId('character-card').nth(2)).toContainText('安柏');
   await page.getByRole('button', { name: '查看安柏详情', exact: true }).click();
   await expect(roleDialog.getByRole('button', { name: '设置安柏收藏', exact: true })).toHaveAttribute('aria-description', '1级收藏');
 
@@ -185,11 +188,13 @@ test('creates, edits, and deletes a saved team with reload persistence', async (
   await detail.getByRole('button', { name: '关闭队伍详情', exact: true }).click();
 
   await expect(library.getByTestId('team-row')).toHaveCount(3);
+  await expect(library.getByTestId('team-row').first()).toContainText('测试已改名');
   await expect.poll(async () =>
     (await readActiveVaultRecord(page)).extras.teams.some(team => team.name === '测试已改名')).toBe(true);
   await page.reload();
   await page.getByTestId('workspace-nav-team').click();
   await expect(library.getByTestId('team-row')).toHaveCount(3);
+  await expect(library.getByTestId('team-row').first()).toContainText('测试已改名');
 
   await library.getByTestId('team-row').filter({ hasText: '测试已改名' }).click();
   await expect(detail).toBeVisible();
