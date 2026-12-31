@@ -149,6 +149,7 @@
       "id": "valeriy.charged",
       "skillId": "valeriy.normal",
       "kind": "charged",
+      "label": "重击",
       "variant": "charged",
       "slotOrder": 1,
       "durationMs": 833,
@@ -172,6 +173,7 @@
       "id": "valeriy.charged.direct-mortar",
       "skillId": "valeriy.normal",
       "kind": "charged",
+      "label": "臼炮直射",
       "variant": "direct-mortar",
       "slotOrder": 2,
       "durationMs": 1150,
@@ -225,6 +227,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "valeriy.normal.param12",
@@ -235,6 +238,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "valeriy.normal.param11",

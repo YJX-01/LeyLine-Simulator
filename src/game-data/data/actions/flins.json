@@ -49,6 +49,7 @@
       ],
       "variants": {
         "manifest-a1": {
+          "label": "幽焰显迹·一段",
           "hits": [
             {
               "hitId": "flins.skill.param1",
@@ -120,6 +121,7 @@
       ],
       "variants": {
         "manifest-a2": {
+          "label": "幽焰显迹·二段",
           "hits": [
             {
               "hitId": "flins.skill.param2",
@@ -191,6 +193,7 @@
       ],
       "variants": {
         "manifest-a3": {
+          "label": "幽焰显迹·三段",
           "hits": [
             {
               "hitId": "flins.skill.param3",
@@ -267,6 +270,7 @@
       ],
       "variants": {
         "manifest-a4": {
+          "label": "幽焰显迹·四段",
           "hits": [
             {
               "hitId": "flins.skill.param4",
@@ -339,6 +343,7 @@
       ],
       "variants": {
         "manifest-a5": {
+          "label": "幽焰显迹·五段",
           "hits": [
             {
               "hitId": "flins.skill.param5",
@@ -398,6 +403,7 @@
       ],
       "variants": {
         "manifest-charged": {
+          "label": "幽焰显迹·重击",
           "hits": [
             {
               "hitId": "flins.skill.param6",
@@ -438,6 +444,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "flins.normal.param9",
@@ -448,6 +455,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "flins.normal.param8",
@@ -630,6 +638,7 @@
       ],
       "variants": {
         "ascendant-gleam": {
+          "label": "满辉形态",
           "hits": [
             {
               "hitId": "flins.burst.param1",
@@ -708,6 +717,7 @@
       ],
       "variants": {
         "ascendant-gleam": {
+          "label": "满辉形态",
           "hits": [
             {
               "hitId": "flins.burst.symphony",

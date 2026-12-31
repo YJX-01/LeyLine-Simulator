@@ -225,6 +225,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "kinich.normal.param7",
@@ -235,6 +236,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "kinich.normal.param6",
@@ -421,6 +423,7 @@
       "id": "kinich.skill.cannon",
       "skillId": "kinich.skill",
       "kind": "skill",
+      "label": "贯鳞炮·点按",
       "variant": "scalespiker-cannon",
       "durationMs": 2250,
       "cancelAfterMs": 983,
@@ -491,6 +494,7 @@
       "id": "kinich.skill.cannon.hold",
       "skillId": "kinich.skill",
       "kind": "skill",
+      "label": "贯鳞炮·长按",
       "variant": "hold",
       "durationMs": 1950,
       "cancelAfterMs": 683,

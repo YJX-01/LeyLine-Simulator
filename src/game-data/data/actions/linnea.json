@@ -113,6 +113,7 @@
       "id": "linnea.aim",
       "skillId": "linnea.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1567,
       "cancelAfterMs": 1433,
@@ -162,6 +163,7 @@
       "id": "linnea.aim.unaimed",
       "skillId": "linnea.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 250,
@@ -201,6 +203,7 @@
       "id": "linnea.aim.quick-arrow",
       "skillId": "linnea.normal",
       "kind": "aim",
+      "label": "快捷矢",
       "variant": "ultra-convenient-quick-arrow",
       "durationMs": null,
       "cancelAfterMs": null,
@@ -231,6 +234,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "linnea.normal.param7",
@@ -241,6 +245,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "linnea.normal.param6",

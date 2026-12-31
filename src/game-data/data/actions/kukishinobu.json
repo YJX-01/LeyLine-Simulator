@@ -253,6 +253,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "kukishinobu.normal.param9",
@@ -263,6 +264,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "kukishinobu.normal.param8",
@@ -348,6 +350,7 @@
       },
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadence": {
             "id": "kukishinobu.grass-ring",
             "spawnOffsetMs": 383,
@@ -453,6 +456,7 @@
       },
       "variants": {
         "low-hp": {
+          "label": "低血量",
           "summonCadence": {
             "id": "kukishinobu.gyoei-rite",
             "spawnOffsetMs": 0,

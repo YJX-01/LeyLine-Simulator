@@ -317,6 +317,7 @@
       "id": "chiori.plunge",
       "skillId": "chiori.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": null,
       "cancelAfterMs": null,
@@ -330,6 +331,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -354,6 +356,7 @@
       "id": "chiori.plunge.low-plunge",
       "skillId": "chiori.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1150,
       "cancelAfterMs": 733,
@@ -514,6 +517,7 @@
       ],
       "variants": {
         "with-construct": {
+          "label": "有岩造物",
           "summonCadences": [
             {
               "id": "chiori.tamoto-1",
@@ -636,6 +640,7 @@
       ],
       "variants": {
         "with-construct": {
+          "label": "有岩造物",
           "summonCadences": [
             {
               "id": "chiori.tamoto-1",
@@ -699,6 +704,7 @@
       },
       "variants": {
         "c4": {
+          "label": "四命强化",
           "summonCadences": [
             {
               "id": "chiori.seize-the-moment",

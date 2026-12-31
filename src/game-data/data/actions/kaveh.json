@@ -251,6 +251,7 @@
       "id": "kaveh.plunge",
       "skillId": "kaveh.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1400,
       "cancelAfterMs": 683,
@@ -278,6 +279,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "kaveh.normal.param9",
@@ -300,6 +302,7 @@
       "id": "kaveh.plunge.low-plunge",
       "skillId": "kaveh.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1417,
       "cancelAfterMs": 683,

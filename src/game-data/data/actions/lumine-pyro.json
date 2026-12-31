@@ -357,6 +357,7 @@
           ]
         },
         "pyrophage": {
+          "label": "重击·火噬",
           "hits": [
             {
               "hitId": "lumine-pyro.normal.pyrophage-1",
@@ -394,6 +395,7 @@
       "id": "lumine-pyro.plunge",
       "skillId": "lumine-pyro.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 800,
@@ -441,6 +443,7 @@
       "id": "lumine-pyro.plunge.low-plunge",
       "skillId": "lumine-pyro.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1233,
       "cancelAfterMs": 783,
@@ -672,6 +675,7 @@
       ],
       "variants": {
         "max-duration": {
+          "label": "满时长",
           "summonCadence": {
             "id": "lumine-pyro.blazing-threshold",
             "spawnOffsetMs": 317,
@@ -789,6 +793,7 @@
       ],
       "variants": {
         "max-duration": {
+          "label": "满时长",
           "summonCadence": {
             "id": "lumine-pyro.scorching-threshold",
             "spawnOffsetMs": 800,

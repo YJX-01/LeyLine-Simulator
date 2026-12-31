@@ -198,6 +198,7 @@
       "id": "charlotte.plunge",
       "skillId": "charlotte.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1117,
       "cancelAfterMs": 767,
@@ -236,6 +237,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "charlotte.normal.param6",
@@ -268,6 +270,7 @@
       "id": "charlotte.plunge.low-plunge",
       "skillId": "charlotte.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1083,
       "cancelAfterMs": 733,

@@ -273,6 +273,7 @@
       "id": "kamisatoayato.plunge",
       "skillId": "kamisatoayato.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1267,
       "cancelAfterMs": 783,
@@ -303,6 +304,7 @@
       "id": "kamisatoayato.plunge.low-plunge",
       "skillId": "kamisatoayato.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1250,
       "cancelAfterMs": 750,
@@ -442,6 +444,7 @@
       },
       "variants": {
         "early-explosion": {
+          "label": "提前破裂",
           "summonCadence": {
             "id": "kamisatoayato.water-illusion",
             "spawnOffsetMs": 0,
@@ -861,6 +864,7 @@
       ],
       "variants": {
         "single-target": {
+          "label": "单体命中",
           "summonCadence": {
             "id": "kamisatoayato.suiyuu-field",
             "spawnOffsetMs": 1683,

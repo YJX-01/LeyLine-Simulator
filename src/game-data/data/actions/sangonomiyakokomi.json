@@ -50,9 +50,6 @@
           "icdTag": "normal-attack"
         }
       ],
-      "variants": {
-        "garment": {}
-      },
       "comboStep": 1
     },
     {
@@ -97,9 +94,6 @@
           "icdTag": "normal-attack"
         }
       ],
-      "variants": {
-        "garment": {}
-      },
       "comboStep": 2
     },
     {
@@ -145,9 +139,6 @@
           "icdTag": "normal-attack"
         }
       ],
-      "variants": {
-        "garment": {}
-      },
       "comboStep": 3
     },
     {
@@ -254,10 +245,7 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "garment": {}
-      }
+      ]
     },
     {
       "id": "sangonomiyakokomi.charged.from-normal",
@@ -321,6 +309,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -333,6 +322,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -491,6 +481,7 @@
       ],
       "variants": {
         "refresh-jellyfish": {
+          "label": "刷新化海月",
           "summonCadence": {
             "id": "sangonomiyakokomi.bake-kurage",
             "spawnOffsetMs": 767,

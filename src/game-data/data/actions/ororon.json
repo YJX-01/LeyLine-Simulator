@@ -116,6 +116,7 @@
       "id": "ororon.aim",
       "skillId": "ororon.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1417,
       "cancelAfterMs": 1400,
@@ -159,6 +160,7 @@
       "id": "ororon.aim.unaimed",
       "skillId": "ororon.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 250,
@@ -234,6 +236,7 @@
       "id": "ororon.plunge",
       "skillId": "ororon.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1367,
       "cancelAfterMs": 883,
@@ -267,6 +270,7 @@
       "id": "ororon.plunge.low-plunge",
       "skillId": "ororon.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": null,
       "cancelAfterMs": null,
@@ -409,6 +413,7 @@
       ],
       "variants": {
         "multi-target-3": {
+          "label": "三目标弹跳",
           "hits": [
             {
               "hitId": "ororon.skill.param1",

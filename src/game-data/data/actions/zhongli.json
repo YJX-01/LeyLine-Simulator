@@ -325,6 +325,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "zhongli.normal.param10",
@@ -335,6 +336,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "zhongli.normal.param9",
@@ -540,6 +542,7 @@
       ],
       "variants": {
         "hold-nostele": {
+          "label": "长按无岩脊",
           "hits": [
             {
               "hitId": "zhongli.skill.param4",

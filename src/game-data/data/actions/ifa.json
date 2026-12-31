@@ -193,6 +193,7 @@
       "id": "ifa.plunge",
       "skillId": "ifa.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": null,
       "cancelAfterMs": null,
@@ -210,6 +211,7 @@
       "id": "ifa.plunge.low-plunge",
       "skillId": "ifa.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1183,
       "cancelAfterMs": 950,
@@ -420,6 +422,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "ifa.normal.param6",

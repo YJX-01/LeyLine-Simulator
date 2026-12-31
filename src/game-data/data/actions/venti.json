@@ -43,6 +43,7 @@
       ],
       "variants": {
         "windsunder": {
+          "label": "飓风箭",
           "hits": [
             {
               "hitId": "venti.normal.param1.windsunder",
@@ -165,6 +166,7 @@
       ],
       "variants": {
         "windsunder": {
+          "label": "飓风箭",
           "hits": [
             {
               "hitId": "venti.normal.param2.windsunder",
@@ -267,6 +269,7 @@
       ],
       "variants": {
         "windsunder": {
+          "label": "飓风箭",
           "hits": [
             {
               "hitId": "venti.normal.param3.windsunder",
@@ -374,6 +377,7 @@
       ],
       "variants": {
         "windsunder": {
+          "label": "飓风箭",
           "hits": [
             {
               "hitId": "venti.normal.param4.windsunder",
@@ -496,6 +500,7 @@
       ],
       "variants": {
         "windsunder": {
+          "label": "飓风箭",
           "hits": [
             {
               "hitId": "venti.normal.param5.windsunder",
@@ -598,6 +603,7 @@
       ],
       "variants": {
         "windsunder": {
+          "label": "飓风箭",
           "hits": [
             {
               "hitId": "venti.normal.param6.windsunder",
@@ -673,6 +679,7 @@
       "id": "venti.aim",
       "skillId": "venti.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1567,
       "cancelAfterMs": 1433,
@@ -715,6 +722,7 @@
       "id": "venti.aim.unaimed",
       "skillId": "venti.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 250,
@@ -869,6 +877,7 @@
       "id": "venti.plunge",
       "skillId": "venti.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 967,
       "cancelAfterMs": 967,
@@ -888,6 +897,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "venti.normal.param9",
@@ -910,6 +920,7 @@
       "id": "venti.plunge.low-plunge",
       "skillId": "venti.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": null,
       "cancelAfterMs": null,
@@ -1097,6 +1108,7 @@
       },
       "variants": {
         "absorbed": {
+          "label": "元素转化",
           "summonCadences": [
             {
               "id": "venti.stormeye",

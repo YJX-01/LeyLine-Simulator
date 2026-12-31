@@ -254,6 +254,7 @@
       "id": "lisa.plunge",
       "skillId": "lisa.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1133,
       "cancelAfterMs": 783,
@@ -296,6 +297,7 @@
       "id": "lisa.plunge.low-plunge",
       "skillId": "lisa.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1117,
       "cancelAfterMs": 750,
@@ -541,6 +543,7 @@
       ],
       "variants": {
         "stacks-0": {
+          "label": "无引雷",
           "hits": [
             {
               "hitId": "lisa.skill.param1",
@@ -552,6 +555,7 @@
           ]
         },
         "stacks-1": {
+          "label": "1层引雷",
           "hits": [
             {
               "hitId": "lisa.skill.param2",
@@ -563,6 +567,7 @@
           ]
         },
         "stacks-2": {
+          "label": "2层引雷",
           "hits": [
             {
               "hitId": "lisa.skill.param3",
@@ -574,6 +579,7 @@
           ]
         },
         "stacks-3": {
+          "label": "3层引雷",
           "hits": [
             {
               "hitId": "lisa.skill.param4",

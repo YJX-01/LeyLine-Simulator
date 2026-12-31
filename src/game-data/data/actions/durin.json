@@ -231,6 +231,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "durin.normal.param9",
@@ -241,6 +242,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "durin.normal.param8",
@@ -287,6 +289,7 @@
       "id": "durin.skill.special",
       "skillId": "durin.skill",
       "kind": "skill",
+      "label": "白化之是",
       "variant": "special-skill",
       "durationMs": 1383,
       "cancelAfterMs": 800,
@@ -342,6 +345,7 @@
       "id": "durin.skill.dark",
       "skillId": "durin.skill",
       "kind": "skill",
+      "label": "黑度之否",
       "variant": "dark",
       "durationMs": 1117,
       "cancelAfterMs": 717,

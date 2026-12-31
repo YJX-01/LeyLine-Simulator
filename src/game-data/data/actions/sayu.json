@@ -234,6 +234,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -246,6 +247,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -269,6 +271,7 @@
       "id": "sayu.skill",
       "skillId": "sayu.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 750,
       "cancelAfterMs": 700,
@@ -343,6 +346,7 @@
       "id": "sayu.skill.short-hold",
       "skillId": "sayu.skill",
       "kind": "skill",
+      "label": "短长按",
       "variant": "short-hold",
       "durationMs": 1483,
       "cancelAfterMs": 1450,
@@ -420,6 +424,7 @@
       "id": "sayu.skill.hold",
       "skillId": "sayu.skill",
       "kind": "skill",
+      "label": "满长按",
       "variant": "hold",
       "durationMs": 11817,
       "cancelAfterMs": 11767,
@@ -501,6 +506,7 @@
       ],
       "variants": {
         "absorbed": {
+          "label": "元素转化",
           "hits": [
             {
               "hitId": "sayu.skill.param4",

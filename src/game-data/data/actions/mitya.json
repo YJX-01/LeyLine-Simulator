@@ -146,6 +146,7 @@
       "id": "mitya.charged",
       "skillId": "mitya.normal",
       "kind": "charged",
+      "label": "重击",
       "variant": "charged",
       "slotOrder": 1,
       "durationMs": 1050,
@@ -189,6 +190,7 @@
       "id": "mitya.charged.transmutation",
       "skillId": "mitya.normal",
       "kind": "charged",
+      "label": "递变聚爆",
       "variant": "transmutation-implosion",
       "slotOrder": 2,
       "durationMs": 2117,
@@ -253,6 +255,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "mitya.normal.param7",
@@ -263,6 +266,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "mitya.normal.param6",

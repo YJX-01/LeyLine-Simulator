@@ -275,6 +275,7 @@
       "id": "kaedeharakazuha.plunge",
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1217,
       "cancelAfterMs": 917,
@@ -305,6 +306,7 @@
       "id": "kaedeharakazuha.plunge.low-plunge",
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1217,
       "cancelAfterMs": 883,
@@ -335,6 +337,7 @@
       "id": "kaedeharakazuha.plunge.midare-high",
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
+      "label": "乱岚拨止",
       "variant": "midare-high",
       "durationMs": 917,
       "cancelAfterMs": 833,
@@ -681,6 +684,7 @@
       },
       "variants": {
         "absorbed": {
+          "label": "元素转化",
           "summonCadences": [
             {
               "id": "kaedeharakazuha.absorbed-whirlwind",

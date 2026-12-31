@@ -373,6 +373,7 @@
       "id": "shikanoinheizou.plunge",
       "skillId": "shikanoinheizou.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1300,
       "cancelAfterMs": 783,
@@ -414,6 +415,7 @@
       "id": "shikanoinheizou.plunge.low-plunge",
       "skillId": "shikanoinheizou.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1250,
       "cancelAfterMs": 733,
@@ -555,6 +557,7 @@
       "id": "shikanoinheizou.skill",
       "skillId": "shikanoinheizou.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 650,
       "cancelAfterMs": 500,
@@ -629,6 +632,7 @@
       ],
       "variants": {
         "tap-4": {
+          "label": "点按满变格",
           "frames": {
             "fps": 60,
             "anim": 39,
@@ -932,6 +936,7 @@
       "id": "shikanoinheizou.skill.hold",
       "skillId": "shikanoinheizou.skill",
       "kind": "skill",
+      "label": "蓄力长按",
       "variant": "hold",
       "durationMs": 3650,
       "cancelAfterMs": 3500,
@@ -1010,6 +1015,7 @@
       "id": "shikanoinheizou.skill.hold-4",
       "skillId": "shikanoinheizou.skill",
       "kind": "skill",
+      "label": "满变格长按",
       "variant": "hold-4",
       "durationMs": 933,
       "cancelAfterMs": 783,
@@ -1140,6 +1146,7 @@
       },
       "variants": {
         "no-aura": {
+          "label": "无元素附着",
           "summonCadence": null
         }
       }

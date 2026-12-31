@@ -195,6 +195,7 @@
       "id": "xinyan.plunge",
       "skillId": "xinyan.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1367,
       "cancelAfterMs": 667,
@@ -227,6 +228,7 @@
       "id": "xinyan.plunge.low-plunge",
       "skillId": "xinyan.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1350,
       "cancelAfterMs": 633,
@@ -435,6 +437,7 @@
       ],
       "variants": {
         "shield-level-2": {
+          "label": "2级护盾",
           "spawnsBuffs": [
             {
               "buff": {
@@ -469,6 +472,7 @@
           ]
         },
         "shield-level-3": {
+          "label": "3级护盾",
           "summonCadence": {
             "id": "xinyan.rave-shield-dot",
             "spawnOffsetMs": 467,

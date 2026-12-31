@@ -181,6 +181,7 @@
       "id": "diona.aim",
       "skillId": "diona.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1567,
       "cancelAfterMs": 1433,
@@ -223,6 +224,7 @@
       "id": "diona.aim.unaimed",
       "skillId": "diona.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 250,
@@ -314,6 +316,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "diona.normal.param10",
@@ -324,6 +327,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "diona.normal.param9",

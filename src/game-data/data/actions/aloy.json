@@ -48,6 +48,7 @@
       ],
       "variants": {
         "rushing-ice": {
+          "label": "冰驰",
           "hits": [
             {
               "hitId": "aloy.normal.ice-1",
@@ -113,6 +114,7 @@
       ],
       "variants": {
         "rushing-ice": {
+          "label": "冰驰",
           "hits": [
             {
               "hitId": "aloy.normal.ice-3",
@@ -165,6 +167,7 @@
       ],
       "variants": {
         "rushing-ice": {
+          "label": "冰驰",
           "hits": [
             {
               "hitId": "aloy.normal.ice-4",
@@ -217,6 +220,7 @@
       ],
       "variants": {
         "rushing-ice": {
+          "label": "冰驰",
           "hits": [
             {
               "hitId": "aloy.normal.ice-5",
@@ -242,6 +246,7 @@
       "id": "aloy.aim",
       "skillId": "aloy.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1600,
       "cancelAfterMs": 1433,
@@ -279,6 +284,7 @@
       "id": "aloy.aim.unaimed",
       "skillId": "aloy.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 417,
       "cancelAfterMs": 250,
@@ -319,6 +325,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "aloy.normal.param9",
@@ -329,6 +336,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "aloy.normal.param8",

@@ -240,6 +240,7 @@
       "id": "mavuika.plunge",
       "skillId": "mavuika.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1383,
       "cancelAfterMs": 1083,
@@ -271,6 +272,7 @@
       "id": "mavuika.plunge.low-plunge",
       "skillId": "mavuika.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1333,
       "cancelAfterMs": 1033,
@@ -443,6 +445,7 @@
       },
       "variants": {
         "c6": {
+          "label": "六命强化",
           "summonCadences": [
             {
               "id": "mavuika.rings-of-searing-radiance",
@@ -521,6 +524,7 @@
       ],
       "variants": {
         "c6": {
+          "label": "六命强化",
           "summonCadence": {
             "id": "mavuika.c6-scorching-ring",
             "spawnOffsetMs": 0,
@@ -745,6 +749,7 @@
       "id": "mavuika.flamestrider.spin",
       "skillId": "mavuika.normal",
       "kind": "charged",
+      "label": "循环重击",
       "variant": "flamestrider-spin",
       "durationMs": null,
       "cancelAfterMs": null,
@@ -774,6 +779,7 @@
       "id": "mavuika.flamestrider.finish",
       "skillId": "mavuika.normal",
       "kind": "charged",
+      "label": "终结重击",
       "variant": "flamestrider-finish",
       "durationMs": 1233,
       "cancelAfterMs": 750,

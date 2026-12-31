@@ -62,6 +62,7 @@
       ],
       "variants": {
         "enhanced": {
+          "label": "强化普攻",
           "particles": [
             {
               "element": "cryo",
@@ -132,6 +133,7 @@
       ],
       "variants": {
         "enhanced": {
+          "label": "强化普攻",
           "particles": [
             {
               "element": "cryo",
@@ -202,6 +204,7 @@
       ],
       "variants": {
         "enhanced": {
+          "label": "强化普攻",
           "particles": [
             {
               "element": "cryo",
@@ -215,6 +218,7 @@
           ]
         },
         "stellar-enhanced": {
+          "label": "星超导强化",
           "hits": [
             {
               "hitId": "wriothesley.normal.stellar-hit3",
@@ -316,6 +320,7 @@
       ],
       "variants": {
         "enhanced": {
+          "label": "强化普攻",
           "particles": [
             {
               "element": "cryo",
@@ -386,6 +391,7 @@
       ],
       "variants": {
         "enhanced": {
+          "label": "强化普攻",
           "particles": [
             {
               "element": "cryo",
@@ -399,6 +405,7 @@
           ]
         },
         "stellar-enhanced": {
+          "label": "星超导强化",
           "hits": [
             {
               "hitId": "wriothesley.normal.stellar-hit5",
@@ -426,6 +433,7 @@
           "applications": []
         },
         "stellar-enhanced-c6": {
+          "label": "星超导强化（六命）",
           "hits": [
             {
               "hitId": "wriothesley.normal.stellar-hit5",
@@ -514,6 +522,7 @@
       ],
       "variants": {
         "rebuke": {
+          "label": "惩戒·凌跃拳",
           "hits": [
             {
               "hitId": "wriothesley.a0.rebuke-vaulting-fist",
@@ -550,6 +559,7 @@
           ]
         },
         "rebuke-c6": {
+          "label": "惩戒·凌跃拳（六命）",
           "hits": [
             {
               "hitId": "wriothesley.a0.rebuke-vaulting-fist",
@@ -597,6 +607,7 @@
           ]
         },
         "celestial": {
+          "label": "天辉·凌跃拳",
           "hits": [
             {
               "hitId": "wriothesley.normal.celestial-vaulting-fist",
@@ -613,6 +624,7 @@
           "applications": []
         },
         "celestial-c6": {
+          "label": "天辉·凌跃拳（六命）",
           "hits": [
             {
               "hitId": "wriothesley.normal.celestial-vaulting-fist",
@@ -646,6 +658,7 @@
       "id": "wriothesley.plunge",
       "skillId": "wriothesley.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1267,
       "cancelAfterMs": 783,
@@ -682,6 +695,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "wriothesley.normal.param9",
@@ -714,6 +728,7 @@
       "id": "wriothesley.plunge.low-plunge",
       "skillId": "wriothesley.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1250,
       "cancelAfterMs": 733,

@@ -186,6 +186,7 @@
       "id": "kujousara.aim",
       "skillId": "kujousara.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1600,
       "cancelAfterMs": 1433,
@@ -229,6 +230,7 @@
       "id": "kujousara.aim.unaimed",
       "skillId": "kujousara.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 417,
       "cancelAfterMs": 250,
@@ -376,6 +378,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -388,6 +391,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [

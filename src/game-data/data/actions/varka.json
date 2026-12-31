@@ -50,6 +50,7 @@
       ],
       "variants": {
         "sturm-a1": {
+          "label": "狂飙突进·一段",
           "hits": [
             {
               "hitId": "varka.skill.param3",
@@ -119,6 +120,7 @@
       ],
       "variants": {
         "sturm-a2": {
+          "label": "狂飙突进·二段",
           "hits": [
             {
               "hitId": "varka.skill.param5",
@@ -199,6 +201,7 @@
       ],
       "variants": {
         "sturm-a3": {
+          "label": "狂飙突进·三段",
           "hits": [
             {
               "hitId": "varka.skill.param7",
@@ -279,6 +282,7 @@
       ],
       "variants": {
         "sturm-a4": {
+          "label": "狂飙突进·四段",
           "hits": [
             {
               "hitId": "varka.skill.param8",
@@ -359,6 +363,7 @@
       ],
       "variants": {
         "sturm-a5": {
+          "label": "狂飙突进·五段",
           "hits": [
             {
               "hitId": "varka.skill.param10",
@@ -391,6 +396,7 @@
       "id": "varka.charged",
       "skillId": "varka.normal",
       "kind": "charged",
+      "label": "重击",
       "variant": "charged",
       "durationMs": 1117,
       "cancelAfterMs": 817,
@@ -438,6 +444,7 @@
       ],
       "variants": {
         "sturm-charged": {
+          "label": "狂飙突进·重击",
           "hits": [
             {
               "hitId": "varka.skill.param12",
@@ -470,6 +477,7 @@
       "id": "varka.charged.azure-devour",
       "skillId": "varka.skill",
       "kind": "charged",
+      "label": "苍噬",
       "variant": "azure-devour",
       "durationMs": 1250,
       "cancelAfterMs": 1000,
@@ -554,6 +562,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "varka.normal.param14",
@@ -564,6 +573,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "varka.normal.param13",

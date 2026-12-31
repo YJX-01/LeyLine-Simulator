@@ -268,6 +268,7 @@
       "id": "sucrose.plunge",
       "skillId": "sucrose.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1133,
       "cancelAfterMs": 767,
@@ -310,6 +311,7 @@
       "id": "sucrose.plunge.low-plunge",
       "skillId": "sucrose.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1100,
       "cancelAfterMs": 750,
@@ -612,6 +614,7 @@
       ],
       "variants": {
         "absorbed": {
+          "label": "元素转化",
           "summonCadences": [
             {
               "id": "sucrose.large-wind-spirit",
@@ -642,6 +645,7 @@
           ]
         },
         "c2": {
+          "label": "二命强化",
           "summonCadence": {
             "id": "sucrose.large-wind-spirit",
             "spawnOffsetMs": 0,
@@ -657,6 +661,7 @@
           }
         },
         "c2-absorbed": {
+          "label": "元素转化（二命）",
           "summonCadences": [
             {
               "id": "sucrose.large-wind-spirit",

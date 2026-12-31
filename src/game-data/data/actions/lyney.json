@@ -162,6 +162,7 @@
       "id": "lyney.aim",
       "skillId": "lyney.normal",
       "kind": "aim",
+      "label": "隐具魔术箭",
       "variant": "aim-lv2",
       "durationMs": 1850,
       "cancelAfterMs": 1717,
@@ -239,6 +240,7 @@
       ],
       "variants": {
         "c6": {
+          "label": "六命强化",
           "summonCadences": [
             {
               "id": "lyney.grin-malkin-hat",
@@ -283,6 +285,7 @@
       "id": "lyney.aim.unaimed",
       "skillId": "lyney.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 250,
@@ -372,6 +375,7 @@
       "id": "lyney.aim.aim-lv1",
       "skillId": "lyney.normal",
       "kind": "aim",
+      "label": "一段蓄力",
       "variant": "aim-lv1",
       "durationMs": 1333,
       "cancelAfterMs": 1200,
@@ -441,6 +445,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -453,6 +458,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -529,6 +535,7 @@
       ],
       "variants": {
         "with-hat": {
+          "label": "有怪笑猫猫帽",
           "applications": [
             {
               "offsetMs": 300,

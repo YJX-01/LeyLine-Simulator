@@ -257,6 +257,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "kirara.normal.param11",
@@ -267,6 +268,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "kirara.normal.param10",
@@ -288,6 +290,7 @@
       "id": "kirara.skill",
       "skillId": "kirara.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 633,
       "cancelAfterMs": 550,
@@ -370,6 +373,7 @@
       "id": "kirara.skill.short-hold",
       "skillId": "kirara.skill",
       "kind": "skill",
+      "label": "短长按",
       "variant": "short-hold",
       "durationMs": 1317,
       "cancelAfterMs": 1200,
@@ -488,6 +492,7 @@
       "id": "kirara.skill.hold",
       "skillId": "kirara.skill",
       "kind": "skill",
+      "label": "满长按",
       "variant": "hold",
       "durationMs": 11133,
       "cancelAfterMs": 10983,

@@ -290,6 +290,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "yumemizukimizuki.normal.param7",
@@ -300,6 +301,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "yumemizukimizuki.normal.param6",
@@ -472,6 +474,7 @@
       ],
       "variants": {
         "a1-extended": {
+          "label": "突破一延长",
           "summonCadence": {
             "id": "yumemizukimizuki.dreamdrifter-cloud",
             "spawnOffsetMs": 0,
@@ -565,6 +568,7 @@
           ]
         },
         "cancel": {
+          "label": "提前取消",
           "hits": [],
           "particles": [],
           "applications": [],
@@ -604,6 +608,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "yumemizukimizuki.skill.enhanced-continuous",
@@ -657,6 +662,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "yumemizukimizuki.c1.night-stellar-swirl",

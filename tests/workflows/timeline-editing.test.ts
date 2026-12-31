@@ -2268,7 +2268,7 @@ describe('timeline playhead trim-left, split, trim-right, and shortcut normaliza
   });
 });
 
-describe('buff row isolation', () => {
+describe('buff row isolation and action/variant metadata filtering', () => {
   it('isolates distinct non-overlapping buffs into stable semantic rows across actor and global lanes', async () => {
     const [kaeyaMh, aetherDendro] = await Promise.all([
       attachFourPieceSet(kaeya, 'marechausseehunter'),
@@ -2306,5 +2306,32 @@ describe('buff row isolation', () => {
     const g2 = addTimelineBuff(globalProj, { actorId: d1, ref: choices.find(c => c.ref.id === 'resonance.dendro.second')!.ref, startMs: 6000, endMs: 10000 });
     const globalBars = projectTimelineBuffBars(globalProj, evaluateTimeline(globalProj)).globalBuffs;
     expect(globalBars.find(b => b.recordId === g1)!.row).not.toBe(globalBars.find(b => b.recordId === g2)!.row);
+  });
+
+  it('reads action/variant metadata labels and filters no-op variants in action palette', async () => {
+    const [arlecchino, noelle, odetteC2, danicaC0] = await Promise.all([
+      loadTestBuild('arlecchino', 'favoniuslance'),
+      loadTestBuild('noelle', 'whiteblind'),
+      loadTestBuild('odette', 'favoniussword', { constellation: 2 }),
+      loadTestBuild('danica', 'wastergreatsword', { constellation: 0 }),
+    ]);
+
+    const project = createEmptyProject('palette-metadata-labels');
+    project.enemy = createDefaultEnemy();
+    const arleId = addActorFromBuild(project, arlecchino, '阿蕾奇诺');
+    const nid = addActorFromBuild(project, noelle, '诺艾尔');
+    const oid = addActorFromBuild(project, odetteC2, '奥黛塔');
+    const bid = addActorFromBuild(project, structuredClone(bennettNoblesse), '班尼特');
+    addActorFromBuild(project, danicaC0, '达妮卡');
+    await hydrateProjectActorActions(project);
+
+    const bennettPalette = buildActorActionPalette(project, bid);
+    expect(bennettPalette.l2Core.find(s => s.slotId === 'skill')!.options.map(o => o.label)).toEqual(['点按', '一段蓄力', '二段蓄力']);
+    expect(bennettPalette.l2Core.find(s => s.slotId === 'plunge')!.options.map(o => o.label)).toEqual(['高空下落', '低空下落']);
+    expect(buildActorActionPalette(project, arleId).selectableActions.find(a => a.actionId === 'arlecchino.normal.1')!.variants).toEqual([]);
+    expect(buildActorActionPalette(project, nid).selectableActions.find(a => a.actionId === 'noelle.charged')!.variants)
+      .toContainEqual({ key: 'final', label: '重击终结', channel: null });
+    expect(buildActorActionPalette(project, oid).selectableActions.find(a => a.actionId === 'odette.skill')!.variants.map(v => [v.key, v.label]))
+      .toEqual([['stellar-conduct', '星超导'], ['stellar-swirl', '星扩散']]);
   });
 });

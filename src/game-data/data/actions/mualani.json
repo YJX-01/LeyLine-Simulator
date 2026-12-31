@@ -256,6 +256,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "mualani.normal.param7",
@@ -266,6 +267,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "mualani.normal.param6",
@@ -400,6 +402,7 @@
       ],
       "variants": {
         "surging-bite-multi": {
+          "label": "多目标撕咬",
           "hits": [
             {
               "hitId": "mualani.skill.param1",

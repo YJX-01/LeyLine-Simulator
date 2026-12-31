@@ -135,6 +135,7 @@
       "id": "faruzan.aim",
       "skillId": "faruzan.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1600,
       "cancelAfterMs": 1433,
@@ -174,6 +175,7 @@
       ],
       "variants": {
         "hurricane": {
+          "label": "飓烈箭",
           "durationMs": 1600,
           "cancelAfterMs": 1433,
           "frames": {
@@ -261,6 +263,7 @@
       "id": "faruzan.aim.unaimed",
       "skillId": "faruzan.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 433,
       "cancelAfterMs": 250,
@@ -396,6 +399,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "faruzan.normal.param8",
@@ -406,6 +410,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "faruzan.normal.param7",

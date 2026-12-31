@@ -356,6 +356,7 @@
           ]
         },
         "stiletto-detonate": {
+          "label": "雷楔引爆",
           "hits": [
             {
               "hitId": "keqing.normal.param7",
@@ -421,6 +422,7 @@
       "id": "keqing.plunge",
       "skillId": "keqing.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 800,
@@ -466,6 +468,7 @@
       "id": "keqing.plunge.low-plunge",
       "skillId": "keqing.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1217,
       "cancelAfterMs": 767,

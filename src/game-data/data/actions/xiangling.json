@@ -324,6 +324,7 @@
       "id": "xiangling.plunge",
       "skillId": "xiangling.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1283,
       "cancelAfterMs": 967,
@@ -354,6 +355,7 @@
       "id": "xiangling.plunge.low-plunge",
       "skillId": "xiangling.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1283,
       "cancelAfterMs": 967,
@@ -639,6 +641,7 @@
       ],
       "variants": {
         "c4": {
+          "label": "四命强化",
           "summonCadence": {
             "id": "xiangling.pyronado",
             "spawnOffsetMs": 933,

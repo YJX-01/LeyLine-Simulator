@@ -49,6 +49,7 @@
       ],
       "variants": {
         "arkhe-a1": {
+          "label": "始基力·一段",
           "hits": [
             {
               "hitId": "furina.normal.param1",
@@ -114,6 +115,7 @@
       ],
       "variants": {
         "arkhe-a2": {
+          "label": "始基力·二段",
           "hits": [
             {
               "hitId": "furina.normal.param2",
@@ -179,6 +181,7 @@
       ],
       "variants": {
         "arkhe-a3": {
+          "label": "始基力·三段",
           "hits": [
             {
               "hitId": "furina.normal.param3",
@@ -244,6 +247,7 @@
       ],
       "variants": {
         "arkhe-a4": {
+          "label": "始基力·四段",
           "hits": [
             {
               "hitId": "furina.normal.param4",
@@ -316,6 +320,7 @@
       "id": "furina.plunge",
       "skillId": "furina.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1267,
       "cancelAfterMs": 1050,
@@ -347,6 +352,7 @@
       "id": "furina.plunge.low-plunge",
       "skillId": "furina.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1250,
       "cancelAfterMs": 1000,
@@ -511,6 +517,7 @@
       ],
       "variants": {
         "pneuma": {
+          "label": "芒性形态",
           "durationMs": 950,
           "cancelAfterMs": 933,
           "frames": {

@@ -255,6 +255,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "anastasya.skill.param11",
@@ -271,6 +272,7 @@
           "applications": []
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.skill.param12",
@@ -355,6 +357,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "anastasya.skill.param7",
@@ -390,6 +393,7 @@
           ]
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.skill.param7",
@@ -481,6 +485,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "anastasya.skill.param15",
@@ -497,6 +502,7 @@
           "applications": []
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.skill.param16",
@@ -590,6 +596,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "anastasya.skill.param9",
@@ -633,6 +640,7 @@
           ]
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.skill.param9",
@@ -755,6 +763,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "anastasya.skill.param10",
@@ -800,6 +809,7 @@
           ]
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.skill.param10",
@@ -851,6 +861,7 @@
       "id": "anastasya.aim",
       "skillId": "anastasya.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1600,
       "cancelAfterMs": 1433,
@@ -899,6 +910,7 @@
       "id": "anastasya.aim.unaimed",
       "skillId": "anastasya.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 433,
       "cancelAfterMs": 233,
@@ -951,6 +963,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "anastasya.normal.param9",
@@ -961,6 +974,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "anastasya.normal.param8",
@@ -1146,6 +1160,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "summonCadences": [
             {
               "id": "anastasya.palestar-crown",
@@ -1170,6 +1185,7 @@
           ]
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "summonCadences": [
             {
               "id": "anastasya.palestar-crown",
@@ -1349,6 +1365,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.burst.param6",
@@ -1364,6 +1381,7 @@
       "id": "anastasya.skill.doom",
       "skillId": "anastasya.burst",
       "kind": "skill",
+      "label": "裁灭一段",
       "variant": "doom-1",
       "stance": "honor",
       "layer": "L3",
@@ -1441,6 +1459,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.burst.param9",
@@ -1466,6 +1485,7 @@
       "id": "anastasya.skill.doom.2",
       "skillId": "anastasya.burst",
       "kind": "skill",
+      "label": "裁灭二段",
       "variant": "doom-2",
       "stance": "honor",
       "layer": "L3",
@@ -1488,6 +1508,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.burst.param13",
@@ -1503,6 +1524,7 @@
       "id": "anastasya.skill.doom.3",
       "skillId": "anastasya.burst",
       "kind": "skill",
+      "label": "裁灭三段",
       "variant": "doom-3",
       "stance": "honor",
       "layer": "L3",
@@ -1525,6 +1547,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.burst.param15",
@@ -1592,6 +1615,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "summonCadence": {
             "id": "anastasya.new-world-crown",
             "spawnOffsetMs": 1750,
@@ -1637,6 +1661,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.burst.param8",
@@ -1674,6 +1699,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.c6.triumph-swirl",
@@ -1712,6 +1738,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "anastasya.c6.doom-swirl",

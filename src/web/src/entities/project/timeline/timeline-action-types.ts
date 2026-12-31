@@ -77,7 +77,7 @@ export interface SelectableActorAction {
   stanceId: string | null;
   defaultVariant?: string;
   channel: ActionChannelDeclaration | null;
-  variants: { key: string; label: string }[];
+  variants: { key: string; label: string; channel: ActionChannelDeclaration | null }[];
 }
 
 export interface ActorActionPalette {

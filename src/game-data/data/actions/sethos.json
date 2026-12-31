@@ -288,6 +288,7 @@
       "id": "sethos.aim",
       "skillId": "sethos.normal",
       "kind": "aim",
+      "label": "贯影箭",
       "variant": "aim",
       "durationMs": 6317,
       "cancelAfterMs": 6133,
@@ -331,6 +332,7 @@
       "id": "sethos.aim.unaimed",
       "skillId": "sethos.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 433,
       "cancelAfterMs": 267,
@@ -407,6 +409,7 @@
       "id": "sethos.aim.fast-charge",
       "skillId": "sethos.normal",
       "kind": "aim",
+      "label": "快蓄贯影箭",
       "variant": "fast-charge",
       "durationMs": 617,
       "cancelAfterMs": 433,
@@ -480,6 +483,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "sethos.normal.param10",
@@ -490,6 +494,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "sethos.normal.param9",

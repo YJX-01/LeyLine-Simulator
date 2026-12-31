@@ -173,9 +173,12 @@ export function buildGenericInspectorLabel(
   groupTotal: number,
   stanceLabel: string | null,
 ): { label: string; shortLabel: string } {
+  const prefix = stanceLabel ? `${stanceLabel} ` : '';
+  if (entry.label) {
+    return { label: `${prefix}${entry.label}`, shortLabel: entry.label };
+  }
   const kind = inferKindFromAction(entry);
   const layer = inferActionLayer(entry);
-  const prefix = stanceLabel ? `${stanceLabel} ` : '';
   if (layer === 'L4') {
     const short = groupTotal > 1 ? `出场${indexInGroup + 1}` : '出场';
     return { label: `${prefix}${short}`, shortLabel: short };

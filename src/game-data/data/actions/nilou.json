@@ -206,6 +206,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "nilou.normal.param8",
@@ -216,6 +217,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "nilou.normal.param7",
@@ -351,6 +353,7 @@
       ],
       "variants": {
         "lunar-prayer": {
+          "label": "祷月剑舞",
           "hits": [
             {
               "hitId": "nilou.skill.lunar-prayer-param6",
@@ -419,6 +422,7 @@
       ],
       "variants": {
         "lunar-prayer": {
+          "label": "祷月剑舞",
           "hits": [
             {
               "hitId": "nilou.skill.lunar-prayer-param7",
@@ -512,6 +516,7 @@
       ],
       "variants": {
         "lunar-prayer": {
+          "label": "祷月剑舞",
           "hits": [
             {
               "hitId": "nilou.skill.lunar-prayer-param4",
@@ -531,6 +536,7 @@
       "id": "nilou.skill.whirling-steps.1",
       "skillId": "nilou.skill",
       "kind": "skill",
+      "label": "旋舞步一段",
       "variant": "whirling-steps-1",
       "durationMs": 550,
       "cancelAfterMs": 433,
@@ -586,6 +592,7 @@
       "id": "nilou.skill.whirling-steps.2",
       "skillId": "nilou.skill",
       "kind": "skill",
+      "label": "旋舞步二段",
       "variant": "whirling-steps-2",
       "durationMs": 1033,
       "cancelAfterMs": 533,
@@ -641,6 +648,7 @@
       "id": "nilou.skill.whirling-steps.3",
       "skillId": "nilou.skill",
       "kind": "skill",
+      "label": "旋舞步三段",
       "variant": "whirling-steps-3",
       "durationMs": 1050,
       "cancelAfterMs": 950,

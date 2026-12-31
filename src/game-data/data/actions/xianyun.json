@@ -262,6 +262,7 @@
       "id": "xianyun.plunge",
       "skillId": "xianyun.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1133,
       "cancelAfterMs": 850,
@@ -300,6 +301,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "xianyun.normal.param7",
@@ -322,6 +324,7 @@
       "id": "xianyun.plunge.low-plunge",
       "skillId": "xianyun.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1083,
       "cancelAfterMs": 800,
@@ -413,6 +416,7 @@
       "id": "xianyun.skill.leap.2",
       "skillId": "xianyun.skill",
       "kind": "skill",
+      "label": "步天梯二段",
       "variant": "leap-2",
       "durationMs": 4050,
       "cancelAfterMs": 983,
@@ -462,6 +466,7 @@
       "id": "xianyun.skill.leap.3",
       "skillId": "xianyun.skill",
       "kind": "skill",
+      "label": "步天梯三段",
       "variant": "leap-3",
       "durationMs": 2967,
       "cancelAfterMs": 2100,
@@ -511,6 +516,7 @@
       "id": "xianyun.plunge.driftcloud.1",
       "skillId": "xianyun.skill",
       "kind": "plunge",
+      "label": "闲云冲击波一阶",
       "variant": "driftcloud-1",
       "durationMs": 1083,
       "cancelAfterMs": 817,
@@ -577,6 +583,7 @@
       "id": "xianyun.plunge.driftcloud.2",
       "skillId": "xianyun.skill",
       "kind": "plunge",
+      "label": "闲云冲击波二阶",
       "variant": "driftcloud-2",
       "durationMs": 1167,
       "cancelAfterMs": 883,
@@ -643,6 +650,7 @@
       "id": "xianyun.plunge.driftcloud.3",
       "skillId": "xianyun.skill",
       "kind": "plunge",
+      "label": "闲云冲击波三阶",
       "variant": "driftcloud-3",
       "durationMs": 1267,
       "cancelAfterMs": 1033,

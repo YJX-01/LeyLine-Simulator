@@ -500,6 +500,7 @@
       "id": "emilie.plunge",
       "skillId": "emilie.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1317,
       "cancelAfterMs": 1017,
@@ -530,6 +531,7 @@
       "id": "emilie.plunge.low-plunge",
       "skillId": "emilie.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1300,
       "cancelAfterMs": 1000,
@@ -745,6 +747,7 @@
       ],
       "variants": {
         "level-2": {
+          "label": "二阶柔灯匣",
           "particles": [
             {
               "element": "dendro",
@@ -916,6 +919,7 @@
       ],
       "variants": {
         "c4": {
+          "label": "四命强化",
           "summonCadence": {
             "id": "emilie.lumidouce-case-lvl3",
             "spawnOffsetMs": 1600,

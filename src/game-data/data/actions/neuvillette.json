@@ -137,6 +137,7 @@
       "id": "neuvillette.charged",
       "skillId": "neuvillette.normal",
       "kind": "charged",
+      "label": "重击",
       "variant": "charged",
       "durationMs": 1450,
       "cancelAfterMs": 417,
@@ -223,6 +224,7 @@
       "id": "neuvillette.charged.judgment",
       "skillId": "neuvillette.normal",
       "kind": "charged",
+      "label": "衡平推裁",
       "variant": "equitable-judgment",
       "durationMs": 3783,
       "cancelAfterMs": 2933,
@@ -617,6 +619,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "neuvillette.normal.param12",
@@ -627,6 +630,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "neuvillette.normal.param11",

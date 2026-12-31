@@ -357,6 +357,7 @@
           ]
         },
         "ice-condensation": {
+          "label": "重击·冰凝",
           "hits": [
             {
               "hitId": "aether-cryo.normal.ice-condensation-1",
@@ -399,6 +400,7 @@
           ]
         },
         "ice-condensation-stellar-conduct": {
+          "label": "冰凝·星超导",
           "hits": [
             {
               "hitId": "aether-cryo.normal.ice-condensation-1-stellar-conduct",
@@ -426,6 +428,7 @@
           "applications": []
         },
         "ice-condensation-stellar-swirl": {
+          "label": "冰凝·星扩散",
           "hits": [
             {
               "hitId": "aether-cryo.normal.ice-condensation-1-stellar-swirl",
@@ -471,6 +474,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -483,6 +487,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -587,6 +592,7 @@
       ],
       "variants": {
         "c4": {
+          "label": "四命强化",
           "summonCadence": {
             "id": "aether-cryo.frostpierce-star",
             "spawnOffsetMs": 317,
@@ -617,6 +623,7 @@
           ]
         },
         "stellar-conduct": {
+          "label": "星超导",
           "applications": [
             {
               "offsetMs": 317,
@@ -736,6 +743,7 @@
       ],
       "variants": {
         "8-stacks": {
+          "label": "八层寒辉",
           "summonCadence": {
             "id": "aether-cryo.frostbound-javelin",
             "spawnOffsetMs": 600,
@@ -755,6 +763,7 @@
           }
         },
         "stellar-conduct": {
+          "label": "星超导",
           "applications": [],
           "summonCadence": {
             "id": "aether-cryo.frostbound-javelin",
@@ -773,6 +782,7 @@
           }
         },
         "stellar-conduct-8-stacks": {
+          "label": "星超导·八层寒辉",
           "applications": [],
           "summonCadence": {
             "id": "aether-cryo.frostbound-javelin",
@@ -793,6 +803,7 @@
           }
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "applications": [],
           "summonCadence": {
             "id": "aether-cryo.frostbound-javelin",
@@ -811,6 +822,7 @@
           }
         },
         "stellar-swirl-8-stacks": {
+          "label": "星扩散·八层寒辉",
           "applications": [],
           "summonCadence": {
             "id": "aether-cryo.frostbound-javelin",

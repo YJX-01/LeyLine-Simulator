@@ -173,7 +173,10 @@ const characterStanceSchema = z.object({
   }).strict().optional(),
 }).strict();
 
+const actionLabelSchema = z.string().trim().min(1).max(80);
+
 const actionVariantOverrideSchema = z.object({
+  label: actionLabelSchema.optional(),
   durationMs: millisecondsSchema.nullable().optional(),
   cancelAfterMs: millisecondsSchema.nullable().optional(),
   frames: actionFramesSchema.optional(),
@@ -250,6 +253,7 @@ export const characterActionsDefinitionSchema = z.object({
   actions: z.array(z.object({
     id: idSchema, skillId: idSchema.nullable(),
     kind: actionKindSchema.optional(),
+    label: actionLabelSchema.optional(),
     layer: actionLayerSchema.optional(),
     slotOrder: z.number().int().min(1).max(10).optional(),
     stance: idSchema.optional(),

@@ -107,6 +107,7 @@
       "id": "columbina.charged",
       "skillId": "columbina.normal",
       "kind": "charged",
+      "label": "重击",
       "variant": "charged",
       "durationMs": 1683,
       "cancelAfterMs": 950,
@@ -148,6 +149,7 @@
       "id": "columbina.charged.moondew-cleanse",
       "skillId": "columbina.normal",
       "kind": "charged",
+      "label": "月露涤荡",
       "variant": "moondew-cleanse",
       "durationMs": 2067,
       "cancelAfterMs": 717,
@@ -198,6 +200,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "columbina.normal.param8",
@@ -208,6 +211,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "columbina.normal.param7",

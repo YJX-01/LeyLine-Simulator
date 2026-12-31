@@ -52,6 +52,7 @@
       ],
       "variants": {
         "pers-time": {
+          "label": "佩伊刻计",
           "hits": [
             {
               "hitId": "freminet.normal.param1",
@@ -129,6 +130,7 @@
       ],
       "variants": {
         "pers-time": {
+          "label": "佩伊刻计",
           "hits": [
             {
               "hitId": "freminet.normal.param2",
@@ -206,6 +208,7 @@
       ],
       "variants": {
         "pers-time": {
+          "label": "佩伊刻计",
           "hits": [
             {
               "hitId": "freminet.normal.param3",
@@ -283,6 +286,7 @@
       ],
       "variants": {
         "pers-time": {
+          "label": "佩伊刻计",
           "hits": [
             {
               "hitId": "freminet.normal.param4",
@@ -339,6 +343,7 @@
       "id": "freminet.plunge",
       "skillId": "freminet.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1450,
       "cancelAfterMs": 750,
@@ -366,6 +371,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "freminet.normal.param9",
@@ -388,6 +394,7 @@
       "id": "freminet.plunge.low-plunge",
       "skillId": "freminet.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1417,
       "cancelAfterMs": 717,
@@ -525,6 +532,7 @@
       "id": "freminet.skill.pressure-0",
       "skillId": "freminet.skill",
       "kind": "skill",
+      "label": "零阶高压",
       "variant": "pressure-0",
       "durationMs": 917,
       "cancelAfterMs": 783,
@@ -574,6 +582,7 @@
       "id": "freminet.skill.pressure-1",
       "skillId": "freminet.skill",
       "kind": "skill",
+      "label": "一阶高压",
       "variant": "pressure-1",
       "durationMs": 917,
       "cancelAfterMs": 783,
@@ -629,6 +638,7 @@
       "id": "freminet.skill.pressure-2",
       "skillId": "freminet.skill",
       "kind": "skill",
+      "label": "二阶高压",
       "variant": "pressure-2",
       "durationMs": 917,
       "cancelAfterMs": 783,
@@ -684,6 +694,7 @@
       "id": "freminet.skill.pressure-3",
       "skillId": "freminet.skill",
       "kind": "skill",
+      "label": "三阶高压",
       "variant": "pressure-3",
       "durationMs": 917,
       "cancelAfterMs": 783,
@@ -739,6 +750,7 @@
       "id": "freminet.skill.pressure-4",
       "skillId": "freminet.skill",
       "kind": "skill",
+      "label": "四阶高压",
       "variant": "pressure-4",
       "durationMs": 983,
       "cancelAfterMs": 683,

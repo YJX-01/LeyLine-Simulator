@@ -253,6 +253,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "yaoyao.normal.param9",
@@ -263,6 +264,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "yaoyao.normal.param8",

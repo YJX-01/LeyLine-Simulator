@@ -191,6 +191,7 @@
       "id": "escoffier.plunge",
       "skillId": "escoffier.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1283,
       "cancelAfterMs": 1050,
@@ -221,6 +222,7 @@
       "id": "escoffier.plunge.low-plunge",
       "skillId": "escoffier.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1267,
       "cancelAfterMs": 1017,
@@ -390,6 +392,7 @@
       },
       "variants": {
         "arkhe": {
+          "label": "始基力追击",
           "hits": [
             {
               "hitId": "escoffier.skill.param1",

@@ -1,4 +1,8 @@
-import { isActionActivationUnlocked } from '@leyline/engine';
+import {
+  isActionActivationUnlocked,
+  isActionVariantEffective,
+  mergeActionVariantSpec,
+} from '@leyline/engine';
 import type { ActionKind, CharacterActionsDefinition, Project } from '@leyline/schema';
 import {
   BASE_NORMAL_VARIANT_RE,
@@ -171,7 +175,7 @@ function buildL4EntrySlot(unlockedActions: readonly CharacterActionDef[]): Palet
   return {
     slotId: 'entry', layer: 'L4', shortcutId: 'actionEntry', label: '出场', tip: '特殊出场动作', isStanceModified: false,
     options: mapActionOptions(l4Entries, 'C', false, (entry, idx, total) => ({
-      kind: inferKindFromAction(entry), quickKind: 'entry', label: total > 1 ? `出场${idx + 1}` : '出场',
+      kind: inferKindFromAction(entry), quickKind: 'entry', label: entry.label ?? (total > 1 ? `出场${idx + 1}` : '出场'),
     })),
   };
 }
@@ -186,8 +190,8 @@ function buildL3SpecialSlots(stanceCtx: ActorStanceContext): PaletteKeySlot[] {
     if (!res.entries.length) return;
     slots.push({
       slotId, layer: 'L3', shortcutId, label, tip, isStanceModified: res.isStanceModified,
-      options: mapActionOptions(res.entries, subKey, res.isStanceModified, (_e, idx, total) => ({
-        kind, quickKind: slotId, label: total > 1 ? `${label}${idx + 1}` : label,
+      options: mapActionOptions(res.entries, subKey, res.isStanceModified, (entry, idx, total) => ({
+        kind, quickKind: slotId, label: entry.label ?? (total > 1 ? `${label}${idx + 1}` : label),
       })),
     });
   };
@@ -219,7 +223,7 @@ function buildL2CoreSlots(
     return k === 'charged' || k === 'aim';
   });
   const chargedOpts = chargedRes.entries.length > 0
-    ? mapActionOptions(chargedRes.entries, 'Z', chargedRes.isStanceModified, (e, idx, total) => ({ kind: inferKindFromAction(e), quickKind: 'charged', label: genericChargedOptionLabel(e, idx, total) }))
+    ? mapActionOptions(chargedRes.entries, 'Z', chargedRes.isStanceModified, (e, idx, total) => ({ kind: inferKindFromAction(e), quickKind: 'charged', label: e.label ?? genericChargedOptionLabel(e, idx, total) }))
     : [defaultChoice('charged-default', 'charged', 'charged', '重击')];
 
   const skillRes = pickL2(e => inferKindFromAction(e) === 'skill');
@@ -227,18 +231,18 @@ function buildL2CoreSlots(
     ? mapActionOptions(skillRes.entries, 'E', skillRes.isStanceModified, (e, idx, total) => ({
         kind: 'skill',
         quickKind: HOLD_SKILL_VARIANT_RE.test(e.variant ?? '') || e.id.includes('.hold') ? 'skill-hold' : 'skill',
-        label: genericSkillOptionLabel(e, idx, total),
+        label: e.label ?? genericSkillOptionLabel(e, idx, total),
       }))
     : [defaultChoice('skill-default', 'skill', 'skill', 'E')];
 
   const burstRes = pickL2(e => inferKindFromAction(e) === 'burst');
   const burstOpts = burstRes.entries.length > 0
-    ? mapActionOptions(burstRes.entries, 'Q', burstRes.isStanceModified, (_e, idx, total) => ({ kind: 'burst', quickKind: 'burst', label: genericBurstOptionLabel(idx, total) }))
+    ? mapActionOptions(burstRes.entries, 'Q', burstRes.isStanceModified, (e, idx, total) => ({ kind: 'burst', quickKind: 'burst', label: e.label ?? genericBurstOptionLabel(idx, total) }))
     : [defaultChoice('burst-default', 'burst', 'burst', 'Q')];
 
   const plungeRes = pickL2(e => inferKindFromAction(e) === 'plunge');
   const plungeOpts = plungeRes.entries.length > 0
-    ? mapActionOptions(plungeRes.entries, 'P', plungeRes.isStanceModified, (_e, idx, total) => ({ kind: 'plunge', quickKind: 'plunge', label: genericPlungeOptionLabel(idx, total) }))
+    ? mapActionOptions(plungeRes.entries, 'P', plungeRes.isStanceModified, (e, idx, total) => ({ kind: 'plunge', quickKind: 'plunge', label: e.label ?? genericPlungeOptionLabel(idx, total) }))
     : [defaultChoice('plunge-default', 'plunge', 'plunge', '下落')];
 
   return {
@@ -299,7 +303,13 @@ function buildSelectableActions(
     const idx = Math.max(0, group.findIndex(item => item.id === entry.id));
     const stanceLabel = stId ? (stanceLabelById.get(stId) ?? '强化态') : null;
     const { label, shortLabel } = buildGenericInspectorLabel(entry, idx, group.length, stanceLabel);
-    const variants: SelectableActorAction['variants'] = Object.keys(entry.variants ?? {}).map(vKey => ({ key: vKey, label: vKey }));
+    const variants: SelectableActorAction['variants'] = Object.entries(entry.variants ?? {})
+      .filter(([, override]) => isActionVariantEffective(override))
+      .map(([vKey, override]) => ({
+        key: vKey,
+        label: override.label ?? vKey,
+        channel: mergeActionVariantSpec(entry, vKey).channel,
+      }));
     return { actionId: entry.id, skillId: entry.skillId, kind, layer, label, shortLabel, stanceId: stId, defaultVariant: entry.variant, channel: entry.channel ?? null, variants };
   });
 }

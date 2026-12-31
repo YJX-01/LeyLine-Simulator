@@ -258,6 +258,7 @@
       "id": "rosaria.plunge",
       "skillId": "rosaria.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1333,
       "cancelAfterMs": 1000,
@@ -289,6 +290,7 @@
       "id": "rosaria.plunge.low-plunge",
       "skillId": "rosaria.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1300,
       "cancelAfterMs": 983,
@@ -494,6 +496,7 @@
       ],
       "variants": {
         "nobehind": {
+          "label": "未绕背",
           "spawnsBuffs": []
         }
       }

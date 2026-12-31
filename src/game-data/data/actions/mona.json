@@ -362,6 +362,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -374,6 +375,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -392,6 +394,7 @@
           ]
         },
         "low-collision": {
+          "label": "坠击·低空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [

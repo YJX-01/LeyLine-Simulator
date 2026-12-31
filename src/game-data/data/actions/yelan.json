@@ -348,6 +348,7 @@
       "id": "yelan.aim",
       "skillId": "yelan.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1600,
       "cancelAfterMs": 1433,
@@ -385,6 +386,7 @@
       "id": "yelan.aim.unaimed",
       "skillId": "yelan.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 417,
       "cancelAfterMs": 250,
@@ -412,6 +414,7 @@
       "id": "yelan.aim.breakthrough",
       "skillId": "yelan.normal",
       "kind": "aim",
+      "label": "破局矢",
       "variant": "breakthrough",
       "durationMs": 700,
       "cancelAfterMs": 533,
@@ -461,6 +464,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "yelan.normal.param9",
@@ -471,6 +475,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "yelan.normal.param8",

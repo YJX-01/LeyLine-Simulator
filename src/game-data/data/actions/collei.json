@@ -135,6 +135,7 @@
       "id": "collei.aim",
       "skillId": "collei.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1600,
       "cancelAfterMs": 1433,
@@ -178,6 +179,7 @@
       "id": "collei.aim.unaimed",
       "skillId": "collei.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 433,
       "cancelAfterMs": 250,
@@ -224,6 +226,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "collei.normal.param8",
@@ -234,6 +237,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "collei.normal.param7",
@@ -338,6 +342,7 @@
       },
       "variants": {
         "c2-extended": {
+          "label": "二命延长",
           "summonCadence": {
             "id": "collei.sprout",
             "spawnOffsetMs": 2617,
@@ -527,6 +532,7 @@
       ],
       "variants": {
         "a4-extended": {
+          "label": "突破四延长",
           "summonCadence": {
             "id": "collei.cuilein-anbar",
             "spawnOffsetMs": 417,

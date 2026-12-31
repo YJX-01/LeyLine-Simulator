@@ -357,6 +357,7 @@
           ]
         },
         "pyrophage": {
+          "label": "重击·火噬",
           "hits": [
             {
               "hitId": "aether-pyro.normal.pyrophage-1",
@@ -407,6 +408,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -419,6 +421,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -502,6 +505,7 @@
       ],
       "variants": {
         "max-duration": {
+          "label": "满时长",
           "summonCadence": {
             "id": "aether-pyro.blazing-threshold",
             "spawnOffsetMs": 317,
@@ -619,6 +623,7 @@
       ],
       "variants": {
         "max-duration": {
+          "label": "满时长",
           "summonCadence": {
             "id": "aether-pyro.scorching-threshold",
             "spawnOffsetMs": 800,

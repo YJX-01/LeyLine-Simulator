@@ -313,6 +313,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "xingqiu.normal.param12",
@@ -323,6 +324,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "xingqiu.normal.param11",
@@ -505,6 +507,7 @@
       ],
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadence": {
             "id": "xingqiu.orbital",
             "spawnOffsetMs": 300,

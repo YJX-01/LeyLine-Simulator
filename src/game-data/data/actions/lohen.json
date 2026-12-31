@@ -301,6 +301,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "lohen.normal.param10",
@@ -311,6 +312,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "lohen.normal.param9",
@@ -879,6 +881,7 @@
       ],
       "variants": {
         "masterstroke-low-plunge": {
+          "label": "奇兵坠地·低空",
           "hits": [
             {
               "hitId": "lohen.skill.param10",
@@ -889,6 +892,7 @@
           ]
         },
         "masterstroke-collision": {
+          "label": "奇兵坠击·高空",
           "hits": [
             {
               "hitId": "lohen.skill.param9",

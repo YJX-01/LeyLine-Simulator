@@ -202,6 +202,7 @@
       "id": "navia.plunge",
       "skillId": "navia.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1383,
       "cancelAfterMs": 1067,
@@ -229,6 +230,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "navia.normal.param9",
@@ -251,6 +253,7 @@
       "id": "navia.plunge.low-plunge",
       "skillId": "navia.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1367,
       "cancelAfterMs": 1033,

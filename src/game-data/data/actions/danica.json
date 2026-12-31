@@ -465,6 +465,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "danica.normal.param10",
@@ -475,6 +476,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "danica.normal.param9",
@@ -597,6 +599,7 @@
       "id": "danica.skill.protect",
       "skillId": "danica.skill",
       "kind": "skill",
+      "label": "护持之志",
       "variant": "protect",
       "layer": "L3",
       "slotOrder": 1,
@@ -661,6 +664,7 @@
       "id": "danica.skill.purge",
       "skillId": "danica.skill",
       "kind": "skill",
+      "label": "荡除之志",
       "variant": "purge",
       "layer": "L3",
       "slotOrder": 2,

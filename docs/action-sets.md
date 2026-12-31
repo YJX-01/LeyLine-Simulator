@@ -27,15 +27,18 @@
 
 ## 通用命名规则
 
-动作按钮与轨道徽章统一由结构字段自动推导通用代号，不做角色技能专名特异化：
+动作按钮与轨道徽章默认由结构字段自动推导通用代号，保持跨角色肌肉记忆与窄轨可读性：
 
 - 普攻：`普攻`（按键左上角标显示下一段序号 `1..N`），轨道徽章 `A1..AN`（强化态 `特A1..特AN`）
 - 重击与瞄准：`重击`（轨道 `重击`；持续引导类附加时长如 `重击 1.5s`）
-- 下落：`下落`（多档位按 `下落1` / `下落2` 或 `高空下落` / `低空下落` 区分）
-- 战技：主按钮 `战技`（轨道 `E`）；存在长短按时浮窗使用 `短E` / `长E`（三档及以上使用 `E1` / `E2` / `E3`）；独立特殊战技使用 `特E`
+- 下落：`下落`（多档位按 `高空下落` / `低空下落` 或技能专属短名区分）
+- 战技：主按钮 `战技`（轨道 `E`）；两档长短按浮窗默认使用 `短E` / `长E`；独立特殊战技使用 `特E`
 - 爆发：主按钮 `爆发`（轨道 `Q`）；独立特殊爆发使用 `特Q`
 - 出场：`出场`
 - 姿态：`常态` / `强化态`（双形态并列时用 `态1` / `态2`）
+- 数据驱动 `label`（不维护前端翻译字典）：
+  - **多档位动作 `actions[].label`（可选）**：仅用于同一键位存在多档位且通用编号（如 `E1/E2/E3`、`重击1/2`、`下落1/2`、`特E1/2`）难以区分时，供二级浮窗与检视器「动作定义」下拉优先显示；单档常规动作与两档长短E不冗余填写，画布轨道徽章始终保持通用短标。
+  - **有效变体 `variants[key].label`（有效变体必填）**：凡包含当前求值器消费字段（除纯 `applications` 外）的变体，须在动作 JSON 内直接声明简洁中文 `label` 且单动作内不可重名，供检视器「释放形态」下拉直读。
 
 ## 交互约定
 
@@ -51,6 +54,6 @@
 ## Schema 与校验
 
 - `actions[]` 每条定义须具备合法 `kind`（`normal | charged | plunge | skill | burst | dash | jump | walk | swap | aim | other`）。
-- 顶层可选 `stances[]` 声明姿态身份、通用角色类型（`enhanced | alt`）及进出姿态关联动作；条目可选 `layer`、`slotOrder`、`stance`、`comboStep`、`channel` 与 `hiddenFromActionBar`。
+- 顶层可选 `stances[]` 声明姿态身份、通用角色类型（`enhanced | alt`）及进出姿态关联动作；条目可选 `label`、`layer`、`slotOrder`、`stance`、`comboStep`、`channel` 与 `hiddenFromActionBar`，`variants[key]` 可选 `label`。
 - 轴项目 `timeline[]` 动作记录可选 `holdDurationMs`，保存持续引导类动作的用户指定时长。
-- `tools/scripts/checks/audit-character-actions.mjs` 校验 `kind` 完整性、姿态引用合法性、同姿态同键位 `slotOrder` 唯一性、普攻 `comboStep` 连续性、非 L4 `other` 条目显式隐藏、`variants` 保持同帧表（异帧需拆为独立动作）及 `channel.tickHitId` 有效性。
+- `tools/scripts/checks/audit-character-actions.mjs` 校验 `kind` 完整性、姿态引用合法性、同姿态同键位 `slotOrder` 与显式动作 `label` 唯一性、普攻 `comboStep` 连续性、非 L4 `other` 条目显式隐藏、`variants` 保持同帧表（异帧需拆为独立动作）、非空变体与有效变体中文 `label` 完整且单动作内唯一，以及 `channel.tickHitId` 有效性。

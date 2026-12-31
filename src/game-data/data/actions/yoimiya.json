@@ -47,6 +47,7 @@
       "applications": [],
       "variants": {
         "niwabi": {
+          "label": "焰硝庭火",
           "hits": [
             {
               "hitId": "yoimiya.normal.param1.pyro",
@@ -122,6 +123,7 @@
       "applications": [],
       "variants": {
         "niwabi": {
+          "label": "焰硝庭火",
           "hits": [
             {
               "hitId": "yoimiya.normal.param2.pyro",
@@ -189,6 +191,7 @@
       "applications": [],
       "variants": {
         "niwabi": {
+          "label": "焰硝庭火",
           "hits": [
             {
               "hitId": "yoimiya.normal.param3.pyro",
@@ -261,6 +264,7 @@
       "applications": [],
       "variants": {
         "niwabi": {
+          "label": "焰硝庭火",
           "hits": [
             {
               "hitId": "yoimiya.normal.param4.pyro",
@@ -336,6 +340,7 @@
       "applications": [],
       "variants": {
         "niwabi": {
+          "label": "焰硝庭火",
           "hits": [
             {
               "hitId": "yoimiya.normal.param5.pyro",
@@ -746,6 +751,7 @@
       "id": "yoimiya.aim",
       "skillId": "yoimiya.normal",
       "kind": "aim",
+      "label": "焰硝矢",
       "variant": "aim",
       "durationMs": 1900,
       "cancelAfterMs": 1717,
@@ -802,6 +808,7 @@
       "id": "yoimiya.aim.unaimed",
       "skillId": "yoimiya.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 433,
       "cancelAfterMs": 250,
@@ -835,6 +842,7 @@
       "id": "yoimiya.aim.aim-lv1",
       "skillId": "yoimiya.normal",
       "kind": "aim",
+      "label": "一段蓄力",
       "variant": "aim-lv1",
       "durationMs": 1617,
       "cancelAfterMs": 1433,
@@ -963,6 +971,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -975,6 +984,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -1088,6 +1098,7 @@
       ],
       "variants": {
         "c1": {
+          "label": "一命强化",
           "summonCadence": {
             "id": "yoimiya.aurous-blaze",
             "spawnOffsetMs": 1250,

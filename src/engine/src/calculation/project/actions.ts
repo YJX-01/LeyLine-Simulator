@@ -165,6 +165,21 @@ export function mergeActionVariantSpec(action: CharacterActionEntry | undefined,
   };
 }
 
+/** Return true when a variant override modifies at least one field consumed by the current evaluator (beyond P3-only applications). */
+export function isActionVariantEffective(override: ActionVariantOverride | undefined): boolean {
+  if (!override) return false;
+  return override.durationMs !== undefined
+    || override.cancelAfterMs !== undefined
+    || override.frames !== undefined
+    || override.behavior !== undefined
+    || override.hits !== undefined
+    || override.particles !== undefined
+    || override.summonCadence !== undefined
+    || override.summonCadences !== undefined
+    || override.spawnsBuffs !== undefined
+    || override.channel !== undefined;
+}
+
 export function isActionActivationUnlocked(
   activation: { ascension?: number; constellation?: number } | undefined,
   query: Pick<ActionDefQuery, 'ascension' | 'constellation'>,

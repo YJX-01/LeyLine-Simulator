@@ -274,6 +274,7 @@
       ],
       "variants": {
         "deluge": {
+          "label": "重击·水狱",
           "hits": [
             {
               "hitId": "lumine-hydro.normal.deluge-1",
@@ -306,6 +307,7 @@
           ]
         },
         "deluge-suffused": {
+          "label": "水狱·充盈",
           "hits": [
             {
               "hitId": "lumine-hydro.normal.deluge-1-suffused",
@@ -343,6 +345,7 @@
       "id": "lumine-hydro.plunge",
       "skillId": "lumine-hydro.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 800,
@@ -376,6 +379,7 @@
       "id": "lumine-hydro.plunge.low-plunge",
       "skillId": "lumine-hydro.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1233,
       "cancelAfterMs": 783,
@@ -512,6 +516,7 @@
       "id": "lumine-hydro.skill",
       "skillId": "lumine-hydro.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 733,
       "cancelAfterMs": 667,
@@ -601,6 +606,7 @@
       "id": "lumine-hydro.skill.hold",
       "skillId": "lumine-hydro.skill",
       "kind": "skill",
+      "label": "满长按",
       "variant": "hold",
       "durationMs": 6733,
       "cancelAfterMs": 6467,
@@ -874,6 +880,7 @@
       "id": "lumine-hydro.skill.hold.hold-1",
       "skillId": "lumine-hydro.skill",
       "kind": "skill",
+      "label": "短长按",
       "variant": "hold-1",
       "durationMs": 1483,
       "cancelAfterMs": 1217,
@@ -1118,6 +1125,7 @@
       },
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadence": {
             "id": "lumine-hydro.rising-waters",
             "spawnOffsetMs": 0,

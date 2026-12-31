@@ -175,6 +175,7 @@
       ],
       "variants": {
         "beam-ordinary": {
+          "label": "冷凝射线",
           "hits": [
             {
               "hitId": "sandrone.normal.param5",
@@ -195,6 +196,7 @@
           "channel": null
         },
         "beam-stellar-conduct": {
+          "label": "冷凝射线·星超导",
           "hits": [
             {
               "hitId": "sandrone.normal.param6",
@@ -215,6 +217,7 @@
           "channel": null
         },
         "beam-stellar-swirl": {
+          "label": "冷凝射线·星扩散",
           "hits": [
             {
               "hitId": "sandrone.normal.param11",
@@ -235,6 +238,7 @@
           "channel": null
         },
         "power-overdrive": {
+          "label": "功率过载射击",
           "hits": [
             {
               "hitId": "sandrone.normal.param7",
@@ -283,6 +287,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "sandrone.normal.param9",
@@ -293,6 +298,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "sandrone.normal.param8",
@@ -379,6 +385,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "sandrone.skill.param1",
@@ -395,6 +402,7 @@
           ]
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "sandrone.skill.param1",
@@ -491,6 +499,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "sandrone.burst.param1",
@@ -509,6 +518,7 @@
           ]
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "sandrone.burst.param1",

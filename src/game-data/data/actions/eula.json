@@ -254,6 +254,7 @@
       "id": "eula.plunge",
       "skillId": "eula.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1400,
       "cancelAfterMs": 1067,
@@ -285,6 +286,7 @@
       "id": "eula.plunge.low-plunge",
       "skillId": "eula.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1333,
       "cancelAfterMs": 1033,
@@ -587,6 +589,7 @@
       ],
       "variants": {
         "0-stack": {
+          "label": "无冷酷之心",
           "hits": [
             {
               "hitId": "eula.skill.param2",
@@ -614,6 +617,7 @@
           "spawnsBuffs": []
         },
         "1-stack": {
+          "label": "1层冷酷之心",
           "hits": [
             {
               "hitId": "eula.skill.param2",

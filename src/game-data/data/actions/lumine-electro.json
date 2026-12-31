@@ -274,6 +274,7 @@
       ],
       "variants": {
         "detonation": {
+          "label": "重击·起爆",
           "hits": [
             {
               "hitId": "lumine-electro.normal.detonation-1",
@@ -329,6 +330,7 @@
       "id": "lumine-electro.plunge",
       "skillId": "lumine-electro.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 800,
@@ -362,6 +364,7 @@
       "id": "lumine-electro.plunge.low-plunge",
       "skillId": "lumine-electro.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1233,
       "cancelAfterMs": 783,
@@ -568,6 +571,7 @@
       ],
       "variants": {
         "single-hit": {
+          "label": "单次命中",
           "hits": [
             {
               "hitId": "lumine-electro.skill.param1",

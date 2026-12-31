@@ -167,6 +167,7 @@ function validateActionFileFormat(text, raw, id, charErrors) {
 
 function validateParsedActionRules(data, charErrors) {
   const normalsByStance = new Map();
+  const labelsByActionGroup = new Map();
   for (const action of data.actions) {
     if (!action.kind) {
       charErrors.push(`动作 ${action.id} 缺少必填的 kind 分类字段`);
@@ -179,6 +180,36 @@ function validateParsedActionRules(data, charErrors) {
       const list = normalsByStance.get(stKey) ?? [];
       list.push(action);
       normalsByStance.set(stKey, list);
+    }
+    if (!action.hiddenFromActionBar && action.label) {
+      const layer = action.layer ?? (['swap', 'dash', 'jump', 'walk'].includes(action.kind) ? 'L1' : 'L2');
+      const kindGroup = action.kind === 'aim' ? 'charged' : (action.kind ?? 'other');
+      const groupKey = `${action.stance ?? 'base'}|${layer}|${kindGroup}`;
+      const seen = labelsByActionGroup.get(groupKey) ?? new Set();
+      if (seen.has(action.label)) {
+        charErrors.push(`动作组 ${groupKey} 存在重复动作 label：${action.label}`);
+      }
+      seen.add(action.label);
+      labelsByActionGroup.set(groupKey, seen);
+    }
+    const seenVariantLabels = new Set();
+    for (const [variantKey, variant] of Object.entries(action.variants ?? {})) {
+      const functionalKeys = Object.keys(variant).filter(key => key !== 'label');
+      if (functionalKeys.length === 0) {
+        charErrors.push(`动作 ${action.id}[${variantKey}] 为空变体对象，请清理或补全有效声明`);
+        continue;
+      }
+      const isEffective = functionalKeys.some(key => key !== 'applications');
+      const variantLabel = typeof variant.label === 'string' ? variant.label.trim() : '';
+      if (isEffective && !variantLabel) {
+        charErrors.push(`动作 ${action.id}[${variantKey}] 为有效变体，须声明中文 label`);
+      }
+      if (variantLabel) {
+        if (seenVariantLabels.has(variantLabel)) {
+          charErrors.push(`动作 ${action.id} 存在重复变体 label：${variantLabel}`);
+        }
+        seenVariantLabels.add(variantLabel);
+      }
     }
   }
   for (const [stKey, list] of normalsByStance.entries()) {

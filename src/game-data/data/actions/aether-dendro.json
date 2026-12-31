@@ -274,6 +274,7 @@
       ],
       "variants": {
         "overgrowth": {
+          "label": "重击·蔓生",
           "hits": [
             {
               "hitId": "aether-dendro.normal.overgrowth-1",
@@ -350,6 +351,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "aether-dendro.normal.param10",
@@ -360,6 +362,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "aether-dendro.normal.param9",
@@ -561,6 +564,7 @@
       ],
       "variants": {
         "c2": {
+          "label": "二命强化",
           "applications": [
             {
               "offsetMs": 1517,
@@ -674,6 +678,7 @@
           ]
         },
         "hydro": {
+          "label": "水元素转化",
           "spawnsBuffs": [
             {
               "buff": {
@@ -714,6 +719,7 @@
           ]
         },
         "c2-hydro": {
+          "label": "水元素转化（二命）",
           "applications": [
             {
               "offsetMs": 1517,
@@ -839,6 +845,7 @@
           ]
         },
         "electro": {
+          "label": "雷元素转化",
           "applications": [
             {
               "offsetMs": 1517,
@@ -985,6 +992,7 @@
           ]
         },
         "c2-electro": {
+          "label": "雷元素转化（二命）",
           "applications": [
             {
               "offsetMs": 1517,
@@ -1152,6 +1160,7 @@
           ]
         },
         "pyro": {
+          "label": "火元素转化",
           "applications": [
             {
               "offsetMs": 1900,

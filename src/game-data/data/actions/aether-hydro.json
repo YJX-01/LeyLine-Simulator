@@ -274,6 +274,7 @@
       ],
       "variants": {
         "deluge": {
+          "label": "重击·水狱",
           "hits": [
             {
               "hitId": "aether-hydro.normal.deluge-1",
@@ -306,6 +307,7 @@
           ]
         },
         "deluge-suffused": {
+          "label": "水狱·充盈",
           "hits": [
             {
               "hitId": "aether-hydro.normal.deluge-1-suffused",
@@ -356,6 +358,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -368,6 +371,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -402,6 +406,7 @@
       "id": "aether-hydro.skill",
       "skillId": "aether-hydro.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 750,
       "cancelAfterMs": 667,
@@ -493,6 +498,7 @@
       "id": "aether-hydro.skill.hold",
       "skillId": "aether-hydro.skill",
       "kind": "skill",
+      "label": "满长按",
       "variant": "hold",
       "durationMs": 6750,
       "cancelAfterMs": 6483,
@@ -766,6 +772,7 @@
       "id": "aether-hydro.skill.hold.hold-1",
       "skillId": "aether-hydro.skill",
       "kind": "skill",
+      "label": "短长按",
       "variant": "hold-1",
       "durationMs": 1500,
       "cancelAfterMs": 1233,
@@ -1008,6 +1015,7 @@
       },
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadence": {
             "id": "aether-hydro.rising-waters",
             "spawnOffsetMs": 0,

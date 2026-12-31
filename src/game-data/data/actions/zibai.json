@@ -49,6 +49,7 @@
       ],
       "variants": {
         "lunar-a1": {
+          "label": "月转时隙·一段",
           "frames": {
             "fps": 60,
             "anim": 40,
@@ -137,6 +138,7 @@
       ],
       "variants": {
         "lunar-a2": {
+          "label": "月转时隙·二段",
           "frames": {
             "fps": 60,
             "anim": 36,
@@ -235,6 +237,7 @@
       ],
       "variants": {
         "lunar-a3": {
+          "label": "月转时隙·三段",
           "hits": [
             {
               "hitId": "zibai.skill.param8",
@@ -321,6 +324,7 @@
       ],
       "variants": {
         "lunar-a4": {
+          "label": "月转时隙·四段",
           "frames": {
             "fps": 60,
             "anim": 67,
@@ -474,6 +478,7 @@
       ],
       "variants": {
         "lunar-charged": {
+          "label": "月转时隙·重击",
           "hits": [
             {
               "hitId": "zibai.skill.param11",
@@ -534,6 +539,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "zibai.normal.param10",
@@ -544,6 +550,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "zibai.normal.param9",

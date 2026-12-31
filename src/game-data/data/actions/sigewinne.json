@@ -109,6 +109,7 @@
       "id": "sigewinne.aim",
       "skillId": "sigewinne.normal",
       "kind": "aim",
+      "label": "关心气泡",
       "variant": "aim",
       "durationMs": 1867,
       "cancelAfterMs": 1717,
@@ -158,6 +159,7 @@
       "id": "sigewinne.aim.unaimed",
       "skillId": "sigewinne.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 233,
@@ -185,6 +187,7 @@
       "id": "sigewinne.aim.aim-lv1",
       "skillId": "sigewinne.normal",
       "kind": "aim",
+      "label": "一段蓄力",
       "variant": "aim-lv1",
       "durationMs": 1567,
       "cancelAfterMs": 1433,
@@ -234,6 +237,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -246,6 +250,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -269,6 +274,7 @@
       "id": "sigewinne.skill",
       "skillId": "sigewinne.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 683,
       "cancelAfterMs": 650,
@@ -399,6 +405,7 @@
       ],
       "variants": {
         "c1": {
+          "label": "一命强化",
           "summonCadences": [
             {
               "id": "sigewinne.bolstering-bubblebalm",
@@ -433,6 +440,7 @@
       "id": "sigewinne.skill.hold",
       "skillId": "sigewinne.skill",
       "kind": "skill",
+      "label": "一段蓄力",
       "variant": "hold",
       "durationMs": 933,
       "cancelAfterMs": 933,
@@ -562,6 +570,7 @@
       "id": "sigewinne.skill.hold.hold-2",
       "skillId": "sigewinne.skill",
       "kind": "skill",
+      "label": "二段蓄力",
       "variant": "hold-2",
       "durationMs": 1483,
       "cancelAfterMs": 1433,

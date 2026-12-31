@@ -243,6 +243,7 @@
       "id": "lynette.plunge",
       "skillId": "lynette.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 783,
@@ -270,6 +271,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "lynette.normal.param9",
@@ -292,6 +294,7 @@
       "id": "lynette.plunge.low-plunge",
       "skillId": "lynette.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1217,
       "cancelAfterMs": 750,
@@ -611,6 +614,7 @@
       ],
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadences": [
             {
               "id": "lynette.bogglecat-box",

@@ -42,6 +42,7 @@ export {
   compileCharacterActions,
   inferActionKind,
   isActionActivationUnlocked,
+  isActionVariantEffective,
   mergeActionVariantSpec,
   resolveCharacterActionDef,
 } from './calculation/project/actions';

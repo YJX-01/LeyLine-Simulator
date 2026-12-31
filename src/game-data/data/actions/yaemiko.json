@@ -226,6 +226,7 @@
       "id": "yaemiko.plunge",
       "skillId": "yaemiko.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1133,
       "cancelAfterMs": 817,
@@ -267,6 +268,7 @@
       "id": "yaemiko.plunge.low-plunge",
       "skillId": "yaemiko.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1100,
       "cancelAfterMs": 767,
@@ -471,6 +473,7 @@
       ],
       "variants": {
         "rank-1": {
+          "label": "杀生樱壹阶",
           "summonCadence": {
             "id": "yaemiko.sesshou-sakura",
             "spawnOffsetMs": 567,
@@ -486,6 +489,7 @@
           }
         },
         "rank-2": {
+          "label": "杀生樱贰阶",
           "summonCadence": {
             "id": "yaemiko.sesshou-sakura",
             "spawnOffsetMs": 567,
@@ -501,6 +505,7 @@
           }
         },
         "rank-3": {
+          "label": "杀生樱叁阶",
           "summonCadence": {
             "id": "yaemiko.sesshou-sakura",
             "spawnOffsetMs": 567,
@@ -516,6 +521,7 @@
           }
         },
         "c2-rank-4": {
+          "label": "杀生樱肆阶（二命）",
           "summonCadence": {
             "id": "yaemiko.sesshou-sakura",
             "spawnOffsetMs": 567,
@@ -560,6 +566,7 @@
       ],
       "variants": {
         "stellar-conduct": {
+          "label": "星超导",
           "hits": [
             {
               "hitId": "yaemiko.a1.extra-thunder-stellar",
@@ -657,9 +664,11 @@
       },
       "variants": {
         "sakura-0": {
+          "label": "无杀生樱",
           "summonCadence": null
         },
         "sakura-1": {
+          "label": "摧毁1株杀生樱",
           "summonCadence": {
             "id": "yaemiko.tenko-thunderbolt",
             "spawnOffsetMs": 1667,
@@ -675,6 +684,7 @@
           }
         },
         "sakura-2": {
+          "label": "摧毁2株杀生樱",
           "summonCadence": {
             "id": "yaemiko.tenko-thunderbolt",
             "spawnOffsetMs": 1667,
@@ -690,6 +700,7 @@
           }
         },
         "sakura-3": {
+          "label": "摧毁3株杀生樱",
           "summonCadence": {
             "id": "yaemiko.tenko-thunderbolt",
             "spawnOffsetMs": 1667,

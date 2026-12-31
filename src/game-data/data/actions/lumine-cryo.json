@@ -357,6 +357,7 @@
           ]
         },
         "ice-condensation": {
+          "label": "重击·冰凝",
           "hits": [
             {
               "hitId": "lumine-cryo.normal.ice-condensation-1",
@@ -399,6 +400,7 @@
           ]
         },
         "ice-condensation-stellar-conduct": {
+          "label": "冰凝·星超导",
           "hits": [
             {
               "hitId": "lumine-cryo.normal.ice-condensation-1-stellar-conduct",
@@ -426,6 +428,7 @@
           "applications": []
         },
         "ice-condensation-stellar-swirl": {
+          "label": "冰凝·星扩散",
           "hits": [
             {
               "hitId": "lumine-cryo.normal.ice-condensation-1-stellar-swirl",
@@ -458,6 +461,7 @@
       "id": "lumine-cryo.plunge",
       "skillId": "lumine-cryo.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 800,
@@ -505,6 +509,7 @@
       "id": "lumine-cryo.plunge.low-plunge",
       "skillId": "lumine-cryo.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1233,
       "cancelAfterMs": 783,
@@ -754,6 +759,7 @@
       ],
       "variants": {
         "c4": {
+          "label": "四命强化",
           "summonCadence": {
             "id": "lumine-cryo.frostpierce-star",
             "spawnOffsetMs": 317,
@@ -784,6 +790,7 @@
           ]
         },
         "stellar-conduct": {
+          "label": "星超导",
           "applications": [
             {
               "offsetMs": 317,
@@ -903,6 +910,7 @@
       ],
       "variants": {
         "8-stacks": {
+          "label": "八层寒辉",
           "summonCadence": {
             "id": "lumine-cryo.frostbound-javelin",
             "spawnOffsetMs": 600,
@@ -922,6 +930,7 @@
           }
         },
         "stellar-conduct": {
+          "label": "星超导",
           "applications": [],
           "summonCadence": {
             "id": "lumine-cryo.frostbound-javelin",
@@ -940,6 +949,7 @@
           }
         },
         "stellar-conduct-8-stacks": {
+          "label": "星超导·八层寒辉",
           "applications": [],
           "summonCadence": {
             "id": "lumine-cryo.frostbound-javelin",
@@ -960,6 +970,7 @@
           }
         },
         "stellar-swirl": {
+          "label": "星扩散",
           "applications": [],
           "summonCadence": {
             "id": "lumine-cryo.frostbound-javelin",
@@ -978,6 +989,7 @@
           }
         },
         "stellar-swirl-8-stacks": {
+          "label": "星扩散·八层寒辉",
           "applications": [],
           "summonCadence": {
             "id": "lumine-cryo.frostbound-javelin",

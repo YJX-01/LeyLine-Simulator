@@ -294,6 +294,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "yunjin.normal.param11",
@@ -304,6 +305,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "yunjin.normal.param10",
@@ -325,6 +327,7 @@
       "id": "yunjin.skill",
       "skillId": "yunjin.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 1033,
       "cancelAfterMs": 983,
@@ -388,6 +391,7 @@
       "id": "yunjin.skill.hold",
       "skillId": "yunjin.skill",
       "kind": "skill",
+      "label": "一段蓄力",
       "variant": "hold",
       "durationMs": 1617,
       "cancelAfterMs": 1583,
@@ -473,6 +477,7 @@
       "id": "yunjin.skill.hold.hold-2",
       "skillId": "yunjin.skill",
       "kind": "skill",
+      "label": "二段蓄力",
       "variant": "hold-2",
       "durationMs": 2350,
       "cancelAfterMs": 2300,

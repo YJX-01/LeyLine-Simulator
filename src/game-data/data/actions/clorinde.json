@@ -322,6 +322,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "clorinde.normal.param14",
@@ -332,6 +333,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "clorinde.normal.param13",
@@ -452,6 +454,7 @@
       },
       "variants": {
         "full-bol": {
+          "label": "满生命之契",
           "hits": [
             {
               "hitId": "clorinde.skill.param1",
@@ -519,6 +522,7 @@
       ],
       "variants": {
         "full-bol": {
+          "label": "满生命之契",
           "hits": [
             {
               "hitId": "clorinde.skill.param1",
@@ -529,6 +533,7 @@
           ]
         },
         "arkhe": {
+          "label": "荒性追击",
           "summonCadence": {
             "id": "clorinde.surging-blade",
             "spawnOffsetMs": 133,
@@ -598,6 +603,7 @@
       ],
       "variants": {
         "full-bol": {
+          "label": "满生命之契",
           "hits": [
             {
               "hitId": "clorinde.skill.param1",
@@ -608,6 +614,7 @@
           ]
         },
         "arkhe": {
+          "label": "荒性追击",
           "summonCadence": {
             "id": "clorinde.surging-blade",
             "spawnOffsetMs": 150,
@@ -698,6 +705,7 @@
       ],
       "variants": {
         "impale-tier-1": {
+          "label": "贯夜·无契",
           "hits": [
             {
               "hitId": "clorinde.skill.param4",
@@ -722,6 +730,7 @@
           ]
         },
         "impale-tier-2": {
+          "label": "贯夜·未满契",
           "hits": [
             {
               "hitId": "clorinde.skill.param5",

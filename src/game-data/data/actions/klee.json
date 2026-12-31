@@ -179,6 +179,7 @@
       ],
       "variants": {
         "explosive-spark": {
+          "label": "爆裂火花",
           "hits": [
             {
               "hitId": "klee.normal.param3",
@@ -261,6 +262,7 @@
       ],
       "variants": {
         "explosive-spark": {
+          "label": "爆裂火花",
           "behavior": {
             "snapshotOffsetMs": 1017
           }
@@ -318,6 +320,7 @@
       "id": "klee.plunge",
       "skillId": "klee.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1183,
       "cancelAfterMs": 800,
@@ -360,6 +363,7 @@
       "id": "klee.plunge.low-plunge",
       "skillId": "klee.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1117,
       "cancelAfterMs": 783,

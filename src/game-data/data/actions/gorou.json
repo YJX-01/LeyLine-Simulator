@@ -135,6 +135,7 @@
       "id": "gorou.aim",
       "skillId": "gorou.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1567,
       "cancelAfterMs": 1433,
@@ -172,6 +173,7 @@
       "id": "gorou.aim.unaimed",
       "skillId": "gorou.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 250,
@@ -212,6 +214,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "gorou.normal.param8",
@@ -222,6 +225,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "gorou.normal.param7",

@@ -324,6 +324,7 @@
       "id": "lanyan.plunge",
       "skillId": "lanyan.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1117,
       "cancelAfterMs": 883,
@@ -360,6 +361,7 @@
       ],
       "variants": {
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "lanyan.normal.param9",
@@ -382,6 +384,7 @@
       "id": "lanyan.plunge.low-plunge",
       "skillId": "lanyan.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1117,
       "cancelAfterMs": 883,
@@ -504,6 +507,7 @@
       ],
       "variants": {
         "hold": {
+          "label": "长按",
           "durationMs": 1333,
           "cancelAfterMs": 550,
           "frames": {
@@ -657,6 +661,7 @@
       ],
       "variants": {
         "absorbed": {
+          "label": "元素转化",
           "hits": [
             {
               "hitId": "lanyan.skill.param1",

@@ -68,16 +68,38 @@ const currentSelectableAction = computed(() =>
   selectableActions.value.find(item => item.actionId === props.selected.actionId),
 );
 
+const availableVariants = computed(() => currentSelectableAction.value?.variants ?? []);
+
+const selectedVariantOption = computed(() =>
+  availableVariants.value.find(variant => variant.key === props.selected.actionVariant),
+);
+
+const effectiveChannel = computed(() =>
+  selectedVariantOption.value !== undefined
+    ? selectedVariantOption.value.channel
+    : (currentSelectableAction.value?.channel ?? null),
+);
+
 const showHoldDurationInput = computed(() =>
-  isEditableAction.value && Boolean(currentSelectableAction.value?.channel || props.selected.holdDurationMs !== undefined),
+  isEditableAction.value && Boolean(effectiveChannel.value),
 );
 
 const formattedHoldDuration = computed(() => {
-  const ms = props.selected.holdDurationMs ?? currentSelectableAction.value?.channel?.defaultDurationMs;
+  const ms = props.selected.holdDurationMs ?? effectiveChannel.value?.defaultDurationMs;
   return ms !== undefined ? formatCursorInputValue(ms, props.timeUnit, props.fps) : '';
 });
 
-const availableVariants = computed(() => currentSelectableAction.value?.variants ?? []);
+const fallbackVariant = computed(() => {
+  const current = props.selected.actionVariant;
+  if (!current || !currentSelectableAction.value) return null;
+  if (current === currentSelectableAction.value.defaultVariant) return null;
+  if (availableVariants.value.some(variant => variant.key === current)) return null;
+  const rawAction = props.project.actorActions
+    ?.find(state => state.actorId === props.selected.actor)
+    ?.actions.actions.find(entry => entry.id === props.selected.actionId);
+  const rawLabel = rawAction?.variants?.[current]?.label ?? current;
+  return { key: current, label: `${rawLabel}（无数值差异）` };
+});
 
 const critOptions = [
   { value: 'expected', label: '期望' },
@@ -132,7 +154,7 @@ function updateActionVariant(event: Event) {
 function updateHoldDuration(event: Event) {
   const raw = (event.target as HTMLInputElement).value.trim();
   if (!raw) {
-    const fallback = currentSelectableAction.value?.channel?.defaultDurationMs;
+    const fallback = effectiveChannel.value?.defaultDurationMs;
     submit({ field: 'holdDurationMs', value: fallback });
     return;
   }
@@ -239,7 +261,7 @@ function handleCapturePhaseChange(event: Event) {
       </UiField>
     </div>
 
-    <div v-if="isEditableAction && (selectableActions.length || showHoldDurationInput || availableVariants.length)" class="action-edit-grid">
+    <div v-if="isEditableAction && (selectableActions.length || showHoldDurationInput || availableVariants.length || fallbackVariant)" class="action-edit-grid">
       <UiField v-if="selectableActions.length" :for-id="`${idPrefix}-action-def`" label="动作定义">
         <select
           :id="`${idPrefix}-action-def`"
@@ -272,15 +294,16 @@ function handleCapturePhaseChange(event: Event) {
         >
       </UiField>
 
-      <UiField v-if="availableVariants.length" :for-id="`${idPrefix}-variant`" label="动作变体">
+      <UiField v-if="availableVariants.length || fallbackVariant" :for-id="`${idPrefix}-variant`" label="释放形态">
         <select
           :id="`${idPrefix}-variant`"
           class="axis-compact-select"
-          aria-label="动作变体"
+          aria-label="释放形态"
           :value="selected.actionVariant ?? currentSelectableAction?.defaultVariant ?? ''"
           @change="updateActionVariant"
         >
           <option :value="currentSelectableAction?.defaultVariant ?? ''">默认</option>
+          <option v-if="fallbackVariant" :value="fallbackVariant.key">{{ fallbackVariant.label }}</option>
           <option v-for="variant in availableVariants" :key="variant.key" :value="variant.key">
             {{ variant.label }}
           </option>

@@ -171,6 +171,7 @@
       ],
       "variants": {
         "1-seal": {
+          "label": "1枚丹火印",
           "hits": [
             {
               "hitId": "yanfei.normal.param5",
@@ -194,6 +195,7 @@
           ]
         },
         "2-seal": {
+          "label": "2枚丹火印",
           "hits": [
             {
               "hitId": "yanfei.normal.param6",
@@ -217,6 +219,7 @@
           ]
         },
         "3-seal": {
+          "label": "3枚丹火印",
           "hits": [
             {
               "hitId": "yanfei.normal.param7",
@@ -350,6 +353,7 @@
       "id": "yanfei.plunge",
       "skillId": "yanfei.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1117,
       "cancelAfterMs": 783,
@@ -391,6 +395,7 @@
       "id": "yanfei.plunge.low-plunge",
       "skillId": "yanfei.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1083,
       "cancelAfterMs": 750,

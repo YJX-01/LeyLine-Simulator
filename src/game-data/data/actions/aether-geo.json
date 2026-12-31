@@ -231,6 +231,7 @@
       ],
       "variants": {
         "a4-collapse": {
+          "label": "狂乱的崩岩",
           "hits": [
             {
               "hitId": "aether-geo.normal.param5",
@@ -307,6 +308,7 @@
       ],
       "variants": {
         "cragbreak": {
+          "label": "重击·崩岩",
           "hits": [
             {
               "hitId": "aether-geo.normal.cragbreak-1",
@@ -367,6 +369,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "aether-geo.normal.param10",
@@ -377,6 +380,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "aether-geo.normal.param9",
@@ -464,6 +468,7 @@
       ],
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadence": {
             "id": "aether-geo.meteorite-meltdown",
             "spawnOffsetMs": 1033,
@@ -478,6 +483,7 @@
           }
         },
         "c2-c6": {
+          "label": "二命·六命强化",
           "summonCadence": {
             "id": "aether-geo.meteorite-meltdown",
             "spawnOffsetMs": 1033,
@@ -701,6 +707,7 @@
       ],
       "variants": {
         "c6": {
+          "label": "六命强化",
           "spawnsBuffs": [
             {
               "buff": {

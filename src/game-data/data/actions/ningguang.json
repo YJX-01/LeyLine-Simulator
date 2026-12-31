@@ -214,6 +214,7 @@
       ],
       "variants": {
         "1-jade": {
+          "label": "1枚星璇",
           "hits": [
             {
               "hitId": "ningguang.normal.param2",
@@ -246,6 +247,7 @@
           ]
         },
         "2-jades": {
+          "label": "2枚星璇",
           "hits": [
             {
               "hitId": "ningguang.normal.param2",
@@ -286,6 +288,7 @@
           ]
         },
         "3-jades": {
+          "label": "3枚星璇",
           "hits": [
             {
               "hitId": "ningguang.normal.param2",
@@ -334,6 +337,7 @@
           ]
         },
         "c6": {
+          "label": "7枚星璇（六命）",
           "hits": [
             {
               "hitId": "ningguang.normal.param2",
@@ -490,6 +494,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -502,6 +507,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -520,6 +526,7 @@
           ]
         },
         "low-collision": {
+          "label": "坠击·低空",
           "durationMs": null,
           "cancelAfterMs": null,
           "hits": [
@@ -640,6 +647,7 @@
       ],
       "variants": {
         "noscreen": {
+          "label": "无璇玑屏",
           "spawnsBuffs": []
         }
       }
@@ -743,6 +751,7 @@
       ],
       "variants": {
         "with-screen": {
+          "label": "有璇玑屏",
           "hits": [
             {
               "hitId": "ningguang.burst.param1",

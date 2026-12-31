@@ -231,6 +231,7 @@
       ],
       "variants": {
         "a4-collapse": {
+          "label": "狂乱的崩岩",
           "hits": [
             {
               "hitId": "lumine-geo.normal.param5",
@@ -307,6 +308,7 @@
       ],
       "variants": {
         "cragbreak": {
+          "label": "重击·崩岩",
           "hits": [
             {
               "hitId": "lumine-geo.normal.cragbreak-1",
@@ -354,6 +356,7 @@
       "id": "lumine-geo.plunge",
       "skillId": "lumine-geo.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 800,
@@ -387,6 +390,7 @@
       "id": "lumine-geo.plunge.low-plunge",
       "skillId": "lumine-geo.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1233,
       "cancelAfterMs": 783,
@@ -573,6 +577,7 @@
       ],
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadence": {
             "id": "lumine-geo.meteorite-meltdown",
             "spawnOffsetMs": 1033,
@@ -587,6 +592,7 @@
           }
         },
         "c2-c6": {
+          "label": "二命·六命强化",
           "summonCadence": {
             "id": "lumine-geo.meteorite-meltdown",
             "spawnOffsetMs": 1033,
@@ -811,6 +817,7 @@
       ],
       "variants": {
         "c6": {
+          "label": "六命强化",
           "spawnsBuffs": [
             {
               "buff": {

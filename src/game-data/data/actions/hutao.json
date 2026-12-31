@@ -866,6 +866,7 @@
       "id": "hutao.plunge",
       "skillId": "hutao.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1267,
       "cancelAfterMs": 1067,
@@ -895,6 +896,7 @@
       "id": "hutao.plunge.low-plunge",
       "skillId": "hutao.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1250,
       "cancelAfterMs": 1017,
@@ -1171,6 +1173,7 @@
       ],
       "variants": {
         "low-hp": {
+          "label": "低血量",
           "hits": [
             {
               "hitId": "hutao.burst.param2",

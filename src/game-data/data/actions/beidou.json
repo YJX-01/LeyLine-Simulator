@@ -48,6 +48,7 @@
       ],
       "variants": {
         "c4-retaliation": {
+          "label": "四命反击附伤",
           "hits": [
             {
               "hitId": "beidou.normal.param1",
@@ -121,6 +122,7 @@
       ],
       "variants": {
         "c4-retaliation": {
+          "label": "四命反击附伤",
           "hits": [
             {
               "hitId": "beidou.normal.param2",
@@ -194,6 +196,7 @@
       ],
       "variants": {
         "c4-retaliation": {
+          "label": "四命反击附伤",
           "hits": [
             {
               "hitId": "beidou.normal.param3",
@@ -267,6 +270,7 @@
       ],
       "variants": {
         "c4-retaliation": {
+          "label": "四命反击附伤",
           "hits": [
             {
               "hitId": "beidou.normal.param4",
@@ -340,6 +344,7 @@
       ],
       "variants": {
         "c4-retaliation": {
+          "label": "四命反击附伤",
           "hits": [
             {
               "hitId": "beidou.normal.param5",
@@ -409,6 +414,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "beidou.normal.param11",
@@ -419,6 +425,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "beidou.normal.param10",
@@ -500,6 +507,7 @@
       ],
       "variants": {
         "hold-1": {
+          "label": "受击1次",
           "particles": [
             {
               "element": "electro",

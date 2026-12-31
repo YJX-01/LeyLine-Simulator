@@ -168,6 +168,7 @@
       "id": "chasca.aim",
       "skillId": "chasca.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1600,
       "cancelAfterMs": 1433,
@@ -211,6 +212,7 @@
       "id": "chasca.aim.unaimed",
       "skillId": "chasca.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 433,
       "cancelAfterMs": 233,
@@ -244,6 +246,7 @@
       "id": "chasca.plunge",
       "skillId": "chasca.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": null,
       "cancelAfterMs": null,
@@ -261,6 +264,7 @@
       "id": "chasca.plunge.low-plunge",
       "skillId": "chasca.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1333,
       "cancelAfterMs": 833,
@@ -531,6 +535,7 @@
       ],
       "variants": {
         "anemo-only": {
+          "label": "纯风追影弹",
           "spawnsBuffs": [],
           "hits": [
             {
@@ -792,6 +797,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "chasca.a1.covering-fire",
@@ -871,6 +877,7 @@
       ],
       "variants": {
         "anemo-only": {
+          "label": "纯风追影弹",
           "hits": [
             {
               "hitId": "chasca.burst.param1",

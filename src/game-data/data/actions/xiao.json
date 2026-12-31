@@ -69,6 +69,7 @@
       ],
       "variants": {
         "burst": {
+          "label": "爆发状态",
           "hits": [
             {
               "hitId": "xiao.normal.param1",
@@ -444,6 +445,7 @@
       ],
       "variants": {
         "burst": {
+          "label": "爆发状态",
           "frames": {
             "fps": 60,
             "anim": 45,
@@ -483,6 +485,7 @@
       "id": "xiao.plunge",
       "skillId": "xiao.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 1000,
@@ -514,6 +517,7 @@
       "id": "xiao.plunge.low-plunge",
       "skillId": "xiao.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1217,
       "cancelAfterMs": 967,
@@ -950,6 +954,7 @@
       ],
       "variants": {
         "airborne": {
+          "label": "空中施放",
           "particles": [
             {
               "element": "anemo",
@@ -962,9 +967,11 @@
           ]
         },
         "burst": {
+          "label": "爆发状态",
           "particles": []
         },
         "burst-airborne": {
+          "label": "爆发·空中",
           "particles": []
         }
       }

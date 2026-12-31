@@ -184,6 +184,7 @@
       "id": "nefer.charged",
       "skillId": "nefer.normal",
       "kind": "charged",
+      "label": "重击",
       "variant": "charged",
       "durationMs": 1200,
       "cancelAfterMs": 467,
@@ -235,6 +236,7 @@
       "id": "nefer.charged.phantasm",
       "skillId": "nefer.normal",
       "kind": "charged",
+      "label": "幻戏",
       "variant": "phantasm",
       "durationMs": 1750,
       "cancelAfterMs": 167,
@@ -443,6 +445,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "nefer.normal.param9",
@@ -453,6 +456,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "nefer.normal.param8",

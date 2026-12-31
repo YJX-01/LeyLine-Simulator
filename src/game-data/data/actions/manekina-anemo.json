@@ -115,6 +115,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "manekina-anemo.normal.param9",
@@ -125,6 +126,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "manekina-anemo.normal.param8",
@@ -204,6 +206,7 @@
       ],
       "variants": {
         "enter": {
+          "label": "踏入区域",
           "hits": [
             {
               "hitId": "manekina-anemo.burst.param2",

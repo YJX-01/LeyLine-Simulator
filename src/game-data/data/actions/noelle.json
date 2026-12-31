@@ -467,6 +467,7 @@
       "applications": [],
       "variants": {
         "final": {
+          "label": "重击终结",
           "hits": [
             {
               "hitId": "noelle.normal.param6",
@@ -561,6 +562,7 @@
       "id": "noelle.plunge",
       "skillId": "noelle.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1367,
       "cancelAfterMs": 700,
@@ -594,6 +596,7 @@
       "id": "noelle.plunge.low-plunge",
       "skillId": "noelle.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1333,
       "cancelAfterMs": 650,
@@ -999,6 +1002,7 @@
       ],
       "variants": {
         "extend": {
+          "label": "延续状态",
           "spawnsBuffs": [
             {
               "buff": {

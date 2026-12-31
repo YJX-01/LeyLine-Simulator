@@ -4,6 +4,7 @@ import {
   createJumpingClock,
   estimateActionTiming,
   evaluateTimeline,
+  isActionVariantEffective,
   listActionCandidateHits,
   resolveActionTiming,
   resolveFallbackHits,
@@ -11,7 +12,7 @@ import {
   spawnActionChildren,
   summarizeTimelineSchedule,
 } from '@leyline/engine';
-import { getCharacterActions } from '@leyline/game-data';
+import { getCharacter, getCharacterActions } from '@leyline/game-data';
 import {
   characterActionsDefinitionSchema,
   projectSchema,
@@ -390,5 +391,23 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     expect(vesnaSpawn.spawnedStates.some(state => state.stateKey === 'vesna.stance' && state.parentId === actId)).toBe(true);
     expect(summarizeTimelineSchedule(vp).actions).toHaveLength(1);
     expect(projectSchema.safeParse(vp).success).toBe(true);
+  });
+
+  it('classifies effective action variant overrides and omits empty Kokomi garment stubs', async () => {
+    expect(isActionVariantEffective(undefined)).toBe(false);
+    expect(isActionVariantEffective({})).toBe(false);
+    expect(isActionVariantEffective({
+      applications: [{ offsetMs: 100, element: 'hydro', units: 1, icdGroup: 'default', icdTag: 'normal-attack' }],
+    })).toBe(false);
+    for (const override of [{ hits: [] }, { summonCadence: null }, { spawnsBuffs: [] }, { channel: null }]) {
+      expect(isActionVariantEffective(override)).toBe(true);
+    }
+
+    const kokomi = await getCharacterActions(await getCharacter('sangonomiyakokomi'));
+    const byId = new Map(kokomi!.actions.map(action => [action.id, action]));
+    for (const id of ['sangonomiyakokomi.normal.1', 'sangonomiyakokomi.normal.2', 'sangonomiyakokomi.normal.3', 'sangonomiyakokomi.charged']) {
+      expect(byId.get(id)!.variants?.garment).toBeUndefined();
+    }
+    expect(Object.keys(byId.get('sangonomiyakokomi.plunge')!.variants ?? {})).toEqual(['low-plunge', 'collision']);
   });
 });

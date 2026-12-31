@@ -67,6 +67,7 @@
       "id": "vesna.special.1",
       "skillId": "vesna.skill",
       "kind": "skill",
+      "label": "翔风剑一阶",
       "variant": "special-1",
       "layer": "L3",
       "slotOrder": 1,
@@ -120,6 +121,7 @@
       "id": "vesna.special.2",
       "skillId": "vesna.skill",
       "kind": "skill",
+      "label": "翔风剑二阶",
       "variant": "special-2",
       "layer": "L3",
       "slotOrder": 2,
@@ -187,6 +189,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "vesna.skill.param3",
@@ -217,6 +220,7 @@
       "id": "vesna.special.3",
       "skillId": "vesna.skill",
       "kind": "skill",
+      "label": "翔风剑三阶",
       "variant": "special-3",
       "layer": "L3",
       "slotOrder": 3,
@@ -311,6 +315,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "vesna.skill.param7",
@@ -377,6 +382,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "vesna.burst.param2",
@@ -452,6 +458,7 @@
       ],
       "variants": {
         "stellar-swirl": {
+          "label": "星扩散",
           "hits": [
             {
               "hitId": "vesna.skill.c6.slash",
@@ -525,6 +532,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param1.anemo",
@@ -597,6 +605,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param2.anemo",
@@ -669,6 +678,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param3.anemo",
@@ -749,6 +759,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param4.anemo",
@@ -821,6 +832,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param5.anemo",
@@ -892,6 +904,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param6.anemo",
@@ -959,6 +972,7 @@
       ],
       "variants": {
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param7.anemo",
@@ -1053,6 +1067,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "vesna.normal.param10",
@@ -1063,6 +1078,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "vesna.normal.param9",
@@ -1079,6 +1095,7 @@
           ]
         },
         "anemo": {
+          "label": "风元素",
           "hits": [
             {
               "hitId": "vesna.normal.param11.anemo",
@@ -1089,6 +1106,7 @@
           ]
         },
         "anemo-low-plunge": {
+          "label": "风坠地·低空",
           "hits": [
             {
               "hitId": "vesna.normal.param10.anemo",
@@ -1099,6 +1117,7 @@
           ]
         },
         "anemo-collision": {
+          "label": "风坠击·高空",
           "hits": [
             {
               "hitId": "vesna.normal.param9.anemo",

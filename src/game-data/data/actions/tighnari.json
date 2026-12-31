@@ -140,6 +140,7 @@
       "id": "tighnari.aim",
       "skillId": "tighnari.normal",
       "kind": "aim",
+      "label": "一段蓄力",
       "variant": "aim",
       "durationMs": 1567,
       "cancelAfterMs": 1433,
@@ -183,6 +184,7 @@
       "id": "tighnari.aim.unaimed",
       "skillId": "tighnari.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 383,
       "cancelAfterMs": 233,
@@ -216,6 +218,7 @@
       "id": "tighnari.aim.wreath",
       "skillId": "tighnari.normal",
       "kind": "aim",
+      "label": "花筥箭",
       "variant": "wreath",
       "durationMs": 3050,
       "cancelAfterMs": 2917,
@@ -653,6 +656,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "tighnari.normal.param10",
@@ -663,6 +667,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "tighnari.normal.param9",

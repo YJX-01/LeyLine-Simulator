@@ -259,6 +259,7 @@
       "id": "kaeya.plunge",
       "skillId": "kaeya.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1283,
       "cancelAfterMs": 783,
@@ -290,6 +291,7 @@
       "id": "kaeya.plunge.low-plunge",
       "skillId": "kaeya.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1233,
       "cancelAfterMs": 750,
@@ -515,6 +517,7 @@
       },
       "variants": {
         "c2-1": {
+          "label": "二命延长1次",
           "summonCadence": {
             "id": "kaeya.glacial-waltz",
             "spawnOffsetMs": 883,
@@ -530,6 +533,7 @@
           }
         },
         "c2-2": {
+          "label": "二命延长2次",
           "summonCadence": {
             "id": "kaeya.glacial-waltz",
             "spawnOffsetMs": 883,
@@ -545,6 +549,7 @@
           }
         },
         "c2": {
+          "label": "二命满延长",
           "summonCadence": {
             "id": "kaeya.glacial-waltz",
             "spawnOffsetMs": 883,
@@ -634,6 +639,7 @@
       ],
       "variants": {
         "c2": {
+          "label": "二命强化",
           "summonCadences": [
             {
               "id": "kaeya.glacial-waltz",

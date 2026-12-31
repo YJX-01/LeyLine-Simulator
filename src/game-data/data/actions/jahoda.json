@@ -112,6 +112,7 @@
       "id": "jahoda.aim",
       "skillId": "jahoda.normal",
       "kind": "aim",
+      "label": "满蓄瞄准",
       "variant": "aim",
       "durationMs": 1417,
       "cancelAfterMs": 1417,
@@ -148,6 +149,7 @@
       "id": "jahoda.aim.unaimed",
       "skillId": "jahoda.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 250,
       "cancelAfterMs": 250,
@@ -192,6 +194,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "jahoda.normal.param7",
@@ -202,6 +205,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "jahoda.normal.param6",

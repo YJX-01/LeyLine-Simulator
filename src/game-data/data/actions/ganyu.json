@@ -215,6 +215,7 @@
       "id": "ganyu.aim",
       "skillId": "ganyu.normal",
       "kind": "aim",
+      "label": "霜华矢",
       "variant": "aim",
       "durationMs": 1883,
       "cancelAfterMs": 1717,
@@ -298,6 +299,7 @@
       "id": "ganyu.aim.unaimed",
       "skillId": "ganyu.normal",
       "kind": "aim",
+      "label": "快速瞄准",
       "variant": "unaimed",
       "durationMs": 417,
       "cancelAfterMs": 250,
@@ -334,6 +336,7 @@
       "id": "ganyu.aim.aim-lv1",
       "skillId": "ganyu.normal",
       "kind": "aim",
+      "label": "一段蓄力",
       "variant": "aim-lv1",
       "durationMs": 1417,
       "cancelAfterMs": 1233,
@@ -479,6 +482,7 @@
       ],
       "variants": {
         "low-plunge": {
+          "label": "低空坠地",
           "hits": [
             {
               "hitId": "ganyu.normal.param12",
@@ -489,6 +493,7 @@
           ]
         },
         "collision": {
+          "label": "坠击·高空",
           "hits": [
             {
               "hitId": "ganyu.normal.param11",

@@ -231,6 +231,7 @@
       ],
       "variants": {
         "a1-gale": {
+          "label": "裂空之风",
           "hits": [
             {
               "hitId": "lumine-anemo.normal.param5",
@@ -307,6 +308,7 @@
       ],
       "variants": {
         "whirlwind": {
+          "label": "重击·旋风",
           "hits": [
             {
               "hitId": "lumine-anemo.normal.whirlwind-1",
@@ -339,6 +341,7 @@
           ]
         },
         "whirlwind-absorbed": {
+          "label": "旋风·元素转化",
           "hits": [
             {
               "hitId": "lumine-anemo.normal.whirlwind-1",
@@ -382,6 +385,7 @@
       "id": "lumine-anemo.plunge",
       "skillId": "lumine-anemo.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 800,
@@ -415,6 +419,7 @@
       "id": "lumine-anemo.plunge.low-plunge",
       "skillId": "lumine-anemo.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1233,
       "cancelAfterMs": 783,
@@ -534,6 +539,7 @@
       "id": "lumine-anemo.skill",
       "skillId": "lumine-anemo.skill",
       "kind": "skill",
+      "label": "点按",
       "variant": "tap",
       "durationMs": 1033,
       "cancelAfterMs": 517,
@@ -600,6 +606,7 @@
       "id": "lumine-anemo.skill.hold",
       "skillId": "lumine-anemo.skill",
       "kind": "skill",
+      "label": "满长按",
       "variant": "hold",
       "durationMs": 2433,
       "cancelAfterMs": 1933,
@@ -731,6 +738,7 @@
       ],
       "variants": {
         "absorbed": {
+          "label": "元素转化",
           "hits": [
             {
               "hitId": "lumine-anemo.skill.param1",
@@ -784,6 +792,7 @@
       "id": "lumine-anemo.skill.hold.hold-1",
       "skillId": "lumine-anemo.skill",
       "kind": "skill",
+      "label": "短长按",
       "variant": "hold-1",
       "durationMs": 1100,
       "cancelAfterMs": 600,
@@ -1000,6 +1009,7 @@
       ],
       "variants": {
         "absorbed": {
+          "label": "元素转化",
           "summonCadences": [
             {
               "id": "lumine-anemo.gust-surge",

@@ -231,6 +231,7 @@
       "id": "cyno.plunge",
       "skillId": "cyno.normal",
       "kind": "plunge",
+      "label": "高空下落",
       "variant": "plunge",
       "durationMs": 1250,
       "cancelAfterMs": 983,
@@ -262,6 +263,7 @@
       "id": "cyno.plunge.low-plunge",
       "skillId": "cyno.normal",
       "kind": "plunge",
+      "label": "低空下落",
       "variant": "low-plunge",
       "durationMs": 1200,
       "cancelAfterMs": 967,
@@ -497,6 +499,7 @@
       ],
       "variants": {
         "endseer": {
+          "label": "末途真眼",
           "hits": [
             {
               "hitId": "cyno.skill.param2",
@@ -565,6 +568,7 @@
           ]
         },
         "endseer-stellar": {
+          "label": "末途真眼·星超导",
           "hits": [
             {
               "hitId": "cyno.skill.param2",
