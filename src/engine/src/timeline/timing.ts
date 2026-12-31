@@ -118,11 +118,13 @@ const GENERIC_REFERENCE_TIMING_TABLE: Readonly<Record<WeaponTimingCategory, Weap
   },
 });
 
+export const DEFAULT_SWAP_DURATION_MS = 100;
+
 const GENERIC_UTILITY_TIMING_MS: Readonly<Record<'dash' | 'jump' | 'walk' | 'swap' | 'other', GenericTimingEntry>> = Object.freeze({
   dash: { animMs: 320, cancelMs: 320, hitOffsetMs: null },
   jump: { animMs: 380, cancelMs: 380, hitOffsetMs: null },
   walk: { animMs: 100, cancelMs: 100, hitOffsetMs: null },
-  swap: { animMs: 200, cancelMs: 200, hitOffsetMs: null },
+  swap: { animMs: DEFAULT_SWAP_DURATION_MS, cancelMs: DEFAULT_SWAP_DURATION_MS, hitOffsetMs: null },
   other: { animMs: 500, cancelMs: 400, hitOffsetMs: 250 },
 });
 

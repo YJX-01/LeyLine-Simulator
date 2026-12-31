@@ -346,7 +346,19 @@
         "hitId": "mitya.skill.param3",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "mitya.c2.polar-field-shred"
+          },
+          "offsetMs": 367,
+          "durationMs": 25000,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
     },
     {
       "id": "mitya.skill.hold",

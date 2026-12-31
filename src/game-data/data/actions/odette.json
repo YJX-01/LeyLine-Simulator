@@ -482,6 +482,50 @@
                 "offset": 1
               }
             }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "odette.a1.splendor-reaction-damage"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.splendor-attack"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.mirror-shred-electro"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c6-splendor-elevation"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 6
+              }
+            }
           ]
         },
         "stellar-swirl": {
@@ -544,6 +588,50 @@
                 "key": "odette.solo-dance-double-stellar",
                 "stride": 2,
                 "offset": 1
+              }
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "odette.a1.splendor-reaction-damage"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.splendor-attack"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.mirror-shred-anemo"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c6-splendor-elevation"
+              },
+              "offsetMs": 383,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 6
               }
             }
           ]
@@ -807,7 +895,237 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "summonCadences": [
+            {
+              "id": "odette.solo-dance-double-plume",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 4200,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param5",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 6017,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param8",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 1
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-plume-conduct",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 4200,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param6",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing-conduct",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 6017,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param9",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 1
+              }
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "odette.swanDream"
+              },
+              "durationMs": 20000
+            },
+            {
+              "buff": {
+                "id": "odette.a1.splendor-reaction-damage"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.splendor-attack"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.mirror-shred-electro"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c6-splendor-elevation"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "summonCadences": [
+            {
+              "id": "odette.solo-dance-double-plume",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 4200,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param5",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 6017,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param8",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 1
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-plume-swirl",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 4200,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param7",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing-swirl",
+              "spawnOffsetMs": 17,
+              "firstTickOffsetMs": 6017,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param10",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 1
+              }
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "odette.swanDream"
+              },
+              "durationMs": 20000
+            },
+            {
+              "buff": {
+                "id": "odette.a1.splendor-reaction-damage"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.splendor-attack"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c2.mirror-shred-anemo"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "constellation": 2
+              }
+            },
+            {
+              "buff": {
+                "id": "odette.c6-splendor-elevation"
+              },
+              "offsetMs": 17,
+              "durationMs": 20000,
+              "activation": {
+                "ascension": 1,
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "odette.c1.finale-conduct",

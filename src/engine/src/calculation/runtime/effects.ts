@@ -521,9 +521,10 @@ const POLAR_FIELD_EFFECT_IDS = new Set([
 ]);
 const SUPERCONDUCT_SHRED_ID = 'reaction.superconduct.physical-resistance';
 
-function suppliesStellarConduct(build: Build): boolean {
+export function suppliesStellarReaction(build: Build, family: 'stellar-conduct' | 'stellar-swirl'): boolean {
+  const targetId = `attribute.reaction.${family}.baseBonus`;
   return build.character.calculation.bundle.effects.some(
-    effect => effect.target.kind === 'attribute' && effect.target.attribute.id === 'attribute.reaction.stellar-conduct.baseBonus',
+    effect => effect.target.kind === 'attribute' && effect.target.attribute.id === targetId,
   );
 }
 
@@ -531,7 +532,7 @@ export function grantedPolarFieldEffects(members: readonly { id: string; build?:
   const owner = members.find(actor => actor.build);
   if (!owner?.build) return;
   const entity = owner.build.character;
-  if (members.some(member => Boolean(member.build && suppliesStellarConduct(member.build)))) {
+  if (members.some(member => Boolean(member.build && suppliesStellarReaction(member.build, 'stellar-conduct')))) {
     const grants: Grant[] = entity.calculation.bundle.effects
       .filter(effect => effect.identity.namespace === 'builtin' && POLAR_FIELD_EFFECT_IDS.has(effect.identity.id))
       .map(effect => ({ entity, effect, field: '极星辉域' }));

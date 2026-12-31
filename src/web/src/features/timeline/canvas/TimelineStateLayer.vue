@@ -56,8 +56,9 @@ const visualSpans = computed(() =>
       };
     }),
     {
-      minUnconstrainedPx: 28,
-      minCrowdedPx: 1,
+      minUnconstrainedPx: 6,
+      minCrowdedPx: 2,
+      gapPx: 1,
     },
   ),
 );
@@ -67,7 +68,7 @@ function posPx(item: ProjectedStateItem): number {
 }
 
 function spanPx(item: ProjectedStateItem): number {
-  return visualSpans.value.get(item.id) ?? 28;
+  return visualSpans.value.get(item.id) ?? 6;
 }
 
 function isSelected(item: ProjectedStateItem): boolean {
@@ -106,6 +107,7 @@ function itemTooltip(item: ProjectedStateItem): string {
         locked,
         compact: spanPx(item) < 62,
         micro: spanPx(item) < 22,
+        sliver: spanPx(item) < 10,
       }"
       :data-element="element"
       :data-state-id="item.id"
@@ -128,7 +130,7 @@ function itemTooltip(item: ProjectedStateItem): string {
       @dragstart.prevent
     >
       <span
-        v-if="!locked"
+        v-if="!locked && spanPx(item) >= 10"
         class="state-resize-handle left"
         title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'start')"
@@ -145,7 +147,7 @@ function itemTooltip(item: ProjectedStateItem): string {
         data-ui-badge="mini"
       >{{ item.valueText }}</span>
       <span
-        v-if="!locked"
+        v-if="!locked && spanPx(item) >= 10"
         class="state-resize-handle right"
         title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'end')"
@@ -165,6 +167,7 @@ function itemTooltip(item: ProjectedStateItem): string {
         locked,
         compact: spanPx(item) < 42,
         micro: spanPx(item) < 22,
+        sliver: spanPx(item) < 10,
       }"
       :data-element="element"
       :data-state-id="item.id"
@@ -187,14 +190,14 @@ function itemTooltip(item: ProjectedStateItem): string {
       @dragstart.prevent
     >
       <span
-        v-if="!locked"
+        v-if="!locked && spanPx(item) >= 10"
         class="state-resize-handle top"
         title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'start')"
       ></span>
       <span class="v-state-label">{{ item.label }}</span>
       <span
-        v-if="!locked"
+        v-if="!locked && spanPx(item) >= 10"
         class="state-resize-handle bottom"
         title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'end')"

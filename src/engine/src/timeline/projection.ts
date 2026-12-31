@@ -18,7 +18,7 @@ import { compareTimelineRecords, createDefaultEnemy } from '../calculation/proje
 import { readActorEnergyCapacity } from '../calculation/runtime/effects';
 import { calculatorHitElement } from '../calculation/snapshot';
 import { resolveActionItem } from './schedule-summary';
-import { resolveActionTiming } from './timing';
+import { DEFAULT_SWAP_DURATION_MS, resolveActionTiming } from './timing';
 
 // ---------------------------------------------------------------------------
 // Schedule, energy, on-field & cooldown projection
@@ -213,7 +213,7 @@ export function estimateActionTiming(
   if (record.fieldSwitch) {
     return {
       kind: 'swap',
-      windupMs: override ?? 0,
+      windupMs: override ?? DEFAULT_SWAP_DURATION_MS,
       activeMs: 0,
       cooldownMs: 0,
       cooldownStartOffsetMs: 0,

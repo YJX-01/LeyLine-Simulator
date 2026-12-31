@@ -271,9 +271,10 @@ export function fitScaleForDuration(durationMs: number, viewportSize: number): n
 
 export function resolveClipVisualSpans(
   clips: readonly { id: string; row: number; startPx: number; endPx: number }[],
-  options: { minUnconstrainedPx: number; minCrowdedPx?: number },
+  options: { minUnconstrainedPx: number; minCrowdedPx?: number; gapPx?: number },
 ): Map<string, number> {
   const minCrowded = options.minCrowdedPx ?? 1;
+  const gapPx = Math.max(0, Math.floor(options.gapPx ?? 1));
   const byRow = new Map<number, { id: string; row: number; startPx: number; endPx: number }[]>();
   for (const clip of clips) {
     const list = byRow.get(clip.row) ?? [];
@@ -291,8 +292,9 @@ export function resolveClipVisualSpans(
       let span: number;
       if (next) {
         const avail = next.startPx - cur.startPx;
-        span = avail > 0
-          ? Math.max(1, Math.min(Math.floor(desired), Math.floor(avail)))
+        const usable = avail > gapPx ? avail - gapPx : avail;
+        span = usable > 0
+          ? Math.max(1, Math.min(Math.floor(desired), Math.floor(usable)))
           : Math.max(minCrowded, Math.floor(rawSpan));
       } else {
         span = Math.max(minCrowded, Math.floor(desired));

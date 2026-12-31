@@ -1,9 +1,11 @@
 import {
+  DEFAULT_SWAP_DURATION_MS,
   estimateActionTiming,
   inferOnFieldActorAt,
   nextTimelineRecordId,
   resolveCharacterActionDef,
   summarizeTimelineSchedule,
+  suppliesStellarReaction,
 } from '@leyline/engine';
 import {
   type ActionKind,
@@ -160,7 +162,28 @@ function resolveTalentAndVariant(
   return { explicitDef, talent, requestedVariant, nextComboStep };
 }
 
+function inferDefaultStellarVariant(
+  project: Project,
+  variants: Readonly<Record<string, unknown>> | undefined,
+): 'stellar-conduct' | 'stellar-swirl' | undefined {
+  if (!variants) return undefined;
+  const hasConductVariant = Object.prototype.hasOwnProperty.call(variants, 'stellar-conduct');
+  const hasSwirlVariant = Object.prototype.hasOwnProperty.call(variants, 'stellar-swirl');
+  if (!hasConductVariant && !hasSwirlVariant) return undefined;
+  const actors = project.candidate.actors;
+  const teamElements = new Set(actors.map(actor => actor.build?.character.identity.element ?? actor.element));
+  if (!teamElements.has('cryo')) return undefined;
+  if (teamElements.has('electro') && actors.some(actor => Boolean(actor.build && suppliesStellarReaction(actor.build, 'stellar-conduct')))) {
+    return hasConductVariant ? 'stellar-conduct' : undefined;
+  }
+  if (hasSwirlVariant && teamElements.has('anemo') && actors.some(actor => Boolean(actor.build && suppliesStellarReaction(actor.build, 'stellar-swirl')))) {
+    return 'stellar-swirl';
+  }
+  return undefined;
+}
+
 function applyActionResolution(
+  project: Project,
   created: Project['timeline'][number],
   actor: Project['candidate']['actors'][number],
   actorAction: NonNullable<Project['actorActions']>[number] | undefined,
@@ -179,7 +202,10 @@ function applyActionResolution(
     created.actionId = resolution.action.id;
     created.actionKind = resolution.action.kind ?? created.actionKind;
     if (resolution.action.skillId) created.skillId = resolution.action.skillId;
-    created.actionVariant = resolution.variantKey ?? resolution.action.variant ?? opts.variant;
+    const autoStellar = resolution.variantKey
+      ? undefined
+      : inferDefaultStellarVariant(project, resolution.action.variants);
+    created.actionVariant = resolution.variantKey ?? autoStellar ?? resolution.action.variant ?? opts.variant;
   } else if (opts.variant !== undefined) {
     created.actionVariant = opts.variant;
     if ((resolution.locked || resolution.ambiguous) && resolution.gapReason) notice = resolution.gapReason;
@@ -207,14 +233,20 @@ export function addQuickAction(
   if (params.kind === 'switch') {
     const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
     const switchId = insertFieldSwitchRecord(project, actor.id, switchTimeMs);
-    return { recordId: switchId, switchRecordId: switchId, nextCursorMs: switchTimeMs, nextComboStep: 1, label: '切换上场' };
+    return {
+      recordId: switchId,
+      switchRecordId: switchId,
+      nextCursorMs: clampTimeMs(switchTimeMs + DEFAULT_SWAP_DURATION_MS),
+      nextComboStep: 1,
+      label: '切换上场',
+    };
   }
 
   let switchRecordId: string | undefined;
   let actionTimeMs = safeTime;
   if (willSmartSwitch) {
     const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
-    actionTimeMs = switchTimeMs;
+    actionTimeMs = clampTimeMs(switchTimeMs + DEFAULT_SWAP_DURATION_MS);
     switchRecordId = insertFieldSwitchRecord(project, actor.id, switchTimeMs);
   } else if (preceding) {
     actionTimeMs = preceding.cancelReadyMs;
@@ -225,7 +257,7 @@ export function addQuickAction(
     const recordId = addUtilityAction(project, actor.id, params.kind, actionTimeMs);
     const created = project.timeline.find(item => item.id === recordId)!;
     created.actionKind = params.kind;
-    applyActionResolution(created, actor, actorAction, { actionId: params.actionId, kind: params.kind, variant: params.kind });
+    applyActionResolution(project, created, actor, actorAction, { actionId: params.actionId, kind: params.kind, variant: params.kind });
     return {
       recordId,
       switchRecordId,
@@ -240,7 +272,7 @@ export function addQuickAction(
   const created = project.timeline.find(item => item.id === recordId)!;
   const resolvedKind = explicitDef?.kind ?? incomingKind;
   created.actionKind = resolvedKind;
-  const notice = applyActionResolution(created, actor, actorAction, {
+  const notice = applyActionResolution(project, created, actor, actorAction, {
     actionId: params.actionId,
     skillId: talent.id,
     kind: resolvedKind,

@@ -146,17 +146,19 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
     expect(bowCharged.cancelMs).toBe(1020);
   });
 
-  it('defaults field switches to 0ms, honors durationOverrideMs, rejects legacy timing, and applies cancel-matrix fallback', async () => {
-    const swapProject = createTimelineProject('swap-zero-ms');
+  it('defaults field switches to 100ms, honors durationOverrideMs, rejects legacy timing, and applies cancel-matrix fallback', async () => {
+    const swapProject = createTimelineProject('swap-100ms');
     const swapActor = addTimelineActor(swapProject, kaeya, 'kaeya', '凯亚');
     const swDefaultId = addTimelineFieldSwitch(swapProject, swapActor, 400);
     const swOverrideId = addTimelineFieldSwitch(swapProject, swapActor, 900, { durationOverrideMs: 250 });
+    const swZeroId = addTimelineFieldSwitch(swapProject, swapActor, 1500, { durationOverrideMs: 0 });
     const swDefault = swapProject.timeline.find(r => r.id === swDefaultId)!;
     const swOverride = swapProject.timeline.find(r => r.id === swOverrideId)!;
+    const swZero = swapProject.timeline.find(r => r.id === swZeroId)!;
 
     expect(estimateActionTiming(swapProject, swDefault)).toMatchObject({
       kind: 'swap',
-      windupMs: 0,
+      windupMs: 100,
       timingSource: 'measured',
     });
     expect(estimateActionTiming(swapProject, swOverride)).toMatchObject({
@@ -164,12 +166,17 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
       windupMs: 250,
       timingSource: 'override',
     });
+    expect(estimateActionTiming(swapProject, swZero)).toMatchObject({
+      kind: 'swap',
+      windupMs: 0,
+      timingSource: 'override',
+    });
     const swapSchedule = summarizeTimelineSchedule(swapProject);
     expect(swapSchedule.actions.find(a => a.actionRecordId === swDefaultId)).toMatchObject({
       kind: 'swap',
-      windupMs: 0,
-      cancelReadyMs: 400,
-      endMs: 400,
+      windupMs: 100,
+      cancelReadyMs: 500,
+      endMs: 500,
       timingSource: 'measured',
     });
     expect(swapSchedule.actions.find(a => a.actionRecordId === swOverrideId)).toMatchObject({
@@ -177,6 +184,13 @@ describe('timeline jumping clock scheduler, cancel matrix, hitlag, and fallback 
       windupMs: 250,
       cancelReadyMs: 1150,
       endMs: 1150,
+      timingSource: 'override',
+    });
+    expect(swapSchedule.actions.find(a => a.actionRecordId === swZeroId)).toMatchObject({
+      kind: 'swap',
+      windupMs: 0,
+      cancelReadyMs: 1500,
+      endMs: 1500,
       timingSource: 'override',
     });
     expect(projectSchema.safeParse({

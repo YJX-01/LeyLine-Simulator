@@ -9,6 +9,8 @@ const props = defineProps<{
   orientation: 'horizontal' | 'vertical';
   element: Element;
   label: string;
+  energyDisplay?: 'full' | 'compact' | 'dot';
+  shortEnergyLabel?: string;
   damageText?: string;
   hero?: boolean;
   snapshot?: boolean;
@@ -41,6 +43,7 @@ const isHorizontal = computed(() => props.orientation === 'horizontal');
 const actionSpanPx = computed(() => Math.max(1, props.spanPx ?? props.windupPx ?? 48));
 const isCompactAction = computed(() => actionSpanPx.value < (isHorizontal.value ? 62 : 44));
 const isMicroAction = computed(() => actionSpanPx.value < 22);
+const isSliverAction = computed(() => actionSpanPx.value < 10);
 
 const recordClasses = computed(() => {
   if (props.kind === 'damage') {
@@ -52,7 +55,12 @@ const recordClasses = computed(() => {
   if (props.kind === 'energy') {
     return [
       isHorizontal.value ? 'clip-energy' : 'v-clip-energy',
-      { selected: props.selected, locked: props.locked },
+      {
+        selected: props.selected,
+        locked: props.locked,
+        'is-compact': props.energyDisplay === 'compact',
+        'is-dot': props.energyDisplay === 'dot',
+      },
     ];
   }
   return [
@@ -123,11 +131,12 @@ const showEstimatedBadge = computed(() =>
       :class="{
         compact: isCompactAction,
         micro: isMicroAction,
+        sliver: isSliverAction,
       }"
       :style="isHorizontal ? { width: `${actionSpanPx}px` } : { height: `${actionSpanPx}px` }"
     >
       <span
-        v-if="!locked"
+        v-if="!locked && !isSliverAction"
         class="resize-handle"
         :class="startEdgeClass"
         title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
@@ -138,7 +147,7 @@ const showEstimatedBadge = computed(() =>
       <CornerBadge v-if="showVariantBadge" small>{{ variantBadge }}</CornerBadge>
       <CornerBadge v-if="showEstimatedBadge" small transparent>通</CornerBadge>
       <span
-        v-if="!locked"
+        v-if="!locked && !isSliverAction"
         class="resize-handle"
         :class="endEdgeClass"
         title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
@@ -177,7 +186,8 @@ const showEstimatedBadge = computed(() =>
     </template>
     <template v-else>
       <span class="energy-dot" aria-hidden="true"></span>
-      <span class="clip-title">{{ label }}</span>
+      <span v-if="energyDisplay === 'dot'" class="sr-only">{{ label }}</span>
+      <span v-else class="clip-title">{{ energyDisplay === 'compact' && shortEnergyLabel ? shortEnergyLabel : label }}</span>
     </template>
   </button>
 </template>

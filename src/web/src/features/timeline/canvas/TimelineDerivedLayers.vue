@@ -107,14 +107,15 @@ const buffVisualSpans = computed(() =>
       };
     }),
     {
-      minUnconstrainedPx: 28,
-      minCrowdedPx: 1,
+      minUnconstrainedPx: 6,
+      minCrowdedPx: 2,
+      gapPx: 1,
     },
   ),
 );
 
 function buffSpanPx(bar: ProjectedBuffBar): number {
-  return buffVisualSpans.value.get(bar.id) ?? 28;
+  return buffVisualSpans.value.get(bar.id) ?? 6;
 }
 
 const energyPolylineH = computed(() => {
@@ -207,6 +208,7 @@ const energyConnectorsV = computed(() =>
         locked,
         compact: buffSpanPx(bar) < 64,
         micro: buffSpanPx(bar) < 22,
+        sliver: buffSpanPx(bar) < 10,
       }"
       :data-category="barCategory(bar)"
       :data-buff-id="bar.id"
@@ -230,7 +232,7 @@ const energyConnectorsV = computed(() =>
       @dragstart.prevent
     >
       <span
-        v-if="canEditBar(bar)"
+        v-if="canEditBar(bar) && buffSpanPx(bar) >= 10"
         class="buff-resize-handle left"
         title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
@@ -252,7 +254,7 @@ const energyConnectorsV = computed(() =>
       <span v-if="bar.disabled" class="buff-badge off-tag" data-ui-badge="mini">禁用</span>
       <span v-else-if="isBarPending(bar)" class="buff-badge" data-ui-badge="mini">未启用</span>
       <span
-        v-if="canEditBar(bar)"
+        v-if="canEditBar(bar) && buffSpanPx(bar) >= 10"
         class="buff-resize-handle right"
         title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'end')"
@@ -313,6 +315,7 @@ const energyConnectorsV = computed(() =>
         locked,
         compact: buffSpanPx(bar) < 64,
         micro: buffSpanPx(bar) < 22,
+        sliver: buffSpanPx(bar) < 10,
       }"
       :data-category="barCategory(bar)"
       :data-buff-id="bar.id"
@@ -336,7 +339,7 @@ const energyConnectorsV = computed(() =>
       @dragstart.prevent
     >
       <span
-        v-if="canEditBar(bar)"
+        v-if="canEditBar(bar) && buffSpanPx(bar) >= 10"
         class="buff-resize-handle top"
         title="调整开始时间&#10;拖动边缘修改起点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
@@ -358,7 +361,7 @@ const energyConnectorsV = computed(() =>
       <span v-if="bar.disabled" class="buff-badge off-tag v-buff-scope" data-ui-badge="mini">禁用</span>
       <span v-else-if="isBarPending(bar)" class="buff-badge v-buff-scope" data-ui-badge="mini">未启用</span>
       <span
-        v-if="canEditBar(bar)"
+        v-if="canEditBar(bar) && buffSpanPx(bar) >= 10"
         class="buff-resize-handle bottom"
         title="调整结束时间&#10;拖动边缘修改终点（按住 Alt 精确到 1ms）"
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'end')"

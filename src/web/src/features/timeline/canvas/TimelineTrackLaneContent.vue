@@ -74,11 +74,34 @@ const actionVisualSpans = computed(() =>
       };
     }),
     {
-      minUnconstrainedPx: 16,
-      minCrowdedPx: 1,
+      minUnconstrainedPx: 4,
+      minCrowdedPx: 2,
+      gapPx: 1,
     },
   ),
 );
+
+type EnergyDisplayMode = 'full' | 'compact' | 'dot';
+
+const energyDisplayById = computed(() => {
+  const map = new Map<string, { mode: EnergyDisplayMode; shortLabel: string }>();
+  const list = (props.lane?.energyItems ?? [])
+    .map(item => ({ item, pos: pxAt(previewTimeMs(item.id, item.timeMs)) }))
+    .sort((a, b) => a.pos - b.pos || a.item.order - b.item.order);
+  for (let i = 0; i < list.length; i++) {
+    const cur = list[i];
+    const prevDist = i > 0 ? cur.pos - list[i - 1].pos : Infinity;
+    const nextDist = i + 1 < list.length ? list[i + 1].pos - cur.pos : Infinity;
+    const nearest = Math.min(prevDist, nextDist);
+    const mode: EnergyDisplayMode = props.orientation === 'horizontal'
+      ? (nearest < 32 ? 'dot' : nearest < 84 ? 'compact' : 'full')
+      : (nearest < 20 ? 'dot' : nearest < 28 ? 'compact' : 'full');
+    const countMatch = cur.item.label.match(/×[\d.]+/);
+    const shortLabel = countMatch ? countMatch[0] : cur.item.label.slice(0, 3);
+    map.set(cur.item.id, { mode, shortLabel });
+  }
+  return map;
+});
 
 function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: number): number {
   const visual = actionVisualSpans.value.get(actionId);
@@ -329,6 +352,8 @@ const actionCooldownBands = computed<CooldownBand[]>(() => {
       :orientation="orientation"
       :element="item.element ?? 'anemo'"
       :label="item.label"
+      :energy-display="energyDisplayById.get(item.id)?.mode"
+      :short-energy-label="energyDisplayById.get(item.id)?.shortLabel"
       :pos-px="pxAt(previewTimeMs(item.id, item.timeMs))"
       :selected="selectedSet.has(item.id)"
       :tooltip="`${item.label}\n${formatTimelineTime(item.timeMs, canvasProps.timeUnit, canvasProps.fps)}\n右键打开菜单`"

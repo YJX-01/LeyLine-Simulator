@@ -46,6 +46,7 @@ export {
   resolveCharacterActionDef,
 } from './calculation/project/actions';
 export {
+  DEFAULT_SWAP_DURATION_MS,
   listActionCandidateHits,
   resolveActionTiming,
   resolveFallbackHits,
@@ -86,6 +87,7 @@ export {
   isGrantVisibleInView,
   isHexerei,
   suppliesMoonsign,
+  suppliesStellarReaction,
 } from './calculation/runtime/effects';
 export {
   createSingleHitScalarEvaluator,

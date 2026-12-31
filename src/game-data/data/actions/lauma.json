@@ -289,6 +289,13 @@
       "spawnsBuffs": [
         {
           "buff": {
+            "id": "lauma.frostgrove-shred"
+          },
+          "offsetMs": 267,
+          "durationMs": 25000
+        },
+        {
+          "buff": {
             "id": "lauma.skill-first-moon"
           },
           "durationMs": 20000,
@@ -391,6 +398,13 @@
         "deployable": true
       },
       "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lauma.frostgrove-shred"
+          },
+          "offsetMs": 750,
+          "durationMs": 25000
+        },
         {
           "buff": {
             "id": "lauma.skill-first-moon"

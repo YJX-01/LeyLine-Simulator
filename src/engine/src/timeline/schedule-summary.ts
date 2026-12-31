@@ -18,7 +18,7 @@ import {
   type CharacterActionEntry,
 } from '../calculation/project/actions';
 import { compareTimelineRecords } from '../calculation/project/project-primitives';
-import { resolveActionTiming, resolveFallbackHits } from './timing';
+import { DEFAULT_SWAP_DURATION_MS, resolveActionTiming, resolveFallbackHits } from './timing';
 
 // ---------------------------------------------------------------------------
 // Shared action resolution & timing helpers
@@ -195,7 +195,7 @@ export function summarizeTimelineSchedule(
     const { variant, spec } = resolveModeVariant(item, activeModes);
 
     const baseResolved = item.kind === 'swap' && item.record.durationOverrideMs === undefined
-      ? { durationMs: 0, cancelMs: 0, timingSource: 'measured' as TimingSource, gapReason: undefined }
+      ? { durationMs: DEFAULT_SWAP_DURATION_MS, cancelMs: DEFAULT_SWAP_DURATION_MS, timingSource: 'measured' as TimingSource, gapReason: undefined }
       : resolveActionTiming({
           weaponType: item.build?.character.identity.weaponType,
           kind: item.kind,

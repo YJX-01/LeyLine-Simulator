@@ -308,7 +308,29 @@
         "hitId": "linnea.skill.param1",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "linnea.a0.lumi-geo-shred"
+          },
+          "offsetMs": 800,
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "linnea.a0.lumi-full-moonsign-shred"
+          },
+          "offsetMs": 800,
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
     },
     {
       "id": "linnea.skill.overdrive",
@@ -433,7 +455,29 @@
         "hitId": "linnea.skill.param1",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "linnea.a0.lumi-geo-shred"
+          },
+          "offsetMs": 1533,
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "linnea.a0.lumi-full-moonsign-shred"
+          },
+          "offsetMs": 1533,
+          "durationMs": 25000,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
     }
   ],
   "gaps": [

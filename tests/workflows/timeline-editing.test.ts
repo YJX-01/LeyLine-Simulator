@@ -64,6 +64,7 @@ import {
   eventToShortcutCombo,
   findShortcutConflicts,
   removeTimelineBuffsForActor,
+  resolveClipVisualSpans,
   TIMELINE_MAX_MS,
   TIMELINE_SHORTCUT_DEFS,
 } from '../../src/web/src/entities/project/timeline';
@@ -183,7 +184,7 @@ function makeStoreCtx(store: ReturnType<typeof useTimelineProjectStore>, editor:
 }
 
 describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
-  it('steps quick actions and switches at 0ms optimal cadence, spawns one-shot children, and exports matching engine totals', () => {
+  it('steps quick actions at 0ms cadence with 100ms default switches, spawns one-shot children, and exports matching engine totals', async () => {
     const team = createEmptyProject('team-src');
     team.enemy = createDefaultEnemy(100);
     const axisProj = createProjectFromTeam('示例队', team);
@@ -195,19 +196,88 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     const sk = addQuickAction(axisProj, { actorId: kid, kind: 'skill', timeMs: ca.nextCursorMs, comboStep: ca.nextComboStep });
     expect([n1, n2, ca, sk].map(res => axisProj.timeline.find(r => r.id === res.recordId)!.timeMs)).toEqual([0, 260, 540, 1080]);
 
-    // Manual switch and cross-actor smart switch both advance at 0ms with switch ordered before action.
+    // Manual switch and cross-actor smart switch advance by the 100ms default swap duration without overlapping the next action.
     const manualSwitch = addQuickAction(axisProj, { actorId: bid, kind: 'switch', timeMs: sk.nextCursorMs, comboStep: 1 });
     const manualSwitchRec = axisProj.timeline.find(r => r.id === manualSwitch.recordId)!;
     expect(manualSwitchRec.timeMs).toBe(sk.nextCursorMs);
-    expect(manualSwitch.nextCursorMs).toBe(manualSwitchRec.timeMs);
+    expect(manualSwitch.nextCursorMs).toBe(manualSwitchRec.timeMs + 100);
 
     const smartSkill = addQuickAction(axisProj, { actorId: kid, kind: 'skill', timeMs: manualSwitch.nextCursorMs, comboStep: 1 });
     expect(smartSkill.switchRecordId).toBeDefined();
     const smartSwitchRec = axisProj.timeline.find(r => r.id === smartSkill.switchRecordId)!;
     const smartActionRec = axisProj.timeline.find(r => r.id === smartSkill.recordId)!;
-    expect(smartSwitchRec.timeMs).toBe(manualSwitchRec.timeMs);
-    expect(smartActionRec.timeMs).toBe(smartSwitchRec.timeMs);
+    expect(smartSwitchRec.timeMs).toBe(manualSwitchRec.timeMs + 100);
+    expect(smartActionRec.timeMs).toBe(smartSwitchRec.timeMs + 100);
     expect(smartSwitchRec.order).toBeLessThan(smartActionRec.order);
+
+    // Compact clip span layout preserves a 1px seam between adjacent blocks without overshooting short clips.
+    const spans = resolveClipVisualSpans(
+      [
+        { id: 'swap', row: 0, startPx: 14, endPx: 16 },
+        { id: 'n1', row: 0, startPx: 16, endPx: 25 },
+        { id: 'n2', row: 0, startPx: 25, endPx: 34 },
+        { id: 'solo', row: 1, startPx: 16, endPx: 18 },
+      ],
+      { minUnconstrainedPx: 4, minCrowdedPx: 2, gapPx: 1 },
+    );
+    expect(spans.get('swap')).toBe(1);
+    expect(spans.get('n1')).toBe(8);
+    expect(spans.get('n2')).toBe(9);
+    expect(spans.get('solo')).toBe(4);
+
+    // Odette C2 E/Q auto-selects stellar-conduct (preferring conduct over swirl when Electro & Anemo coexist) and spawns matching C2 shred.
+    const [odetteC2, danicaC0, vesnaC0] = await Promise.all([
+      loadTestBuild('odette', 'favoniussword', { constellation: 2 }),
+      loadTestBuild('danica', 'wastergreatsword', { constellation: 0 }),
+      loadTestBuild('vesna', 'favoniussword', { constellation: 0 }),
+    ]);
+    const checkOdetteAutoShred = async (teammates: Build[], expectedVariant: string, expectedShred: string, forbiddenShred: string) => {
+      const proj = createEmptyProject(`odette-${expectedVariant}`);
+      proj.enemy = createDefaultEnemy(100);
+      const oid = addActorFromBuild(proj, structuredClone(odetteC2), '奥黛塔');
+      for (const mate of teammates) addActorFromBuild(proj, structuredClone(mate), mate.character.identity.name);
+      await hydrateProjectActorActions(proj);
+      const skillRes = addQuickAction(proj, { actorId: oid, kind: 'skill', timeMs: 0, comboStep: 1, explicitAnchor: true });
+      const burstRes = addQuickAction(proj, { actorId: oid, kind: 'burst', timeMs: 2000, comboStep: 1, explicitAnchor: true });
+      expect(proj.timeline.find(r => r.id === skillRes.recordId)!.actionVariant).toBe(expectedVariant);
+      expect(proj.timeline.find(r => r.id === burstRes.recordId)!.actionVariant).toBe(expectedVariant);
+      const skillBuffs = spawnBuffsForRecords(proj, [skillRes.recordId]).map(b => b.buff.id);
+      const burstBuffs = spawnBuffsForRecords(proj, [burstRes.recordId]).map(b => b.buff.id);
+      expect(skillBuffs).toContain(expectedShred);
+      expect(skillBuffs).not.toContain(forbiddenShred);
+      expect(burstBuffs).toContain(expectedShred);
+      expect(burstBuffs).not.toContain(forbiddenShred);
+    };
+    await checkOdetteAutoShred([danicaC0], 'stellar-conduct', 'odette.c2.mirror-shred-electro', 'odette.c2.mirror-shred-anemo');
+    await checkOdetteAutoShred([vesnaC0], 'stellar-swirl', 'odette.c2.mirror-shred-anemo', 'odette.c2.mirror-shred-electro');
+    await checkOdetteAutoShred([danicaC0, vesnaC0], 'stellar-conduct', 'odette.c2.mirror-shred-electro', 'odette.c2.mirror-shred-anemo');
+
+    // Declarative summon-duration shreds on Mitya C2, Linnea A1 (E/Q), and Lauma E auto-spawn without character-specific code.
+    const [mityaC2, linneaC0, laumaC0] = await Promise.all([
+      loadTestBuild('mitya', 'favoniuscodex', { constellation: 2 }),
+      loadTestBuild('linnea', 'favoniuswarbow', { constellation: 0 }),
+      loadTestBuild('lauma', 'favoniuscodex', { constellation: 0 }),
+    ]);
+    const shredProj = createEmptyProject('summon-shreds');
+    shredProj.enemy = createDefaultEnemy(100);
+    const mId = addActorFromBuild(shredProj, structuredClone(mityaC2), '米提亚');
+    const liId = addActorFromBuild(shredProj, structuredClone(linneaC0), '莉奈娅');
+    const laId = addActorFromBuild(shredProj, structuredClone(laumaC0), '菈乌玛');
+    await hydrateProjectActorActions(shredProj);
+    const mSkill = addQuickAction(shredProj, { actorId: mId, kind: 'skill', timeMs: 0, comboStep: 1, explicitAnchor: true });
+    const liSkill = addQuickAction(shredProj, { actorId: liId, kind: 'skill', timeMs: 1000, comboStep: 1, explicitAnchor: true });
+    const liBurst = addQuickAction(shredProj, { actorId: liId, kind: 'burst', timeMs: 2000, comboStep: 1, explicitAnchor: true });
+    const laSkill = addQuickAction(shredProj, { actorId: laId, kind: 'skill', timeMs: 3000, comboStep: 1, explicitAnchor: true });
+    expect(spawnBuffsForRecords(shredProj, [mSkill.recordId]).map(b => b.buff.id)).toContain('mitya.c2.polar-field-shred');
+    expect(spawnBuffsForRecords(shredProj, [liSkill.recordId]).map(b => b.buff.id)).toEqual([
+      'linnea.a0.lumi-geo-shred',
+      'linnea.a0.lumi-full-moonsign-shred',
+    ]);
+    expect(spawnBuffsForRecords(shredProj, [liBurst.recordId]).map(b => b.buff.id)).toEqual([
+      'linnea.a0.lumi-geo-shred',
+      'linnea.a0.lumi-full-moonsign-shred',
+    ]);
+    expect(spawnBuffsForRecords(shredProj, [laSkill.recordId]).map(b => b.buff.id)).toContain('lauma.frostgrove-shred');
 
     // Manual durationOverrideMs on a fieldSwitch still snaps subsequent chained actions within the 1ms window to startMs + override.
     const overrideSwitch = addQuickAction(axisProj, { actorId: bid, kind: 'switch', timeMs: 4000, comboStep: 1, explicitAnchor: true });
