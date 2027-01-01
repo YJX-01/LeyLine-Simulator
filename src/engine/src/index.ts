@@ -106,6 +106,8 @@ export {
   collectCalculationRoots,
   compileStructuredCharacter,
   computeBuildStaticBreakdown,
+  computeCharacterBaseStats,
+  computeWeaponBaseStats,
   createStructuredCombatContext,
   evaluateStructuredHit,
   prepareStructuredBuilds,

@@ -14,7 +14,12 @@ import {
   type Element,
 } from '@leyline/schema';
 import { stripRichText } from '../../../shared/lib/rich-text';
-import { damageFamilyLabel, realElementLabel } from '../../../shared/lib/workbench-labels';
+import {
+  attackCategoryLabels,
+  damageFamilyLabel,
+  realElementLabel,
+  stripSeparatorDot,
+} from '../../../shared/lib/workbench-labels';
 import { buffDisplayName, buffFactNames, type CalculatorBuff } from './labels';
 import { calculatorBuffReadouts } from './readouts';
 
@@ -102,10 +107,6 @@ const ELEMENT_BONUS_PATTERN = /^attribute\.(anemo|geo|electro|dendro|hydro|pyro|
 
 const TALENT_ORIGIN_TAGS = { normal: '普攻', skill: '战技', burst: '爆发' } as const;
 const TALENT_COMBAT_INDEX = { normal: 1, skill: 2, burst: 3 } as const;
-const CAST_CATEGORY_LABELS = { normal: '普通攻击', skill: '元素战技', burst: '元素爆发' } as const;
-const CATEGORY_LABELS: Record<string, string> = {
-  normal: '普通攻击', charged: '重击', plunge: '下落攻击', skill: '元素战技', burst: '元素爆发', other: '追加伤害',
-};
 const RELATION_LABELS: Record<'gt' | 'gte' | 'lt' | 'lte' | 'eq', string> = {
   gt: '高于', gte: '不低于', lt: '低于', lte: '不高于', eq: '等于',
 };
@@ -129,8 +130,6 @@ const GLEAM_PREFIX_BY_ELEMENT: Record<string, string> = {
   anemo: '每<b>100点元素精通</b>使全队<b>月曜反应伤害</b>提升<b>2.25%</b>，上限<b>36%</b>',
   dendro: '每<b>100点元素精通</b>使全队<b>月曜反应伤害</b>提升<b>2.25%</b>，上限<b>36%</b>',
 };
-
-const stripBuffSeparatorDot = (raw: string) => raw.replace(/\s+·\s+/g, ' ');
 
 export function resolveBuiltinEffectMeta(id: string): BuiltinEffectMeta | undefined {
   return Object.hasOwn(BUILTIN_EFFECT_META, id) ? BUILTIN_EFFECT_META[id] : undefined;
@@ -232,7 +231,7 @@ export function resolveGlobalBuffLabel(
 ): string {
   const builtin = resolveBuiltinEffectMeta(refId);
   if (builtin) return builtin.detailName ?? builtin.name;
-  const clean = stripBuffSeparatorDot(fallbackName);
+  const clean = stripSeparatorDot(fallbackName);
   if (globalKind === 'gleam' && ownerName) return `${clean}（${ownerName}）`;
   return clean;
 }
@@ -297,11 +296,11 @@ function describeBuffAutoNote(
       triggerClause = STATE_CHANGE_NOTES[primary.observation?.key ?? ''] ?? '触发特定战斗状态后生效';
     } else if (primary?.kinds.includes('hit')) {
       triggerClause = primary.categories?.length
-        ? `${primary.categories.slice(0, 2).map(c => CATEGORY_LABELS[c] ?? c).join('或')}命中后生效`
+        ? `${primary.categories.slice(0, 2).map(c => attackCategoryLabels[c] ?? c).join('或')}命中后生效`
         : '攻击命中敌人后生效';
     } else if (primary?.kinds.includes('action')) {
       triggerClause = primary.categories?.length
-        ? `施放${primary.categories.map(c => CATEGORY_LABELS[c] ?? c).join('或')}后生效`
+        ? `施放${primary.categories.map(c => attackCategoryLabels[c] ?? c).join('或')}后生效`
         : '施放技能后生效';
     }
     if (effect.lifetime.kind === 'interval') {
@@ -314,7 +313,7 @@ function describeBuffAutoNote(
   const scopeParts = [
     applies.families?.length && applies.families.length <= 4 ? applies.families.map(damageFamilyLabel).join('、') : '',
     applies.elements?.length && applies.elements.length < 7 ? applies.elements.map(realElementLabel).join('、') + '元素' : '',
-    applies.categories?.length && applies.categories.length < 5 ? applies.categories.map(c => CATEGORY_LABELS[c] ?? c).join('、') : '',
+    applies.categories?.length && applies.categories.length < 5 ? applies.categories.map(c => attackCategoryLabels[c] ?? c).join('、') : '',
   ].filter(Boolean);
   if (scopeParts.length) clauses.push(`仅作用于<b>${scopeParts.join('')}</b>伤害`);
   if (options.hp) clauses.push(`生命值${RELATION_LABELS[options.hp.relation]} <b>${Number((options.hp.threshold * 100).toFixed(1).replace(/\.0$/, ''))}%</b> 时生效`);
@@ -538,7 +537,7 @@ export function resolveGrantDisplayNote(
       )
       : [];
     if (matched.length === 1) castSkillName = matched[0].name;
-    else if (matched.length > 1) castCategories = [...new Set(matched.map(t => CAST_CATEGORY_LABELS[t.category]))];
+    else if (matched.length > 1) castCategories = [...new Set(matched.map(t => attackCategoryLabels[t.category]))];
   }
   const autoNoteBase = describeBuffAutoNote(effect, entity, {
     castSkillName,
@@ -564,7 +563,7 @@ export function resolveGrantDisplayNote(
     ? (options.cardNote ?? (isGlobal ? undefined : entity.metadata.calculator?.buffs?.[refId]?.note))
     : undefined;
   const resolved = cardNote || autoNote;
-  return resolved ? stripBuffSeparatorDot(resolved) : undefined;
+  return resolved ? stripSeparatorDot(resolved) : undefined;
 }
 
 /** Build icon summaries with live aggregated readouts for calculator and timeline damage cards. */
@@ -585,7 +584,7 @@ export function buildBuffIconSummaries(
         id: buff.id,
         icon: buff.icon,
         tone: buffOriginTone(buff),
-        label: options.stripDot ? stripBuffSeparatorDot(rawLabel) : rawLabel,
+        label: options.stripDot ? stripSeparatorDot(rawLabel) : rawLabel,
         rows: readouts.get(buff.id) ?? [],
       };
     });

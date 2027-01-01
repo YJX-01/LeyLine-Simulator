@@ -41,10 +41,12 @@ import {
   type InventoryAllocation,
   type PanelStaticBreakdown,
   type SceneSelection,
+  type StatKey,
   type StructuredBuild,
   type StructuredCharacterDefinition,
   type StructuredDamageEvaluation,
   type StructuredHitRequest,
+  type StructuredWeaponDefinition,
   type Value,
   type ValueType,
 } from '@leyline/schema';
@@ -396,36 +398,90 @@ const allowedMain: Record<StructuredBuild['artifacts'][number]['slot'], readonly
   circlet: ['hpPercent', 'attackPercent', 'defensePercent', 'elementalMastery', 'critRate', 'critDamage', 'healingBonus'],
 };
 
-/** Compute static build stat breakdown using the exact same progression and artifact formulas as prepareStructuredBuilds. */
-export function computeBuildStaticBreakdown(build: StructuredBuild): PanelStaticBreakdown {
-  const { character, weapon } = build;
-  const promotion = character.progression.promotion[build.ascension];
-  const white = {
-    hp: {
-      characterBase: character.attributes.base.hp * (character.progression.curves.hp[build.level] ?? NaN),
-      promotion: promotion?.hp ?? NaN,
-    },
-    attack: {
-      characterBase: character.attributes.base.attack * (character.progression.curves.attack[build.level] ?? NaN),
-      promotion: promotion?.attack ?? NaN,
-      weaponBase: weapon ? weapon.baseAttack * (weapon.attackCurve[build.weaponLevel] ?? NaN) : 0,
-      weaponPromotion: weapon ? (weapon.promotion[build.weaponAscension] ?? NaN) : 0,
-    },
-    defense: {
-      characterBase: character.attributes.base.defense * (character.progression.curves.defense[build.level] ?? NaN),
-      promotion: promotion?.defense ?? NaN,
-    },
-  };
-  const characterBase = {
+/** Compute a character's base, promotion, and innate stats at a given level and ascension. */
+export function computeCharacterBaseStats(
+  character: Pick<StructuredCharacterDefinition, 'attributes' | 'progression'>,
+  level: number,
+  ascension: number,
+): {
+  hp: { base: number; promotion: number; total: number };
+  attack: { base: number; promotion: number; total: number };
+  defense: { base: number; promotion: number; total: number };
+  critRate: number;
+  critDamage: number;
+  energyRecharge: number;
+  elementalMastery: number;
+  specialized: { stat: StatKey; value: number } | null;
+} {
+  const promotion = character.progression.promotion[ascension];
+  const hpBase = character.attributes.base.hp * (character.progression.curves.hp[level] ?? NaN);
+  const hpPromotion = promotion?.hp ?? NaN;
+  const attackBase = character.attributes.base.attack * (character.progression.curves.attack[level] ?? NaN);
+  const attackPromotion = promotion?.attack ?? NaN;
+  const defenseBase = character.attributes.base.defense * (character.progression.curves.defense[level] ?? NaN);
+  const defensePromotion = promotion?.defense ?? NaN;
+  const specializedValue = promotion?.specialized ?? 0;
+  return {
+    hp: { base: hpBase, promotion: hpPromotion, total: hpBase + hpPromotion },
+    attack: { base: attackBase, promotion: attackPromotion, total: attackBase + attackPromotion },
+    defense: { base: defenseBase, promotion: defensePromotion, total: defenseBase + defensePromotion },
     critRate: character.attributes.base.critRate,
     critDamage: character.attributes.base.critDamage,
     energyRecharge: 1,
     elementalMastery: character.attributes.base.elementalMastery ?? 0,
+    specialized: specializedValue ? { stat: character.attributes.specialized, value: specializedValue } : null,
   };
-  const specializedValue = promotion?.specialized ?? 0;
-  const specialized = specializedValue ? { stat: character.attributes.specialized, value: specializedValue } : null;
-  const weaponValue = weapon ? weapon.baseStat * (weapon.statCurve[build.weaponLevel] ?? NaN) : 0;
-  const weaponSubstat = weapon && Number.isFinite(weaponValue) && weaponValue !== 0 ? { name: weapon.name, stat: weapon.stat, value: weaponValue } : null;
+}
+
+/** Compute a weapon's base attack, promotion attack, and secondary stat at a given level and ascension. */
+export function computeWeaponBaseStats(
+  weapon: Pick<StructuredWeaponDefinition, 'baseAttack' | 'baseStat' | 'stat' | 'attackCurve' | 'statCurve' | 'promotion'>,
+  level: number,
+  ascension: number,
+): {
+  attack: { base: number; promotion: number; total: number };
+  substat: { stat: StatKey; value: number } | null;
+} {
+  const base = weapon.baseAttack * (weapon.attackCurve[level] ?? NaN);
+  const promotion = weapon.promotion[ascension] ?? NaN;
+  const substatValue = weapon.baseStat * (weapon.statCurve[level] ?? NaN);
+  return {
+    attack: { base, promotion, total: base + promotion },
+    substat: Number.isFinite(substatValue) && substatValue !== 0 ? { stat: weapon.stat, value: substatValue } : null,
+  };
+}
+
+/** Compute static build stat breakdown using the exact same progression and artifact formulas as prepareStructuredBuilds. */
+export function computeBuildStaticBreakdown(build: StructuredBuild): PanelStaticBreakdown {
+  const { character, weapon } = build;
+  const charStats = computeCharacterBaseStats(character, build.level, build.ascension);
+  const weaponStats = weapon ? computeWeaponBaseStats(weapon, build.weaponLevel, build.weaponAscension) : null;
+  const white = {
+    hp: {
+      characterBase: charStats.hp.base,
+      promotion: charStats.hp.promotion,
+    },
+    attack: {
+      characterBase: charStats.attack.base,
+      promotion: charStats.attack.promotion,
+      weaponBase: weaponStats ? weaponStats.attack.base : 0,
+      weaponPromotion: weaponStats ? weaponStats.attack.promotion : 0,
+    },
+    defense: {
+      characterBase: charStats.defense.base,
+      promotion: charStats.defense.promotion,
+    },
+  };
+  const characterBase = {
+    critRate: charStats.critRate,
+    critDamage: charStats.critDamage,
+    energyRecharge: charStats.energyRecharge,
+    elementalMastery: charStats.elementalMastery,
+  };
+  const specialized = charStats.specialized;
+  const weaponSubstat = weapon && weaponStats?.substat
+    ? { name: weapon.name, stat: weaponStats.substat.stat, value: weaponStats.substat.value }
+    : null;
   const artifacts: PanelStaticBreakdown['artifacts'] = [];
   for (const artifact of build.artifacts) {
     const main = build.artifactMain[artifact.rarity]?.[artifact.mainStat]?.[artifact.level] ?? NaN;

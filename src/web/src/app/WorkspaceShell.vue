@@ -31,6 +31,7 @@ function defineWorkspacePage(loader: AsyncComponentLoader) {
 }
 
 const AppSettings = defineWorkspacePage(() => import('../features/settings/AppSettings.vue'));
+const CompendiumPage = defineWorkspacePage(() => import('../features/compendium/CompendiumPage.vue'));
 const AccountSettings = defineWorkspacePage(() => import('../features/account/AccountSettings.vue'));
 const AccountConfigurations = defineWorkspacePage(() => import('../features/account/AccountConfigurations.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('../entities/account/characters/CharacterDetailDialog.vue'));
@@ -301,6 +302,7 @@ function focusClickedControl(event: MouseEvent) {
           @settings="navigate('account')"
         />
 
+        <CompendiumPage v-else-if="page === 'compendium'" />
         <AccountSettings v-else-if="page === 'account'" @navigate="navigate" />
         <AppSettings v-else />
       </template>

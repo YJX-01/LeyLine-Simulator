@@ -5,8 +5,8 @@ const props = defineProps<{
   modelValue: string[];
   label: string;
   allLabel: string;
-  kind: 'elements' | 'artifactSlots' | 'characters';
-  options?: { value: string; label: string; light?: string; deep?: string }[];
+  kind: 'elements' | 'artifactSlots' | 'characters' | 'weapons';
+  options?: { value: string; label: string; icon?: string; light?: string; deep?: string }[];
   mobileColumns?: number;
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: string[]] }>();
@@ -40,7 +40,7 @@ function toggleOption(value: string) {
       :style="{ '--shortcut-light': option.light, '--shortcut-deep': option.deep }"
       @click="toggleOption(option.value)"
     >
-      <GameIcon :kind="kind" :id="option.value" :size="24" />
+      <GameIcon :kind="kind" :id="option.icon ?? option.value" :size="24" />
       <span>{{ option.label }}</span>
     </button>
     <slot />

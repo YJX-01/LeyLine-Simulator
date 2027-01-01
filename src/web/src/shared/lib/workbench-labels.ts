@@ -4,7 +4,7 @@
  * Uses `Object.hasOwn` lookups to avoid prototype-chain key collisions when resolving
  * dynamic identifiers from projects, diagnostics, stats, reactions, and timeline records.
  */
-import { findBuildHit, matchingSceneHits, type Project, type SceneDefinition, type StatKey } from '@leyline/schema';
+import { findBuildHit, matchingSceneHits, type ArtifactItem, type Project, type SceneDefinition, type StatKey } from '@leyline/schema';
 const observedReactionNames = {
   quicken: '原激化',
   freeze: '冻结',
@@ -154,6 +154,19 @@ const realElementLabels: Readonly<Record<string, string>> = {
 };
 /** Translate an element key (including `physical`) into its Chinese label. */
 export const realElementLabel = (key: string) => lookup(realElementLabels, key, '未知元素');
+/** Canonical weapon type filter options shared by catalog pickers and compendium views. */
+export const weaponTypeOptions = [
+  { id: 'WEAPON_SWORD_ONE_HAND', name: '单手剑', icon: 'dullblade' },
+  { id: 'WEAPON_CLAYMORE', name: '双手剑', icon: 'wastergreatsword' },
+  { id: 'WEAPON_POLE', name: '长柄武器', icon: 'beginnersprotector' },
+  { id: 'WEAPON_BOW', name: '弓', icon: 'huntersbow' },
+  { id: 'WEAPON_CATALYST', name: '法器', icon: 'apprenticesnotes' },
+] as const;
+const weaponTypeLabels: Readonly<Record<string, string>> = Object.fromEntries(
+  weaponTypeOptions.map(item => [item.id, item.name]),
+);
+/** Translate a weapon type ID into its Chinese label. */
+export const weaponTypeLabel = (key: string): string => lookup(weaponTypeLabels, key, '未知武器');
 /** Element/neutral tone identifier shared by charts and UI badges. */
 export type ChartTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
 const damageFamilyLabels: Readonly<Record<string, string>> = {
@@ -210,6 +223,34 @@ export const buffEnumLabel = (key: string) =>
       : Object.hasOwn(damageFamilyLabels, key) ? damageFamilyLabels[key]
         : key;
 
+/** Canonical Chinese labels for the five artifact slots. */
+export const artifactSlotLabels: Readonly<Record<ArtifactItem['slot'], string>> = {
+  flower: '生之花',
+  plume: '死之羽',
+  sands: '时之沙',
+  goblet: '空之杯',
+  circlet: '理之冠',
+};
+/** Canonical full Chinese labels for combat attack and talent categories. */
+export const attackCategoryLabels: Readonly<Record<string, string>> = {
+  normal: '普通攻击',
+  charged: '重击',
+  plunge: '下落攻击',
+  skill: '元素战技',
+  burst: '元素爆发',
+  other: '追加伤害',
+};
+/** Canonical compact Chinese labels for combat attack categories. */
+export const compactAttackCategoryLabels: Readonly<Record<string, string>> = {
+  normal: '普攻',
+  charged: '重击',
+  plunge: '下落',
+  skill: '战技',
+  burst: '爆发',
+  other: '追加伤害',
+};
+/** Replace constructed ` · ` middle-dot separators with single spaces while preserving official middle-dot names. */
+export const stripSeparatorDot = (text: string): string => text.replace(/\s+·\s+/g, ' ').trim();
 /** Display labels for timeline swimlane layers. */
 export const timelineLayerLabels: Readonly<Record<'action' | 'damage' | 'buffs' | 'energy' | 'state', string>> = {
   action: '动作',

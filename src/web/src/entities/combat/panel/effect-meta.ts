@@ -15,7 +15,7 @@ import type {
   StatKey,
 } from '@leyline/schema';
 import type { FormulaFormat, FormulaNode } from '../../../shared/lib/formula-tree';
-import { realElementLabel, realStatLabels } from '../../../shared/lib/workbench-labels';
+import { artifactSlotLabels, realElementLabel, realStatLabels } from '../../../shared/lib/workbench-labels';
 import {
   buffFactNames,
   buffShortName,
@@ -41,14 +41,6 @@ export type BuildStatBreakdownOptions = {
   buffs?: readonly CalculatorBuff[];
   buildsByActorId?: ReadonlyMap<string, Build>;
   totalOverride?: number | null;
-};
-
-const artifactSlotLabels: Record<ArtifactItem['slot'], string> = {
-  flower: '生之花',
-  plume: '死之羽',
-  sands: '时之沙',
-  goblet: '空之杯',
-  circlet: '理之冠',
 };
 
 export const slotOrder: Record<ArtifactItem['slot'], number> = {

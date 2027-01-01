@@ -379,6 +379,7 @@ export interface BuffEffectPart {
   unit?: string;
   numericValue?: number;
   basisKey?: string;
+  basisLabel?: string;
   rateValue?: number;
   maxCount?: number;
   capValue?: number;

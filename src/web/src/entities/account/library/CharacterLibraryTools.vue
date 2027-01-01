@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { elementPalette } from '../../../shared/styles/palette';
+import { weaponTypeOptions } from '../../../shared/lib/workbench-labels';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryShortcuts from './LibraryShortcuts.vue';
 import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
@@ -80,13 +81,7 @@ const groups = computed<{
     id: 'weapons',
     title: '武器类型',
     selected: props.weapons,
-    options: [
-      { id: 'WEAPON_SWORD_ONE_HAND', name: '单手剑', icon: 'dullblade' },
-      { id: 'WEAPON_CLAYMORE', name: '双手剑', icon: 'wastergreatsword' },
-      { id: 'WEAPON_POLE', name: '长柄武器', icon: 'beginnersprotector' },
-      { id: 'WEAPON_BOW', name: '弓', icon: 'huntersbow' },
-      { id: 'WEAPON_CATALYST', name: '法器', icon: 'apprenticesnotes' },
-    ],
+    options: [...weaponTypeOptions],
   },
 ]);
 

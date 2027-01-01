@@ -28,6 +28,7 @@ const icons: Record<string, string> = {
   optimizer: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z M19 3v4 M17 5h4',
   projection: 'M4 19h16 M5 15l4-4 3 2 7-7 M15 6h4v4',
   reverse: 'M11 4a7 7 0 1 0 4.95 11.95L20 20 M11 8v3l2 2 M8 11h6',
+  compendium: 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3Z M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7Z',
   settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3',
   collapse: 'm14 6-6 6 6 6',
 };
@@ -83,6 +84,18 @@ defineExpose({ focusFirstNav });
       </div>
     </div>
     <div class="nav-utilities">
+      <button
+        class="sidebar-control"
+        :class="{ active: page === 'compendium' }"
+        :aria-label="`导航 ${workspacePageTitles.compendium}`"
+        data-testid="workspace-nav-compendium"
+        :title="workspacePageTitles.compendium"
+        :aria-current="page === 'compendium' ? 'page' : undefined"
+        @click="emit('navigate', 'compendium')"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.compendium" /></svg>
+        <span class="nav-label">图鉴</span>
+      </button>
       <button
         class="sidebar-control"
         :class="{ active: page === 'account' }"

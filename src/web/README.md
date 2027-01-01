@@ -1,6 +1,6 @@
 # web
 
-Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`、`src/workers/` 五层架构（完整依赖约束见[结构说明](structure.md)）：`src/app/` 承载应用入口、侧栏、共享导航定义（`routes.ts`）与 `WorkspaceShell.vue`（懒加载 10 个顶层业务页，统一接入 `src/shared/workbench/WorkspacePageLayout.vue`）；`src/features/{account,teams,calculator,timeline,analysis,projection,reverse,settings}` 收口 8 个互不导入的业务切片（其中词条收益图表辅助位于 `features/analysis/charts/stat-gain-chart.ts`，时间轴候选队伍编辑位于 `features/timeline/candidate-team/TeamWorkspace.vue`）；`src/entities/{combat,account,project}` 按 `project -> account -> combat` 单向承载跨切片领域模型、存储、IndexedDB 状态与共享业务组件（含 `entities/combat/project/mutations.ts` 项目编辑操作、`entities/account/artifacts/` 权威圣遗物卡片、`entities/account/characters/LevelPicker.vue`、`entities/account/library/CelticKnot.vue`、`entities/project/analysis/` 共享分析上下文与 `AnalysisContextBar.vue`）；`src/shared/{styles,ui,overlays,workbench,game,charts,platform,lib}` 以 8 个平级子目录（73 个文件）收口样式、纯基础 `Ui*` 原语、浮层与弹窗、工作台复合控件、游戏通用视觉与公式树、ECharts 底座、平台适配（`localStorage` 仅经 `shared/platform/local-storage.ts` 单一网关读写轻量 UI 偏好）与领域无关工具（内部强制单向 DAG，跨子目录直引文件不设 `index.ts` barrel）；`src/workers/` 维护求值与分析后台线程（`timeline.worker.ts`、`analysis.worker.ts`）。`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
+Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`、`src/workers/` 五层架构（完整依赖约束见[结构说明](structure.md)）：`src/app/` 承载应用入口、侧栏、共享导航定义（`routes.ts`）与 `WorkspaceShell.vue`（懒加载 11 个顶层业务页，统一接入 `src/shared/workbench/WorkspacePageLayout.vue`）；`src/features/{account,teams,calculator,timeline,analysis,projection,reverse,compendium,settings}` 收口 9 个互不导入的业务切片（其中词条收益图表辅助位于 `features/analysis/charts/stat-gain-chart.ts`，时间轴候选队伍编辑位于 `features/timeline/candidate-team/TeamWorkspace.vue`，只读图鉴位于 `features/compendium/`）；`src/entities/{combat,account,project}` 按 `project -> account -> combat` 单向承载跨切片领域模型、存储、IndexedDB 状态与共享业务组件（含 `entities/combat/project/mutations.ts` 项目编辑操作、`entities/account/artifacts/` 权威圣遗物卡片、`entities/account/characters/LevelPicker.vue`、`entities/account/library/CelticKnot.vue`、`entities/project/analysis/` 共享分析上下文与 `AnalysisContextBar.vue`）；`src/shared/{styles,ui,overlays,workbench,game,charts,platform,lib}` 以 8 个平级子目录（73 个文件）收口样式、纯基础 `Ui*` 原语、浮层与弹窗、工作台复合控件、游戏通用视觉与公式树、ECharts 底座、平台适配（`localStorage` 仅经 `shared/platform/local-storage.ts` 单一网关读写轻量 UI 偏好）与领域无关工具（内部强制单向 DAG，跨子目录直引文件不设 `index.ts` barrel）；`src/workers/` 维护求值与分析后台线程（`timeline.worker.ts`、`analysis.worker.ts`）。`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
@@ -136,7 +136,7 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 ### 侧栏与库页
 
-「库」依次为角色、角色配置、圣遗物、圣遗物组合、队伍。「项目」依次为时间轴、伤害计算、伤害分析、圣遗物优化、圣遗物推演、伤害反推。账号和设置固定底部。库页与项目页共用画布、页面外框和操作控件。「自定义」页面暂时撤下，内容定义文件契约与存储保留。
+「库」依次为角色、角色配置、圣遗物、圣遗物组合、队伍。「项目」依次为时间轴、伤害计算、伤害分析、圣遗物优化、圣遗物推演、伤害反推。底部工具区依次为图鉴、账号和设置（「图鉴」位于「账号」上方，提供角色、武器与圣遗物只读图鉴，独立于账号与项目状态）。库页与项目页共用画布、页面外框和操作控件。「自定义」页面暂时撤下，内容定义文件契约与存储保留。
 
 主页与选择弹窗共享展示组件，各自保留搜索、筛选和排序状态。会话浏览状态按账号隔离，收藏筛选按账号保留；角色、配置、组合和队伍的页码按账号保留于会话，配置、组合和队伍的搜索、筛选保留于会话。重置筛选和重置排序分别操作，“清除条件”同时清除搜索、筛选与排序，配置、组合和队伍恢复全部角色。
 

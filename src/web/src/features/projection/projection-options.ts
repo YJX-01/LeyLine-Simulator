@@ -36,16 +36,8 @@ export interface TeamActorLocalState {
 
 export const PROJECTION_SLOT_ORDER: readonly ArtifactSlot[] = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
 
-const PROJECTION_SLOT_LABELS: Readonly<Record<ArtifactSlot, string>> = {
-  flower: '生之花',
-  plume: '死之羽',
-  sands: '时之沙',
-  goblet: '空之杯',
-  circlet: '理之冠',
-};
-
 export function formatProjectionSlot(slot: ArtifactSlot): string {
-  return PROJECTION_SLOT_LABELS[slot] ?? slot;
+  return accountSlotLabels[slot] ?? slot;
 }
 
 export type ProjectionTargetSetMode = 'set4' | 'set22' | 'any';

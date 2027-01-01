@@ -11,7 +11,7 @@ import { assertNumericAudit, numericAudit, readAuditJson } from '../../tools/lib
 import { assembleCalculationLibrary, readCalculationLibrary } from '../../tools/lib/catalog/calculation-library.mjs';
 import { readCalculationData } from '../../tools/lib/catalog/catalog-data.mjs';
 import { parseContentSource, readContentSource, writeContentSource } from '../../tools/lib/catalog/content-source.mjs';
-import { loadWorkspaceModule } from '../../tools/lib/shared/module-loader.mjs';
+import { loadWorkspaceModule, withModuleLoader } from '../../tools/lib/shared/module-loader.mjs';
 import { catalogPlugin } from '../../tools/lib/build/catalog-plugin.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -163,4 +163,82 @@ test('numeric audit passes on maintained tables and flags tampered derivatives',
   assert.ok(tampered.differences.some(row => row.field === '5/elementalMastery/20' && row.source === 186.5));
   assert.ok(tampered.differences.some(row => row.field === 'reaction-level/90' && row.source === 1446.8535));
   assert.throws(() => assertNumericAudit(tampered), /require review/);
+});
+
+test('compendium model projects every character, action, weapon, and artifact set cleanly', async () => {
+  const UNRESOLVED_PARAM_RE = /\{param\d+:[^}]+\}/;
+  const LEAKED_ASCII_TOKEN_RE = /[a-z]{2,}/i;
+  const RAW_ASCII_ACTION_RE = /^[a-z0-9._-]+$/i;
+  const SHORT_ACTION_RE = /^[AEQZ]\d*$/;
+
+  await withModuleLoader(async loader => {
+    const [gd, cm] = await loader.loadMany([
+      '/src/game-data/src/index.ts',
+      '/src/web/src/features/compendium/compendium-model.ts',
+    ]);
+    const catalog = await gd.loadCatalog();
+
+    const characters = await Promise.all(catalog.characters.map(async entry => {
+      const character = await gd.getCharacter(entry.id);
+      const actions = await gd.getCharacterActions(character);
+      return { entry, character, actions };
+    }));
+    for (const { entry, character, actions } of characters) {
+      const view = cm.buildCharacterCompendiumView(character, actions, 90, 6, { normal: 10, skill: 10, burst: 10 });
+      assert.equal(view.header.id, entry.id);
+      for (const talent of view.talents) {
+        for (const detail of talent.details) {
+          assert.doesNotMatch(detail.value, UNRESOLVED_PARAM_RE, `${entry.id}:${talent.id}:${detail.label}`);
+        }
+        for (const action of talent.actions) {
+          assert.ok(!action.label.includes(' · '), `${entry.id}:${action.id}`);
+          if (action.detail.hits.length) {
+            assert.equal(
+              RAW_ASCII_ACTION_RE.test(action.label) && !SHORT_ACTION_RE.test(action.label),
+              false,
+              `${entry.id}:${action.id} raw ascii label ${action.label}`,
+            );
+          }
+          assert.equal(action.animMs === null, action.animFrames === null, `${entry.id}:${action.id} animMs`);
+          if (action.detail.cancels.length) {
+            const minCancel = action.detail.cancels.reduce((best, item) => (item.frames < best.frames ? item : best));
+            assert.equal(action.earliestCancelFrames, minCancel.frames, `${entry.id}:${action.id} earliestCancelFrames`);
+            assert.equal(action.earliestCancelMs, minCancel.ms, `${entry.id}:${action.id} earliestCancelMs`);
+          } else {
+            assert.equal(action.earliestCancelFrames, null, `${entry.id}:${action.id} earliestCancelFrames`);
+            assert.equal(action.earliestCancelMs, null, `${entry.id}:${action.id} earliestCancelMs`);
+          }
+        }
+      }
+      for (const buff of [
+        ...view.talents.flatMap(t => t.buffs),
+        ...view.passives.flatMap(p => p.buffs),
+        ...view.constellations.flatMap(c => c.buffs),
+        ...view.otherDerivatives.buffs,
+      ]) {
+        assert.doesNotMatch(buff.value, LEAKED_ASCII_TOKEN_RE, `${entry.id}:${buff.id}`);
+      }
+    }
+
+    const [weapons, sets] = await Promise.all([
+      Promise.all(catalog.weapons.map(async entry => ({ entry, weapon: await gd.getWeapon(entry.id) }))),
+      Promise.all(catalog.sets.map(async entry => ({ entry, set: await gd.getArtifactSet(entry.id) }))),
+    ]);
+    for (const { entry, weapon } of weapons) {
+      const view = cm.buildWeaponCompendiumView(weapon, weapon.rarity < 3 ? 70 : 90, weapon.promotion.length - 1, 1);
+      assert.ok(Number.isFinite(view.baseAttack), `${entry.id} baseAttack`);
+      for (const buff of view.buffs) {
+        assert.doesNotMatch(buff.value, LEAKED_ASCII_TOKEN_RE, `${entry.id}:${buff.id}`);
+      }
+    }
+    for (const { entry, set } of sets) {
+      const view = cm.buildArtifactSetCompendiumView(set);
+      assert.equal(view.pieces.length, set.slots.length, `${entry.id} pieces`);
+      for (const group of view.effectGroups) {
+        for (const buff of group.buffs) {
+          assert.doesNotMatch(buff.value, LEAKED_ASCII_TOKEN_RE, `${entry.id}:${buff.id}`);
+        }
+      }
+    }
+  }, { plugins: [catalogPlugin()] });
 });

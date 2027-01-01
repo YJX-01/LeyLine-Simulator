@@ -11,17 +11,11 @@ import {
   type LocalAccount,
   type StatKey,
 } from '@leyline/schema';
-import { ratioStat } from '../../../shared/lib/workbench-labels';
+import { artifactSlotLabels, ratioStat } from '../../../shared/lib/workbench-labels';
 
 export { accountSlots, type AccountSlot, type AccountArtifact, type AccountCharacter, type LocalAccount } from '@leyline/schema';
 
-export const accountSlotLabels: Record<AccountSlot, string> = {
-  flower: '生之花',
-  plume: '死之羽',
-  sands: '时之沙',
-  goblet: '空之杯',
-  circlet: '理之冠',
-};
+export const accountSlotLabels: Record<AccountSlot, string> = { ...artifactSlotLabels };
 
 export const accountSubstats: StatKey[] = [
   'hp',

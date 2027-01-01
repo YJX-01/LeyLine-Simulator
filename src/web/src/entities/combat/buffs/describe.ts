@@ -21,9 +21,14 @@ import {
   type EffectDefinition,
   type Project,
 } from '@leyline/schema';
-import { realElementLabel } from '../../../shared/lib/workbench-labels';
+import {
+  attackCategoryLabels,
+  compactAttackCategoryLabels,
+  ratioStat,
+  realElementLabel,
+} from '../../../shared/lib/workbench-labels';
 import { resolveGrantDisplayNote, resolveGrantMeta, type GrantWithBuild } from './grant-meta';
-import { buffFactNames, buffStatLabel, buffTargetLabel } from './labels';
+import { buffFactNames, buffStatLabel, buffTargetLabel, isRatioBuffFact } from './labels';
 import type { BuffAutoScale, BuffEffectPart, CalculatorBuff } from './labels';
 import { formatBuffTargetAmount, formatEffectValue, isMultiplierTarget } from './readouts';
 
@@ -165,12 +170,6 @@ const MS_COOLDOWN_TARGETS = new Set([
   'northernSpearArrayBaseCooldownOverrideMs',
   'passionOverloadCooldownAfterPassivesMs',
 ]);
-const CATEGORY_LABELS: Record<string, string> = {
-  normal: '普通攻击', charged: '重击', plunge: '下落攻击', skill: '元素战技', burst: '元素爆发', other: '追加伤害',
-};
-const COMPACT_CATEGORY_LABELS: Record<string, string> = {
-  normal: '普攻', charged: '重击', plunge: '下落', skill: '战技', burst: '爆发',
-};
 const SPECIAL_AMOUNT_FORMATS: Record<string, (value: number, label: string) => string> = {
   aimChargeInstant: () => '本次免蓄力',
   confirmedSkillChargesRestored: (v, label) => `${label} ${fmtNum(v)} 次`,
@@ -242,12 +241,22 @@ function bindingInputs(binding: CalculationBinding, entity: BuffEntity): string[
   return binding.kind === 'formula' ? Object.values(binding.inputs).flatMap(input => bindingInputs(input, entity)) : [];
 }
 
-function resolveBasisMeta(binding: CalculationBinding | undefined, fallbackUnit: string, entity: BuffEntity) {
+function resolveBasisMeta(
+  binding: CalculationBinding | undefined,
+  fallbackUnit: string,
+  entity: BuffEntity,
+  maxInput?: number,
+) {
   const unitName = binding?.kind === 'attribute' ? stripAttr(binding.key.id) : binding?.kind === 'fact' ? binding.key : fallbackUnit;
   const statKey = panelStatKey(unitName);
   const factUnit = !statKey && binding?.kind === 'fact' && binding.type.kind === 'quantity' ? binding.type.unit : unitName;
   const customLabel = !statKey && binding?.kind === 'fact' ? bindingInputs(binding, entity)[0] : undefined;
-  return { unitName, statKey, factUnit, customLabel };
+  const isInputPct = binding?.kind === 'fact'
+    ? isRatioBuffFact(binding.key, binding.type, entity.metadata.facts?.[binding.key]?.label ?? customLabel, maxInput)
+    : binding?.kind === 'attribute'
+      ? ratioStat(unitName as Parameters<typeof ratioStat>[0])
+      : factUnit === 'scalar' || factUnit === 'energyRecharge';
+  return { unitName, statKey, factUnit, customLabel, isInputPct };
 }
 
 function formatScaledUnit(
@@ -259,9 +268,10 @@ function formatScaledUnit(
   cap: number | undefined,
   isMultiplier: boolean,
   customLabel?: string,
+  isInputPctOverride?: boolean,
 ): string {
   const unitLabel = customLabel ?? buffTargetLabel(unit);
-  const isInputPct = unit === 'scalar' || unit === 'energyRecharge';
+  const isInputPct = isInputPctOverride ?? (unit === 'scalar' || unit === 'energyRecharge');
   let displayPer = per;
   if (per === 1) {
     if (unit === 'hp') displayPer = 1000;
@@ -294,6 +304,7 @@ function buildScaledEffectPart(opts: {
   kind: 'linear' | 'capped';
   offset?: number;
   threshold?: number;
+  maxInput?: number;
   per: number;
   rate: number;
   cap?: number;
@@ -301,13 +312,13 @@ function buildScaledEffectPart(opts: {
   isMultiplier: boolean;
   entity: BuffEntity;
 }): BuffEffectPart {
-  const { rawTarget, target, label, scope, basisBinding, fallbackUnit, kind, offset, threshold, per, rate, cap, outputUnit, isMultiplier, entity } = opts;
-  const { statKey, factUnit, customLabel } = resolveBasisMeta(basisBinding, fallbackUnit, entity);
+  const { rawTarget, target, label, scope, basisBinding, fallbackUnit, kind, offset, threshold, maxInput, per, rate, cap, outputUnit, isMultiplier, entity } = opts;
+  const { statKey, factUnit, customLabel, isInputPct } = resolveBasisMeta(basisBinding, fallbackUnit, entity, maxInput);
   if (!statKey && factUnit === 'scalar' && !customLabel) {
     const inputs = basisBinding ? [...new Set(bindingInputs(basisBinding, entity))] : [];
     return { target: rawTarget, scope, kind: 'other', text: inputs.length ? `${label}（按${inputs.join('、')}计算）` : label };
   }
-  const summary = formatScaledUnit(factUnit, per, rate, outputUnit, threshold, cap, isMultiplier, customLabel);
+  const summary = formatScaledUnit(factUnit, per, rate, outputUnit, threshold, cap, isMultiplier, customLabel, isInputPct);
   if (!statKey) {
     const text = isMultiplier && offset === 1 && cap !== undefined
       ? `${label} ×1~${fmtNum(cap)}（${summary}）`
@@ -430,6 +441,84 @@ function describeNestedLinearInput(
   };
 }
 
+function describeCountBonus(opts: {
+  inputBinding: CalculationBinding | undefined;
+  rawTarget: string;
+  target: string;
+  label: string;
+  scope: BuffRecipientScope;
+  isMultiplier: boolean;
+  rate: number;
+  offset: number;
+  cap: number | undefined;
+  maxInput: number | undefined;
+  outputUnit: string;
+  entity: BuffEntity;
+  teamContext?: TeamContext;
+}): BuffEffectPart {
+  const { inputBinding, rawTarget, target, scope, isMultiplier, offset, maxInput, outputUnit, entity, teamContext } = opts;
+  let { label, rate, cap } = opts;
+  if (target === 'target.ordinaryDamageReduction' && rate < 0) {
+    label = '敌人受伤害提升';
+    rate = -rate;
+    if (cap !== undefined) cap = -cap;
+  }
+  if (inputBinding?.kind === 'team-count' && inputBinding.cap !== undefined && rate > 0) {
+    const boundCap = offset + rate * inputBinding.cap;
+    cap = cap !== undefined ? Math.min(cap, boundCap) : boundCap;
+  }
+  const pct = outputUnit === 'scalar' && !isMultiplier;
+  let stepPrefix = '每层';
+  if (inputBinding?.kind === 'team-count') {
+    const inputLabel = bindingInputs(inputBinding, entity)[0] ?? '';
+    stepPrefix = inputLabel.endsWith('种数')
+      ? `每种${inputLabel.replace(/种数$/, '')}`
+      : `每名${inputLabel.replace(/人数$/, '')}`;
+    if (teamContext && teamContext.members.length >= 2) {
+      const count = evalTeamCount(inputBinding, teamContext.ownerId, teamContext.members);
+      if (count !== undefined && count > 0) {
+        const effective = maxInput !== undefined ? Math.min(count, maxInput) : count;
+        const rawTotal = offset + rate * effective;
+        const total = cap !== undefined ? (rate >= 0 ? Math.min(rawTotal, cap) : Math.max(rawTotal, cap)) : rawTotal;
+        const countLabel = inputLabel.endsWith('种数')
+          ? `${effective}种${inputLabel.replace(/种数$/, '')}`
+          : `${effective}名${inputLabel.replace(/人数$/, '')}`;
+        return {
+          target: rawTarget,
+          scope,
+          kind: 'linearCount',
+          unit: outputUnit,
+          rateValue: rate,
+          maxCount: maxInput,
+          capValue: cap,
+          numericValue: total,
+          text: `${label} ${total >= 0 ? '+' : '-'}${pct ? fmtPct(total) : fmtNum(Math.abs(total))}（${countLabel}）`,
+        };
+      }
+    }
+  } else if (inputBinding?.kind === 'team-region') {
+    const inputLabel = bindingInputs(inputBinding, entity)[0] ?? '';
+    stepPrefix = `每名${inputLabel.replace(/人数$/, '')}`;
+  } else if (inputBinding?.kind === 'fact') {
+    const inputLabel = bindingInputs(inputBinding, entity)[0] ?? '';
+    if (/(?:队员|人)数$/.test(inputLabel)) {
+      stepPrefix = `每名${inputLabel.replace(/人?数$/, '')}`;
+    } else if (inputLabel.endsWith('次数')) {
+      stepPrefix = '每次';
+    }
+  }
+  const capStr = cap !== undefined ? `（上限 ${fmtCapValue(Math.abs(cap), pct, isMultiplier)}）` : '';
+  return {
+    target: rawTarget,
+    scope,
+    kind: 'linearCount',
+    rateValue: rate,
+    maxCount: maxInput,
+    capValue: cap,
+    text: `${stepPrefix} ${label} ${rate >= 0 ? '+' : '-'}${pct ? fmtPct(rate) : fmtNum(Math.abs(rate))}${capStr}`,
+  };
+}
+
 function describeLinearBonus(
   tpl: Extract<FormulaTemplate, { id: 'linear-bonus' }>,
   binding: FormulaBinding,
@@ -446,53 +535,21 @@ function describeLinearBonus(
 ): BuffEffectPart {
   const inputBinding = binding.inputs[tpl.input];
   if (tpl.inputUnit === 'count') {
-    let rate = tpl.rate;
-    let cap = resolvedLinearCap(tpl, binding.inputs, build, entity);
-    if (target === 'target.ordinaryDamageReduction' && rate < 0) {
-      label = '敌人受伤害提升';
-      rate = -rate;
-      if (cap !== undefined) cap = -cap;
-    }
-    const pct = tpl.outputUnit === 'scalar' && !isMultiplier;
-    let stepPrefix = '每层';
-    if (inputBinding?.kind === 'team-count') {
-      const inputLabel = bindingInputs(inputBinding, entity)[0] ?? '';
-      stepPrefix = inputLabel.endsWith('种数')
-        ? `每种${inputLabel.replace(/种数$/, '')}`
-        : `每名${inputLabel.replace(/人数$/, '')}`;
-      if (teamContext && teamContext.members.length >= 2) {
-        const count = evalTeamCount(inputBinding, teamContext.ownerId, teamContext.members);
-        if (count !== undefined && count > 0) {
-          const effective = tpl.maxInput !== undefined ? Math.min(count, tpl.maxInput) : count;
-          const rawTotal = tpl.offset + rate * effective;
-          const total = cap !== undefined ? (rate >= 0 ? Math.min(rawTotal, cap) : Math.max(rawTotal, cap)) : rawTotal;
-          const countLabel = inputLabel.endsWith('种数')
-            ? `${effective}种${inputLabel.replace(/种数$/, '')}`
-            : `${effective}名${inputLabel.replace(/人数$/, '')}`;
-          return {
-            target: rawTarget,
-            scope,
-            kind: 'linearCount',
-            unit: tpl.outputUnit,
-            rateValue: rate,
-            maxCount: tpl.maxInput,
-            capValue: cap,
-            numericValue: total,
-            text: `${label} ${total >= 0 ? '+' : '-'}${pct ? fmtPct(total) : fmtNum(Math.abs(total))}（${countLabel}）`,
-          };
-        }
-      }
-    }
-    const capStr = cap !== undefined ? `（上限 ${fmtCapValue(Math.abs(cap), pct, isMultiplier)}）` : '';
-    return {
-      target: rawTarget,
+    return describeCountBonus({
+      inputBinding,
+      rawTarget,
+      target,
+      label,
       scope,
-      kind: 'linearCount',
-      rateValue: rate,
-      maxCount: tpl.maxInput,
-      capValue: cap,
-      text: `${stepPrefix} ${label} ${rate >= 0 ? '+' : '-'}${pct ? fmtPct(rate) : fmtNum(Math.abs(rate))}${capStr}`,
-    };
+      isMultiplier,
+      rate: tpl.rate,
+      offset: tpl.offset,
+      cap: resolvedLinearCap(tpl, binding.inputs, build, entity),
+      maxInput: tpl.maxInput,
+      outputUnit: tpl.outputUnit,
+      entity,
+      teamContext,
+    });
   }
   if (inputBinding?.kind === 'formula') {
     return describeNestedLinearInput(inputBinding, tpl, rawTarget, target, label, scope, formulas, build, entity, rank);
@@ -504,7 +561,7 @@ function describeLinearBonus(
   }
   return buildScaledEffectPart({
     rawTarget, target, label, scope, basisBinding: inputBinding, fallbackUnit: tpl.inputUnit,
-    kind: 'linear', offset: tpl.offset, threshold: tpl.threshold, per: 1, rate: tpl.rate, cap: tpl.cap,
+    kind: 'linear', offset: tpl.offset, threshold: tpl.threshold, maxInput: tpl.maxInput, per: 1, rate: tpl.rate, cap: tpl.cap,
     outputUnit: tpl.outputUnit, isMultiplier, entity,
   });
 }
@@ -586,6 +643,7 @@ function describeFormulaTemplate(
         scope,
         kind: 'statProduct',
         basisKey,
+        basisLabel,
         rateValue: rate.value,
         text: `${label}${rate.value >= 0 ? ' +' : ' -'}${basisLabel} × ${fmtPct(rate.value, 4)}`,
         ...(statKey ? {
@@ -632,6 +690,23 @@ function describeFormulaTemplate(
     const rate = magnitude(binding.inputs.rate, build, entity, rank);
     if (!rate) return undefined;
     const cap = magnitude(binding.inputs.cap, build, entity, rank);
+    if (tpl.from === 'count' && tpl.per === 1 && !tpl.threshold) {
+      return describeCountBonus({
+        inputBinding: binding.inputs.basis,
+        rawTarget,
+        target,
+        label,
+        scope,
+        isMultiplier,
+        rate: rate.value,
+        offset: 0,
+        cap: cap?.value,
+        maxInput: binding.inputs.basis?.kind === 'team-count' ? binding.inputs.basis.cap : undefined,
+        outputUnit: tpl.to,
+        entity,
+        teamContext,
+      });
+    }
     return buildScaledEffectPart({
       rawTarget, target, label, scope, basisBinding: binding.inputs.basis, fallbackUnit: tpl.from,
       kind: 'capped', threshold: tpl.threshold, per: tpl.per, rate: rate.value, cap: cap?.value,
@@ -731,7 +806,7 @@ export function applyCategoryPrefixesToParts(
     for (const i of indices) {
       const cats = entries[i].effect.appliesTo.categories;
       if (!cats?.length || cats.length >= 5) continue;
-      const prefix = cats.map(c => COMPACT_CATEGORY_LABELS[c]).filter(Boolean).join('/');
+      const prefix = cats.map(c => compactAttackCategoryLabels[c]).filter(Boolean).join('/');
       const part = result[i];
       if (!prefix || part.categoryPrefix || part.text.startsWith(prefix)) continue;
       const label = buffStatLabel(stripAttr(part.target));
@@ -755,7 +830,7 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
   const resistanceByEl = new Map<string, number>();
   const selfResistanceByEl = new Map<string, number>();
   const elementBonusByEl = new Map<string, number>();
-  const statProducts = new Map<string, { target: string; basisKey: string; rate: number; categoryPrefix?: string }>();
+  const statProducts = new Map<string, { target: string; basisKey: string; basisLabel?: string; rate: number; categoryPrefix?: string }>();
   const additiveGroups = new Map<string, { target: string; unit: string; sum: number; count: number; firstText: string; categoryPrefix?: string }>();
   const orderedOthers: ({ kind: 'text'; text: string } | { kind: 'additive'; key: string })[] = [];
   const seenTexts = new Set<string>();
@@ -778,7 +853,7 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
       const key = `${part.target}|${part.basisKey}|${part.categoryPrefix ?? ''}`;
       const existing = statProducts.get(key);
       if (existing) existing.rate += part.rateValue;
-      else statProducts.set(key, { target: part.target, basisKey: part.basisKey, rate: part.rateValue, categoryPrefix: part.categoryPrefix });
+      else statProducts.set(key, { target: part.target, basisKey: part.basisKey, basisLabel: part.basisLabel, rate: part.rateValue, categoryPrefix: part.categoryPrefix });
     } else if (
       sumAdditive
       && (part.kind === 'constant' || part.kind === 'linearCount')
@@ -814,8 +889,8 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[], option
     return g.categoryPrefix ? `${g.categoryPrefix}${formatted}` : formatted;
   });
   const lines = [
-    ...[...statProducts.values()].map(({ target, basisKey, rate, categoryPrefix }) =>
-      `${categoryPrefix ?? ''}${buffStatLabel(target)}${rate >= 0 ? ' +' : ' -'}${buffTargetLabel(basisKey)} × ${fmtPct(rate, 4)}`),
+    ...[...statProducts.values()].map(({ target, basisKey, basisLabel, rate, categoryPrefix }) =>
+      `${categoryPrefix ?? ''}${buffStatLabel(target)}${rate >= 0 ? ' +' : ' -'}${basisLabel ?? buffTargetLabel(basisKey)} × ${fmtPct(rate, 4)}`),
     ...[...elementBonusGroups].map(([val, els]) =>
       `${els.map(realElementLabel).join('、')}元素伤害加成${val >= 0 ? ' +' : ' -'}${fmtPct(val)}`),
     ...[...selfResistanceGroups].map(([val, els]) =>
@@ -870,7 +945,7 @@ function formatChoiceNote(
   if (item.kind === 'triggerable-cast') {
     const triggerLabel = castContext.matchedCastSkills.length === 1
       ? castContext.matchedCastSkills[0].name
-      : castContext.castCategories.map(category => CATEGORY_LABELS[category]).join('或');
+      : castContext.castCategories.map(category => attackCategoryLabels[category]).join('或');
     return `施放${triggerLabel}后${lifetime.kind === 'interval' ? `持续${lifetime.durationMs / 1000}秒` : '生效'}`;
   }
   if (item.kind === 'triggerable-confirm' && lifetime.kind === 'interval') return `确认命中前已触发，持续${lifetime.durationMs / 1000}秒`;
@@ -903,7 +978,7 @@ export function calculatorBuffChoices(
     if (teamPredicateFalse || zeroTeamCount) teamFilteredIds.add(grant.effect.identity.id);
     const presentation = buildGrantPresentation(grant, batch.rank, {
       matchedCastSkills: castContext.matchedCastSkills,
-      castCategoryLabels: castContext.castCategories.map(category => CATEGORY_LABELS[category]),
+      castCategoryLabels: castContext.castCategories.map(category => attackCategoryLabels[category]),
       hp: controls.hp,
       hasStacks: Boolean(controls.stacks),
       teamContext,

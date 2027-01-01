@@ -8,7 +8,7 @@ import {
   type Project,
 } from '@leyline/schema';
 import { elementTone, type CardTone } from '../../../../entities/combat';
-import { actorLabel, realElementLabel } from '../../../../shared/lib/workbench-labels';
+import { actorLabel, compactAttackCategoryLabels, realElementLabel } from '../../../../shared/lib/workbench-labels';
 import { formatTimelineTime } from '../../../../entities/project/timeline';
 import type { ActorStateVariableOption } from '../projection/states';
 
@@ -30,14 +30,6 @@ interface TimelineStateCardView {
   note?: string;
   characterId?: string;
 }
-
-const CATEGORY_LABELS: Record<string, string> = {
-  normal: '普攻',
-  charged: '重击',
-  plunge: '下落',
-  skill: '战技',
-  burst: '爆发',
-};
 
 function stateCardElementTone(element: Element | undefined): CardTone {
   const tone = elementTone(element);
@@ -126,7 +118,7 @@ function collectBoundEffects(
       if (hit.infusion?.fact === stateKey) {
         infusedElements.add(hit.infusion.element);
         const cat = hit.category ?? talent.category;
-        infusedCategories.add(CATEGORY_LABELS[cat] ?? cat);
+        infusedCategories.add(compactAttackCategoryLabels[cat] ?? cat);
       }
     }
   }

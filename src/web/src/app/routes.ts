@@ -10,6 +10,7 @@ const workspacePageDefinitions = [
   { id: 'optimizer', title: '圣遗物优化', domain: 'project', group: 'project', icon: 'optimizer', keepAlive: true, scrollToTop: true, requiresTimeline: false },
   { id: 'projection', title: '圣遗物推演', domain: 'project', group: 'project', icon: 'projection', keepAlive: true, scrollToTop: true, requiresTimeline: false },
   { id: 'reverse', title: '伤害反推', domain: 'project', group: 'project', icon: 'reverse', keepAlive: true, scrollToTop: true, requiresTimeline: false },
+  { id: 'compendium', title: '图鉴', domain: 'compendium', group: 'utility', icon: 'compendium', keepAlive: false, scrollToTop: true, requiresTimeline: false },
   { id: 'account', title: '账号', domain: 'account', group: 'utility', icon: 'account', keepAlive: false, scrollToTop: false, requiresTimeline: false },
   { id: 'settings', title: '设置', domain: 'settings', group: 'utility', icon: 'settings', keepAlive: false, scrollToTop: false, requiresTimeline: false },
 ] as const;

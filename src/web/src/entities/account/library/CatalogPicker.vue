@@ -83,7 +83,6 @@ defineExpose({ show, focusTrigger });
         :kind="imageKind ?? 'characters'"
         :label="label"
         :selected-id="modelValue"
-        :image-size="imageKind === 'weapons' ? 96 : 64"
         item-label-prefix=""
         @select="select"
       />

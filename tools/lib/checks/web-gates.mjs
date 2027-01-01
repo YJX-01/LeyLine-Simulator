@@ -37,7 +37,8 @@ const PURE_TS_MODULE_PATTERN = new RegExp(
   + '|features/analysis/(?:visualization|optimization|types)\\.ts$'
   + '|features/analysis/charts/(?:chart-composition|chart-series|stat-gain-chart)\\.ts$'
   + '|features/projection/(?:runner|types)\\.ts$'
-  + '|features/reverse/(?:reverse-damage|types)\\.ts$)',
+  + '|features/reverse/(?:reverse-damage|types)\\.ts$'
+  + '|features/compendium/compendium-model\\.ts$)',
 );
 export const isPureTsModule = path => PURE_TS_MODULE_PATTERN.test(path);
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/entities/account/artifacts/';

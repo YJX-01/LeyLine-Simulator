@@ -17,6 +17,8 @@ import {
 } from '@leyline/schema';
 import {
   compileCalculation,
+  computeCharacterBaseStats,
+  computeWeaponBaseStats,
   evaluateDamage,
   evaluateFormula,
   evaluateTimeline,
@@ -553,5 +555,34 @@ describe('damage pipeline, scaling, base bonus, thresholds, and snapshots', () =
     const teamRes = evaluateTimeline(team.project);
     expect(teamRes.status).toBe('complete');
     expect(teamRes.totalValue).toBeCloseTo(kaeyaAttackFav * 1.2 * 1.3192 * 0.45, 7);
+  });
+
+  it('computes character and weapon base stats directly from progression curves and promotions', async () => {
+    const [furina, lauma, homa, dull] = await Promise.all([
+      getCharacter('furina'),
+      getCharacter('lauma'),
+      getWeapon('staffofhoma'),
+      getWeapon('dullblade'),
+    ]);
+
+    for (const [level, ascension] of [[1, 0], [90, 6], [100, 6]] as const) {
+      const stats = computeCharacterBaseStats(furina, level, ascension);
+      const promo = furina.progression.promotion[ascension];
+      expect(stats.hp.total).toBeCloseTo(furina.attributes.base.hp * furina.progression.curves.hp[level] + promo.hp, 6);
+      expect(stats.attack.total).toBeCloseTo(furina.attributes.base.attack * furina.progression.curves.attack[level] + promo.attack, 6);
+      expect(stats.defense.total).toBeCloseTo(furina.attributes.base.defense * furina.progression.curves.defense[level] + promo.defense, 6);
+      expect(stats.specialized).toEqual(promo.specialized ? { stat: 'critRate', value: promo.specialized } : null);
+    }
+
+    expect(computeCharacterBaseStats(lauma, 90, 6).elementalMastery).toBe(lauma.attributes.base.elementalMastery);
+
+    const homa90 = computeWeaponBaseStats(homa, 90, 6);
+    expect(homa90.attack.total).toBeCloseTo(homa.baseAttack * homa.attackCurve[90] + homa.promotion[6], 6);
+    expect(homa90.substat?.stat).toBe(homa.stat);
+    expect(homa90.substat?.value).toBeCloseTo(homa.baseStat * homa.statCurve[90], 6);
+
+    const dull70 = computeWeaponBaseStats(dull, 70, 4);
+    expect(dull70.attack.total).toBeCloseTo(dull.baseAttack * dull.attackCurve[70] + dull.promotion[4], 6);
+    expect(dull70.substat).toBeNull();
   });
 });

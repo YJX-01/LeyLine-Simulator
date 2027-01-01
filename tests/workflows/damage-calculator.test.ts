@@ -1072,9 +1072,11 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
   });
 
   it('merges self resistances and avoids leaking raw scalar units in buff descriptions', async () => {
-    const [itto, lohen] = await Promise.all([
+    const [itto, lohen, furina, zibai] = await Promise.all([
       cachedBuild('aratakiitto', 'wastergreatsword'),
       cachedBuild('lohen', 'dullblade', { constellation: 4 }),
+      cachedBuild('furina', 'dullblade', { constellation: 2 }),
+      cachedBuild('zibai', 'dullblade', { constellation: 6 }),
     ]);
     const rankReader = createTalentRankReader([]);
     const describeBuff = (build: Build, buffId: string) => {
@@ -1095,6 +1097,14 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const lohenC4Text = describeBuff(lohen, 'lohen.c4.burst-will-cap');
     expect(lohenC4Text).toContain('每点争胜上限 大权区倍率 +');
     expect(lohenC4Text).not.toContain('scalar');
+
+    const fanfareText = describeBuff(furina, 'furina.fanfare');
+    expect(fanfareText).toContain('伤害加成 +当前气氛值 ×');
+    expect(fanfareText).toContain('每点超过上限的气氛值 +0.35%，上限 140%');
+    expect(fanfareText).not.toContain('furina.fanfarePoints');
+
+    const zibaiText = describeBuff(zibai, 'zibai.c6-stride-elevation');
+    expect(zibaiText).toContain('每点超过 70 的消耗时隙浮光 +1.6%');
   });
 
   it('aggregates same-target modifiers, adds cross-category prefixes, and avoids summing mutually exclusive boolean tiers', async () => {

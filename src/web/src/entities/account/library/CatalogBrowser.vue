@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { characterListGroup, compareReleaseNewest, releaseMetadata } from '../../../shared/lib/catalog-release';
+import { weaponTypeOptions } from '../../../shared/lib/workbench-labels';
 import GameIcon from '../../../shared/game/GameIcon.vue';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
+import LibraryShortcuts from './LibraryShortcuts.vue';
 import CharacterLibraryTools from './CharacterLibraryTools.vue';
 import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
@@ -24,8 +26,9 @@ const props = defineProps<{
   multiple?: boolean;
   selectedIds?: readonly string[];
   emptyMessage?: string;
-  imageSize?: number;
   itemLabelPrefix?: string;
+  showCount?: boolean;
+  countUnit?: string;
 }>();
 const emit = defineEmits<{ select: [id: string] }>();
 
@@ -39,6 +42,7 @@ const query = ref('');
 const sort = ref('release');
 const direction = ref<'asc' | 'desc'>('desc');
 const rarity = ref<string[]>([]);
+const weaponTypes = ref<string[]>([]);
 const sortOpen = ref(false);
 const filterOpen = ref(false);
 const characterElements = ref<string[]>([]);
@@ -53,6 +57,13 @@ const rarities = computed(() =>
   [...new Set(props.options.map(entryRarity).filter((value): value is number => value !== undefined))]
     .sort((a, b) => b - a),
 );
+const availableWeaponTypes = computed(() =>
+  weaponTypeOptions.filter(opt => props.options.some(entry => entry.weaponType === opt.id)),
+);
+const showWeaponTypeFilter = computed(() => props.kind === 'weapons' && availableWeaponTypes.value.length > 1);
+const weaponShortcutOptions = computed(() =>
+  availableWeaponTypes.value.map(item => ({ value: item.id, label: item.name, icon: item.icon })),
+);
 
 const entries = computed(() => {
   const term = query.value.trim();
@@ -65,7 +76,11 @@ const entries = computed(() => {
         || characterRarities.value.includes(String(entryRarity(entry)));
       return matchesElement && matchesWeapon && matchesRarity;
     }
-    return !rarity.value.length || rarity.value.includes(String(entryRarity(entry)));
+    const matchesRarity = !rarity.value.length || rarity.value.includes(String(entryRarity(entry)));
+    const matchesWeapon = !showWeaponTypeFilter.value
+      || !weaponTypes.value.length
+      || weaponTypes.value.includes(entry.weaponType ?? '');
+    return matchesRarity && matchesWeapon;
   });
   const sign = direction.value === 'desc' ? 1 : -1;
   return filtered.sort((a, b) => {
@@ -83,6 +98,9 @@ const entries = computed(() => {
 
 const characterFilterCount = computed(() =>
   characterElements.value.length + characterWeapons.value.length + characterRarities.value.length,
+);
+const catalogFilterCount = computed(() =>
+  rarity.value.length + (showWeaponTypeFilter.value ? weaponTypes.value.length : 0),
 );
 const isSorted = computed(() => sort.value !== 'release' || direction.value !== 'desc');
 
@@ -103,14 +121,26 @@ function resetCharacterConditions() {
   resetSort();
 }
 
-function resetCatalogFilters() {
+function toggleWeaponType(id: string) {
+  weaponTypes.value = weaponTypes.value.includes(id)
+    ? weaponTypes.value.filter(value => value !== id)
+    : [...weaponTypes.value, id];
+}
+
+function resetCatalogDialogFilters() {
   rarity.value = [];
+  weaponTypes.value = [];
+}
+
+function resetCatalogFilters() {
+  query.value = '';
+  resetCatalogDialogFilters();
   resetSort();
 }
 </script>
 
 <template>
-  <section class="catalog-browser" :class="{ 'character-catalog': kind === 'characters' }">
+  <section class="catalog-browser">
     <CharacterLibraryTools
       v-if="kind === 'characters'"
       v-model:query="query"
@@ -133,31 +163,42 @@ function resetCatalogFilters() {
       v-else
       v-model="query"
       :label="`搜索${label}`"
-      placeholder="查找名称…"
-      :filter-count="rarity.length"
+      :placeholder="kind === 'weapons' ? '查找武器…' : `查找${label}…`"
+      :filter-count="catalogFilterCount"
       :sorted="isSorted"
       @sort="sortOpen = true"
       @filter="filterOpen = true"
       @reset="resetCatalogFilters"
     />
+    <LibraryShortcuts
+      v-if="showWeaponTypeFilter"
+      v-model="weaponTypes"
+      label="按武器类型筛选"
+      all-label="全部武器"
+      kind="weapons"
+      :mobile-columns="3"
+      :options="weaponShortcutOptions"
+    />
+    <p v-if="showCount" class="catalog-browser-count" data-testid="catalog-browser-count" role="status">
+      {{ entries.length }} {{ countUnit ?? '项' }}<span v-if="entries.length !== options.length"> / 共 {{ options.length }} {{ countUnit ?? '项' }}</span>
+    </p>
     <div class="catalog-browser-options">
       <button
         v-for="entry in entries"
         :key="entry.id"
-        class="catalog-browser-item"
-        :data-density="kind === 'characters' ? 'compact' : undefined"
+        class="catalog-browser-item equipment-slot-card"
+        data-density="compact"
         data-card-action="select"
         :data-rarity="entryRarity(entry)"
         :style="{
-          '--catalog-image-size': `${imageSize ?? 64}px`,
           '--card-rest-edge': `var(--rarity-${entryRarity(entry)}-border, var(--line))`,
         }"
-        :class="{ 'equipment-slot-card': kind === 'characters', selected: isSelected(entry.id) }"
+        :class="{ selected: isSelected(entry.id) }"
         :aria-label="`${itemLabelPrefix ?? '选择'}${entry.name}`"
         :aria-pressed="multiple ? isSelected(entry.id) : undefined"
         @click="emit('select', entry.id)"
       >
-        <GameIcon :kind="kind" :id="entry.id" :name="entry.name" :size="imageSize ?? 64" :rarity="entryRarity(entry)" />
+        <GameIcon :kind="kind" :id="entry.id" :name="entry.name" :size="64" :rarity="entryRarity(entry)" />
         <strong :title="entry.name">{{ entry.name }}</strong>
       </button>
     </div>
@@ -181,12 +222,29 @@ function resetCatalogFilters() {
       v-if="kind !== 'characters' && filterOpen"
       center-title
       title="筛选目录"
-      @reset="rarity = []"
+      :panel-class="showWeaponTypeFilter ? 'character-filter-panel' : undefined"
+      @reset="resetCatalogDialogFilters"
       @close="filterOpen = false"
     >
       <section v-if="rarities.length" aria-label="星级">
         <h3>星级</h3>
         <RarityFilter v-model="rarity" :rarities="rarities" />
+      </section>
+      <section v-if="showWeaponTypeFilter" aria-label="武器类型">
+        <h3>武器类型</h3>
+        <div class="filter-options">
+          <button type="button" :aria-pressed="!weaponTypes.length" @click="weaponTypes = []">全部</button>
+          <button
+            v-for="item in availableWeaponTypes"
+            :key="item.id"
+            type="button"
+            :aria-pressed="weaponTypes.includes(item.id)"
+            @click="toggleWeaponType(item.id)"
+          >
+            <GameIcon kind="weapons" :id="item.icon" :size="24" />
+            {{ item.name }}
+          </button>
+        </div>
       </section>
     </LibraryFilterDialog>
   </section>

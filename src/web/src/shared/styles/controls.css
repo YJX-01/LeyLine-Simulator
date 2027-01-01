@@ -988,6 +988,10 @@
       color: inherit;
     }
 
+    & .weapons {
+      background: transparent;
+    }
+
     @media (max-width: 600px) {
       &.mobile-grid {
         display: grid;
@@ -1143,6 +1147,10 @@
         height: 18px;
         color: var(--warning-deep);
       }
+
+      & .weapons {
+        background: transparent;
+      }
     }
 
     @media (max-width: 500px) {
@@ -1155,15 +1163,23 @@
   /* Keeps .catalog-browser-item specificity (0,3,0) above .equipment-slot-card[data-density] (0,2,0) in widgets.css. */
   .catalog-browser {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-5);
     min-width: 0;
 
-    &.character-catalog {
-      display: block;
+    & .character-shortcut-row {
+      margin: 0;
+    }
 
-      & .catalog-browser-options {
-        margin-top: var(--space-6);
-      }
+    & .catalog-browser-count {
+      display: flex;
+      align-items: center;
+      min-height: var(--control-height-md);
+      margin: 0;
+      color: var(--muted);
+      font-size: var(--font-control);
+      font-weight: 700;
+      line-height: 24px;
+      font-variant-numeric: tabular-nums;
     }
 
     & .catalog-browser-options {
@@ -1175,7 +1191,7 @@
     /* Direct child combinator keeps padding/surface above equipment-slot-card in widgets.css while preserving [data-card-action] edges. */
     & > .catalog-browser-options > .catalog-browser-item {
       display: grid;
-      grid-template-rows: var(--catalog-image-size) 44px;
+      grid-template-rows: 64px 44px;
       align-items: center;
       justify-items: center;
       align-content: start;
